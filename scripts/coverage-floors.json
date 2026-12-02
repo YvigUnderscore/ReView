@@ -36,28 +36,28 @@
   },
   "frontend": {
     "src/lib": {
-      "statements": 85.7,
-      "branches": 80.9
+      "statements": 98.9,
+      "branches": 90.1
     },
     "autres": {
-      "statements": 60.5,
-      "branches": 54.4
+      "statements": 61.2,
+      "branches": 64.6
     },
     "src/v2/components": {
-      "statements": 52.3,
-      "branches": 46.3
+      "statements": 53.3,
+      "branches": 46.9
     },
     "src/v2/lib": {
-      "statements": 68.6,
-      "branches": 70.5
+      "statements": 71.7,
+      "branches": 72.7
     },
     "src/v2/pages": {
-      "statements": 52.1,
-      "branches": 44.6
+      "statements": 52.3,
+      "branches": 44.8
     },
     "src/v2/stores": {
-      "statements": 65.2,
-      "branches": 50.7
+      "statements": 65.5,
+      "branches": 52.6
     }
   }
 }
