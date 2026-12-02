@@ -34,7 +34,9 @@ ClamAV, Prometheus, Grafana, nginx) run as separate programs in their own contai
 They are aggregated, not linked, and keep their own licenses. Likewise, the backend
 image bundles FFmpeg (GPL-2.0-or-later, Debian build) and — only when built with
 `INSTALL_USD_TOOLS=1` — Blender (GPL-2.0-or-later): anyone redistributing that image
-must pass on the corresponding source offer for those programs.
+must pass on the corresponding source offer for those programs. The same
+`INSTALL_USD_TOOLS=1` build adds a Python environment with usd-core (Apache-2.0)
+and OpenColorIO (BSD-3-Clause, Copyright Contributors to the OpenColorIO Project).
 
 ## Backend (Node.js runtime)
 
