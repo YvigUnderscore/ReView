@@ -11039,7 +11039,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### engine.io@6.6.11
+### engine.io@6.6.13
 
 - License: `MIT`
 - Source: https://github.com/socketio/socket.io
@@ -15217,7 +15217,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### ws@8.21.0
+### ws@8.23.1
 
 - License: `MIT`
 - Source: https://github.com/websockets/ws
@@ -21612,7 +21612,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### cross-spawn@7.0.6
+### cross-spawn@7.1.2
 
 - License: `MIT`
 - Source: git@github.com:moxystudio/node-cross-spawn
@@ -25971,7 +25971,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### react-router-dom@7.18.2
+### react-router-dom@7.18.7
 
 - License: `MIT`
 - Source: https://github.com/remix-run/react-router
@@ -26002,7 +26002,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### react-router@7.18.2
+### react-router@7.18.7
 
 - License: `MIT`
 - Source: https://github.com/remix-run/react-router
@@ -27916,7 +27916,7 @@ WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
 ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### set-cookie-parser@2.7.2
+### set-cookie-parser@2.7.3
 
 - License: `MIT`
 - Source: nfriedly/set-cookie-parser
@@ -28690,7 +28690,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### ws@8.21.0
+### ws@8.23.1
 
 - License: `MIT`
 - Source: https://github.com/websockets/ws
