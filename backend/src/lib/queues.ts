@@ -16,6 +16,7 @@ export const QUEUE_NAMES = {
   SHOTGRID: 'shotgrid',
   MAINTENANCE: 'maintenance',
   SPATIAL_THUMB: 'spatial-thumb',
+  OCIO_BAKE: 'ocio-bake',
 } as const;
 
 /**
@@ -189,6 +190,31 @@ export const maintenanceQueue = new Queue<MaintenanceJobData, void, string>(QUEU
   },
 });
 
+/** An OCIO display LUT bake: one config, optionally one display/view pair. */
+export interface BakeRequest {
+  configId: string;
+  /** Specific pair to bake; otherwise all pairs of the config. */
+  display?: string;
+  view?: string;
+  /** Re-bake even if the object already exists (tooling change). */
+  force?: boolean;
+}
+
+/**
+ * Display LUT baking for OCIO configs. Separate from `media-processing` for the same reason as the spatial
+ * thumbnail: rare studio work (installing a config, changing OCIO tooling) that must neither delay a
+ * transcode nor make a media fail. Enqueued through `workers/ocio/queue.ts` (`enqueueOcioBake`).
+ */
+export const ocioBakeQueue = new Queue<BakeRequest, void, string>(QUEUE_NAMES.OCIO_BAKE, {
+  connection: redisConnectionOptions,
+  defaultJobOptions: {
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 15_000 },
+    removeOnComplete: 20,
+    removeOnFail: 50,
+  },
+});
+
 /**
  * All declared queues — the single source for metrics and the dashboard.
  *
@@ -204,6 +230,7 @@ export const QUEUE_LABELS = {
   shotgrid: shotgridQueue,
   maintenance: maintenanceQueue,
   'spatial-thumb': spatialThumbQueue,
+  'ocio-bake': ocioBakeQueue,
 } as const;
 
 export type QueueLabel = keyof typeof QUEUE_LABELS;

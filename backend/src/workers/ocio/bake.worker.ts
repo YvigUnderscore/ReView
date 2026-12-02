@@ -6,7 +6,7 @@ import { redisConnectionOptions } from '../../lib/redis';
 import { logger } from '../../lib/logger';
 import { registerWorkerShutdown } from '../shutdown';
 import { runBake, type BakeRequest } from './bakeJob';
-import { OCIO_BAKE_QUEUE } from './queue';
+import { QUEUE_NAMES } from '../../lib/queues';
 
 /**
  * OCIO display LUT baking worker. It runs in the worker process, the only place where
@@ -16,7 +16,7 @@ import { OCIO_BAKE_QUEUE } from './queue';
  * a second to compute), and serializing avoids two downloads of the `.ocio`.
  */
 export const ocioBakeWorker = new Worker<BakeRequest, void, string>(
-  OCIO_BAKE_QUEUE,
+  QUEUE_NAMES.OCIO_BAKE,
   async (job) => {
     await runBake(job.data);
   },

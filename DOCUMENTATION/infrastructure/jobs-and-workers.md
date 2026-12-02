@@ -2,7 +2,7 @@
 
 *What the worker container actually runs, how a job fails, and what happens to a media left in PROCESSING.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-02
 
 Everything that takes longer than a request is queued in **BullMQ** (Redis) and executed by
 the dedicated `worker` container. The API never blocks on media processing: it writes a row,
@@ -31,10 +31,11 @@ Only the `worker` service may be scaled. See [Scaling](#scaling), and
 
 ## Queues
 
-Eight queues are declared. **Six of them have a consumer**, and the two that do not are the
-first thing to check when a preview or a colour transform never appears.
+Eight queues are declared, all in `QUEUE_NAMES` (`backend/src/lib/queues.ts`), and the worker
+process starts exactly one consumer for each. A unit test (`workers/queueWiring.test.ts`)
+fails when a queue is named outside `QUEUE_NAMES` or has no consumer, or two.
 
-![Eight queues are declared in the backend but the worker container starts only six consumers; spatial-thumb and ocio-bake jobs are enqueued by the application and then wait for ever.](../assets/infrastructure/queues-vs-consumers.svg)
+![Eight queues are declared in lib/queues.ts and the worker container starts one consumer for each; all eight reach the Prometheus gauges, three are shown in the admin jobs screen.](../assets/infrastructure/queues-vs-consumers.svg)
 
 | Queue | Consumer started | Concurrency | Attempts | Backoff | Kept on complete / fail |
 |-------|------------------|-------------|----------|---------|--------------------------|
@@ -44,8 +45,8 @@ first thing to check when a preview or a colour transform never appears.
 | `timeline-export` | `timelineExport.worker` | 1 | 2 | exponential, 10 s base | 50 / 100 |
 | `shotgrid` | `shotgrid.worker` | 2 | 2 | exponential, 15 s base | 200 / 500 |
 | `maintenance` | `maintenance.worker` | 1 | 2 | exponential, 60 s base | 50 / 100 |
-| `spatial-thumb` | **none** | 1 (declared) | 8 | exponential, 30 s base | age 10 min or 100 / age 24 h or 200 |
-| `ocio-bake` | **none** | 1 (declared) | 3 | exponential, 15 s base | 20 / 50 |
+| `spatial-thumb` | `spatialThumb.worker` | 1 | 8 | exponential, 30 s base | age 10 min or 100 / age 24 h or 200 |
+| `ocio-bake` | `ocio.bake.worker` | 1 | 3 | exponential, 15 s base | 20 / 50 |
 
 "Attempts" is the **total** number of tries, not the number of retries: a `media-processing`
 job runs at most three times.
@@ -55,19 +56,7 @@ a second run: `timeline-export` (`timeline-<id>`) and `spatial-thumb`
 (`spatial-thumb-<mediaId>`). Asking twice for the same export while one is pending costs
 nothing.
 
-> [!WARNING]
-> **`spatial-thumb` and `ocio-bake` have no consumer.** `startSpatialThumbWorker()` and
-> `startOcioBakeWorker()` exist and are tested, but nothing calls them: the worker entry point
-> starts six consumers and neither of these is among them. Meanwhile the application keeps
-> enqueuing — a spatial thumbnail for **every** 3D and splat media, a LUT bake on every OCIO
-> config installed. Those jobs accumulate in `waiting` for ever, and once past twenty they
-> keep the `ReviewQueueBacklog` alert firing. The consequence for users is a 3D or splat media
-> with no preview image (see [Spatial thumbnails](../admin-guide/spatial-thumbnails.md)) and an
-> OCIO config that falls back to the built-in transform (see
-> [Colour management](../admin-guide/color-management.md)).
-
-`ocio-bake` is also declared outside `QUEUE_NAMES` (in `backend/src/workers/ocio/queue.ts`), so
-it is absent from `ALL_QUEUES` and therefore from the Prometheus gauges as well. Its enqueue
+`ocio-bake` is enqueued through `enqueueOcioBake()` (`backend/src/workers/ocio/queue.ts`). Its enqueue
 function deliberately never throws: installing a config must succeed even when Redis is
 unreachable.
 
@@ -242,8 +231,8 @@ curl -s -X POST -H "Authorization: Bearer $ADMIN_JWT" \
 
 `queue` is validated against a three-value enum: `media`, `storage-cleanup`, `webhooks`. Only a
 failed job can be retried (`400` otherwise), and `clean-failed` removes up to 1000 failed jobs
-at once. **`timeline-export`, `shotgrid`, `maintenance` and `spatial-thumb` are not exposed in
-the dashboard** — their failures are visible only in the worker logs and in the queue gauges.
+at once. **`timeline-export`, `shotgrid`, `maintenance`, `spatial-thumb` and `ocio-bake` are not
+exposed in the dashboard** — their failures are visible only in the worker logs and in the queue gauges.
 
 ## Scheduled work
 
@@ -259,7 +248,7 @@ cannot double-fire on two replicas, and they appear in the queue gauges like any
 | `purge` | every 24 h, plus a one-off run **60 s after boot** | Trash purge, obsolete-derived purge, idempotency-key purge, retention sweep |
 | ShotGrid `poll` | every `pollingIntervalSec`, per connection in polling mode | Reads the remote event log |
 | ShotGrid `reconcile` | cron `0 <hour> * * *`, per connection | Nightly reconciliation, plus a boot catch-up staggered from 10 s |
-| Queue gauges | every 15 s, **in the API process** | Refreshes `review_queue_jobs` over all seven declared queues |
+| Queue gauges | every 15 s, **in the API process** | Refreshes `review_queue_jobs` over all eight declared queues |
 | `reconcileStuckMedia()` | once, 20 s after API boot | Condemns media stranded in `PROCESSING` |
 
 Posing the schedule is idempotent: the previous repeatables with the same names are removed
@@ -390,13 +379,13 @@ review_queue_jobs{queue="media",state="failed"} 0
 review_queue_jobs{queue="media",state="delayed"} 0
 ```
 
-All seven declared queues are exported, in the four states above. The Prometheus label is not
+All eight declared queues are exported, in the four states above. The Prometheus label is not
 the queue name: `media-processing` has always been exposed as `queue="media"`, and renaming it
-would break the provisioned Grafana dashboard and every existing alert. `ocio-bake` is not
-exported at all.
+would break the provisioned Grafana dashboard and every existing alert.
 
 Log prefixes: `[ffmpeg.worker]`, `[storageCleanup.worker]`, `[webhook.worker]`,
-`[timelineExport.worker]`, `[shotgrid.worker]`, `[maintenance.worker]`. A worker that logs
+`[timelineExport.worker]`, `[shotgrid.worker]`, `[maintenance.worker]`, `[spatialThumb.worker]`,
+`[ocio.bake.worker]`. A worker that logs
 `[ffmpeg.worker] démarré.` has started its event loop — that line is printed before any Redis
 round-trip, so it is **not** proof that Redis is reachable.
 
