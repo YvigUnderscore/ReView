@@ -3,7 +3,7 @@
 
 import { logger } from '../../lib/logger';
 import { badRequest, forbidden } from '../../lib/errors';
-import type { ShotgridClient } from './ShotgridClient';
+import { ShotgridApiError, type SgFilter, type ShotgridClient } from './ShotgridClient';
 import { belongsToProject, type ProjectScope } from './shotgridProjectGuard';
 import { writeAllowedOn } from './shotgridTemplateGuard';
 import { asEntityRef, type SgRecord } from './shotgridMapper';
@@ -32,6 +32,40 @@ export interface WriterScope extends ProjectScope {
 
 /** Fields re-read to decide: the identity, the project, and the project name for the template. */
 const GUARD_FIELDS = ['id', 'project'];
+
+/**
+ * How far back the re-read after an ambiguous create looks. The failed request is seconds old; an hour leaves room for a slow
+ * site and clock skew while keeping older entities with the same fields out of the match.
+ */
+const AMBIGUOUS_CREATE_WINDOW: [number, string] = [1, 'HOUR'];
+
+/**
+ * True when a failed create may still have been written: a server error (the site can fail after writing) or no answer at all
+ * (connection cut, timeout). A 4xx is a refusal, and a 429 left after the client's retries was never processed.
+ */
+function createMayHaveLanded(err: unknown): boolean {
+  if (err instanceof ShotgridApiError) return err.status >= 500;
+  return true;
+}
+
+/**
+ * Filters that find the entity a create would have written: the project, every scalar field and every single-entity link of the
+ * payload. Multi-entity fields (`versions`, `note_links`) cannot be matched with `is` and are left out.
+ */
+function identityFilters(data: Record<string, unknown>, sgProjectId: number): SgFilter[] {
+  const filters: SgFilter[] = [['project', 'is', { type: 'Project', id: sgProjectId }]];
+  for (const [field, value] of Object.entries(data)) {
+    if (field === 'project') continue;
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      filters.push([field, 'is', value]);
+      continue;
+    }
+    const ref = asEntityRef(value);
+    if (ref) filters.push([field, 'is', { type: ref.type, id: ref.id }]);
+  }
+  filters.push(['created_at', 'in_last', AMBIGUOUS_CREATE_WINDOW]);
+  return filters;
+}
 
 export class ShotgridWriter {
   constructor(private readonly scope: WriterScope) {}
@@ -102,11 +136,7 @@ export class ShotgridWriter {
       throw badRequest('ShotGrid payload targets another project');
     }
 
-    const created = await this.scope.client.unsafeCreate(
-      sgType,
-      { ...data, project: { type: 'Project', id: this.scope.sgProjectId } },
-      options.asUserLogin ?? null,
-    );
+    const created = await this.createOnce(sgType, data, options.asUserLogin ?? null);
 
     const check = await this.scope.client.findById(sgType, created.id, GUARD_FIELDS);
     if (check && !belongsToProject(check, this.projectScope).ok) {
@@ -120,6 +150,36 @@ export class ShotgridWriter {
       throw forbidden('ShotGrid template project — writing is refused');
     }
     return created;
+  }
+
+  /**
+   * One create, never resent blindly. After an ambiguous failure the site is asked whether the entity exists: if it does, it is
+   * adopted (the most recent match); if not, the original error goes up and the job's own retry runs a fresh create.
+   */
+  private async createOnce(
+    sgType: string,
+    data: Record<string, unknown>,
+    asUserLogin: string | null,
+  ): Promise<SgRecord> {
+    const payload = { ...data, project: { type: 'Project', id: this.scope.sgProjectId } };
+    try {
+      return await this.scope.client.unsafeCreate(sgType, payload, asUserLogin);
+    } catch (err) {
+      if (!createMayHaveLanded(err)) throw err;
+      const found = await this.scope.client.search(sgType, {
+        fields: GUARD_FIELDS,
+        filters: identityFilters(data, this.scope.sgProjectId),
+        sort: '-id',
+        maxRecords: 2,
+      });
+      const landed = found[0];
+      if (!landed) throw err;
+      logger.warn(
+        { sgType, sgId: landed.id, matches: found.length, err: err instanceof Error ? err.message : err },
+        'ShotGrid create failed after the site wrote the entity — adopting it instead of creating a duplicate',
+      );
+      return landed;
+    }
   }
 
   /** Deposits a file on an entity — same re-read as `update`. */

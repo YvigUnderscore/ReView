@@ -274,9 +274,15 @@ export class ShotgridClient {
   /**
    * Authenticated request with retry. ShotGrid does not document a firm quota but degrades the site under load: we back off on
    * 429 and on transient errors, and never retry a refused authentication.
+   *
+   * `retryServerErrors: false` is for non-idempotent writes: a 5xx may come after the site wrote the entity, so resending would
+   * file a duplicate. 401 and 429 are still retried: the site processed nothing.
    */
-  private async request<T>(path: string, init: RequestInit & { retries?: number } = {}): Promise<T> {
-    const { retries = 3, ...rest } = init;
+  private async request<T>(
+    path: string,
+    init: RequestInit & { retries?: number; retryServerErrors?: boolean } = {},
+  ): Promise<T> {
+    const { retries = 3, retryServerErrors = true, ...rest } = init;
     let lastError: unknown;
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       const token = await this.token();
@@ -300,7 +306,7 @@ export class ShotgridClient {
         if (attempt === 0) continue;
       }
       const error = new ShotgridApiError(sgErrorMessage(body, res.status), res.status, body);
-      if (res.status === 429 || res.status >= 500) {
+      if (res.status === 429 || (res.status >= 500 && retryServerErrors)) {
         lastError = error;
         const wait = Math.min(2 ** attempt * 500, 8_000);
         logger.warn(
@@ -422,7 +428,8 @@ export class ShotgridClient {
     const query = asUserLogin ? `?sudo_as_login=${encodeURIComponent(asUserLogin)}` : '';
     const json = await this.request<{ data?: unknown }>(
       `${SG_API_PATH}/entity/${encodeURIComponent(entity)}${query}`,
-      { method: 'POST', body: JSON.stringify(data) },
+      // Never resent on a 5xx: the caller (`ShotgridWriter.create`) re-reads what the site wrote instead.
+      { method: 'POST', body: JSON.stringify(data), retryServerErrors: false },
     );
     return flattenRecord(json.data);
   }
