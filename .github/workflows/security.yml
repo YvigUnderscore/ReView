@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 Yvig Bidon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Security scans that `scripts/validate.sh` does not run: known vulnerabilities in the locked
+# dependencies (OSV-Scanner) and secrets in new commits (gitleaks). The release images are
+# scanned in release.yml, before anything is pushed.
+#
+# Both jobs block. A new advisory can turn a green `dev` red without any code change: that is
+# the point of the weekly run, not a reason to make the job optional.
+name: Security
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  schedule:
+    # Monday 05:17 UTC: new advisories are picked up even on a quiet week.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+# Read-only: findings are printed in the log; nothing is uploaded or written back.
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: '8.30.1'
+  # sha256 of gitleaks_<version>_linux_x64.tar.gz, from the release's checksums file.
+  GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+
+jobs:
+  # Every lockfile against the OSV database (npm advisories, GitHub advisories, PyPI…).
+  dependencies:
+    name: OSV-Scanner (lockfiles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Scan the lockfiles
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=backend/package-lock.json
+            --lockfile=frontend/package-lock.json
+
+  # Secrets in the commits this event brings, not the whole history: a finding blocks the change
+  # that introduced it. The scheduled run has no new commit, so the job does not run there.
+  secrets:
+    name: gitleaks (new commits)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      # The binary, not the gitleaks action: the action requires a licence key for organisation
+      # accounts. The archive is checked against a pinned digest before it runs.
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scan the new commits
+        env:
+          # Event fields travel as environment variables, never interpolated into the script.
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "$PUSH_BEFORE" ] && ! printf '%s' "$PUSH_BEFORE" | grep -Eq '^0+$'; then
+            range="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            # New branch or manual run: the last commit only.
+            range="${PUSH_AFTER}~1..${PUSH_AFTER}"
+          fi
+          echo "Scanning ${range}"
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --verbose \
+            --config .gitleaks.toml --log-opts="$range" .

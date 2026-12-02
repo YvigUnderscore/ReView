@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Yvig Bidon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# gitleaks configuration (.github/workflows/security.yml). The default rules apply; the only
+# exceptions are the placeholder values CI and the test suites use on purpose. Add an exception
+# here only for a value that is fake by construction, never to silence a real finding: a real
+# secret that reached a commit is rotated, then removed.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder values that are not secrets"
+regexes = [
+  '''ci-placeholder[\w-]*''',
+  '''ci-minio-(user|password-0123456789)''',
+  '''review_ci''',
+]

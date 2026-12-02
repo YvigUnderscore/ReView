@@ -2,7 +2,7 @@
 
 *What `validate.sh` and CI check, in what order, and the ratchets that may only ever tighten.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-02
 
 `scripts/validate.sh` is the single answer to "is this committable?". It is a **protected
 principle** of the repository: it may be extended, never weakened. No skipping a step, no
@@ -172,6 +172,31 @@ Three details of that workflow are worth knowing before you change it:
 > guard (the version must have a `CHANGELOG.md` entry), then `validate.sh`, and only then are
 > the images built, published under an immutable tag and turned into a GitHub release. Nothing
 > is published from a red suite.
+
+### Security scans and dependency updates
+
+`validate.sh` checks the code; three more gates check what the code depends on.
+
+| Where | What | Blocks |
+|---|---|---|
+| `security.yml`, job `dependencies` | OSV-Scanner reads both `package-lock.json` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. | Yes |
+| `security.yml`, job `secrets` | gitleaks scans the commits the push or pull request brings (not the whole history) with `.gitleaks.toml`: default rules plus the CI placeholder values. The binary is checked against a pinned sha256 before it runs. | Yes |
+| `release.yml`, job `images` | Trivy scans each image after a local build and **before the push**. A `CRITICAL` vulnerability with a fix available stops the release; `HIGH` ones and those without a fix are listed in the log. | `CRITICAL` with a fix |
+
+Dependency updates come from Renovate (`.github/renovate.json5`): pull requests against `dev`
+only, on Monday mornings, grouped per package for minor and patch bumps, plus a monthly
+lockfile refresh. Security fixes skip the schedule. Only patches of development dependencies
+merge on their own, once CI is green; runtime dependencies, majors, actions and images wait
+for a review. Node, Postgres, Redis and MinIO majors are never proposed: they move by hand,
+with the runtime images. Every action is pinned to a commit SHA, and Renovate keeps the pins
+current.
+
+> [!IMPORTANT]
+> Renovate only reads that file once its GitHub app is installed on the repository. Until
+> then the configuration is inert; the scans above run regardless.
+
+No Python dependency scan is configured: `clients/python` has no runtime dependency, and the
+`usd-core` package installed in the worker image is covered by the Trivy image scan.
 
 ## ESLint rule sets
 
