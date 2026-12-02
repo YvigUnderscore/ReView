@@ -35,7 +35,7 @@ jobs:
   # Every lockfile against the OSV database (npm advisories, GitHub advisories, PyPI…).
   dependencies:
     name: OSV-Scanner (lockfiles)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -52,7 +52,7 @@ jobs:
   secrets:
     name: gitleaks (new commits)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

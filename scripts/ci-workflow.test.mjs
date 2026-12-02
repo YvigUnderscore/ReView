@@ -155,6 +155,15 @@ describe('security tooling', () => {
     expect(images.slice(gate, push)).toMatch(/exit-code: '1'/);
   });
 
+  it('pins every runner to an explicit Ubuntu release', () => {
+    // `ubuntu-latest` moved to 26.04 under our feet and broke the Playwright install.
+    for (const file of ['validate.yml', 'security.yml', 'release.yml']) {
+      const runners = [...read(`.github/workflows/${file}`).matchAll(/runs-on: (\S+)/g)].map((m) => m[1]);
+      expect(runners.length).toBeGreaterThan(0);
+      for (const runner of runners) expect(runner).toMatch(/^ubuntu-\d\d\.\d\d$/);
+    }
+  });
+
   it('sends dependency updates to dev, never to main', () => {
     const renovate = read('.github/renovate.json5');
     expect(renovate).toMatch(/baseBranchPatterns: \['dev'\]/);
