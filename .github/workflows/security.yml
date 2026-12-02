@@ -43,7 +43,9 @@ jobs:
       - name: Scan the lockfiles
         uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         with:
+          # Exceptions live in osv-scanner.toml, each with a reason and an expiry date.
           scan-args: |-
+            --config=osv-scanner.toml
             --lockfile=backend/package-lock.json
             --lockfile=frontend/package-lock.json
 

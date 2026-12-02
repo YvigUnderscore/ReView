@@ -136,6 +136,13 @@ describe('security tooling', () => {
     expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=backend\/package-lock\.json/);
     expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=frontend\/package-lock\.json/);
     expect(jobBlock(SECURITY, 'secrets')).toMatch(/sha256sum -c -/);
+    // An OSV exception must expire: a permanent one would hide the advisory for good.
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--config=osv-scanner\.toml/);
+    const ignores = read('osv-scanner.toml').split('[[IgnoredVulns]]').slice(1);
+    for (const entry of ignores) {
+      expect(entry).toMatch(/^effectiveUntil = \d{4}-\d\d-\d\d$/m);
+      expect(entry).toMatch(/^reason = ".+"$/m);
+    }
     expect(SECURITY).not.toMatch(/continue-on-error|\|\| true/);
   });
 
