@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -237,10 +238,15 @@ describe('video chain and encodes', () => {
     const o = last().outputOpts;
     expect(o).toEqual(expect.arrayContaining(['-b:v', '3000k', '-maxrate', '3210k', '-bufsize', '4500k']));
     expect(o).toEqual(
-      expect.arrayContaining(['-hls_playlist_type', 'vod', '-hls_segment_filename', '/hls/720p_%03d.ts']),
+      expect.arrayContaining([
+        '-hls_playlist_type',
+        'vod',
+        '-hls_segment_filename',
+        join('/hls', '720p_%03d.ts'),
+      ]),
     );
     expect(o[o.indexOf('-g') + 1]).toBe(o[o.indexOf('-keyint_min') + 1]);
-    expect(last().outputs).toEqual(['/hls/720p.m3u8']);
+    expect(last().outputs).toEqual([join('/hls', '720p.m3u8')]);
   });
 
   it('falls back to libx264 when the configured encoder fails, not on a timeout', async () => {
