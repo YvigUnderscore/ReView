@@ -20,6 +20,26 @@ import { fileURLToPath } from 'node:url';
 export const COPYRIGHT = 'SPDX-FileCopyrightText: 2026 Yvig Bidon';
 export const LICENSE_ID = 'SPDX-License-Identifier: AGPL-3.0-or-later';
 
+/**
+ * Folders under another licence than the AGPL: the plugin SDK and the contracts are Apache-2.0,
+ * so a plugin under any licence can use them (each folder carries its own LICENSE file).
+ */
+const APACHE_DIRS = ['packages/sdk/', 'packages/contracts/'];
+const APACHE_ID = 'SPDX-License-Identifier: Apache-2.0';
+
+/** Licence identifier a file must carry, from its path relative to the repository root. */
+export function licenseIdFor(relativePath) {
+  const posix = relativePath.replaceAll('\\', '/');
+  return APACHE_DIRS.some((dir) => posix.startsWith(dir)) ? APACHE_ID : LICENSE_ID;
+}
+
+/** `SPDX-License-Identifier: …` line of the header, or null when the file has none. */
+export function declaredLicenseId(content) {
+  const line = content.split(/\r?\n/, 15).find((l) => l.includes('SPDX-License-Identifier'));
+  const match = line?.match(/SPDX-License-Identifier: [^\s*]+/);
+  return match ? match[0] : null;
+}
+
 /** Scanned roots, relative to the repository root. */
 export const ROOTS = [
   'apps/server/src',
@@ -28,6 +48,7 @@ export const ROOTS = [
   'apps/web/src',
   'apps/web/scripts',
   'apps/web/e2e',
+  'packages',
   'scripts',
 ];
 
@@ -79,13 +100,13 @@ export function detectEol(content) {
  * Returns the content with the header. The shebang stays on the first line; the header slots in
  * right after it. Returns the content unchanged if it already carries a header.
  */
-export function withHeader(content, ext) {
+export function withHeader(content, ext, licenseId = LICENSE_ID) {
   const prefix = commentPrefix(ext);
   if (!prefix || hasHeader(content)) return content;
 
   const eol = detectEol(content);
   const suffix = commentSuffix(ext);
-  const header = `${prefix} ${COPYRIGHT}${suffix}${eol}${prefix} ${LICENSE_ID}${suffix}${eol}`;
+  const header = `${prefix} ${COPYRIGHT}${suffix}${eol}${prefix} ${licenseId}${suffix}${eol}`;
   const lines = content.split(eol);
 
   if (lines[0]?.startsWith('#!')) {
@@ -130,6 +151,7 @@ async function main() {
   const files = await listSourceFiles(repoRoot);
 
   const touched = [];
+  const mismatched = [];
   for (const file of files) {
     let content;
     try {
@@ -137,10 +159,22 @@ async function main() {
     } catch {
       continue; // fichier optionnel absent (EXTRA_FILES)
     }
-    const next = withHeader(content, path.extname(file));
+    const relative = path.relative(repoRoot, file).replaceAll('\\', '/');
+    const expected = licenseIdFor(relative);
+    const declared = declaredLicenseId(content);
+    // A header with the wrong licence is never rewritten automatically: relicensing a file is a
+    // decision, so it is reported in both modes.
+    if (declared && declared !== expected) mismatched.push(`${relative} (${declared}, expected ${expected})`);
+    const next = withHeader(content, path.extname(file), expected);
     if (next === content) continue;
-    touched.push(path.relative(repoRoot, file).replaceAll('\\', '/'));
+    touched.push(relative);
     if (!check) await writeFile(file, next);
+  }
+
+  if (mismatched.length) {
+    console.error(`✗ ${mismatched.length} fichier(s) avec une licence SPDX inattendue pour leur dossier :`);
+    for (const f of mismatched) console.error(`  ${f}`);
+    process.exit(1);
   }
 
   if (check) {
