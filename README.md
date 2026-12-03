@@ -7,6 +7,12 @@
   Video, images, EXR sequences, USD scenes and Gaussian splats, reviewed in one place, on your own servers.
 </p>
 
+> **This repository is the ReView core.** It holds the self-hosted review app (server, web
+> front-end, documentation, Docker deployment) and the plugin platform: the `@review/*`
+> packages, among them the Apache-2.0 plugin SDK. Through ReView 3.0, optional features move to
+> plugins in a separate `review-plugins` repository, and the Windows and Linux desktop app is
+> built in `review-desktop`; both build on the packages published from here.
+
 <p align="center">
   <a href="https://discord.gg/vw7h6BqcNc">
     <img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord server" />
