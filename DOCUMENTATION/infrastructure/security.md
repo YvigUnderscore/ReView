@@ -371,7 +371,7 @@ Full policy: [Data retention](../admin-guide/data-retention.md).
 This is the last **recorded** audit, not a live figure. Re-run `npm audit` in `backend/` and
 `frontend/` at every CP-SEC and update this section.
 
-Toolchain: Node 26 images, Express 5, Prisma, Vite 7, React 19.
+Toolchain: Node 26 images, Express 5, Prisma, Vite 8, React 19.
 
 | Scope | State at the baseline |
 |-------|-----------------------|

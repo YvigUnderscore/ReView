@@ -202,16 +202,14 @@ export default defineConfig({
     // replacement is textual, and a comma is shorter than a JSON array.
     'import.meta.env.I18N_FULL_LOCALES': JSON.stringify(localesCoveringBaseCatalog().join(',')),
   },
-  // Keep the dependencies' licence banners in the bundle shipped to the browser: MIT, BSD and ISC
-  // require their notice to accompany any redistribution, yet esbuild strips them by default during
-  // minification. The full attribution remains in THIRD-PARTY-NOTICES.md; this ensures it also travels
-  // with the code served.
-  esbuild: {
-    legalComments: 'inline',
-  },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
+        // Keep the dependencies' licence banners in the bundle shipped to the browser: MIT, BSD and
+        // ISC require their notice to accompany any redistribution, yet the minifier strips them by
+        // default. The full attribution remains in THIRD-PARTY-NOTICES.md; this ensures it also
+        // travels with the code served.
+        comments: { legal: true },
         /**
          * Application core in its own file (D3): React, the router, the data layer. The slightest fix
          * used to invalidate everything, and the browser re-downloaded these unchanged libraries on
@@ -221,15 +219,17 @@ export default defineConfig({
          * Excalidraw would pull them up into static imports of the entry point — they are loaded on
          * demand, and would remain so on paper while being downloaded straight away.
          */
-        manualChunks: (id) => {
-          if (!id.includes('node_modules')) return undefined;
-          if (id.includes('react-dom') || id.includes('/react/') || id.includes('react-router')) {
-            return 'vendor-react';
-          }
-          if (id.includes('@tanstack') || id.includes('zustand') || id.includes('socket.io-client')) {
-            return 'vendor-data';
-          }
-          return undefined;
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](.*[\\/])?(react|react-dom|react-router|react-router-dom)[\\/]/,
+            },
+            {
+              name: 'vendor-data',
+              test: /node_modules[\\/](@tanstack[\\/]|zustand[\\/]|socket\.io-client[\\/])/,
+            },
+          ],
         },
       },
     },

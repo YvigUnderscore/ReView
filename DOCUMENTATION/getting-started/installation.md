@@ -23,8 +23,7 @@ then every variable the two containers read.
   loading a USD scene are what that budget buys.
 - **Disk on the right pool.** Decide now where media will live — see `--data-root` below.
 - *(Development only)* **Node.js 26 and npm.** Both images pin Node 26
-  (`backend/Dockerfile`: `node:26-slim`, `frontend/Dockerfile`: `node:26-alpine`); Vite 7
-  no longer supports Node 18.
+  (`backend/Dockerfile`: `node:26-slim`, `frontend/Dockerfile`: `node:26-alpine`); Vite 8  requires Node 20.19 or later.
 
 ## Install a studio instance
 
