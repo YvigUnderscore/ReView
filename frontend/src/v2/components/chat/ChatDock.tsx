@@ -133,7 +133,7 @@ export default function ChatDock({ sidebarHidden }: { sidebarHidden: boolean }) 
           maxLength={4000}
           placeholder={t('chat.placeholder')}
           aria-label={t('chat.placeholder')}
-          className="w-full resize-none rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-hidden focus:ring-1 focus:ring-ring"
         />
       </div>
 

@@ -135,7 +135,7 @@ export default function DocsNav({
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={t('docs.filter')}
           aria-label={t('docs.filter')}
-          className="w-full rounded-lg border border-input bg-secondary/60 py-1.5 pl-8 pr-8 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:bg-secondary focus:ring-1 focus:ring-ring"
+          className="w-full rounded-lg border border-input bg-secondary/60 py-1.5 pl-8 pr-8 text-sm outline-hidden transition-colors placeholder:text-muted-foreground focus:border-ring focus:bg-secondary focus:ring-1 focus:ring-ring"
         />
         {query !== '' && (
           <button

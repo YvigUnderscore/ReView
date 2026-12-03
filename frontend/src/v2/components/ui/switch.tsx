@@ -32,7 +32,7 @@ const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         'relative h-[1.0625rem] w-[1.875rem] shrink-0 cursor-pointer rounded-full border-0 p-0',
-        'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:cursor-not-allowed disabled:opacity-50',
         checked ? 'bg-primary/30' : 'bg-secondary',
         className,

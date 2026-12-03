@@ -140,7 +140,7 @@ export function NumberField({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-md border border-input bg-background px-1.5 text-xs',
-        'focus-within:outline-none focus-within:ring-2 focus-within:ring-ring',
+        'focus-within:outline-hidden focus-within:ring-2 focus-within:ring-ring',
         disabled && 'pointer-events-none opacity-50',
         className,
       )}
@@ -218,7 +218,7 @@ export function NumberField({
         onPointerCancel={endGesture}
         className={cn(
           'h-[1.625rem] w-10 touch-none border-0 bg-transparent p-0 text-right font-mono text-xs',
-          'text-foreground outline-none',
+          'text-foreground outline-hidden',
           // The cursor says what the field does: scrubbable on hover, text when editing.
           '[cursor:ew-resize] focus:[cursor:text]',
         )}
