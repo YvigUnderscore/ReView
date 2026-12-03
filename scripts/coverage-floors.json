@@ -3,8 +3,8 @@
     "Planchers de couverture par dossier — cliquet : on monte, jamais on ne descend.",
     "Posés à partir des mesures de @vitest/coverage-v8 (arrondies à la baisse, 0,1 point).",
     "Les relever après une amélioration :",
-    "  cd backend  && npx vitest run --coverage && node ../scripts/check-coverage.mjs backend --update",
-    "  cd frontend && npx vitest run --coverage && node ../scripts/check-coverage.mjs frontend --update",
+    "  cd backend  && pnpm exec vitest run --coverage && node ../scripts/check-coverage.mjs backend --update",
+    "  cd frontend && pnpm exec vitest run --coverage && node ../scripts/check-coverage.mjs frontend --update",
     "Contrôle : scripts/check-coverage.mjs — planchers volontairement hors de vitest.config,",
     "qui ne sait pas refuser une baisse."
   ],

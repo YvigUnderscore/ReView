@@ -115,10 +115,10 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -128,12 +128,12 @@ jobs:
       - name: Installer ruff
         run: pip install "ruff==${{ env.RUFF_VERSION }}"
 
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       - name: Suite de validation

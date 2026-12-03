@@ -4,7 +4,7 @@
 // Builds the in-app documentation: copies DOCUMENTATION/ (repo root) to
 // public/docs/ and generates public/docs/manifest.json (ordered sections, titles,
 // subtitles, update date, chapter titles).
-// Runs automatically before `npm run dev` and `npm run build` (predev/prebuild).
+// Runs automatically before `pnpm run dev` and `pnpm run build` (predev/prebuild).
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

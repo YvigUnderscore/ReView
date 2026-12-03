@@ -20,7 +20,7 @@ describe('logger', () => {
 
 /**
  * On 2026-09-17, the development docker stack no longer started: the runtime image is built without
- * devDependencies (`npm ci --omit=dev`) and the dev override sets `NODE_ENV=development` there. pino then required
+ * devDependencies (`pnpm install --prod`) and the dev override sets `NODE_ENV=development` there. pino then required
  * `pino-pretty`, which was absent, and threw AT MODULE LOAD — the container died before the first log line, on a
  * message that said nothing about docker or NODE_ENV.
  */

@@ -14,7 +14,7 @@
  * to prevent a few lines from silently disappearing.
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -507,20 +507,23 @@ describe('backend/Dockerfile — image d’exécution', () => {
   const stages = dockerfile.split(/^FROM /m).slice(1);
   const runtime = stages[stages.length - 1];
 
-  it('sépare construction et exécution', () => {
-    expect(stages.length).toBe(2);
-    // Base image pinned by digest in both stages: a tag can be moved after the fact.
+  it('sépare construction, dépendances d’exécution et exécution', () => {
+    expect(stages.length).toBe(3);
+    // Base image pinned by digest: a tag can be moved after the fact.
     expect(stages[0]).toMatch(/^node:\d+-slim@sha256:[0-9a-f]{64} AS build/);
+    expect(stages[1]).toMatch(/^build AS runtime-deps/);
     expect(runtime).toMatch(/^node:\d+-slim@sha256:[0-9a-f]{64}\r?\n/);
   });
 
   it('installe un arbre reproductible, sans devDependencies à l’exécution', () => {
-    // `npm install` rewrites the tree: two images built on two dates do not run the
-    // same code. And the devDependencies are tsx and the TypeScript compiler in
-    // the image that processes files uploaded by users.
-    expect(dockerfile).not.toMatch(/^RUN npm install$/m);
-    expect(stages[0]).toMatch(/npm ci/);
-    expect(runtime).toMatch(/npm ci --omit=dev/);
+    // An install allowed to rewrite the lockfile gives two images built on two dates different
+    // code. And the devDependencies are tsx and the TypeScript compiler in the image that
+    // processes files uploaded by users.
+    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile$/m);
+    expect(stages[1]).toMatch(/^RUN rm -rf node_modules && pnpm install --prod --frozen-lockfile$/m);
+    expect(runtime).toMatch(/^COPY --from=runtime-deps \/app\/node_modules \.\/node_modules$/m);
+    // The runtime image installs nothing itself, so it needs no package manager run.
+    expect(runtime).not.toMatch(/pnpm|npm (ci|install)/);
   });
 
   it('n’embarque pas les sources dans l’image finale', () => {
@@ -545,7 +548,7 @@ describe('backend — le CLI Prisma est une dépendance d’exécution', () => {
   const startSh = read('backend', 'start.sh');
 
   it('déclare prisma en dependencies, puisque start.sh l’invoque à chaque démarrage', () => {
-    // As a devDependency, `npm ci --omit=dev` would prune it and `migrate deploy` would fail at the
+    // As a devDependency, `pnpm install --prod` would prune it and `migrate deploy` would fail at the
     // first start of the container.
     expect(Object.keys(pkg.dependencies)).toContain('prisma');
     expect(Object.keys(pkg.devDependencies)).not.toContain('prisma');
@@ -565,5 +568,28 @@ describe('backend — le CLI Prisma est une dépendance d’exécution', () => {
     // Compiled with its imports (the shared Prisma client) under dist/seed/, hence the nested path.
     expect(pkg.scripts.seed).toBe('node dist/seed/prisma/seed.js');
     expect(pkg.scripts.build).toContain('build:seed');
+  });
+});
+
+describe('pnpm — one version everywhere', () => {
+  // The CI reads `packageManager` from backend/package.json; each image installs its own copy.
+  const wanted = JSON.parse(read('backend', 'package.json')).packageManager;
+
+  it('pins the same pnpm in both packages', () => {
+    expect(wanted).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
+    expect(JSON.parse(read('frontend', 'package.json')).packageManager).toBe(wanted);
+  });
+
+  it('installs that version in both images', () => {
+    for (const pkg of ['backend', 'frontend']) {
+      expect(read(pkg, 'Dockerfile'), pkg).toContain(`ARG PNPM_VERSION=${wanted.slice('pnpm@'.length)}\n`);
+    }
+  });
+
+  it('keeps no npm lockfile beside the pnpm one', () => {
+    for (const pkg of ['backend', 'frontend']) {
+      expect(existsSync(join(ROOT, pkg, 'pnpm-lock.yaml')), pkg).toBe(true);
+      expect(existsSync(join(ROOT, pkg, 'package-lock.json')), pkg).toBe(false);
+    }
   });
 });

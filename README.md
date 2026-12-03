@@ -242,7 +242,7 @@ docker compose up -d --build
 ```
 
 The application answers on **http://localhost:3429** (API on `:3430`, optional Grafana on
-`:3431`). `npm run seed` in `backend/` then gives you two accounts:
+`:3431`). `pnpm run seed` in `backend/` then gives you two accounts:
 `admin@review.local` / `admin1234` and `artist@review.local` / `artist1234`.
 
 > ⚠️ Seeded accounts are for local development. Never expose a seeded instance.

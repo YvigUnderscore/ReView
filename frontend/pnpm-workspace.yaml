@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Yvig Bidon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# pnpm settings for the frontend package. The file also marks this folder as its own pnpm root:
+# without it pnpm walks up and may pick a parent workspace that does not list this package.
+
+# Transitive versions forced for security fixes (moved from npm's `overrides` field).
+overrides:
+  lodash-es: ^4.18.1
+  nanoid@<3.3.18: 3.3.18
+  nanoid@4: 5.1.16
+  katex: ^0.18.2
+  postcss-selector-parser: ^7.1.6
+  ws: ^8.23.0

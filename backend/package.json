@@ -1,13 +1,14 @@
 {
   "name": "backend",
   "version": "2.0.0",
+  "packageManager": "pnpm@11.29.0",
   "description": "ReView 2.0 backend — plateforme de review collaborative VFX",
   "main": "dist/server.js",
   "type": "commonjs",
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && node node_modules/typescript-native/bin/tsc -p tsconfig.json && npm run build:seed",
+    "build": "prisma generate && node node_modules/typescript-native/bin/tsc -p tsconfig.json && pnpm run build:seed",
     "build:seed": "node node_modules/typescript-native/bin/tsc --ignoreConfig prisma/seed.ts --rootDir . --outDir dist/seed --module commonjs --target ES2022 --skipLibCheck --strict --types node",
     "start": "node dist/server.js",
     "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit -p tsconfig.eslint.json",
@@ -87,9 +88,5 @@
     "typescript-eslint": "^8.67.0",
     "typescript-native": "npm:typescript@^7.0.2",
     "vitest": "^4.1.12"
-  },
-  "overrides": {
-    "ws": "^8.23.0",
-    "effect": "^3.22.1"
   }
 }

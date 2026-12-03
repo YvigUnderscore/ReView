@@ -121,7 +121,7 @@ says so out loud rather than pretending to have run.
 |---|---|---|
 | Python `compileall` (and `ruff`) | No `python3` or `python` on `PATH` | — |
 | `check-prisma-drift.mjs` | No Postgres reachable | `REVIEW_REQUIRE_DRIFT_CHECK=1`, which the CI integration job sets |
-| `check-coverage.mjs` | `@vitest/coverage-v8` is not installed in that package | Installing it (`npm i -D @vitest/coverage-v8`) |
+| `check-coverage.mjs` | `@vitest/coverage-v8` is not installed in that package | Installing it (`pnpm add -D @vitest/coverage-v8`) |
 
 ## The ratchets, and which way they may move
 
@@ -202,7 +202,7 @@ Three details of that workflow are worth knowing before you change it:
 
 | Where | What | Blocks |
 |---|---|---|
-| `security.yml`, job `dependencies` | OSV-Scanner reads both `package-lock.json` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
+| `security.yml`, job `dependencies` | OSV-Scanner reads both `pnpm-lock.yaml` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
 | `security.yml`, job `secrets` | gitleaks scans the commits the push or pull request brings (not the whole history) with `.gitleaks.toml`: default rules plus the CI placeholder values. The binary is checked against a pinned sha256 before it runs. | Yes |
 | `release.yml`, job `images` | Trivy scans each image after a local build and **before the push**. A `CRITICAL` vulnerability with a fix available stops the release; `HIGH` ones and those without a fix are listed in the log. | `CRITICAL` with a fix |
 
@@ -223,7 +223,7 @@ No Python dependency scan is configured: `clients/python` has no runtime depende
 
 ## ESLint rule sets
 
-Both packages run `npm run lint` (`eslint . --max-warnings 0`) and offer `npm run lint:fix`.
+Both packages run `pnpm run lint` (`eslint . --max-warnings 0`) and offer `pnpm run lint:fix`.
 
 ### Backend (`backend/eslint.config.mjs`)
 
@@ -314,7 +314,7 @@ The `.png` images under `DOCUMENTATION/assets/` are **generated**, never taken b
 
 ```bash
 cd frontend && E2E_DOCS=1 DOCS_FIXTURES=/path/to/fixtures E2E_CHANNEL=msedge \
-  npx playwright test e2e/docs-capture.spec.ts
+  pnpm exec playwright test e2e/docs-capture.spec.ts
 ```
 
 `E2E_DOCS=1` is not optional: without it the capture spec is in `testIgnore` and Playwright

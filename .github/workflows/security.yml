@@ -46,8 +46,8 @@ jobs:
           # Exceptions live in osv-scanner.toml, each with a reason and an expiry date.
           scan-args: |-
             --config=osv-scanner.toml
-            --lockfile=backend/package-lock.json
-            --lockfile=frontend/package-lock.json
+            --lockfile=backend/pnpm-lock.yaml
+            --lockfile=frontend/pnpm-lock.yaml
 
   # Secrets in the commits this event brings, not the whole history: a finding blocks the change
   # that introduced it. The scheduled run has no new commit, so the job does not run there.

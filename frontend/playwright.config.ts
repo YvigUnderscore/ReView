@@ -23,7 +23,7 @@ if (serverLog) mkdirSync(dirname(serverLog), { recursive: true });
 export default defineConfig({
   testDir: 'e2e',
   /**
-   * `npm run test:e2e` runs the specs of `e2e/` (smoke, sign-in, projects, review comment).
+   * `pnpm run test:e2e` runs the specs of `e2e/` (smoke, sign-in, projects, review comment).
    *
    * `docs-capture.spec.ts` shares this folder but is not a test: it is the generator
    * of the screenshots in `DOCUMENTATION/assets/`. Picked up by the same command, it rewrote
@@ -31,7 +31,7 @@ export default defineConfig({
    * every validation: enough to make a suite "green" but dirty, and impossible to
    * plug into CI. The generator remains runnable, explicitly:
    *
-   *   E2E_DOCS=1 npx playwright test e2e/docs-capture.spec.ts
+   *   E2E_DOCS=1 pnpm exec playwright test e2e/docs-capture.spec.ts
    */
   testIgnore: process.env.E2E_DOCS === '1' ? [] : ['**/docs-capture.spec.ts'],
   /**
@@ -48,19 +48,19 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
     trace: 'retain-on-failure',
     // Default: the Chromium bundled with Playwright (downloaded in CI). Locally, a system browser
-    // can be used without downloading: E2E_CHANNEL=msedge npm run test:e2e
+    // can be used without downloading: E2E_CHANNEL=msedge pnpm run test:e2e
     channel: process.env.E2E_CHANNEL,
   },
   webServer: [
     {
-      command: serverLog ? `npm run dev > "${serverLog}" 2>&1` : 'npm run dev',
+      command: serverLog ? `pnpm run dev > "${serverLog}" 2>&1` : 'pnpm run dev',
       cwd: '../backend',
       url: 'http://localhost:3000/health',
       reuseExistingServer: true,
       timeout: 90_000,
     },
     {
-      command: 'npm run dev -- --port 5173 --strictPort',
+      command: 'pnpm run dev --port 5173 --strictPort',
       url: 'http://localhost:5173',
       reuseExistingServer: true,
       timeout: 90_000,
