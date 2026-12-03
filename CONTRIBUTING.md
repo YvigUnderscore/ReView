@@ -139,14 +139,19 @@ The same suite runs on GitHub Actions
 ([`.github/workflows/validate.yml`](.github/workflows/validate.yml)) on every push to
 `dev`/`main` and on every pull request, under Node 26, the version the runtime images use:
 
-| Job | What it runs | Blocking |
-|---|---|---|
-| `validate.sh (unitaire)` | `bash scripts/validate.sh` | Yes |
-| `validate.sh --with-integration` | the same, plus the integration tests against real Postgres, Redis and MinIO containers | Yes |
+| Job | What it runs |
+|---|---|
+| `validate.sh --part=checks` | every check that needs no service: licence, i18n, docs, format, lint, types, builds |
+| `validate.sh --part=backend --with-integration` | backend unit tests, plus the integration tests against real Postgres, Redis and MinIO containers |
+| `validate.sh --part=frontend` | frontend unit tests |
+| `validate.sh --part=e2e` | the Playwright smoke path |
+| `Validation (all parts)` | green only when every job above (and the Python client) succeeded: the check a merge requires |
 
-The integration job used to be non-blocking while the resumable-upload test was rejected with a
+The four parts never overlap, so CI runs the whole suite, each part once, side by side.
+
+The integration tests used to be non-blocking while the resumable-upload test was rejected with a
 429 by the backend's rate limiter, saturated by the suite itself. The test app now runs without
-that limiter, and the job blocks like the other one: a job that never blocks ends up never being
+that limiter, and the job blocks like the others: a job that never blocks ends up never being
 read.
 
 CI runs the suite exactly as it is written. It is not a lighter variant, and it is not a

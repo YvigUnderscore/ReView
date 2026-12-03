@@ -32,6 +32,9 @@ export function stripComments(text) {
 
 const WORKFLOW = stripComments(read('.github/workflows/validate.yml'));
 
+/** The parts of the suite, as validate.sh declares them (`PARTS="checks backend …"`). */
+const PARTS = /^PARTS="([^"]+)"$/m.exec(read('scripts/validate.sh'))?.[1].split(' ') ?? [];
+
 /**
  * Isolates the block of a job: from its key (two spaces of indentation) up to the next key at
  * the same level, or the end of the file.
@@ -60,41 +63,69 @@ describe('validation workflow', () => {
     expect(WORKFLOW).toMatch(/^permissions:\n {2}contents: read$/m);
   });
 
-  it('defines the two expected jobs', () => {
-    expect(jobBlock(WORKFLOW, 'validate')).not.toBeNull();
-    expect(jobBlock(WORKFLOW, 'integration')).not.toBeNull();
+  it('defines one job per part, the Python client and the gate', () => {
+    for (const id of [...PARTS, 'python-client', 'validation']) {
+      expect(jobBlock(WORKFLOW, id), id).not.toBeNull();
+    }
   });
 
-  it('runs the whole suite, never a subset', () => {
+  it('runs every part of the suite exactly once, never a subset of a part', () => {
+    // The parts never overlap (validate.sh): running each one once is running the whole suite.
+    expect(PARTS).toEqual(['checks', 'backend', 'frontend', 'e2e']);
     const invocations = WORKFLOW.split('\n').filter((line) => line.includes('scripts/validate.sh'));
-    // Three calls: the suite alone, plus the integration tests, plus the Playwright E2E path.
-    expect(invocations).toHaveLength(3);
-    for (const line of invocations) {
-      expect(line).toMatch(/^ +run: bash scripts\/validate\.sh( --with-integration| --with-e2e)?$/);
+    expect(invocations).toHaveLength(PARTS.length);
+    for (const part of PARTS) {
+      const options = part === 'backend' ? ' --with-integration' : '';
+      expect(jobBlock(WORKFLOW, part)).toMatch(
+        new RegExp(`^ +run: bash scripts/validate\\.sh --part=${part}${options}$`, 'm'),
+      );
     }
-    expect(jobBlock(WORKFLOW, 'validate')).toMatch(/run: bash scripts\/validate\.sh$/m);
-    expect(jobBlock(WORKFLOW, 'integration')).toMatch(/run: bash scripts\/validate\.sh --with-integration$/m);
   });
 
-  it('makes the unit job blocking', () => {
-    expect(jobBlock(WORKFLOW, 'validate')).not.toMatch(/continue-on-error/);
+  it('makes every job blocking', () => {
+    expect(WORKFLOW).not.toMatch(/continue-on-error/);
   });
 
-  it('installs both packages from the lockfiles', () => {
-    for (const id of ['validate', 'integration']) {
+  it('gates the merge on every other job, even when one fails', () => {
+    const gate = jobBlock(WORKFLOW, 'validation');
+    expect(gate).toMatch(/^ {4}if: always\(\)$/m);
+    const needs = /^ {4}needs: \[([^\]]+)\]$/m
+      .exec(gate)?.[1]
+      .split(',')
+      .map((s) => s.trim());
+    expect(needs?.sort()).toEqual([...PARTS, 'python-client'].sort());
+    expect(gate).toMatch(/if \[ "\$result" != "success" \]; then/);
+  });
+
+  it('installs the packages each part needs from the lockfiles', () => {
+    const installs = {
+      checks: ['backend', 'frontend'],
+      backend: ['backend', 'frontend'],
+      frontend: ['frontend'],
+      e2e: ['backend', 'frontend'],
+    };
+    for (const [id, packages] of Object.entries(installs)) {
       const block = jobBlock(WORKFLOW, id);
-      expect(block).toMatch(/run: npm ci\n +working-directory: backend/);
-      expect(block).toMatch(/run: npm ci\n +working-directory: frontend/);
-      // `npm install` would rewrite the lockfile: the freshness of the notices would mean nothing.
-      expect(block).not.toMatch(/run: npm install/);
+      for (const pkg of packages)
+        expect(block, id).toMatch(new RegExp(`run: npm ci\\n +working-directory: ${pkg}`));
     }
+    // `npm install` would rewrite the lockfile: the freshness of the notices would mean nothing.
+    expect(WORKFLOW).not.toMatch(/run: npm install/);
+  });
+
+  it('installs ruff where the Python checks run', () => {
+    expect(jobBlock(WORKFLOW, 'checks')).toMatch(/pip install "ruff==/);
   });
 
   it('provides Postgres, Redis and MinIO with their counterpart on the job side', () => {
-    const block = jobBlock(WORKFLOW, 'integration');
-    expect(block).toMatch(/image: postgres:/);
-    expect(block).toMatch(/image: redis:/);
-    expect(block).toMatch(/npx prisma migrate deploy/);
+    for (const id of ['backend', 'e2e']) {
+      const block = jobBlock(WORKFLOW, id);
+      expect(block, id).toMatch(/image: postgres:/);
+      expect(block, id).toMatch(/image: redis:/);
+      expect(block, id).toMatch(/npx prisma migrate deploy/);
+    }
+    // The drift check runs in the backend part, which has the database: there it must not skip.
+    expect(jobBlock(WORKFLOW, 'backend')).toMatch(/REVIEW_REQUIRE_DRIFT_CHECK: '1'/);
   });
 
   it('tests the MinIO that studios run, pinned as in docker-compose.yml', () => {
@@ -102,10 +133,12 @@ describe('validation workflow', () => {
     // on its own, while the compose file pointed to a different version from the one tested.
     const pinned = /^ {4}image: (\S+):\$\{MINIO_VERSION:-([^}]+)\}$/m.exec(read('docker-compose.yml'));
     expect(pinned).not.toBeNull();
-    const block = jobBlock(WORKFLOW, 'integration');
-    expect(block).toContain(`${pinned[1]}:${pinned[2]} server /data`);
-    // The bucket is created with the `mc` of the server image, not with a second image.
-    expect(block).toMatch(/docker exec [^\n]*\\\n +minio mc mb /);
+    for (const id of ['backend', 'e2e']) {
+      const block = jobBlock(WORKFLOW, id);
+      expect(block, id).toContain(`${pinned[1]}:${pinned[2]} server /data`);
+      // The bucket is created with the `mc` of the server image, not with a second image.
+      expect(block, id).toMatch(/docker exec [^\n]*\\\n +minio mc mb /);
+    }
   });
 
   it('follows the Node version of the runtime images', () => {

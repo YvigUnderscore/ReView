@@ -20,6 +20,7 @@ bash scripts/validate.sh                     # every static check + unit tests
 bash scripts/validate.sh --with-integration  # + integration tests (docker stack required)
 bash scripts/validate.sh --with-e2e          # + Playwright smoke (implies --with-integration)
 bash scripts/validate.sh --with-shotgrid     # + the end-to-end ShotGrid harness
+bash scripts/validate.sh --part=frontend     # one part only, as a CI job runs it
 ```
 
 | Flag | What it adds | What it needs |
@@ -30,6 +31,17 @@ bash scripts/validate.sh --with-shotgrid     # + the end-to-end ShotGrid harness
 | `--with-shotgrid` | `run-shotgrid-e2e.mjs`: a simulated site with three same-coded projects, plus the scenario | A **running** ReView backend, reached over HTTP |
 
 Flags combine: `--with-integration --with-shotgrid` is valid.
+
+The suite is made of four **parts** that never overlap. Without `--part`, all four run in
+order: that is the full suite, and what you run before you push. `--part=<name>` runs one of
+them, which is how CI spreads the suite over parallel jobs.
+
+| Part | What it runs |
+|---|---|
+| `checks` | Licence, notices, i18n, theme, docs, tooling, budgets, then format, lint, types and the build of both packages. No service. |
+| `backend` | The Prisma drift check, backend unit tests with coverage, and the integration tests when `--with-integration` is given |
+| `frontend` | Frontend unit tests with coverage |
+| `e2e` | The Playwright smoke path (`--part=e2e` turns on `--with-e2e` by itself) |
 
 > [!IMPORTANT]
 > `--with-shotgrid` is deliberately outside `--with-integration`. The integration tests mount
@@ -145,12 +157,23 @@ and is covered much less. One threshold would average them into meaninglessness.
 every manual dispatch, under Node 26 — the version the runtime images use. Concurrency is one
 run per ref: a new push cancels the previous one.
 
-![The trigger fans out into two jobs: validate runs the suite with placeholder environment values and no reachable service, integration runs it against real Postgres, Redis and MinIO with the drift check made mandatory. Both block.](../assets/development/ci-jobs.svg)
+![The trigger fans out into five parallel jobs: the four parts of validate.sh and the Python client. A last job waits for all five and is green only when every one succeeded.](../assets/development/ci-jobs.svg)
 
-| Job | What it runs | Blocking |
-|---|---|---|
-| `validate.sh (unitaire)` | `bash scripts/validate.sh`, 45 min timeout | Yes |
-| `validate.sh --with-integration` | The same plus the integration tests, against `postgres:16`, `redis:7` and a MinIO container, 60 min timeout | Yes |
+Each part of the suite runs exactly once, in its own job, side by side. The wait is the
+slowest part, not the whole suite three times over.
+
+| Job | What it runs |
+|---|---|
+| `validate.sh --part=checks` | `bash scripts/validate.sh --part=checks`, placeholder environment, no service |
+| `validate.sh --part=backend --with-integration` | Drift check, backend unit and integration tests, against `postgres:16`, `redis:7` and a MinIO container |
+| `validate.sh --part=frontend` | Frontend unit tests, placeholder environment, no service |
+| `validate.sh --part=e2e` | Playwright smoke against the same services, on the app's own database |
+| `Client Python` | ruff, compileall and unittest in `clients/python` |
+| `Validation (all parts)` | Waits for the five jobs above and fails unless every one succeeded. **This is the check the `dev` ruleset requires.** |
+
+`scripts/ci-workflow.test.mjs` keeps the split honest: it fails when a part of
+`validate.sh` has no job, when a part runs twice or with a narrower command, or when the
+final job stops waiting for one of the others.
 
 Three details of that workflow are worth knowing before you change it:
 
@@ -161,7 +184,7 @@ Three details of that workflow are worth knowing before you change it:
 - **MinIO is started with `docker run`, not as a service container.** A GitHub Actions service
   container takes neither command nor arguments, and the MinIO image needs `server /data` to
   start anything other than its help text.
-- **Neither job is allowed `continue-on-error`.** The integration job was non-blocking for a
+- **No job is allowed `continue-on-error`.** The integration job was non-blocking for a
   while, because the resumable-upload test was getting a `429` from the rate limiter — saturated
   by the suite itself, two hundred calls on the same app from the same address.
   `createApp({ rateLimit: false })` fixed the cause, and the exemption was removed. A job that
