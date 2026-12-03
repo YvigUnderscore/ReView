@@ -14954,7 +14954,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### effect@3.20.0
+### effect@3.22.6
 
 - License: `MIT`
 - Source: https://github.com/Effect-TS/effect
