@@ -27936,7 +27936,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### source-map-js@1.2.2
+### source-map-js@1.3.0
 
 - License: `BSD-3-Clause`
 - Source: 7rulnik/source-map-js
