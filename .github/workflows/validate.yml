@@ -66,14 +66,20 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       - name: Installer Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v6
@@ -84,14 +90,14 @@ jobs:
       - name: Installer ruff
         run: pip install "ruff==${{ env.RUFF_VERSION }}"
 
-      # `npm ci` (not `npm install`) follows the lockfile exactly, which the freshness check
-      # of THIRD-PARTY-NOTICES.md depends on.
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      # `--frozen-lockfile` fails instead of rewriting a stale lockfile: the install follows it
+      # exactly, which the freshness check of THIRD-PARTY-NOTICES.md depends on.
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       - name: Suite de validation (checks)
@@ -157,14 +163,20 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -204,19 +216,19 @@ jobs:
 
       # Both packages: the backend test run also covers the root scripts (scripts/**/*.test.mjs),
       # some of which read the frontend's installed packages.
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       # Ephemeral job database: the schema comes from versioned migrations, never from a
       # `db push`. Integration tests are written for both a blank database and an already
       # populated one (cf. src/integration/api.itest.ts).
       - name: Appliquer les migrations Prisma
-        run: npx prisma migrate deploy
+        run: pnpm exec prisma migrate deploy
         working-directory: backend
 
       - name: Suite de validation (backend + intégration)
@@ -245,17 +257,23 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       - name: Suite de validation (frontend)
@@ -350,14 +368,20 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -395,21 +419,21 @@ jobs:
             minio mc mb --ignore-existing ci/review
 
 
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       # Browser for the Playwright smoke (frontend/e2e); system libraries included.
       - name: Installer Chromium (Playwright)
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: frontend
 
       - name: Appliquer les migrations Prisma
-        run: npx prisma migrate deploy
+        run: pnpm exec prisma migrate deploy
         working-directory: backend
 
       - name: Suite de validation (E2E Playwright)

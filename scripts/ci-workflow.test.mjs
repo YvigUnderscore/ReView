@@ -107,10 +107,14 @@ describe('validation workflow', () => {
     for (const [id, packages] of Object.entries(installs)) {
       const block = jobBlock(WORKFLOW, id);
       for (const pkg of packages)
-        expect(block, id).toMatch(new RegExp(`run: npm ci\\n +working-directory: ${pkg}`));
+        expect(block, id).toMatch(
+          new RegExp(`run: pnpm install --frozen-lockfile\\n +working-directory: ${pkg}`),
+        );
     }
-    // `npm install` would rewrite the lockfile: the freshness of the notices would mean nothing.
-    expect(WORKFLOW).not.toMatch(/run: npm install/);
+    // An install allowed to rewrite the lockfile would make the freshness of the notices mean
+    // nothing; npm would not even read the pnpm lockfile.
+    expect(WORKFLOW).not.toMatch(/run: npm (ci|install)/);
+    expect(WORKFLOW).not.toMatch(/run: pnpm install(?! --frozen-lockfile)/);
   });
 
   it('installs ruff where the Python checks run', () => {
@@ -122,7 +126,7 @@ describe('validation workflow', () => {
       const block = jobBlock(WORKFLOW, id);
       expect(block, id).toMatch(/image: postgres:/);
       expect(block, id).toMatch(/image: redis:/);
-      expect(block, id).toMatch(/npx prisma migrate deploy/);
+      expect(block, id).toMatch(/pnpm exec prisma migrate deploy/);
     }
     // The drift check runs in the backend part, which has the database: there it must not skip.
     expect(jobBlock(WORKFLOW, 'backend')).toMatch(/REVIEW_REQUIRE_DRIFT_CHECK: '1'/);
@@ -166,8 +170,8 @@ describe('security tooling', () => {
   });
 
   it('blocks on findings', () => {
-    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=backend\/package-lock\.json/);
-    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=frontend\/package-lock\.json/);
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=backend\/pnpm-lock.yaml/);
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=frontend\/pnpm-lock.yaml/);
     expect(jobBlock(SECURITY, 'secrets')).toMatch(/sha256sum -c -/);
     // An OSV exception must expire: a permanent one would hide the advisory for good.
     expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--config=osv-scanner\.toml/);

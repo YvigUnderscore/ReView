@@ -199,35 +199,35 @@ part_checks() {
 
   # ---------- Backend ----------
   step "Backend — format (prettier --check)"
-  ( cd "$ROOT/backend" && npm run format:check )
+  ( cd "$ROOT/backend" && pnpm run format:check )
 
   step "Backend — lint (eslint, zéro warning)"
-  ( cd "$ROOT/backend" && npm run lint )
+  ( cd "$ROOT/backend" && pnpm run lint )
 
   # The Prisma schema is validated without depending on a database: the dummy URL is enough for `validate`.
   step "Backend — schéma Prisma (prisma validate)"
-  ( cd "$ROOT/backend" && DATABASE_URL="${DATABASE_URL:-postgresql://validate:validate@localhost:5432/validate}" npx prisma validate )
+  ( cd "$ROOT/backend" && DATABASE_URL="${DATABASE_URL:-postgresql://validate:validate@localhost:5432/validate}" pnpm exec prisma validate )
 
   # The lint tsconfig extends the typecheck to the tests, to prisma/ and to the scripts — the build,
   # for its part, only compiles src/.
   step "Backend — typecheck (tsc --noEmit, tests inclus)"
-  ( cd "$ROOT/backend" && npm run typecheck )
+  ( cd "$ROOT/backend" && pnpm run typecheck )
 
   step "Backend — build (prisma generate + tsc)"
-  ( cd "$ROOT/backend" && npm run build )
+  ( cd "$ROOT/backend" && pnpm run build )
 
   # ---------- Frontend ----------
   step "Frontend — format (prettier --check)"
-  ( cd "$ROOT/frontend" && npm run format:check )
+  ( cd "$ROOT/frontend" && pnpm run format:check )
 
   step "Frontend — lint (eslint)"
-  ( cd "$ROOT/frontend" && npm run lint )
+  ( cd "$ROOT/frontend" && pnpm run lint )
 
   step "Frontend — typecheck (tsc --noEmit)"
-  ( cd "$ROOT/frontend" && npm run typecheck )
+  ( cd "$ROOT/frontend" && pnpm run typecheck )
 
   step "Frontend — build (vite build)"
-  ( cd "$ROOT/frontend" && npm run build )
+  ( cd "$ROOT/frontend" && pnpm run build )
 
   # Anti-regression guardrail on what the browser downloads before the first screen.
   step "Frontend — budget du bundle d'entrée"
@@ -246,17 +246,17 @@ part_backend() {
 
   step "Backend — tests unitaires (vitest)"
   if has_coverage_provider "$ROOT/backend"; then
-    ( cd "$ROOT/backend" && npx vitest run --coverage )
+    ( cd "$ROOT/backend" && pnpm exec vitest run --coverage )
     step "Backend — couverture (planchers par dossier, à cliquet)"
     node "$ROOT/scripts/check-coverage.mjs" backend
   else
-    ( cd "$ROOT/backend" && npm test )
-    skip "Couverture backend non mesurée : installer @vitest/coverage-v8 (npm i -D @vitest/coverage-v8)."
+    ( cd "$ROOT/backend" && pnpm test )
+    skip "Couverture backend non mesurée : installer @vitest/coverage-v8 (pnpm add -D @vitest/coverage-v8)."
   fi
 
   if [[ "$WITH_INTEGRATION" == "1" ]]; then
     step "Backend — tests d'intégration (vitest, nécessite Postgres+Redis+MinIO)"
-    ( cd "$ROOT/backend" && npm run test:integration )
+    ( cd "$ROOT/backend" && pnpm run test:integration )
   else
     skip "Tests d'intégration ignorés (relancer avec --with-integration + stack docker)."
   fi
@@ -266,12 +266,12 @@ part_backend() {
 part_frontend() {
   step "Frontend — tests unitaires (vitest)"
   if has_coverage_provider "$ROOT/frontend"; then
-    ( cd "$ROOT/frontend" && npx vitest run --coverage )
+    ( cd "$ROOT/frontend" && pnpm exec vitest run --coverage )
     step "Frontend — couverture (planchers par dossier, à cliquet)"
     node "$ROOT/scripts/check-coverage.mjs" frontend
   else
-    ( cd "$ROOT/frontend" && npm test )
-    skip "Couverture frontend non mesurée : installer @vitest/coverage-v8 (npm i -D @vitest/coverage-v8)."
+    ( cd "$ROOT/frontend" && pnpm test )
+    skip "Couverture frontend non mesurée : installer @vitest/coverage-v8 (pnpm add -D @vitest/coverage-v8)."
   fi
 }
 
@@ -279,7 +279,7 @@ part_frontend() {
 part_e2e() {
   if [[ "$WITH_E2E" == "1" ]]; then
     step "E2E — Playwright (smoke + connexion, projets, commentaire de revue ; lance backend+frontend)"
-    ( cd "$ROOT/frontend" && npm run test:e2e )
+    ( cd "$ROOT/frontend" && pnpm run test:e2e )
   else
     skip "E2E skipped (run again with --with-e2e and the docker stack)."
   fi

@@ -6,7 +6,7 @@ node_modules/
 # Generated Prisma client
 backend/src/generated/
 # Lockfiles & test reports
-package-lock.json
+pnpm-lock.yaml
 playwright-report/
 test-results/
 blob-report/

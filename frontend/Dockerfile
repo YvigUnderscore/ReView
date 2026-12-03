@@ -5,15 +5,20 @@ FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc12928
 
 WORKDIR /app/frontend
 
-# Dependencies (cached layer)
-COPY frontend/package*.json ./
-RUN npm ci
+# pnpm, at the version of `packageManager` in frontend/package.json (scripts/infra-config.test.mjs
+# checks that they match). The nginx stage below never sees it.
+ARG PNPM_VERSION=11.29.0
+RUN npm install -g pnpm@${PNPM_VERSION} && npm cache clean --force
+
+# Dependencies (cached layer). `--frozen-lockfile`: the install follows the lockfile exactly.
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # Frontend sources + product documentation (served in-app on /docs)
 COPY frontend/ ./
 COPY DOCUMENTATION/ ../DOCUMENTATION/
 
-RUN npm run build
+RUN pnpm run build
 
 # Stage 2: Serve the application with Nginx
 # Pinned version, aligned with the TLS proxy in docker-compose.prod.yml: plain `alpine`
