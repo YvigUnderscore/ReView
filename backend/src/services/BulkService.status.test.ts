@@ -17,7 +17,7 @@ vi.mock('../middleware/rbac', () => ({ checkProjectAccess: checkAccess }));
 vi.mock('./AuditService', () => ({ logAudit }));
 
 import { bulkPatchShotStatus } from './BulkService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const user = { id: 5, role: Role.SUPERVISOR };
 

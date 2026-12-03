@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VisitTargetType } from '@prisma/client';
+import { VisitTargetType } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import {
   activityByAsset,

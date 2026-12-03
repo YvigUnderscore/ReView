@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { env } from '../config/env';
 import { signMediaPlaybackToken, verifyMediaPlaybackToken, HLS_PLAYBACK_TTL_SEC } from './mediaToken';
 import { signAccessToken } from './jwt';

@@ -5,7 +5,7 @@ import { createWriteStream, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { MediaKind, MediaStatus, TaskType, VersionStatus } from '@prisma/client';
+import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { resolveStorageContextForVersion } from '../../lib/pipeline';

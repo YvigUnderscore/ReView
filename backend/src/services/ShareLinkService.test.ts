@@ -12,7 +12,7 @@ vi.mock('../lib/prisma', () => ({
 }));
 vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
 
-import { ShareScope } from '@prisma/client';
+import { ShareScope } from '../generated/prisma/client';
 import { candidateLocation, resolveScope, SHARE_SELECTION_LIMIT } from './ShareLinkService';
 import { prisma } from '../lib/prisma';
 

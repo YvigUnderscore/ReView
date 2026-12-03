@@ -11,14 +11,14 @@ FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09
 
 WORKDIR /app
 
-# openssl: `prisma generate` uses it to pick the query engine for the platform.
+# openssl: the Prisma CLI uses it to pick the schema engine for the platform.
 RUN apt-get update -y \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 # package.json + schema before the install: the postinstall hook (prisma generate) needs the
 # schema, and the install layer stays cached as long as neither changes.
-COPY package*.json ./
+COPY package*.json prisma.config.ts ./
 COPY prisma ./prisma
 # `npm ci`, not `npm install`: the build must reproduce the lockfile tree EXACTLY, otherwise
 # two images built on different dates do not run the same code.
@@ -26,7 +26,8 @@ RUN npm ci
 
 COPY . .
 
-# Compiles TypeScript -> dist/ (and prisma/seed.ts -> dist/seed.js, see `build:seed`).
+# Compiles TypeScript -> dist/, the generated Prisma client included (and prisma/seed.ts ->
+# dist/seed/, see `build:seed`).
 RUN npm run build
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────────────────
@@ -106,10 +107,9 @@ RUN if [ -n "$INSTALL_USD_TOOLS" ]; then \
     fi
 
 # RUNTIME dependencies only. `prisma` is a dependency (not a devDependency): start.sh runs
-# the CLI on every start for `migrate deploy`, so it cannot be pruned. The postinstall hook
-# generates the Prisma client here, once and for all; the container never has to do it again
-# (nor could it: node_modules belongs to root).
-COPY package*.json ./
+# the CLI on every start for `migrate deploy`, so it cannot be pruned; prisma.config.ts gives it
+# the database URL. The application client comes compiled in dist/ from the build stage.
+COPY package*.json prisma.config.ts ./
 COPY prisma ./prisma
 RUN npm ci --omit=dev && npm cache clean --force
 

@@ -32,7 +32,7 @@ import { checkProjectAccess } from '../middleware/rbac';
 import { resolveProjectIdForVersion } from '../lib/pipeline';
 import { logMediaAccess } from '../lib/mediaAccess';
 import { signMediaPlaybackToken } from '../lib/mediaToken';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const findUnique = vi.mocked(prisma.mediaObject.findUnique);
 const getObjectBuffer = vi.mocked(storage.getObjectBuffer);

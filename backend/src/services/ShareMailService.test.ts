@@ -16,7 +16,7 @@ vi.mock('../lib/mailer', () => ({
 vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
 vi.mock('../lib/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 
-import { ShareScope } from '@prisma/client';
+import { ShareScope } from '../generated/prisma/client';
 import { renderShareMailHtml, scopeLine, sendShareMail, shareUrl } from './ShareMailService';
 import { prisma } from '../lib/prisma';
 import { env } from '../config/env';

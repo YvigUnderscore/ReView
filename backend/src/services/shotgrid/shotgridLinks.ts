@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma, ShotgridLink } from '@prisma/client';
+import type { Prisma, ShotgridLink } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { logger } from '../../lib/logger';
 import { conflict } from '../../lib/errors';

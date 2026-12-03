@@ -13,7 +13,7 @@ vi.mock('./prisma', () => ({
   },
 }));
 
-import { EntityType, Role } from '@prisma/client';
+import { EntityType, Role } from '../generated/prisma/client';
 import { favoriteLabel, favoritePath, accessibleProjectIds, resolveFavorites } from './favoriteEntities';
 import { prisma } from './prisma';
 

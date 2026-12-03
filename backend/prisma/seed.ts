@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-  PrismaClient,
   Role,
   AssetType,
   TaskType,
   MediaKind,
   VersionStatus,
   MediaStatus,
-} from '@prisma/client';
+} from '../src/generated/prisma/client';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
+// The application's client: same driver adapter and pool bounds as the server.
+import { prisma } from '../src/lib/prisma';
 
 /**
  * Development seed: 1 studio, 1 admin, 1 artist, 1 project with sequence/shot/task/version,

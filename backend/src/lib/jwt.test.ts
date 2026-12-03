@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { signAccessToken, signRefreshToken, signTwoFaToken, verifyToken, verifyTwoFaToken } from './jwt';
 import { env } from '../config/env';
 

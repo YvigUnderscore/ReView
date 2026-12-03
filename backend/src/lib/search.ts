@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, MediaKind, MediaStatus, Prisma } from '@prisma/client';
+import { Role, MediaKind, MediaStatus, Prisma } from '../generated/prisma/client';
 import { prisma } from './prisma';
 import { bestScore, rankBy } from './searchRank';
 import { searchComments, type CommentHit } from './searchComments';

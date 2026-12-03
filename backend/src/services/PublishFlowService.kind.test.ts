@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi } from 'vitest';
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 
 // The service pulls in the whole media pipeline (storage, queues): here we only test the type deduction, a
 // pure function, by neutralising the side-effecting modules.

@@ -19,7 +19,7 @@ vi.mock('../lib/thumbnails', () => ({ effectiveThumbnailUrl: vi.fn() }));
 
 import { duplicateProject } from './ProjectService';
 import { prisma } from '../lib/prisma';
-import { TaskType } from '@prisma/client';
+import { TaskType } from '../generated/prisma/client';
 
 const findFirst = vi.mocked(prisma.project.findFirst);
 const findUnique = vi.mocked(prisma.project.findUnique);

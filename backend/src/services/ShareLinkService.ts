@@ -3,7 +3,7 @@
 
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { ShareScope, type MediaKind, type SharePermission } from '@prisma/client';
+import { ShareScope, type MediaKind, type SharePermission } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { logAudit } from './AuditService';
 import { publishedMediaWhere } from './ClientShareService';

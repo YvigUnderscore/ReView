@@ -34,7 +34,7 @@ import { abortUpload, initMultipart, partSizeFor, MULTIPART_PART_SIZE } from './
 import { createUpload } from './MediaService';
 import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const findFirst = vi.mocked(prisma.mediaObject.findFirst);
 const remove = vi.mocked(prisma.mediaObject.delete);

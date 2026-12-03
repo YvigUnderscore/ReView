@@ -29,7 +29,7 @@ vi.mock('../lib/thumbnails', () => ({
 import { getDashboard } from './DashboardService';
 import { prisma } from '../lib/prisma';
 import { firstMediaThumbKeysForProjects } from '../lib/thumbnails';
-import { Role, TaskStatus } from '@prisma/client';
+import { Role, TaskStatus } from '../generated/prisma/client';
 
 const comments = vi.mocked(prisma.comment.findMany);
 const versions = vi.mocked(prisma.version.findMany);

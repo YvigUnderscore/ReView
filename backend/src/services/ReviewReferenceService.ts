@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
 import { detectImage } from '../lib/fileSignatures';

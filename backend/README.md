@@ -50,7 +50,7 @@ docker compose up -d postgres minio redis
 # 3. Dependencies + Prisma client (postinstall) + schema
 npm install
 npm run prisma:migrate      # applies the existing migrations (prisma migrate dev)
-npm run build               # also compiles prisma/seed.ts to dist/seed.js
+npm run build               # also compiles prisma/seed.ts to dist/seed/
 npm run seed                # studio + admin + demo project
 
 # 4. Run the API
@@ -72,7 +72,7 @@ Every variable, with its default and its production constraint:
 | `npm run format` / `format:check` | Prettier |
 | `npm test` | Vitest unit tests |
 | `npm run test:integration` | Vitest integration tests (docker stack required) |
-| `npm run seed` | development seed (`dist/seed.js` — build first) |
+| `npm run seed` | development seed (`dist/seed/prisma/seed.js` — build first) |
 | `npm run storage:smoke` | StorageService smoke test against MinIO |
 | `npm run prisma:migrate` / `prisma:deploy` | `prisma migrate dev` / `prisma migrate deploy` |
 | `npm run prisma:studio` | database explorer |

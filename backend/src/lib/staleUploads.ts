@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, type Prisma } from '@prisma/client';
+import { MediaStatus, type Prisma } from '../generated/prisma/client';
 import { prisma } from './prisma';
 import { logger } from './logger';
 import { storage } from './storage';

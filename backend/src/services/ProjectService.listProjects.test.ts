@@ -17,7 +17,7 @@ vi.mock('../lib/thumbnails', () => ({
 import { listProjects } from './ProjectService';
 import { prisma } from '../lib/prisma';
 import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const findMany = vi.mocked(prisma.project.findMany);
 const count = vi.mocked(prisma.project.count);

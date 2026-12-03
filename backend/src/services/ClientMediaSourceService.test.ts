@@ -31,7 +31,7 @@ vi.mock('../lib/projectSettings', () => ({
 // receives it, otherwise their frame falls back to an arbitrary 16:9.
 vi.mock('../lib/deliveryAspect', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(2.39)) }));
 
-import type { MediaObject } from '@prisma/client';
+import type { MediaObject } from '../generated/prisma/client';
 import { buildClientMediaSource } from './ClientMediaSourceService';
 import { resolveDeliveryAspect } from '../lib/deliveryAspect';
 

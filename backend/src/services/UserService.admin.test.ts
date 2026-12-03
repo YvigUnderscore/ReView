@@ -30,7 +30,7 @@ vi.mock('../lib/userView', () => ({ toPublicUser: (u: unknown) => Promise.resolv
 import { assertNotLastAdmin, changeRole, deleteUser, setDisabled, updateUser } from './UserService';
 import { logAudit } from './AuditService';
 import { revokeAllCredentials } from '../lib/sessions';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 /** The targeted account, as read by `updateUser` and `assertNotLastAdmin`. */
 const target = (over: Partial<{ role: Role; isService: boolean; disabledAt: Date | null }> = {}) =>

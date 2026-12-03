@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../lib/prisma', () => ({ prisma: {} }));
 vi.mock('../lib/storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
 
-import { ShareScope } from '@prisma/client';
+import { ShareScope } from '../generated/prisma/client';
 import {
   dropSplatEditBlobs,
   publishedMediaWhere,

@@ -258,10 +258,11 @@ Until the checksum is put back in order, write a migration like this:
 
 ```bash
 # 1. Generate the SQL by diffing the applied database against schema.prisma
+# (from backend/: prisma.config.ts gives the database URL)
 npx prisma migrate diff \
-  --from-schema-datasource backend/prisma/schema.prisma \
-  --to-schema-datamodel    backend/prisma/schema.prisma \
-  --script > backend/prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql
+  --from-config-datasource \
+  --to-schema prisma/schema.prisma \
+  --script > prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql
 
 # 2. Apply it, and record it in _prisma_migrations
 npx prisma migrate deploy

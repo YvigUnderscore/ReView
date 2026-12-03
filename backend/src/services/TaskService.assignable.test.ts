@@ -42,7 +42,7 @@ import { create, setAssignee, update, applyApiPatch } from './TaskService';
 import { prisma } from '../lib/prisma';
 import { notify } from './NotificationService';
 import { badRequest } from '../lib/errors';
-import { Role, TaskStatus, TaskType } from '@prisma/client';
+import { Role, TaskStatus, TaskType } from '../generated/prisma/client';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 const PROJECT = 3;

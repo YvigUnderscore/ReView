@@ -29,7 +29,7 @@ import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
 import { checkProjectAccess } from '../middleware/rbac';
 import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const findUnique = vi.mocked(prisma.mediaObject.findUnique);
 const getObjectBuffer = vi.mocked(storage.getObjectBuffer);
