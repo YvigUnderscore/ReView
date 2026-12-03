@@ -32,8 +32,8 @@ import { fileURLToPath } from 'node:url';
 
 /** Scanned packages, in the order they appear in the file. */
 export const WORKSPACES = [
-  { dir: 'backend', label: 'Backend (Node.js runtime)' },
-  { dir: 'frontend', label: 'Frontend (browser bundle)' },
+  { dir: 'apps/server', label: 'Backend (Node.js runtime)' },
+  { dir: 'apps/web', label: 'Frontend (browser bundle)' },
 ];
 
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING|NOTICE)($|[.\-_])/i;

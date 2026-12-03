@@ -80,7 +80,7 @@
 
   <rect class="panel-a" x="268" y="44" width="280" height="272" rx="10"/>
   <text class="t" x="408" y="68" text-anchor="middle">safeFetch()</text>
-  <text class="d" x="408" y="86" text-anchor="middle">backend/src/lib/safeFetch.ts</text>
+  <text class="d" x="408" y="86" text-anchor="middle">apps/server/src/lib/safeFetch.ts</text>
 
   <rect class="panel" x="284" y="100" width="248" height="46" rx="9"/>
   <text class="l" x="408" y="120" text-anchor="middle">1 · Public address only</text>
@@ -112,7 +112,7 @@
   <text class="d" x="684" y="252" text-anchor="middle">nothing leaves at all</text>
 
   <rect class="panel-d" x="28" y="340" width="430" height="46" rx="9"/>
-  <text class="t" x="243" y="362" text-anchor="middle">fetch(url) — not in backend/src</text>
+  <text class="t" x="243" y="362" text-anchor="middle">fetch(url) — not in apps/server/src</text>
   <text class="d" x="243" y="378" text-anchor="middle">MinIO, Redis, Postgres, 169.254.169.254 answer unauthenticated</text>
 
   <rect class="panel-o" x="478" y="340" width="294" height="46" rx="9"/>

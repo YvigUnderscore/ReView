@@ -36,7 +36,7 @@ scrape_configs:
     static_configs:
       - targets: ["backend:3000"]
 
-  # Worker's internal metrics endpoint (backend/src/workers/metricsServer.ts): no port is
+  # Worker's internal metrics endpoint (apps/server/src/workers/metricsServer.ts): no port is
   # published on the host, Prometheus reaches it over the compose network.
   - job_name: review-worker
     metrics_path: /metrics

@@ -14,7 +14,7 @@ is published here does not move without a version bump.
 
 Interactive reference: **`/api/docs`** (spec: `/api/openapi.json`). Every v1 endpoint is
 generated from its own Zod validation schemas and from the mount table in
-`backend/src/routes/v1/index.ts`, so an endpoint cannot exist without appearing there.
+`apps/server/src/routes/v1/index.ts`, so an endpoint cannot exist without appearing there.
 
 All examples below assume:
 

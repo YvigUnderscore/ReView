@@ -56,7 +56,7 @@ node scripts/add-license-headers.mjs
 | Comment style `//` | `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.prisma` |
 | Comment style `#` | `.sh`, `.py` |
 | Block comment | `.css` |
-| Scanned roots | `backend/src`, `backend/scripts`, `backend/prisma`, `frontend/src`, `frontend/scripts`, `frontend/e2e`, `scripts` |
+| Scanned roots | `apps/server/src`, `apps/server/scripts`, `apps/server/prisma`, `apps/web/src`, `apps/web/scripts`, `apps/web/e2e`, `scripts` |
 | Named extras | The eight package-root config files (`vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`, `tailwind.config.js`…) |
 | Never scanned | `node_modules`, `dist`, `build`, `coverage`, `generated`, `migrations` |
 
@@ -213,7 +213,7 @@ submenu that is in fact full.
 - Typed errors from `lib/errors` (`badRequest`, `unauthorized`, `forbidden`, `notFound`,
   `conflict`), each carrying a stable code; pino logging, never `console.log`.
 - Schema changes always travel as a **committed migration** under
-  `backend/prisma/migrations/`. `prisma migrate dev` is the normal way to produce one,
+  `apps/server/prisma/migrations/`. `prisma migrate dev` is the normal way to produce one,
   but it does not work in this repository today — see below.
 
 A route reads like a declaration, not like a program:
@@ -258,7 +258,7 @@ Until the checksum is put back in order, write a migration like this:
 
 ```bash
 # 1. Generate the SQL by diffing the applied database against schema.prisma
-# (from backend/: prisma.config.ts gives the database URL)
+# (from apps/server/: prisma.config.ts gives the database URL)
 pnpm exec prisma migrate diff \
   --from-config-datasource \
   --to-schema prisma/schema.prisma \

@@ -34,18 +34,18 @@ import { join, relative, resolve, sep } from 'node:path';
 
 // TypeScript is not installed at the root: we borrow the frontend's, which already serves
 // the typecheck. No new dependency, hence no new licence obligation.
-const ts = createRequire(resolve('frontend/package.json'))('typescript');
+const ts = createRequire(resolve('apps/web/package.json'))('typescript');
 
 /**
  * Controlled trees.
  *
  * The backend was ABSENT — only one directory was scanned. Yet it has its own i18n
- * (`backend/src/i18n`), and the project rule covers both halves: "all visible text goes through
+ * (`apps/server/src/i18n`), and the project rule covers both halves: "all visible text goes through
  * `t()` (`v2/i18n` front, `src/i18n` back)". Everything the server renders to a human — footer of
  * `/api/docs`, email bodies, public pages — therefore escaped the ceiling, which measured half the
  * product while announcing the whole.
  */
-const ROOTS = ['frontend/src', 'backend/src'];
+const ROOTS = ['apps/web/src', 'apps/server/src'];
 
 /**
  * Backend debt found when entering the scope. To be lowered, never raised.
@@ -74,7 +74,7 @@ const BACKEND_DEBT = 330;
  * so that nothing gets added, while the surfaces really read by a human — public footer, emails,
  * invitations — go through `t()`.
  */
-const CEILINGS = { 'frontend/src': 0, 'backend/src': BACKEND_DEBT };
+const CEILINGS = { 'apps/web/src': 0, 'apps/server/src': BACKEND_DEBT };
 
 /**
  * Tags whose content is technical literal rather than prose: a command, an HTTP header, a bucket

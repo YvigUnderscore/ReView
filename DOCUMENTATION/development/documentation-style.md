@@ -249,7 +249,7 @@ them few, and on gestures that do not move often.
   hyphen**. `## Transport & timeline` is `#transport--timeline` — two hyphens, because the
   removed `&` leaves its spaces behind. Both the checker and the application compute them the
   same way, so an anchor that passes the check works in both.
-- A new page must be registered in `PAGE_ORDER` in `frontend/scripts/build-docs.mjs`, in the
+- A new page must be registered in `PAGE_ORDER` in `apps/web/scripts/build-docs.mjs`, in the
   place a reader should meet it. An unregistered page still ships, at the end of its section,
   and the build says so.
 

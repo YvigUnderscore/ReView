@@ -368,8 +368,8 @@ Full policy: [Data retention](../admin-guide/data-retention.md).
 
 ## Dependency audit — baseline 2026-09-10
 
-This is the last **recorded** audit, not a live figure. Re-run `pnpm audit` in `backend/` and
-`frontend/` at every CP-SEC and update this section.
+This is the last **recorded** audit, not a live figure. Re-run `pnpm audit` in `apps/server/` and
+`apps/web/` at every CP-SEC and update this section.
 
 Toolchain: Node 26 images, Express 5, Prisma, Vite 8, React 19.
 
@@ -421,7 +421,7 @@ never by a regular expression built from a password.
 Two items that used to live in this list are **fixed**, and are worth naming so that older
 runbooks stop repeating them:
 
-- The boot fallback `prisma db push --accept-data-loss` is gone. `backend/start.sh` runs
+- The boot fallback `prisma db push --accept-data-loss` is gone. `apps/server/start.sh` runs
   `prisma migrate deploy` and nothing else; a failure exits non-zero with stderr intact and the
   database untouched. `db push` only runs behind an explicit `PRISMA_DB_PUSH=1`, without
   `--accept-data-loss`, and is refused outright when `NODE_ENV=production`.

@@ -19,17 +19,17 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 
 const prodNginx = read('nginx', 'nginx.conf');
-const frontNginx = read('frontend', 'nginx.conf');
-const mediaRoutes = read('backend', 'src', 'routes', 'media.routes.ts');
+const frontNginx = read('apps', 'web', 'nginx.conf');
+const mediaRoutes = read('apps', 'server', 'src', 'routes', 'media.routes.ts');
 // HLS delivery moved out of MediaService.ts into MediaHlsService.ts: both are read as one surface.
 const mediaService =
-  read('backend', 'src', 'services', 'MediaService.ts') +
-  read('backend', 'src', 'services', 'MediaHlsService.ts');
+  read('apps', 'server', 'src', 'services', 'MediaService.ts') +
+  read('apps', 'server', 'src', 'services', 'MediaHlsService.ts');
 
 describe('playlists HLS — compression', () => {
   for (const [name, conf] of Object.entries({
     'nginx/nginx.conf': prodNginx,
-    'frontend/nginx.conf': frontNginx,
+    'apps/web/nginx.conf': frontNginx,
   })) {
     it(`compresse les manifestes, jamais les segments (${name})`, () => {
       // A rewritten playlist weighs ~130 KB of very repetitive text (a presigned URL per

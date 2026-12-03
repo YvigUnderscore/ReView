@@ -242,7 +242,7 @@ docker compose up -d --build
 ```
 
 The application answers on **http://localhost:3429** (API on `:3430`, optional Grafana on
-`:3431`). `pnpm run seed` in `backend/` then gives you two accounts:
+`:3431`). `pnpm run seed` in `apps/server/` then gives you two accounts:
 `admin@review.local` / `admin1234` and `artist@review.local` / `artist1234`.
 
 > ⚠️ Seeded accounts are for local development. Never expose a seeded instance.
@@ -296,8 +296,8 @@ owns it. If that person exists in your studio, ReView is ready for them.
 ReView-app/
 ├── docker-compose.yml       # postgres + minio + redis + backend + worker + frontend (+ monitoring)
 ├── DOCUMENTATION/           # the manual (EN, committed, served in-app at /docs)
-├── backend/                 # Express 5 + Prisma: routes, services, workers, tests
-├── frontend/                # React 19 + Vite: pages, review viewers, ui, stores, tests
+├── apps/server/                 # Express 5 + Prisma: routes, services, workers, tests
+├── apps/web/                # React 19 + Vite: pages, review viewers, ui, stores, tests
 ├── clients/                 # Python client, Blender and Nuke add-ons
 ├── nginx/ · monitoring/     # production reverse proxy, Prometheus/Grafana provisioning
 └── scripts/                 # install.sh, update.sh, backup.sh, validate.sh, checkers

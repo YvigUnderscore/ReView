@@ -4,8 +4,7 @@
 # The one pnpm root of this repository: a single lockfile (pnpm-lock.yaml beside this file) for
 # every package. Install from here; `pnpm --filter <name> <script>` runs a package's script.
 packages:
-  - backend
-  - frontend
+  - apps/*
 
 # Transitive versions forced for security fixes (moved from npm's `overrides` field). They apply
 # to the whole workspace; an entry only acts where the package is in the tree.

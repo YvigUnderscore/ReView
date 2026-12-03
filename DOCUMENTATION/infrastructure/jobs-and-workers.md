@@ -31,7 +31,7 @@ Only the `worker` service may be scaled. See [Scaling](#scaling), and
 
 ## Queues
 
-Eight queues are declared, all in `QUEUE_NAMES` (`backend/src/lib/queues.ts`), and the worker
+Eight queues are declared, all in `QUEUE_NAMES` (`apps/server/src/lib/queues.ts`), and the worker
 process starts exactly one consumer for each. A unit test (`workers/queueWiring.test.ts`)
 fails when a queue is named outside `QUEUE_NAMES` or has no consumer, or two.
 
@@ -56,7 +56,7 @@ a second run: `timeline-export` (`timeline-<id>`) and `spatial-thumb`
 (`spatial-thumb-<mediaId>`). Asking twice for the same export while one is pending costs
 nothing.
 
-`ocio-bake` is enqueued through `enqueueOcioBake()` (`backend/src/workers/ocio/queue.ts`). Its enqueue
+`ocio-bake` is enqueued through `enqueueOcioBake()` (`apps/server/src/workers/ocio/queue.ts`). Its enqueue
 function deliberately never throws: installing a config must succeed even when Redis is
 unreachable.
 
@@ -394,7 +394,7 @@ round-trip, so it is **not** proof that Redis is reachable.
 retry and purge-failed.
 
 > [!NOTE]
-> `backend/src/workers/metricsServer.ts` implements a `/metrics` endpoint for the worker
+> `apps/server/src/workers/metricsServer.ts` implements a `/metrics` endpoint for the worker
 > process — job counters, encode durations, `review_worker_info` — on `worker:9101`, and
 > `monitoring/prometheus.yml` scrapes it. Nothing calls `startWorkerMetricsServer()` or
 > `attachWorkerMetrics()`, so that target never answers and the `ReviewWorkerDown` alert fires

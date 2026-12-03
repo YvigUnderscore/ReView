@@ -41,6 +41,9 @@ export const BUCKETS = {
   frontend: ['src/lib', 'src/v2/lib', 'src/v2/stores', 'src/v2/hooks', 'src/v2/components', 'src/v2/pages'],
 };
 
+/** Folder of each package, from the repository root (the names stay those of the CI parts). */
+export const PACKAGE_DIRS = { backend: 'apps/server', frontend: 'apps/web' };
+
 /** Fallback folder for files outside the declared buckets. */
 export const OTHER_BUCKET = 'autres';
 
@@ -150,7 +153,7 @@ function main() {
     process.exit(1);
   }
 
-  const packageRoot = path.join(repoRoot, pkg);
+  const packageRoot = path.join(repoRoot, PACKAGE_DIRS[pkg] ?? pkg);
   const summaryFile = path.join(packageRoot, 'coverage/coverage-summary.json');
   if (!existsSync(summaryFile)) {
     console.error(

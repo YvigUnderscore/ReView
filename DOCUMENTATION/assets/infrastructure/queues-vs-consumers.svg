@@ -2,7 +2,7 @@
   <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
   <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
   <title id="qvc-title">Queues declared, consumers started</title>
-  <desc id="qvc-desc">Eight queues are declared in backend/src/lib/queues.ts and the worker container starts one consumer for each; all eight are exported to Prometheus, three are shown in the admin jobs screen.</desc>
+  <desc id="qvc-desc">Eight queues are declared in apps/server/src/lib/queues.ts and the worker container starts one consumer for each; all eight are exported to Prometheus, three are shown in the admin jobs screen.</desc>
   <style>
     .bg { fill: #f7f9fc; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }

@@ -159,7 +159,7 @@ endpoint is **open**. The frontend nginx does not proxy `/metrics`, and the endp
 
 ### The worker exporter, and the one queue it covers
 
-`backend/src/workers/metricsServer.ts` is a second collection point, for the worker process
+`apps/server/src/workers/metricsServer.ts` is a second collection point, for the worker process
 — **`worker:9101/metrics`**, no host port — with `review_worker_jobs_total`,
 `review_worker_job_duration_seconds` (buckets stretched to one hour, because a multi-rendition
 HLS encode is not an HTTP request) and `review_worker_info{version,commit}`.

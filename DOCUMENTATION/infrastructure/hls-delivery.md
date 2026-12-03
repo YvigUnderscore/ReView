@@ -66,7 +66,7 @@ video bandwidth compete with API latency inside a single Node event loop.
    else), then returns the master with a **playback token** appended to each rendition URI:
    `720p.m3u8?pt=<jwt>`. The URIs stay relative, so the player resolves them back onto the API.
 
-2. **Rendition playlist.** The token is verified in `backend/src/lib/mediaToken.ts` — a
+2. **Rendition playlist.** The token is verified in `apps/server/src/lib/mediaToken.ts` — a
    short-lived HS256 JWT scoped to one media *and* one user, carrying `kind: 'media-playback'`.
    Because `middleware/auth` only accepts access tokens with **no** `kind`, this token can never
    authenticate an API request; conversely an access token is never accepted as a playback
@@ -93,7 +93,7 @@ ever collapse them.
 ![Two viewers inside the same fifteen-minute window receive the same rewritten playlist and therefore one nginx cache key; segment URLs stay valid two hours ten minutes and the playback token two hours.](../assets/infrastructure/hls-signing-window.svg)
 
 So rewritten rendition playlists are memoised per `signingWindowStart()` — 15 minutes, in
-`backend/src/lib/hlsPlaylist.ts`. Within a window every viewer gets byte-identical playlists,
+`apps/server/src/lib/hlsPlaylist.ts`. Within a window every viewer gets byte-identical playlists,
 therefore identical segment URLs, therefore one cache key. The in-process map keeps only the
 current window and at most 32 entries.
 
@@ -110,10 +110,10 @@ The requested lifetime is extended by the slot width so memoisation never shorte
 
 | Value | Duration | Where it lives |
 |-------|----------|----------------|
-| Segment target duration | **2 s** | `HLS_SEGMENT_SEC`, `backend/src/lib/hls.ts` |
-| Playlist memoisation window | **15 min** | `HLS_URL_WINDOW_SEC`, `backend/src/lib/hlsPlaylist.ts` |
+| Segment target duration | **2 s** | `HLS_SEGMENT_SEC`, `apps/server/src/lib/hls.ts` |
+| Playlist memoisation window | **15 min** | `HLS_URL_WINDOW_SEC`, `apps/server/src/lib/hlsPlaylist.ts` |
 | Presigned segment URL | **2 h** + the 10-minute signing slot | `HLS_URL_TTL_SEC`, same file |
-| Playback token | **2 h** from the master request | `HLS_PLAYBACK_TTL_SEC`, `backend/src/lib/mediaToken.ts` |
+| Playback token | **2 h** from the master request | `HLS_PLAYBACK_TTL_SEC`, `apps/server/src/lib/mediaToken.ts` |
 | nginx cache entry for a segment | **2 h**, zone capped at 2 GB | `nginx/nginx.conf` |
 
 > [!IMPORTANT]

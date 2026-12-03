@@ -19,8 +19,8 @@ the wrong thing.
 
 | Service | Image | Role | Host port (dev) |
 |---------|-------|------|-----------------|
-| `frontend` | built from `frontend/Dockerfile`, `nginx:1.27-alpine` | Serves the SPA and proxies `/api/` and `/socket.io/` to the backend | `PORT`, default `3429` |
-| `backend` | built from `backend/Dockerfile` | Express 5 API + Socket.io, `node dist/server.js` | `BPORT`, default `3430` |
+| `frontend` | built from `apps/web/Dockerfile`, `nginx:1.27-alpine` | Serves the SPA and proxies `/api/` and `/socket.io/` to the backend | `PORT`, default `3429` |
+| `backend` | built from `apps/server/Dockerfile` | Express 5 API + Socket.io, `node dist/server.js` | `BPORT`, default `3430` |
 | `worker` | same build, `INSTALL_USD_TOOLS=1` adds Blender + usd-core | BullMQ consumers, `node dist/workers/ffmpeg.worker.js` | none |
 | `postgres` | `postgres:16-alpine` | All metadata, through Prisma | `5432` (dev overlay only) |
 | `redis` | `redis:7-alpine` | Queues, rate-limit counters, Socket.io adapter, presence, live rooms | `6379` (dev overlay only) |
@@ -55,7 +55,7 @@ emission produced by one process reaches clients connected to another.
 
 ### Boot
 
-`backend/start.sh` runs `npx prisma generate`, then `npx prisma migrate deploy`, then
+`apps/server/start.sh` runs `npx prisma generate`, then `npx prisma migrate deploy`, then
 `node dist/server.js`. A failed migration **stops the container** with its stderr intact and
 the database untouched; initialising an empty database without versioned migrations is a
 deliberate act (`PRISMA_DB_PUSH=1`, refused under `NODE_ENV=production`). The gates are
@@ -177,7 +177,7 @@ every fetch and Zustand for cross-page state (uploads, auth). It is built into s
 served by nginx, which also proxies `/api/` and `/socket.io/` — the browser only ever talks to
 one origin.
 
-The `frontend` container's nginx (`frontend/nginx.conf`) carries three settings worth knowing:
+The `frontend` container's nginx (`apps/web/nginx.conf`) carries three settings worth knowing:
 
 - `client_max_body_size 1G`, because a few endpoints still take a body;
 - `resolver 127.0.0.11 valid=10s` with the upstream held in a variable, so restarting the

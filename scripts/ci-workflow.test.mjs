@@ -102,7 +102,7 @@ describe('validation workflow', () => {
     const installs = {
       checks: 'run: pnpm install --frozen-lockfile\n',
       backend: 'run: pnpm install --frozen-lockfile\n',
-      frontend: 'run: pnpm install --frozen-lockfile --filter frontend\n',
+      frontend: 'run: pnpm install --frozen-lockfile --filter @review/web\n',
       e2e: 'run: pnpm install --frozen-lockfile\n',
     };
     for (const [id, command] of Object.entries(installs)) {
@@ -145,8 +145,8 @@ describe('validation workflow', () => {
   });
 
   it('follows the Node version of the runtime images', () => {
-    const backend = dockerNodeMajor(read('backend/Dockerfile'));
-    const frontend = dockerNodeMajor(read('frontend/Dockerfile'));
+    const backend = dockerNodeMajor(read('apps/server/Dockerfile'));
+    const frontend = dockerNodeMajor(read('apps/web/Dockerfile'));
     expect(backend).toBe(frontend);
     expect(WORKFLOW).toMatch(new RegExp(`^ +NODE_VERSION: '${backend}'$`, 'm'));
   });
