@@ -141,7 +141,7 @@ function main() {
     console.error('\x1b[0;31m✗ schema.prisma et les migrations ont divergé :\x1b[0m');
     for (const s of unexpected) console.error(`    ${s}`);
     console.error(
-      '  → une modification de modèle attend son `npx prisma migrate dev`, sinon la base de\n' +
+      '  → une modification de modèle attend son `pnpm exec prisma migrate dev`, sinon la base de\n' +
         `    production servie par « migrate deploy » ne contiendra pas ce que le client attend.\n` +
         `    Divergence assumée (SQL non exprimable en Prisma) : la déclarer dans ${path.relative(repoRoot, ALLOWED_FILE)}.`,
     );

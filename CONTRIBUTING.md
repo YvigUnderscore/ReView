@@ -114,7 +114,7 @@ Adding a dependency means redistributing it, so it must be AGPL-3.0 compatible.
 |---|---|
 | MIT, BSD, ISC, Apache-2.0, MPL-2.0, public-domain equivalents | Proprietary, source-available (BSL, Elastic, Commons Clause), GPL-incompatible |
 
-After `npm install`, refresh the notices:
+After `pnpm install`, refresh the notices:
 
 ```bash
 node scripts/generate-notices.mjs

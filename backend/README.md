@@ -48,13 +48,13 @@ docker compose up -d postgres minio redis
 #    JWT_SECRET=<at least 16 characters>
 
 # 3. Dependencies + Prisma client (postinstall) + schema
-npm install
-npm run prisma:migrate      # applies the existing migrations (prisma migrate dev)
-npm run build               # also compiles prisma/seed.ts to dist/seed/
-npm run seed                # studio + admin + demo project
+pnpm install
+pnpm run prisma:migrate      # applies the existing migrations (prisma migrate dev)
+pnpm run build               # also compiles prisma/seed.ts to dist/seed/
+pnpm run seed                # studio + admin + demo project
 
 # 4. Run the API
-npm run dev                 # http://localhost:3000  (GET /health)
+pnpm run dev                 # http://localhost:3000  (GET /health)
 ```
 
 Every variable, with its default and its production constraint:
@@ -64,18 +64,18 @@ Every variable, with its default and its production constraint:
 
 | Script | Purpose |
 |--------|---------|
-| `npm run dev` | API in watch mode (tsx) |
-| `npm run build` | `prisma generate` + `tsc` → `dist/`, plus the compiled seed |
-| `npm start` | runs `dist/server.js` |
-| `npm run typecheck` | `tsc --noEmit`, tests included (`tsconfig.eslint.json`) |
-| `npm run lint` / `lint:fix` | ESLint, zero warnings allowed |
-| `npm run format` / `format:check` | Prettier |
-| `npm test` | Vitest unit tests |
-| `npm run test:integration` | Vitest integration tests (docker stack required) |
-| `npm run seed` | development seed (`dist/seed/prisma/seed.js` — build first) |
-| `npm run storage:smoke` | StorageService smoke test against MinIO |
-| `npm run prisma:migrate` / `prisma:deploy` | `prisma migrate dev` / `prisma migrate deploy` |
-| `npm run prisma:studio` | database explorer |
+| `pnpm run dev` | API in watch mode (tsx) |
+| `pnpm run build` | `prisma generate` + `tsc` → `dist/`, plus the compiled seed |
+| `pnpm start` | runs `dist/server.js` |
+| `pnpm run typecheck` | `tsc --noEmit`, tests included (`tsconfig.eslint.json`) |
+| `pnpm run lint` / `lint:fix` | ESLint, zero warnings allowed |
+| `pnpm run format` / `format:check` | Prettier |
+| `pnpm test` | Vitest unit tests |
+| `pnpm run test:integration` | Vitest integration tests (docker stack required) |
+| `pnpm run seed` | development seed (`dist/seed/prisma/seed.js` — build first) |
+| `pnpm run storage:smoke` | StorageService smoke test against MinIO |
+| `pnpm run prisma:migrate` / `prisma:deploy` | `prisma migrate dev` / `prisma migrate deploy` |
+| `pnpm run prisma:studio` | database explorer |
 
 Before any commit, run the whole suite from the repository root: `bash scripts/validate.sh`
 (see [`DOCUMENTATION/development/validation-and-tests.md`](../DOCUMENTATION/development/validation-and-tests.md)).

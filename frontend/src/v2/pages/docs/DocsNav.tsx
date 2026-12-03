@@ -151,7 +151,7 @@ export default function DocsNav({
 
       {unavailable && (
         <p className="text-sm text-muted-foreground">
-          {t('docs.buildHint')} <code>npm run dev</code> {t('client.regenerates')}
+          {t('docs.buildHint')} <code>pnpm run dev</code> {t('client.regenerates')}
           <code> public/docs</code>.
         </p>
       )}

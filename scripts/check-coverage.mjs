@@ -156,7 +156,9 @@ function main() {
     console.error(
       `\x1b[0;31m✗ ${pkg} : rapport de couverture absent (${path.relative(repoRoot, summaryFile)})\x1b[0m`,
     );
-    console.error(`  → lancer « npx vitest run --coverage » dans ${pkg}/ (provider @vitest/coverage-v8).`);
+    console.error(
+      `  → lancer « pnpm exec vitest run --coverage » dans ${pkg}/ (provider @vitest/coverage-v8).`,
+    );
     process.exit(1);
   }
 
