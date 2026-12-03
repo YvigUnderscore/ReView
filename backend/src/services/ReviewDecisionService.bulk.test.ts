@@ -28,7 +28,7 @@ import { prisma } from '../lib/prisma';
 import { resolveProjectIdForVersion } from '../lib/pipeline';
 import { assertProjectManage } from '../lib/projectRoles';
 import { notifyChat } from './ChatNotifyService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 const approved = { id: 7, name: 'Approved', isApproval: true, isRetake: false };

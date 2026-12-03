@@ -36,14 +36,17 @@ export const WORKSPACES = [
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING|NOTICE)($|[.\-_])/i;
 
 /**
- * Packages that omit the `license` field of their package.json although their licence file
- * removes any ambiguity. Checked by hand, one by one — otherwise the summary would show a
- * misleading "UNKNOWN".
+ * Packages whose `license` field is missing or not valid SPDX although their licence file
+ * removes any ambiguity. Checked by hand, one by one, for that exact version — so an entry wins
+ * over the declared field; otherwise the summary would show a misleading "UNKNOWN".
  */
 export const LICENSE_OVERRIDES = {
   // The package's `license` file: "The MIT License (MIT) — Copyright (c) 2019-present
   // Fabio Spampinato, Andrew Maney". Pulled in by mermaid ← @excalidraw/excalidraw.
   'khroma@2.1.0': 'MIT',
+  // Declared "MIT and ISC", not a valid SPDX expression: its LICENSE file is MIT, and it bundles
+  // d3 modules under ISC. Pulled in by the Prisma CLI (prisma <- @prisma/studio-core).
+  '@visx/vendor@4.0.0-alpha.0': 'MIT AND ISC',
 };
 
 /**
@@ -81,6 +84,32 @@ export const ALLOWED_LICENSES = new Set([
   'WTFPL',
   'Zlib',
 ]);
+
+/**
+ * Licences accepted for ONE named package only, outside `ALLOWED_LICENSES`: an owner decision,
+ * recorded with its reason, that must not open the licence to every other dependency. Matched on
+ * the package name (any version) and the exact declared licence, so a licence change fails again.
+ */
+export const LICENSE_EXCEPTIONS = {
+  // Owner decision, 3 December 2026: elkjs is a graph-layout tool inside the Prisma CLI's database
+  // browser (prisma <- @prisma/studio-core). The CLI ships in the backend image only to run
+  // migrations; it is a separate program, never linked into the application code.
+  elkjs: 'EPL-2.0',
+};
+
+/** Package name of a `name@version` id (a scoped name keeps its leading `@`). */
+function nameOfId(id) {
+  const at = id.lastIndexOf('@');
+  return at > 0 ? id.slice(0, at) : id;
+}
+
+/** Is this package's licence acceptable: allowed in general, or by a named exception? */
+export function isAcceptedPackage({ id, license }) {
+  if (isAllowedLicense(license)) return true;
+  return typeof id === 'string' && Object.hasOwn(LICENSE_EXCEPTIONS, nameOfId(id))
+    ? LICENSE_EXCEPTIONS[nameOfId(id)] === license
+    : false;
+}
 
 /**
  * Evaluates an SPDX expression against `ALLOWED_LICENSES`: `MIT`, `(MIT AND Zlib)`,
@@ -268,7 +297,7 @@ export async function collectWorkspace(repoRoot, workspace, lock, tree) {
       id,
       name,
       version,
-      license: declaredLicense(pkg) ?? locked.license ?? LICENSE_OVERRIDES[id] ?? 'UNKNOWN',
+      license: LICENSE_OVERRIDES[id] ?? declaredLicense(pkg) ?? locked.license ?? 'UNKNOWN',
       repository: repositoryUrl(pkg),
       // Same reason as above: the licence text only exists on disk for the installed
       // variant. Reading it would make the output platform-dependent.
@@ -559,7 +588,7 @@ async function main() {
   const rejected = [
     ...sections.flatMap((section) => section.packages),
     ...vendored.filter((v) => v.license),
-  ].filter((pkg) => !isAllowedLicense(pkg.license));
+  ].filter((pkg) => !isAcceptedPackage(pkg));
   if (rejected.length) {
     console.error(`✗ ${rejected.length} dépendance(s) sous licence non compatible AGPL-3.0 :`);
     for (const pkg of rejected) console.error(`  ${pkg.id} — ${pkg.license}`);

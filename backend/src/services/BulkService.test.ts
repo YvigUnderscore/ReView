@@ -60,7 +60,7 @@ import { checkProjectAccess } from '../middleware/rbac';
 import { effectiveProjectRole } from '../lib/projectRoles';
 import { softDeleteSequences, softDeleteVersions, purgeProjects } from '../lib/trash';
 import { assertMediaManage } from './MediaService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const admin = { id: 1, role: Role.ADMIN };
 const artist = { id: 3, role: Role.ARTIST };

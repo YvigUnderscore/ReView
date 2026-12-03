@@ -33,6 +33,7 @@ export const ROOTS = [
 
 /** Configuration files at the package roots (outside the roots above). */
 export const EXTRA_FILES = [
+  'backend/prisma.config.ts',
   'backend/vitest.config.ts',
   'backend/vitest.integration.config.ts',
   'frontend/eslint.config.js',

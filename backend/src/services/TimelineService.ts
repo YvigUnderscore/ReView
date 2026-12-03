@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, Role, type Prisma } from '@prisma/client';
+import { MediaKind, Role, type Prisma } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { badRequest, forbidden, notFound } from '../lib/errors';
 import { resolveProjectSettingsById, type Department } from '../lib/projectSettings';

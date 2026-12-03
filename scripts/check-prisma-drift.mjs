@@ -81,7 +81,8 @@ function ensureShadowDatabase(shadowUrl) {
   const file = path.join(dir, 'create.sql');
   try {
     writeFileSync(file, `CREATE DATABASE "${name}";`, 'utf8');
-    prisma(['db', 'execute', '--url', admin.toString(), '--file', file]);
+    // Prisma 7 reads the target from prisma.config.ts, which takes it from DATABASE_URL.
+    prisma(['db', 'execute', '--file', file], { DATABASE_URL: admin.toString() });
   } catch {
     // Already exists, or the user is not allowed to create it: `migrate diff` will settle it.
   } finally {
@@ -111,17 +112,19 @@ function main() {
 
   let script;
   try {
-    script = prisma([
-      'migrate',
-      'diff',
-      '--from-migrations',
-      'prisma/migrations',
-      '--to-schema-datamodel',
-      'prisma/schema.prisma',
-      '--shadow-database-url',
-      shadowUrl,
-      '--script',
-    ]);
+    // The shadow database is no longer a flag: prisma.config.ts reads SHADOW_DATABASE_URL.
+    script = prisma(
+      [
+        'migrate',
+        'diff',
+        '--from-migrations',
+        'prisma/migrations',
+        '--to-schema',
+        'prisma/schema.prisma',
+        '--script',
+      ],
+      { SHADOW_DATABASE_URL: shadowUrl },
+    );
   } catch (err) {
     const detail = `${err.stderr ?? ''}${err.stdout ?? ''}`.trim();
     if (required) fail('Contrôle de dérive impossible.', detail);

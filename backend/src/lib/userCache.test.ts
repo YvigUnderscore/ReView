@@ -9,7 +9,7 @@ vi.mock('./prisma', () => ({ prisma: db }));
 import { getAuthUser, invalidateAuthUser, __testing } from './userCache';
 import { __redisTesting, enableRedisTransport } from './redis';
 import { createFakeRedis, type FakeRedis } from './redisFake';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const user = { id: 1, email: 'a@b.c', role: Role.ARTIST, disabledAt: null };
 let redis: FakeRedis;

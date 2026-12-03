@@ -13,7 +13,7 @@ const { db } = vi.hoisted(() => ({
 vi.mock('../lib/prisma', () => ({ prisma: db }));
 
 import { assertBelongsToProject, listForProject, resolveByLegacy } from './PipelineStatusService';
-import { TaskStatus } from '@prisma/client';
+import { TaskStatus } from '../generated/prisma/client';
 
 const local = [
   { id: 1, scope: 'task', code: 'todo', origin: 'local', legacyStatus: TaskStatus.TODO },

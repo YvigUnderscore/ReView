@@ -11,7 +11,7 @@ import { prisma } from '../lib/prisma';
  * Socket enriched by the handshake check: either a studio member (`user`) or a guest arriving through a share link (`shareProjectId`), never both.
  */
 export interface AuthedSocket extends Socket {
-  user?: { id: number; email: string; role: import('@prisma/client').Role };
+  user?: { id: number; email: string; role: import('../generated/prisma/client').Role };
   /**
    * Connection session (36.B) carried by the handshake token.
    *

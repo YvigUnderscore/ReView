@@ -3,7 +3,7 @@
 
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { ApiTokenKind, Role } from '@prisma/client';
+import { ApiTokenKind, Role } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { generateApiToken } from '../lib/apiTokens';
 import { isGrantableScope } from '../lib/apiScopes';

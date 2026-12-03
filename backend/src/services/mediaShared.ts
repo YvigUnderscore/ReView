@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Role } from '@prisma/client';
+import type { Role } from '../generated/prisma/client';
 
 /**
  * Pure helpers shared by the media services: the caller type, JSON serialisation and the keys actually

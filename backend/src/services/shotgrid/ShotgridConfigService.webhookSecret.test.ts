@@ -23,7 +23,7 @@ vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), err
 
 import { encryptSecret } from '../../lib/crypto';
 import { revealWebhookSecret, rotateWebhookSecret, webhookSecretOf } from './ShotgridConfigService';
-import type { ShotgridConnection } from '@prisma/client';
+import type { ShotgridConnection } from '../../generated/prisma/client';
 
 const connection = (webhookSecret: string | null) =>
   ({ id: 1, projectId: 7, webhookSecret, site: {} }) as unknown as ShotgridConnection;

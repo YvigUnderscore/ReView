@@ -27,7 +27,7 @@ vi.mock('../lib/storage', () => ({
   StorageService: class {},
 }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { addMembers, createConversation, removeMember, renameConversation, sendMessage } from './ChatService';
 import { prisma } from '../lib/prisma';
 import { t } from '../i18n';

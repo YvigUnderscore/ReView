@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
 import { rateLimit, identityRateKey, identityMax, __rateLimitTesting } from './rateLimit';
 import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 /**
  * The counting itself lives in Redis (Lua script of `rate-limit-redis`): these tests substitute the

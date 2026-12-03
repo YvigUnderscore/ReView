@@ -7,13 +7,15 @@
 // Décision 8.1 : une instance = un Studio (singleton). RBAC global sur User + ProjectMembership.
 
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+  // Generated as TypeScript into src/: compiled by tsc with the rest of the backend, CommonJS like it.
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
+  // The connection URL lives in prisma.config.ts (CLI) and src/lib/prisma.ts (runtime).
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

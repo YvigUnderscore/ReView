@@ -9,7 +9,7 @@ import {
   type MediaKind,
   type MediaObject,
   type ShareLink,
-} from '@prisma/client';
+} from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
 import { imageTypeFromKey } from '../lib/uploadContentType';

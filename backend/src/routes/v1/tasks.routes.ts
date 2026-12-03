@@ -3,7 +3,7 @@
 
 import { Router, type Request, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { TaskStatus, TaskType } from '@prisma/client';
+import { TaskStatus, TaskType } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { validate } from '../../middleware/validate';
 import { requireScope } from '../../middleware/scope';

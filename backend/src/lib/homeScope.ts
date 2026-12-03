@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, Prisma, Role } from '@prisma/client';
+import { MediaStatus, Prisma, Role } from '../generated/prisma/client';
 import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily';
 
 /**

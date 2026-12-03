@@ -27,7 +27,7 @@ import {
 } from './GridService';
 import { prisma } from '../lib/prisma';
 import { decodeCursor } from '../lib/pagination';
-import { TaskStatus } from '@prisma/client';
+import { TaskStatus } from '../generated/prisma/client';
 
 const departments: GridDepartment[] = [
   { id: 1, key: 'anim', name: 'Animation', color: '#22C55E', order: 0 },

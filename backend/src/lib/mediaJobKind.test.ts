@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 import { describe, expect, it } from 'vitest';
 
 import { jobKindFor, spatialThumbSource } from './mediaJobKind';

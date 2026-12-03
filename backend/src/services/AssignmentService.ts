@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, TaskStatus } from '@prisma/client';
+import { Role, TaskStatus } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { AppError, badRequest, notFound } from '../lib/errors';
 import { assertProjectWritable } from '../lib/projectGuard';

@@ -555,13 +555,15 @@ describe('backend — le CLI Prisma est une dépendance d’exécution', () => {
   it('ne régénère pas le client Prisma à chaque démarrage', () => {
     // Ten seconds or so at each resumption of `restart: always` — and a clear failure
     // since the container runs as uid 1000: node_modules belongs to root.
-    expect(startSh).toMatch(/if \[ -d node_modules\/\.prisma\/client \]; then/);
+    // The client is compiled into dist/ at image build; the CLI here only migrates.
+    expect(startSh).not.toMatch(/prisma generate/);
   });
 
   it('livre un seed exécutable sans tsx, que l’image ne contient plus', () => {
     // `docker compose exec backend npm run seed` is documented (first-run.md): it must
     // keep working although tsx has left the image.
-    expect(pkg.scripts.seed).toBe('node dist/seed.js');
+    // Compiled with its imports (the shared Prisma client) under dist/seed/, hence the nested path.
+    expect(pkg.scripts.seed).toBe('node dist/seed/prisma/seed.js');
     expect(pkg.scripts.build).toContain('build:seed');
   });
 });

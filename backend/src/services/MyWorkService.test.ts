@@ -10,7 +10,7 @@ vi.mock('../lib/prisma', () => ({
   },
 }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { listMyComments, listMyTasks } from './MyWorkService';
 import { prisma } from '../lib/prisma';
 import { myOpenTasksWhere, myRetakesWhere, taskOfProject } from '../lib/homeScope';

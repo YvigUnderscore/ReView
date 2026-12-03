@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi } from 'vitest';
-import { TaskType } from '@prisma/client';
+import { TaskType } from '../generated/prisma/client';
 
 // Only the deduction of the type interests us here: the rest of the service talks to the database.
 vi.mock('../lib/prisma', () => ({ prisma: {} }));

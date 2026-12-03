@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { Prisma, Role, UserStatus } from '@prisma/client';
+import { Prisma, Role, UserStatus } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { invalidateAuthUser } from '../lib/userCache';
 import { logAudit } from './AuditService';

@@ -17,7 +17,7 @@ import {
   assertCanContribute,
 } from './projectRoles';
 import { prisma } from './prisma';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const findUnique = vi.mocked(prisma.projectMembership.findUnique);
 

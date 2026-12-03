@@ -64,7 +64,7 @@ import { storage } from '../lib/storage';
 import { notify } from './NotificationService';
 import { notifyWatchers } from './WatchService';
 import { assertAssignable } from './EntityAssigneeService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const author = { id: 5, role: Role.ARTIST };
 const other = { id: 6, role: Role.ARTIST };

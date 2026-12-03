@@ -3,7 +3,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { validate } from '../../middleware/validate';
 import { requireScope } from '../../middleware/scope';

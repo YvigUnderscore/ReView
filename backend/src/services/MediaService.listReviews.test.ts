@@ -19,7 +19,7 @@ vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
 
 import { listReviews } from './MediaService';
 import { prisma } from '../lib/prisma';
-import { Role, type Prisma } from '@prisma/client';
+import { Role, type Prisma } from '../generated/prisma/client';
 
 const findMany = vi.mocked(prisma.mediaObject.findMany);
 const count = vi.mocked(prisma.mediaObject.count);

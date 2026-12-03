@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 /**
  * An image sequence is not published through the two-step DCC path — and it must be said.

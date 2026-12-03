@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, Prisma } from '@prisma/client';
+import { MediaKind, Prisma } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { storage, StorageService } from '../lib/storage';
 import { badRequest, notFound } from '../lib/errors';
@@ -18,7 +18,7 @@ import { ignoreFailure } from '../lib/ignoreFailure';
  * expressed **in a comment** (part `splat-edit`), replayed when that comment is read and never written here.
  */
 
-type SessionUser = { id: number; role: import('@prisma/client').Role };
+type SessionUser = { id: number; role: import('../generated/prisma/client').Role };
 
 export interface SplatTransformInput {
   position: [number, number, number];

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MediaKind, MediaStatus, Role } from '@prisma/client';
+import { MediaKind, MediaStatus, Role } from '../generated/prisma/client';
 
 /**
  * Automatic publication (Phase 50) — the batch that removes "publish" from the list of gestures.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { forbidden, notFound, unauthorized } from '../lib/errors';
 import { effectiveProjectRole, canManageProject, canContribute } from '../lib/projectRoles';

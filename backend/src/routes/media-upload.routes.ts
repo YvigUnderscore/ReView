@@ -3,7 +3,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 import { authenticate, requireUser } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import * as MediaUploadService from '../services/MediaUploadService';

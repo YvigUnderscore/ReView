@@ -36,7 +36,7 @@ import { prisma } from '../lib/prisma';
 import { emitToProject } from './SocketService';
 import { notify } from './NotificationService';
 import { logAudit } from './AuditService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 const admin = { id: 1, role: Role.ADMIN };
 const supervisor = { id: 2, role: Role.SUPERVISOR };

@@ -4,7 +4,7 @@
 import { Server as SocketServer } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Server as HttpServer } from 'node:http';
-import type { Role } from '@prisma/client';
+import type { Role } from '../generated/prisma/client';
 import { createRedisClient, enableRedisTransport, subscribeRedis } from '../lib/redis';
 import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown';
 import { logger } from '../lib/logger';
