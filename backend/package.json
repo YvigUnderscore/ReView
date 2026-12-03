@@ -7,10 +7,10 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsc -p tsconfig.json && npm run build:seed",
-    "build:seed": "tsc prisma/seed.ts --rootDir prisma --outDir dist --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --strict --types node",
+    "build": "prisma generate && node node_modules/typescript-native/bin/tsc -p tsconfig.json && npm run build:seed",
+    "build:seed": "node node_modules/typescript-native/bin/tsc --ignoreConfig prisma/seed.ts --rootDir prisma --outDir dist --module commonjs --target ES2022 --skipLibCheck --strict --types node",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit -p tsconfig.eslint.json",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit -p tsconfig.eslint.json",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "prisma:generate": "prisma generate",
@@ -85,8 +85,9 @@
     "prettier": "^3.9.4",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.67.0",
+    "typescript-native": "npm:typescript@^7.0.2",
     "vitest": "^4.1.12"
   },
   "overrides": {

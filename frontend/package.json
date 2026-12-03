@@ -20,7 +20,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.config.ts\"",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit && node node_modules/typescript-native/bin/tsc --noEmit -p tsconfig.e2e.json",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -85,8 +85,9 @@
     "prettier": "^3.9.4",
     "tailwindcss": "^3.4.1",
     "tailwindcss-animate": "^1.0.7",
-    "typescript": "^5.7.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.62.1",
+    "typescript-native": "npm:typescript@^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^4.1.12"
   },
