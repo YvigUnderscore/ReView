@@ -1,7 +1,7 @@
 # Frontend build. The docker context is the repo root (see docker-compose.yml): the prebuild
 # script (frontend/scripts/build-docs.mjs) copies DOCUMENTATION/ into public/docs.
-# Node 22 is required by Vite 7.
-FROM node:22-alpine AS build
+# Node 26: the runtime pinned for 3.0 (Vite 7 requires 20.19+).
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS build
 
 WORKDIR /app/frontend
 

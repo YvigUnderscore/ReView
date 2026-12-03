@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '22'
+  NODE_VERSION: '26'
   RUFF_VERSION: '0.16.9'
   REGISTRY: ghcr.io
 
@@ -41,7 +41,7 @@ jobs:
   # Check that the tag is publishable: SemVer version and release notes present.
   guard:
     name: Étiquette et CHANGELOG
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       version: ${{ steps.resolve.outputs.version }}
       publish: ${{ steps.resolve.outputs.publish }}
@@ -98,7 +98,7 @@ jobs:
   # Run the repository validation suite as-is. No image is pushed before it passes.
   validate:
     name: validate.sh
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: guard
     timeout-minutes: 45
     env:
@@ -146,7 +146,7 @@ jobs:
   # this the day a studio runs on ARM.
   images:
     name: Image ${{ matrix.image }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [guard, validate]
     timeout-minutes: 120
     permissions:
@@ -260,7 +260,7 @@ jobs:
   # repository nobody reviews.
   publish:
     name: Release GitHub
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [guard, images]
     if: needs.guard.outputs.publish == 'true'
     permissions:

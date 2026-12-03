@@ -509,7 +509,9 @@ describe('backend/Dockerfile — image d’exécution', () => {
 
   it('sépare construction et exécution', () => {
     expect(stages.length).toBe(2);
-    expect(stages[0]).toMatch(/^node:\d+-slim AS build/);
+    // Base image pinned by digest in both stages: a tag can be moved after the fact.
+    expect(stages[0]).toMatch(/^node:\d+-slim@sha256:[0-9a-f]{64} AS build/);
+    expect(runtime).toMatch(/^node:\d+-slim@sha256:[0-9a-f]{64}\r?\n/);
   });
 
   it('installe un arbre reproductible, sans devDependencies à l’exécution', () => {

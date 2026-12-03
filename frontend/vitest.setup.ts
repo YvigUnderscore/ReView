@@ -7,7 +7,7 @@ import { Storage } from 'happy-dom';
  * Node 25+ ships its own Web Storage: without `--localstorage-file`, its global `localStorage` getter returns
  * `undefined`, and it shadows the happy-dom storage the tests expect (every module reading a preference at import
  * time then throws). When the global is missing, each storage is replaced by a fresh happy-dom `Storage`.
- * On Node 22 (CI today) the global is happy-dom's and nothing changes.
+ * Node 26 (local and CI) is in that case.
  */
 for (const key of ['localStorage', 'sessionStorage'] as const) {
   if (globalThis[key] === undefined) {

@@ -2,7 +2,7 @@
 
 *The controls behind every request — tokens, roles, presigned bytes, outbound guards, limits and retention.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-03
 
 ReView is a single-tenant application: one instance is one studio, and everything inside it is
 somebody's unreleased work. The model below is built on that assumption. There is no
@@ -371,7 +371,7 @@ Full policy: [Data retention](../admin-guide/data-retention.md).
 This is the last **recorded** audit, not a live figure. Re-run `npm audit` in `backend/` and
 `frontend/` at every CP-SEC and update this section.
 
-Toolchain: Node 22 images, Express 5, Prisma, Vite 7, React 19.
+Toolchain: Node 26 images, Express 5, Prisma, Vite 7, React 19.
 
 | Scope | State at the baseline |
 |-------|-----------------------|
