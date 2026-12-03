@@ -12,6 +12,7 @@ storage/
 # Build artifacts
 apps/server/dist/
 apps/web/dist/
+packages/*/dist/
 apps/web/public/docs/
 *.tsbuildinfo
 

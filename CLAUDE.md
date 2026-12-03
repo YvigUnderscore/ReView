@@ -25,6 +25,11 @@ media engine) in the `ReView/` workspace folder. A commit never spans repositori
 - Validate before every commit: `pnpm validate` (= `bash scripts/validate.sh`).
 - Packages only: `pnpm run packages` (Turborepo: lint and build in dependency order).
 - Docker images build from the repository root: `docker build -f apps/server/Dockerfile .`.
+- Build output (`packages/*/dist`) is never committed. Each package's `exports` lists a
+  `@review/source` condition first (its `src/index.ts`): a consumer that sets it (Node
+  `--conditions=@review/source`, TypeScript `customConditions`, Vite `resolve.conditions`)
+  reads the source with no build step, which is how a plugin uses the core in the `ReView/`
+  workspace folder. Without it, `types`/`default` point to `dist`.
 
 ## Rules
 
