@@ -29,8 +29,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SCHEMA_PATH = join(ROOT, 'backend', 'prisma', 'schema.prisma');
-const MIGRATIONS_DIR = join(ROOT, 'backend', 'prisma', 'migrations');
+const SCHEMA_PATH = join(ROOT, 'apps', 'server', 'prisma', 'schema.prisma');
+const MIGRATIONS_DIR = join(ROOT, 'apps', 'server', 'prisma', 'migrations');
 
 /** Body of each `model X { … }` of the schema, indexed by name. */
 export function parseModels(schema) {

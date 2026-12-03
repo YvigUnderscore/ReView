@@ -23,7 +23,7 @@ then every variable the two containers read.
   loading a USD scene are what that budget buys.
 - **Disk on the right pool.** Decide now where media will live — see `--data-root` below.
 - *(Development only)* **Node.js 26 and pnpm 11.** Both images pin Node 26
-  (`backend/Dockerfile`: `node:26-slim`, `frontend/Dockerfile`: `node:26-alpine`); Vite 8  requires Node 20.19 or later.
+  (`apps/server/Dockerfile`: `node:26-slim`, `apps/web/Dockerfile`: `node:26-alpine`); Vite 8  requires Node 20.19 or later.
 
 ## Install a studio instance
 
@@ -202,7 +202,7 @@ Ports are set in `.env` and consumed by `docker-compose.yml`:
 
 `PORT` is used for two different things and this trips people up: in `.env` it is the
 **frontend** host port (`"${PORT:-3429}:80"`), while the backend container receives
-`PORT: 3000` hard-coded by the compose file. `backend/src/config/env.ts` defaults `PORT` to
+`PORT: 3000` hard-coded by the compose file. `apps/server/src/config/env.ts` defaults `PORT` to
 `3000` for a bare `pnpm run dev` outside Docker.
 
 MinIO and, under the development overlay, PostgreSQL and Redis listen on `127.0.0.1` on
@@ -225,7 +225,7 @@ The production overlay removes every host port from `frontend`, `backend` and `m
 
 ## Environment variables
 
-The backend validates its whole environment with Zod at boot (`backend/src/config/env.ts`)
+The backend validates its whole environment with Zod at boot (`apps/server/src/config/env.ts`)
 and calls `process.exit(1)` with the offending field names if anything is invalid. The
 **worker shares the same schema**, so every variable below applies to both containers — which
 is also why the compose file passes the worker the same `CORS_ORIGIN` as the API even though
@@ -429,7 +429,7 @@ a new frontend image refreshes the in-app docs as well.
 | Backend logs `FATAL: 'prisma migrate deploy' failed` | A migration could not apply; the database was left untouched | `docker compose exec backend npx prisma migrate status`, fix, restart. Never `db push` onto a database that holds data |
 | Worker refuses to start in production | The worker shares the backend env schema and rejects `CORS_ORIGIN=*` | Set the same `CORS_ORIGIN` on the worker (the compose file already does) |
 | Presigned URLs point at an unreachable host | `S3_PUBLIC_ENDPOINT` still `http://localhost:9000` | Set it to the public HTTPS origin |
-| `502` on `/api/` after restarting only the backend | nginx cached the old container IP | The bundled `frontend/nginx.conf` re-resolves via `resolver 127.0.0.11 valid=10s`; a custom front proxy needs the same |
+| `502` on `/api/` after restarting only the backend | nginx cached the old container IP | The bundled `apps/web/nginx.conf` re-resolves via `resolver 127.0.0.11 valid=10s`; a custom front proxy needs the same |
 | `docker compose ≥ 2.24 requis` from the installer | Older Compose ignores `!reset` | Upgrade the Compose plugin before installing |
 
 ## License obligations

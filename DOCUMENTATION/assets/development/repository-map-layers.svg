@@ -2,7 +2,7 @@
   <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
   <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
   <title id="fig-title">The five layers of the ReView repository</title>
-  <desc id="fig-desc">From the workstation clients down to the infrastructure: clients/, frontend/, backend/, scripts/ split between validation and operations, and the infrastructure files. Each band lists the folders it contains.</desc>
+  <desc id="fig-desc">From the workstation clients down to the infrastructure: clients/, apps/web/, apps/server/, scripts/ split between validation and operations, and the infrastructure files. Each band lists the folders it contains.</desc>
   <style>
     .bg { fill: #f7f9fc; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -70,7 +70,7 @@
 
   <!-- Bande 2 : frontend -->
   <rect class="band" x="28" y="138" width="744" height="122" rx="10"/>
-  <text class="t" x="44" y="164">frontend/ — React 19, Vite 8, Tailwind 4</text>
+  <text class="t" x="44" y="164">apps/web/ — React 19, Vite 8, Tailwind 4</text>
   <text class="d" x="756" y="164" text-anchor="end">one bundle, fourteen languages</text>
   <rect class="panel" x="44" y="176" width="224" height="30" rx="9"/>
   <text class="l" x="156" y="196" text-anchor="middle">v2/pages/ (one folder per area)</text>
@@ -87,7 +87,7 @@
 
   <!-- Bande 3 : backend -->
   <rect class="band" x="28" y="274" width="744" height="160" rx="10"/>
-  <text class="t" x="44" y="300">backend/ — Express 5, Socket.io, Prisma</text>
+  <text class="t" x="44" y="300">apps/server/ — Express 5, Socket.io, Prisma</text>
   <text class="d" x="756" y="300" text-anchor="end">two HTTP surfaces, one services layer</text>
   <rect class="panel" x="44" y="312" width="194" height="30" rx="9"/>
   <text class="l" x="141" y="332" text-anchor="middle">routes/ (a domain each)</text>

@@ -7,6 +7,12 @@
   Video, images, EXR sequences, USD scenes and Gaussian splats, reviewed in one place, on your own servers.
 </p>
 
+> **This repository is the ReView core.** It holds the self-hosted review app (server, web
+> front-end, documentation, Docker deployment) and the plugin platform: the `@review/*`
+> packages, among them the Apache-2.0 plugin SDK. Through ReView 3.0, optional features move to
+> plugins in a separate `review-plugins` repository, and the Windows and Linux desktop app is
+> built in `review-desktop`; both build on the packages published from here.
+
 <p align="center">
   <a href="https://discord.gg/vw7h6BqcNc">
     <img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord server" />
@@ -242,7 +248,7 @@ docker compose up -d --build
 ```
 
 The application answers on **http://localhost:3429** (API on `:3430`, optional Grafana on
-`:3431`). `pnpm run seed` in `backend/` then gives you two accounts:
+`:3431`). `pnpm run seed` in `apps/server/` then gives you two accounts:
 `admin@review.local` / `admin1234` and `artist@review.local` / `artist1234`.
 
 > ⚠️ Seeded accounts are for local development. Never expose a seeded instance.
@@ -296,8 +302,8 @@ owns it. If that person exists in your studio, ReView is ready for them.
 ReView-app/
 ├── docker-compose.yml       # postgres + minio + redis + backend + worker + frontend (+ monitoring)
 ├── DOCUMENTATION/           # the manual (EN, committed, served in-app at /docs)
-├── backend/                 # Express 5 + Prisma: routes, services, workers, tests
-├── frontend/                # React 19 + Vite: pages, review viewers, ui, stores, tests
+├── apps/server/                 # Express 5 + Prisma: routes, services, workers, tests
+├── apps/web/                # React 19 + Vite: pages, review viewers, ui, stores, tests
 ├── clients/                 # Python client, Blender and Nuke add-ons
 ├── nginx/ · monitoring/     # production reverse proxy, Prometheus/Grafana provisioning
 └── scripts/                 # install.sh, update.sh, backup.sh, validate.sh, checkers

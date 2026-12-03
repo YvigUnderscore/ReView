@@ -52,8 +52,8 @@ If you speak one of them, fixing a string is a one-line edit in a JSON file: no 
 no framework to learn.
 
 ```bash
-# frontend/src/v2/i18n/messages/<code>.json   : interface
-# backend/src/i18n/messages/<code>.json       : emails and notifications
+# apps/web/src/v2/i18n/messages/<code>.json   : interface
+# apps/server/src/i18n/messages/<code>.json       : emails and notifications
 node scripts/check-translations.mjs
 ```
 

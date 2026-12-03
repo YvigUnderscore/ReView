@@ -97,8 +97,11 @@ services:
     restart: always
 
   backend:
-    build: ./backend
-    # The whole .env is loaded: the backend's environment schema (backend/src/config/env.ts)
+    # Built from the repository root (one pnpm workspace, one lockfile): see apps/server/Dockerfile.
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    # The whole .env is loaded: the backend's environment schema (apps/server/src/config/env.ts)
     # has far more variables than the few listed under `environment:`, and APP_URL, SMTP_*,
     # VAPID_*, LOG_LEVEL, APP_ENCRYPTION_KEY... only reach the container this way (without
     # APP_URL, inviting a user fails with APP_URL_MISSING). `environment:` keeps only the
@@ -121,7 +124,7 @@ services:
       # "FATAL: sorry, too many clients already". The bound must be written, not derived from
       # the hardware. Current total: 2 x ${DB_POOL:-10} = 20 connections at most, leaving room
       # for psql, backups and migrations.
-      # `statement_timeout` is set by the application (backend/src/lib/prisma.ts), not here, so
+      # `statement_timeout` is set by the application (apps/server/src/lib/prisma.ts), not here, so
       # that it does not also cap the Prisma CLI DDL run at startup.
       DATABASE_URL: postgresql://${POSTGRES_USER:-review}:${POSTGRES_PASSWORD:-review_dev}@postgres:5432/${POSTGRES_DB:-review}?schema=public&connection_limit=${DB_POOL:-10}&pool_timeout=${DB_POOL_TIMEOUT:-20}
       JWT_SECRET: ${JWT_SECRET}
@@ -150,7 +153,7 @@ services:
       CLAMAV_PORT: ${CLAMAV_PORT:-3310}
       # Token required by GET /metrics (empty = internal network only).
       METRICS_TOKEN: ${METRICS_TOKEN:-}
-      # Deliberate initialisation of an EMPTY database (see backend/start.sh):
+      # Deliberate initialisation of an EMPTY database (see apps/server/start.sh):
       # `PRISMA_DB_PUSH=1 docker compose up backend`. This pass-through line is required:
       # compose does not forward the host environment, so the shell variable would never reach
       # the container. Empty by default; only the value "1" does anything, and start.sh
@@ -204,10 +207,11 @@ services:
 
   worker:
     build:
-      context: ./backend
+      context: .
+      dockerfile: apps/server/Dockerfile
       args:
         # Blender + usd-core, in the worker image only (1.6 GB -> 3.6 GB). Set to empty for a
-        # lighter image; USD then falls back to guc/assimp (see backend/Dockerfile).
+        # lighter image; USD then falls back to guc/assimp (see apps/server/Dockerfile).
         INSTALL_USD_TOOLS: ${INSTALL_USD_TOOLS:-1}
     command: ["node", "dist/workers/ffmpeg.worker.js"]
     # Same reason as the backend: the worker shares the API's environment schema (SMTP, secret
@@ -339,7 +343,7 @@ services:
     # Build context is the repo root: the build embeds DOCUMENTATION/ (the in-app /docs pages).
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: apps/web/Dockerfile
     ports:
       - "${PORT:-3429}:80"
     depends_on:

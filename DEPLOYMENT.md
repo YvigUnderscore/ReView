@@ -26,7 +26,7 @@ the bundled nginx reverse proxy over HTTPS, by hand.
 ## 2. Configuration (`.env`)
 
 Copy `.env.example` to `.env` and set **strong secrets**. In production the backend and the
-worker validate their environment at boot (`backend/src/config/env.ts`) and **refuse to start**
+worker validate their environment at boot (`apps/server/src/config/env.ts`) and **refuse to start**
 with a default or weak value:
 
 ```bash
@@ -92,7 +92,7 @@ itself; it is the development override that switches it back to `development`.
 
 > ⚠️ **Behind an existing reverse proxy** (Cloudflare, Nginx Proxy Manager, Traefik…) it is
 > tempting to point that proxy straight at the `frontend` container. **That is not enough**:
-> `frontend/nginx.conf` only routes `/api/` and `/socket.io/`. The route to MinIO is missing,
+> `apps/web/nginx.conf` only routes `/api/` and `/socket.io/`. The route to MinIO is missing,
 > and every upload fails with a "network error" (the presigned PUT lands on the SPA). Deploy
 > the `nginx` service of this overlay — over plain HTTP on a free port if TLS is terminated
 > upstream — and point the existing proxy at it.
@@ -104,7 +104,7 @@ itself; it is the development override that switches it back to `development`.
 ## 5. Initialisation
 
 Database migrations are applied automatically: the backend runs `prisma migrate deploy` at
-every start (`backend/start.sh`) and exits without touching the database if a migration fails.
+every start (`apps/server/start.sh`) and exits without touching the database if a migration fails.
 
 Then open `https://review.mystudio.com` → setup wizard (studio + admin account). See
 [First run](DOCUMENTATION/getting-started/first-run.md).
@@ -159,7 +159,7 @@ ReView is licensed under **AGPL-3.0-or-later**. Two points to settle before goin
   code" links on the sign-in page, the client pages and **Admin → System**. An unmodified
   instance has nothing to do.
 - **Republished Docker images**: the backend and worker images (both built from
-  `backend/Dockerfile`) ship FFmpeg (GPL-2.0-or-later), and the worker built with
+  `apps/server/Dockerfile`) ship FFmpeg (GPL-2.0-or-later), and the worker built with
   `INSTALL_USD_TOOLS=1` — the compose default — adds Blender (GPL-2.0-or-later).
   Redistributing them means passing on the matching source offer — pointing to the upstream Debian and Blender sources is enough as long
   as you have not modified them.

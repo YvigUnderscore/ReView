@@ -36,8 +36,8 @@ describe('validate.sh — étapes du lot « vert veut dire que ça marche »', (
 
   it('fait entrer les scripts Python des workers dans la chaîne qualité', () => {
     expect(VALIDATE).toMatch(/-m compileall/);
-    expect(VALIDATE).toMatch(/backend\/src\/workers\/usd/);
-    expect(VALIDATE).toMatch(/backend\/src\/workers\/ocio/);
+    expect(VALIDATE).toMatch(/apps\/server\/src\/workers\/usd/);
+    expect(VALIDATE).toMatch(/apps\/server\/src\/workers\/ocio/);
     // The check must not litter the repository with `__pycache__`.
     expect(VALIDATE).toMatch(/PYTHONPYCACHEPREFIX=/);
   });

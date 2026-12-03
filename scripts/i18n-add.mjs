@@ -29,8 +29,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SETS = {
-  frontend: 'frontend/src/v2/i18n/messages',
-  backend: 'backend/src/i18n/messages',
+  frontend: 'apps/web/src/v2/i18n/messages',
+  backend: 'apps/server/src/i18n/messages',
 };
 
 /** Renders the value as it is written in the catalogue — one key per line, Prettier style. */

@@ -44,8 +44,8 @@ for an audit.
 
 | Check | What it enforces |
 |-------|------------------|
-| `frontend/src/theme.a11y.test.ts` | Recomputes, from `src/index.css` and in **both** themes: the 4.5:1 on `--foreground` and `--muted-foreground`, and the 3:1 of `--input` against the five surfaces. Also checks the typographic floor in both densities and the absence of `user-scalable=no` / `maximum-scale` in `index.html`. |
-| `frontend/src/a11y.names.test.ts` | Counts input, select and textarea elements with **no** name source and fails if the count rises. Separately asserts that the kanban status picker — one per card, the worst possible case — carries an `aria-label` on both of its selects. |
+| `apps/web/src/theme.a11y.test.ts` | Recomputes, from `src/index.css` and in **both** themes: the 4.5:1 on `--foreground` and `--muted-foreground`, and the 3:1 of `--input` against the five surfaces. Also checks the typographic floor in both densities and the absence of `user-scalable=no` / `maximum-scale` in `index.html`. |
+| `apps/web/src/a11y.names.test.ts` | Counts input, select and textarea elements with **no** name source and fails if the count rises. Separately asserts that the kanban status picker — one per card, the worst possible case — carries an `aria-label` on both of its selects. |
 | `scripts/check-color-tokens.mjs` | No raw Tailwind palette class and no arbitrary colour: every colour comes from a theme token. |
 | `scripts/check-text-sizes.mjs` | No font size in pixels. A `text-[10px]` would ignore the density setting and escape the floor — there were about 160 of them before the rule. |
 | `eslint-plugin-jsx-a11y` (recommended set, as errors) | Roles, `alt`, keyboard handlers on interactive elements, label association when a label exists. |

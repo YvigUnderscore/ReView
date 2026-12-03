@@ -70,7 +70,7 @@
   <path class="conn" d="M230 166 L230 184" marker-end="url(#arrow)"/>
 
   <rect class="panel" x="60" y="188" width="340" height="46" rx="9"/>
-  <text class="l" x="230" y="209" text-anchor="middle">backend/start.sh — prisma generate</text>
+  <text class="l" x="230" y="209" text-anchor="middle">apps/server/start.sh — prisma generate</text>
   <text class="d" x="230" y="225" text-anchor="middle">then one of the two schema paths below</text>
   <path class="conn" d="M230 234 L230 252" marker-end="url(#arrow)"/>
 

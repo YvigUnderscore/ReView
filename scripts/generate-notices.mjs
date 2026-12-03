@@ -14,8 +14,9 @@
  * Only the **production** tree is kept: devDependencies (vite, eslint, vitest…)
  * are never distributed and therefore have no notice to carry.
  *
- * Zero dependencies: each package's pnpm-lock.yaml is read by hand and matched to the folders
- * pnpm installed (`readPnpmWorkspace`), so `pnpm install` must have run in both packages.
+ * Zero dependencies: the repository's single pnpm-lock.yaml is read by hand and each package's
+ * entry is matched to the folders pnpm installed (`readPnpmWorkspace`), so `pnpm install` must
+ * have run at the repository root.
  *
  * **Limit closed in F-lot8.** Walking the lockfile tree only sees what is
  * *declared*. A package that copies a third party's code into its own build (mermaid
@@ -31,8 +32,8 @@ import { fileURLToPath } from 'node:url';
 
 /** Scanned packages, in the order they appear in the file. */
 export const WORKSPACES = [
-  { dir: 'backend', label: 'Backend (Node.js runtime)' },
-  { dir: 'frontend', label: 'Frontend (browser bundle)' },
+  { dir: 'apps/server', label: 'Backend (Node.js runtime)' },
+  { dir: 'apps/web', label: 'Frontend (browser bundle)' },
 ];
 
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING|NOTICE)($|[.\-_])/i;
@@ -265,9 +266,13 @@ function locate(nodeModules, name) {
  * the production packages only. A key is the package's installed path relative to the workspace
  * (`node_modules/.pnpm/a@1.0.0/node_modules/a`), so it doubles as the folder to read; a package
  * not installed on this machine gets the path pnpm would use, which simply does not exist.
+ *
+ * One lockfile serves the whole repository: `importerId` picks the package's entry in it
+ * (`backend`, `frontend`) and `rootDir` is where pnpm keeps the shared `node_modules/.pnpm`.
+ * Keys of packages reached through that shared folder therefore start with `../`.
  */
-export function readPnpmWorkspace(workspaceDir, model) {
-  const importer = model.importers?.['.'] ?? {};
+export function readPnpmWorkspace(workspaceDir, model, importerId = '.', rootDir = workspaceDir) {
+  const importer = model.importers?.[importerId] ?? {};
   const packages = {};
   const keyOf = new Map();
 
@@ -287,9 +292,8 @@ export function readPnpmWorkspace(workspaceDir, model) {
         const id = baseId(snap);
         const realName = id.slice(0, id.lastIndexOf('@'));
         const dir = locate(from, name);
-        const key = dir
-          ? path.relative(workspaceDir, dir).split(path.sep).join('/')
-          : `node_modules/.pnpm/${snap}/node_modules/${realName}`;
+        const target = dir ?? path.join(rootDir, 'node_modules', '.pnpm', snap, 'node_modules', realName);
+        const key = path.relative(workspaceDir, target).split(path.sep).join('/');
         keyOf.set(snap, { key, dir, id, realName });
       }
       const { key, dir } = keyOf.get(snap);
@@ -693,10 +697,10 @@ async function main() {
   const sections = [];
   const locks = [];
   const trees = [];
+  const model = parsePnpmLock(await readFile(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
   for (const workspace of WORKSPACES) {
     const workspaceDir = path.join(repoRoot, workspace.dir);
-    const model = parsePnpmLock(await readFile(path.join(workspaceDir, 'pnpm-lock.yaml'), 'utf8'));
-    const { lock, tree } = readPnpmWorkspace(workspaceDir, model);
+    const { lock, tree } = readPnpmWorkspace(workspaceDir, model, workspace.dir, repoRoot);
     locks.push(lock);
     trees.push(tree);
     sections.push({

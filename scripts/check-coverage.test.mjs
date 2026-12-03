@@ -18,7 +18,7 @@ import {
 } from './check-coverage.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(here, '..', 'backend');
+const ROOT = path.join(here, '..', 'apps', 'server');
 
 /** An entry of `coverage-summary.json` as vitest writes it. */
 const entry = (statements, branches) => ({

@@ -79,7 +79,7 @@ instances should track the default branch.
 - the frontend application (XSS, token handling, annotation and board rendering);
 - the workers (media handling, archive extraction, 3D/USD conversion);
 - the configuration published here as a default: `docker-compose*.yml`, `nginx/`,
-  `backend/Dockerfile`, `frontend/Dockerfile`;
+  `apps/server/Dockerfile`, `apps/web/Dockerfile`;
 - the dependency set, when a vulnerable version is pinned in a committed lockfile.
 
 **Out of scope:**

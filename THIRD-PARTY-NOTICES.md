@@ -14,8 +14,8 @@ dependencies are listed: build-time tooling is never redistributed.
 
 | License | Packages |
 | --- | --- |
-| MIT | 585 |
-| ISC | 80 |
+| MIT | 586 |
+| ISC | 81 |
 | Apache-2.0 | 77 |
 | BSD-3-Clause | 13 |
 | Unlicense | 3 |
@@ -30,7 +30,7 @@ dependencies are listed: build-time tooling is never redistributed.
 | MIT-0 | 1 |
 | MPL-2.0 | 1 |
 | OFL-1.1 | 1 |
-| **Total** | **770** |
+| **Total** | **772** |
 
 Runtime services that ReView talks to over the network (PostgreSQL, Redis, MinIO,
 ClamAV, Prometheus, Grafana, nginx) run as separate programs in their own containers.
@@ -43,7 +43,7 @@ and OpenColorIO (BSD-3-Clause, Copyright Contributors to the OpenColorIO Project
 
 ## Backend (Node.js runtime)
 
-400 packages.
+402 packages.
 
 ### @asteasolutions/zod-to-openapi@8.5.0
 
@@ -12092,6 +12092,35 @@ MIT License
     SOFTWARE
 ```
 
+### @types/react-dom@19.2.3
+
+- License: `MIT`
+- Source: https://github.com/DefinitelyTyped/DefinitelyTyped
+
+```text
+MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+```
+
 ### @types/react@19.3.3
 
 - License: `MIT`
@@ -13838,6 +13867,27 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
+### d3-format@3.1.2
+
+- License: `ISC`
+- Source: https://github.com/d3/d3-format
+
+```text
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
 ### d3-geo@3.1.0
 
 - License: `ISC`
@@ -15431,7 +15481,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### es-object-atoms@1.1.1
+### es-object-atoms@1.1.2
 
 - License: `MIT`
 - Source: https://github.com/ljharb/es-object-atoms
@@ -20200,10 +20250,10 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### react-dom@19.3.1
+### react-dom@19.2.3
 
 - License: `MIT`
-- Source: https://github.com/react/react
+- Source: https://github.com/facebook/react
 
 ```text
 MIT License
@@ -20229,10 +20279,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### react@19.3.1
+### react@19.2.3
 
 - License: `MIT`
-- Source: https://github.com/react/react
+- Source: https://github.com/facebook/react
 
 ```text
 MIT License
@@ -20706,10 +20756,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### scheduler@0.28.0
+### scheduler@0.27.0
 
 - License: `MIT`
-- Source: https://github.com/react/react
+- Source: https://github.com/facebook/react
 
 ```text
 MIT License
@@ -21156,7 +21206,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### source-map-js@1.2.2
+### source-map-js@1.3.0
 
 - License: `BSD-3-Clause`
 - Source: 7rulnik/source-map-js
@@ -29471,7 +29521,7 @@ THE SOFTWARE.
 ```
 ````
 
-### dompurify@3.4.17
+### dompurify@3.5.1
 
 - License: `(MPL-2.0 OR Apache-2.0)`
 - Source: https://github.com/cure53/DOMPurify
@@ -35576,228 +35626,229 @@ They are recovered from the build markers bundlers leave behind
 > no verbatim license text is available for these copies since they are not installed as
 > packages. Please report anything you find missing.
 
-221 copies, 116 of which with no license established.
+222 copies, 116 of which with no license established.
 
 | Component | Copied inside | License | Determined from |
 | --- | --- | --- | --- |
-| `@azure/abort-controller@1.1.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/abort-controller@2.1.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/core-client@1.9.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/core-rest-pipeline@1.9.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/core-tracing@1.0.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/core-util@1.9.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/identity@4.3.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/logger@1.0.3` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/msal-common@14.12.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@azure/msal-node@2.9.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@babel/core@7.29.0` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/generator@7.29.1` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-annotate-as-pure@7.27.3` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-create-class-features-plugin@7.29.3` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-globals@7.28.0` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-member-expression-to-functions@7.28.5` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-module-imports@7.28.6` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-module-transforms@7.28.6` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-optimise-call-expression@7.27.1` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-plugin-utils@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-replace-supers@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-simple-access@7.27.1` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-skip-transparent-expression-wrappers@7.27.1` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/helper-string-parser@7.27.1` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-validator-identifier@7.28.5` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helper-validator-option@7.27.1` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/helpers@7.29.2` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/parser@7.29.3` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/plugin-proposal-decorators@7.29.0` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-syntax-class-properties@7.12.13` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-syntax-decorators@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-syntax-import-assertions@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-syntax-jsx@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-syntax-typescript@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-destructuring@7.28.5` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-explicit-resource-management@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-export-namespace-from@7.27.1` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-modules-commonjs@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-react-jsx@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/plugin-transform-typescript@7.28.6` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/preset-typescript@7.28.5` | `jiti` (backend) | **unverified** | not determined |
-| `@babel/template@7.28.6` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/traverse@7.29.0` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@babel/types@7.29.0` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@bugsnag/cuid@3.2.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@chevrotain/gast@11.1.2` | `@mermaid-js/parser` (frontend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `@chevrotain/regexp-to-ast@11.1.2` | `@mermaid-js/parser` (frontend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `@chevrotain/utils@11.1.2` | `@mermaid-js/parser` (frontend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `@hono/zod-validator@0.7.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@iconify/utils@3.0.2` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `@jridgewell/gen-mapping@0.3.13` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `@jridgewell/remapping@2.3.5` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `@jridgewell/resolve-uri@3.1.2` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `@jridgewell/sourcemap-codec@1.5.5` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@jridgewell/trace-mapping@0.3.31` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `@js-joda/core@5.6.3` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@noble/hashes@1.7.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@nodelib/fs.scandir@2.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `@nodelib/fs.stat@2.0.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `@nodelib/fs.walk@1.2.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `@opentelemetry/api@1.9.0` | `@prisma/query-plan-executor` (backend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `@paralleldrive/cuid2@2.2.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@tediousjs/connection-string@0.5.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `@tootallnate/once@2.0.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `abort-controller@3.0.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `agent-base@6.0.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `agent-base@7.1.0` | `@prisma/fetch-engine` (backend) | `MIT` | other versions of the package, all agreeing |
-| `agent-base@7.1.3` | `@prisma/fetch-engine` (backend) | `MIT` | other versions of the package, all agreeing |
-| `aggregate-error@3.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `array-union@2.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `async-mutex@0.5.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `asynckit@0.4.0` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `babel-plugin-parameter-decorator@1.0.16` | `jiti` (backend) | **unverified** | not determined |
-| `balanced-match@1.0.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `bl@6.0.12` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `brace-expansion@1.1.11` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `brace-expansion@1.1.12` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `brace-expansion@2.0.1` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `braces@3.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `chevrotain@11.1.2` | `@mermaid-js/parser` (frontend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `clean-stack@2.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `combined-stream@1.0.8` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `common-path-prefix@3.0.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `concat-map@0.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `convert-source-map@2.0.0` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `cross-spawn@7.0.6` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `crypto-random-string@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `cytoscape@3.33.3` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `d3-format@3.1.0` | `mermaid` (frontend) | `ISC` | same version in a lockfile |
-| `dayjs@1.11.20` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `debug@4.4.0` | `@prisma/fetch-engine`, `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `debug@4.4.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `decimal.js@10.5.0` | `@prisma/client-runtime-utils` (backend) | `MIT` | other versions of the package, all agreeing |
-| `define-lazy-prop@2.0.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `del@6.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `delayed-stream@1.0.0` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `dir-glob@3.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `dompurify@3.4.0` | `mermaid` (frontend) | `(MPL-2.0 OR Apache-2.0)` | other versions of the package, all agreeing |
-| `es-set-tostringtag@2.1.0` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `es-toolkit@1.45.1` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `escape-string-regexp@5.0.0` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `event-target-shim@5.0.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `execa@5.1.1` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `expect-type@1.2.2` | `@prisma/get-platform` (backend) | `Apache-2.0` | other versions of the package, all agreeing |
-| `expect-type@1.3.0` | `@prisma/get-platform` (backend) | `Apache-2.0` | same version in a lockfile |
-| `fast-glob@3.3.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `fastq@1.15.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `fetch-blob@3.2.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `fill-range@7.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `form-data@4.0.5` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `fs-extra@11.3.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `fs-jetpack@5.1.0` | `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `fs.realpath@1.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `gensync@1.0.0-beta.2` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `get-stream@6.0.1` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `get-tsconfig@4.14.0` | `jiti` (backend) | **unverified** | not determined |
-| `glob-parent@5.1.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `ISC` | same version in a lockfile |
-| `glob@7.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `globby@11.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `graceful-fs@4.2.10` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `BlueOak-1.0.0` | other versions of the package, all agreeing |
-| `graceful-fs@4.2.11` | `@prisma/fetch-engine` (backend) | `BlueOak-1.0.0` | other versions of the package, all agreeing |
-| `has-tostringtag@1.0.2` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `hasha@5.2.2` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `hasown@2.0.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `hono@4.10.6` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `http-proxy-agent@5.0.0` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `http-proxy-agent@7.0.2` | `@prisma/fetch-engine` (backend) | `MIT` | same version in a lockfile |
-| `https-proxy-agent@5.0.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `human-signals@2.1.0` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `iconv-lite@0.6.3` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
-| `ignore@5.2.4` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `ignore@5.3.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `indent-string@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `inflight@1.0.6` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `is-docker@2.2.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `is-extglob@2.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `is-glob@4.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `is-number@7.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `is-path-cwd@2.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `is-path-inside@3.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `is-stream@2.0.1` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `is-wsl@2.2.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `js-md4@0.3.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `js-tokens@9.0.1` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `js-yaml@4.1.1` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `jsesc@3.1.0` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `json5@2.2.3` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `jsonfile@6.2.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `jsonwebtoken@9.0.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `katex@0.16.45` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `kleur@4.1.5` | `@prisma/debug` (backend) | **unverified** | not determined |
-| `langium@4.2.0` | `@mermaid-js/parser` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `lodash-es@4.17.21` | `@mermaid-js/parser`, `chevrotain` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `lodash-es@4.17.23` | `@mermaid-js/parser` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `lru-cache@10.4.3` | `@prisma/query-plan-executor` (backend) | `ISC` | same version in a lockfile |
-| `mariadb@3.4.5` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `marked@16.3.0` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `merge-stream@2.0.0` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `merge2@1.4.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `micromatch@4.0.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `mimic-fn@2.1.0` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `minimatch@3.1.2` | `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `minimatch@3.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `ISC` | same version in a lockfile |
-| `minimatch@5.1.0` | `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `mlly@1.8.2` | `jiti` (backend) | **unverified** | not determined |
-| `mssql@11.0.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `nanoid@5.1.5` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `native-duplexpair@1.0.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `node-domexception@1.0.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `npm-run-path@4.0.1` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `onetime@5.1.2` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `open@8.4.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `p-map@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `p-retry@4.6.2` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `path-is-absolute@1.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `path-type@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `pg-cloudflare@1.2.7` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `pg-connection-string@2.9.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `pg-pool@3.10.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `pg-protocol@1.10.3` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `pg@8.16.3` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `picomatch@2.3.1` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
-| `picomatch@2.3.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `postgres-bytea@1.0.0` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `process@0.11.10` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `progress@2.0.3` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `queue-microtask@1.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `readable-stream@4.4.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `resolve-pkg-maps@1.0.0` | `jiti` (backend) | **unverified** | not determined |
-| `retry@0.13.1` | `@prisma/fetch-engine` (backend) | `MIT` | other versions of the package, all agreeing |
-| `reusify@1.0.4` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `rfdc@1.3.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `rimraf@3.0.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `roughjs@4.6.6_patch` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `run-parallel@1.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `semver@6.3.1` | `jiti` (backend) | `ISC` | same version in a lockfile |
-| `semver@7.7.0` | `@prisma/query-plan-executor` (backend) | `ISC` | other versions of the package, all agreeing |
-| `slash@3.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `source-map-js@1.2.1` | `magicast` (backend) | `BSD-3-Clause` | other versions of the package, all agreeing |
-| `sprintf-js@1.1.3` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `sql-template-tag@5.2.1` | `@prisma/client-runtime-utils` (backend) | **unverified** | not determined |
-| `strip-final-newline@2.0.0` | `@prisma/engines` (backend) | **unverified** | not determined |
-| `stylis@4.3.6` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `supports-color@10.2.2` | `@prisma/fetch-engine`, `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `supports-hyperlinks@3.2.0` | `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `tarn@3.0.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `tedious@18.2.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `temp-dir@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `temporal-polyfill@0.3.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `tempy@1.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `to-regex-range@5.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `ts-dedent@2.2.0` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `ulid@3.0.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
-| `unique-string@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `universalify@2.0.1` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `uuid@11.1.0` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `uuid@14.0.0` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `uuid@8.3.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `vscode-uri@3.1.0` | `@mermaid-js/parser` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `web-streams-polyfill@3.2.1` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `zod@4.1.3` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
+| `@azure/abort-controller@1.1.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/abort-controller@2.1.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/core-client@1.9.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/core-rest-pipeline@1.9.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/core-tracing@1.0.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/core-util@1.9.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/identity@4.3.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/logger@1.0.3` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/msal-common@14.12.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@azure/msal-node@2.9.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@babel/core@7.29.0` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/generator@7.29.1` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-annotate-as-pure@7.27.3` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-create-class-features-plugin@7.29.3` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-globals@7.28.0` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-member-expression-to-functions@7.28.5` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-module-imports@7.28.6` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-module-transforms@7.28.6` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-optimise-call-expression@7.27.1` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-plugin-utils@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-replace-supers@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-simple-access@7.27.1` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-skip-transparent-expression-wrappers@7.27.1` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/helper-string-parser@7.27.1` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-validator-identifier@7.28.5` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helper-validator-option@7.27.1` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/helpers@7.29.2` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/parser@7.29.3` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/plugin-proposal-decorators@7.29.0` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-syntax-class-properties@7.12.13` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-syntax-decorators@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-syntax-import-assertions@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-syntax-jsx@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-syntax-typescript@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-destructuring@7.28.5` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-explicit-resource-management@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-export-namespace-from@7.27.1` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-modules-commonjs@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-react-jsx@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/plugin-transform-typescript@7.28.6` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/preset-typescript@7.28.5` | `jiti` (apps/server) | **unverified** | not determined |
+| `@babel/template@7.28.6` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/traverse@7.29.0` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@babel/types@7.29.0` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@bugsnag/cuid@3.2.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@chevrotain/gast@11.1.2` | `@mermaid-js/parser` (apps/web) | `Apache-2.0` | other versions of the package, all agreeing |
+| `@chevrotain/regexp-to-ast@11.1.2` | `@mermaid-js/parser` (apps/web) | `Apache-2.0` | other versions of the package, all agreeing |
+| `@chevrotain/utils@11.1.2` | `@mermaid-js/parser` (apps/web) | `Apache-2.0` | other versions of the package, all agreeing |
+| `@hono/zod-validator@0.7.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@iconify/utils@3.0.2` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `@jridgewell/gen-mapping@0.3.13` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `@jridgewell/remapping@2.3.5` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `@jridgewell/resolve-uri@3.1.2` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `@jridgewell/sourcemap-codec@1.5.5` | `jiti` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@jridgewell/trace-mapping@0.3.31` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `@js-joda/core@5.6.3` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@noble/hashes@1.7.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@nodelib/fs.scandir@2.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `@nodelib/fs.stat@2.0.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `@nodelib/fs.walk@1.2.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `@opentelemetry/api@1.9.0` | `@prisma/query-plan-executor` (apps/server) | `Apache-2.0` | other versions of the package, all agreeing |
+| `@paralleldrive/cuid2@2.2.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `@tediousjs/connection-string@0.5.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `@tootallnate/once@2.0.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `abort-controller@3.0.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `agent-base@6.0.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `agent-base@7.1.0` | `@prisma/fetch-engine` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `agent-base@7.1.3` | `@prisma/fetch-engine` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `aggregate-error@3.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `array-union@2.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `async-mutex@0.5.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `asynckit@0.4.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `babel-plugin-parameter-decorator@1.0.16` | `jiti` (apps/server) | **unverified** | not determined |
+| `balanced-match@1.0.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `bl@6.0.12` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `brace-expansion@1.1.11` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `brace-expansion@1.1.12` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `brace-expansion@2.0.1` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `braces@3.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `chevrotain@11.1.2` | `@mermaid-js/parser` (apps/web) | `Apache-2.0` | other versions of the package, all agreeing |
+| `clean-stack@2.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `combined-stream@1.0.8` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `common-path-prefix@3.0.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `concat-map@0.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `convert-source-map@2.0.0` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `cross-spawn@7.0.6` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `crypto-random-string@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `cytoscape@3.33.3` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `d3-format@3.1.0` | `mermaid` (apps/web) | `ISC` | same version in a lockfile |
+| `dayjs@1.11.20` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `debug@4.4.0` | `@prisma/fetch-engine`, `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `debug@4.4.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `decimal.js@10.5.0` | `@prisma/client-runtime-utils` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `define-lazy-prop@2.0.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `del@6.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `delayed-stream@1.0.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `dir-glob@3.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `dompurify@3.4.0` | `mermaid` (apps/web) | `(MPL-2.0 OR Apache-2.0)` | other versions of the package, all agreeing |
+| `es-object-atoms@1.1.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `es-set-tostringtag@2.1.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `es-toolkit@1.45.1` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `escape-string-regexp@5.0.0` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `event-target-shim@5.0.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `execa@5.1.1` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `expect-type@1.2.2` | `@prisma/get-platform` (apps/server) | `Apache-2.0` | other versions of the package, all agreeing |
+| `expect-type@1.3.0` | `@prisma/get-platform` (apps/server) | `Apache-2.0` | same version in a lockfile |
+| `fast-glob@3.3.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `fastq@1.15.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `fetch-blob@3.2.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `fill-range@7.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `form-data@4.0.5` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `fs-extra@11.3.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `fs-jetpack@5.1.0` | `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `fs.realpath@1.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `gensync@1.0.0-beta.2` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `get-stream@6.0.1` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `get-tsconfig@4.14.0` | `jiti` (apps/server) | **unverified** | not determined |
+| `glob-parent@5.1.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `ISC` | same version in a lockfile |
+| `glob@7.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `globby@11.1.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `graceful-fs@4.2.10` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `BlueOak-1.0.0` | other versions of the package, all agreeing |
+| `graceful-fs@4.2.11` | `@prisma/fetch-engine` (apps/server) | `BlueOak-1.0.0` | other versions of the package, all agreeing |
+| `has-tostringtag@1.0.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `hasha@5.2.2` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `hasown@2.0.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `hono@4.10.6` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `http-proxy-agent@5.0.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `http-proxy-agent@7.0.2` | `@prisma/fetch-engine` (apps/server) | `MIT` | same version in a lockfile |
+| `https-proxy-agent@5.0.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `human-signals@2.1.0` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `iconv-lite@0.6.3` | `@prisma/query-plan-executor` (apps/server) | `MIT` | same version in a lockfile |
+| `ignore@5.2.4` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `ignore@5.3.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `indent-string@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `inflight@1.0.6` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `is-docker@2.2.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `is-extglob@2.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `is-glob@4.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `is-number@7.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `is-path-cwd@2.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `is-path-inside@3.0.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `is-stream@2.0.1` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `is-wsl@2.2.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `js-md4@0.3.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `js-tokens@9.0.1` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `js-yaml@4.1.1` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `jsesc@3.1.0` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `json5@2.2.3` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
+| `jsonfile@6.2.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `jsonwebtoken@9.0.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `katex@0.16.45` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `kleur@4.1.5` | `@prisma/debug` (apps/server) | **unverified** | not determined |
+| `langium@4.2.0` | `@mermaid-js/parser` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `lodash-es@4.17.21` | `@mermaid-js/parser`, `chevrotain` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `lodash-es@4.17.23` | `@mermaid-js/parser` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `lru-cache@10.4.3` | `@prisma/query-plan-executor` (apps/server) | `ISC` | same version in a lockfile |
+| `mariadb@3.4.5` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `marked@16.3.0` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `merge-stream@2.0.0` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `merge2@1.4.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `micromatch@4.0.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `mimic-fn@2.1.0` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `minimatch@3.1.2` | `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `minimatch@3.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `ISC` | same version in a lockfile |
+| `minimatch@5.1.0` | `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `mlly@1.8.2` | `jiti` (apps/server) | **unverified** | not determined |
+| `mssql@11.0.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `nanoid@5.1.5` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `native-duplexpair@1.0.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `node-domexception@1.0.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `npm-run-path@4.0.1` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `onetime@5.1.2` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `open@8.4.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `p-map@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `p-retry@4.6.2` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `path-is-absolute@1.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `path-type@4.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `pg-cloudflare@1.2.7` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `pg-connection-string@2.9.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `pg-pool@3.10.1` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `pg-protocol@1.10.3` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `pg@8.16.3` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `picomatch@2.3.1` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `picomatch@2.3.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `postgres-bytea@1.0.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `process@0.11.10` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `progress@2.0.3` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `queue-microtask@1.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `readable-stream@4.4.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `resolve-pkg-maps@1.0.0` | `jiti` (apps/server) | **unverified** | not determined |
+| `retry@0.13.1` | `@prisma/fetch-engine` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `reusify@1.0.4` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `rfdc@1.3.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `rimraf@3.0.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `roughjs@4.6.6_patch` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `run-parallel@1.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `semver@6.3.1` | `jiti` (apps/server) | `ISC` | same version in a lockfile |
+| `semver@7.7.0` | `@prisma/query-plan-executor` (apps/server) | `ISC` | other versions of the package, all agreeing |
+| `slash@3.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `source-map-js@1.2.1` | `magicast` (apps/server) | `BSD-3-Clause` | other versions of the package, all agreeing |
+| `sprintf-js@1.1.3` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `sql-template-tag@5.2.1` | `@prisma/client-runtime-utils` (apps/server) | **unverified** | not determined |
+| `strip-final-newline@2.0.0` | `@prisma/engines` (apps/server) | **unverified** | not determined |
+| `stylis@4.3.6` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `supports-color@10.2.2` | `@prisma/fetch-engine`, `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `supports-hyperlinks@3.2.0` | `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `tarn@3.0.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `tedious@18.2.1` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `temp-dir@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `temporal-polyfill@0.3.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `tempy@1.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `to-regex-range@5.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | `MIT` | same version in a lockfile |
+| `ts-dedent@2.2.0` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `ulid@3.0.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
+| `unique-string@2.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (apps/server) | **unverified** | not determined |
+| `universalify@2.0.1` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `uuid@11.1.0` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `uuid@14.0.0` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `uuid@8.3.2` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |
+| `vscode-uri@3.1.0` | `@mermaid-js/parser` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `web-streams-polyfill@3.2.1` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |
+| `zod@4.1.3` | `@prisma/query-plan-executor` (apps/server) | `MIT` | other versions of the package, all agreeing |

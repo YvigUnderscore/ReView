@@ -10,9 +10,10 @@ storage/
 /tmp/
 
 # Build artifacts
-backend/dist/
-frontend/dist/
-frontend/public/docs/
+apps/server/dist/
+apps/web/dist/
+packages/*/dist/
+apps/web/public/docs/
 *.tsbuildinfo
 
 # Logs & test coverage
@@ -26,8 +27,8 @@ plans/
 # Local progress logs
 logs/
 
-# AI agent context files (local only)
-CLAUDE.md
+# AI agent context files. CLAUDE.md and AGENTS-shared.md are versioned (shared rules of the
+# three ReView repositories); any other agent file stays local.
 AGENTS.md
 
 # Internal reports (audits...). Not to be confused with DOCUMENTATION/, which is committed.
@@ -37,10 +38,10 @@ AGENTS.md
 design_handoff_review_chrome/
 
 # Playwright output
-frontend/test-results/
-frontend/playwright-report/
-frontend/e2e-logs/
-frontend/blob-report/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e-logs/
+apps/web/blob-report/
 
 # Production TLS certificates (mounted into nginx): never committed
 nginx/certs/
@@ -86,3 +87,6 @@ __pycache__/
 # `check-docs.mjs` checks (caption required, never orphaned, type proven by its bytes, size
 # capped). Versioning it in `motion/out/` too would open a second, unchecked asset tree.
 /motion/
+
+# Turborepo local task cache
+.turbo/

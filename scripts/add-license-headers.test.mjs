@@ -7,8 +7,10 @@ import {
   LICENSE_ID,
   commentPrefix,
   commentSuffix,
+  declaredLicenseId,
   detectEol,
   hasHeader,
+  licenseIdFor,
   withHeader,
 } from './add-license-headers.mjs';
 
@@ -115,5 +117,35 @@ describe('withHeader', () => {
 
   it('leaves an uncovered file type intact', () => {
     expect(withHeader(`# Titre${LF}`, '.md')).toBe(`# Titre${LF}`);
+  });
+
+  it('writes the licence identifier it is given', () => {
+    const apache = 'SPDX-License-Identifier: Apache-2.0';
+    expect(withHeader(`export {};${LF}`, '.ts', apache)).toBe(
+      `// ${COPYRIGHT}${LF}// ${apache}${LF}${LF}export {};${LF}`,
+    );
+  });
+});
+
+describe('licenseIdFor', () => {
+  it('gives the SDK and the contracts the Apache-2.0 identifier', () => {
+    expect(licenseIdFor('packages/sdk/src/index.ts')).toBe('SPDX-License-Identifier: Apache-2.0');
+    expect(licenseIdFor('packages/contracts/eslint.config.js')).toBe('SPDX-License-Identifier: Apache-2.0');
+  });
+
+  it('keeps the AGPL everywhere else, other packages included', () => {
+    expect(licenseIdFor('apps/server/src/app.ts')).toBe(LICENSE_ID);
+    expect(licenseIdFor('packages/core-server/src/index.ts')).toBe(LICENSE_ID);
+    expect(licenseIdFor('packages/sdk-extra/src/index.ts')).toBe(LICENSE_ID);
+  });
+});
+
+describe('declaredLicenseId', () => {
+  it('reads the identifier of the header', () => {
+    expect(declaredLicenseId(`${HEADER_LF}const a = 1;${LF}`)).toBe(LICENSE_ID);
+  });
+
+  it('returns null without a header', () => {
+    expect(declaredLicenseId(`const a = 1;${LF}`)).toBeNull();
   });
 });

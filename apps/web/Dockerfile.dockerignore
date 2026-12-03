@@ -1,0 +1,28 @@
+# Build context of apps/web/Dockerfile: the repository root (the build needs apps/web/ and
+# DOCUMENTATION/). BuildKit reads this file instead of the root .dockerignore for that build.
+# Everything else is excluded to keep the context small.
+.git
+**/node_modules
+**/dist
+**/coverage
+*.log
+apps/server/*
+!apps/server/package.json
+storage/
+dev_data/
+logs/
+docs/
+plans/
+tmp/
+assets_for_testing/
+# Tesseract (documentation animation renders): proprietary tool, never in a ReView image.
+motion/
+apps/web/public/docs/
+
+# Secrets and local data: never part of a build context
+.env
+.env.*
+!.env.example
+backups/
+nginx/certs/
+.turbo/

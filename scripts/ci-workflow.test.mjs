@@ -6,7 +6,7 @@
  *
  * The `scripts/validate.sh` suite is a protected principle: CI must replay it as it is, never a subset.
  * These checks lock down what a YAML file cannot say about itself — that the command is neither truncated
- * nor neutralised by a `|| true`, that both packages are indeed installed (the notice freshness check reads
+ * nor neutralised by a `|| true`, that the workspace is indeed installed (the notice freshness check reads
  * `node_modules`), that the Node version does not drift from that of the runtime images, and that `.github/`
  * is not re-ignored (the default flagged by the audit of 2026-08-21: a workflow present but never committed).
  *
@@ -98,18 +98,17 @@ describe('validation workflow', () => {
   });
 
   it('installs the packages each part needs from the lockfiles', () => {
+    // One root lockfile: a job installs the whole workspace, or one package with `--filter`.
     const installs = {
-      checks: ['backend', 'frontend'],
-      backend: ['backend', 'frontend'],
-      frontend: ['frontend'],
-      e2e: ['backend', 'frontend'],
+      checks: 'run: pnpm install --frozen-lockfile\n',
+      backend: 'run: pnpm install --frozen-lockfile\n',
+      frontend: 'run: pnpm install --frozen-lockfile --filter @review/web\n',
+      e2e: 'run: pnpm install --frozen-lockfile\n',
     };
-    for (const [id, packages] of Object.entries(installs)) {
+    for (const [id, command] of Object.entries(installs)) {
       const block = jobBlock(WORKFLOW, id);
-      for (const pkg of packages)
-        expect(block, id).toMatch(
-          new RegExp(`run: pnpm install --frozen-lockfile\\n +working-directory: ${pkg}`),
-        );
+      expect(block, id).toContain(command);
+      expect(block, id).not.toMatch(/run: pnpm install[^\n]*\n +working-directory:/);
     }
     // An install allowed to rewrite the lockfile would make the freshness of the notices mean
     // nothing; npm would not even read the pnpm lockfile.
@@ -146,8 +145,8 @@ describe('validation workflow', () => {
   });
 
   it('follows the Node version of the runtime images', () => {
-    const backend = dockerNodeMajor(read('backend/Dockerfile'));
-    const frontend = dockerNodeMajor(read('frontend/Dockerfile'));
+    const backend = dockerNodeMajor(read('apps/server/Dockerfile'));
+    const frontend = dockerNodeMajor(read('apps/web/Dockerfile'));
     expect(backend).toBe(frontend);
     expect(WORKFLOW).toMatch(new RegExp(`^ +NODE_VERSION: '${backend}'$`, 'm'));
   });
@@ -170,8 +169,8 @@ describe('security tooling', () => {
   });
 
   it('blocks on findings', () => {
-    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=backend\/pnpm-lock.yaml/);
-    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=frontend\/pnpm-lock.yaml/);
+    // One lockfile for the whole pnpm workspace, at the repository root.
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=pnpm-lock.yaml/);
     expect(jobBlock(SECURITY, 'secrets')).toMatch(/sha256sum -c -/);
     // An OSV exception must expire: a permanent one would hide the advisory for good.
     expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--config=osv-scanner\.toml/);

@@ -4,7 +4,7 @@
 
 > Updated: 2026-10-29
 
-Measured on branch `dev` with `npx vitest run --coverage` in `backend/` and `frontend/` (vitest 4.1.12,
+Measured on branch `dev` with `npx vitest run --coverage` in `apps/server/` and `apps/web/` (vitest 4.1.12,
 provider `@vitest/coverage-v8` 4.1.12). The backend run needs the placeholder environment variables
 of the CI job (`DATABASE_URL`, `JWT_SECRET`, `S3_*`, `REDIS_URL`). Integration tests (`*.itest.ts`) and
 Playwright are not included: these figures are **unit tests only**.
@@ -13,8 +13,8 @@ Playwright are not included: these figures are **unit tests only**.
 
 | Package | Lines | Statements | Branches | Functions |
 |---|---|---|---|---|
-| Backend (`backend/src`) | 67.02 % (10865 / 16210) | 66.45 % (12570 / 18916) | 63.15 % (7749 / 12269) | 64.90 % (2561 / 3946) |
-| Frontend (`frontend/src`) | 54.82 % (13684 / 24959) | 54.15 % (15799 / 29172) | 47.05 % (9222 / 19598) | 46.89 % (4016 / 8564) |
+| Backend (`apps/server/src`) | 67.02 % (10865 / 16210) | 66.45 % (12570 / 18916) | 63.15 % (7749 / 12269) | 64.90 % (2561 / 3946) |
+| Frontend (`apps/web/src`) | 54.82 % (13684 / 24959) | 54.15 % (15799 / 29172) | 47.05 % (9222 / 19598) | 46.89 % (4016 / 8564) |
 
 All source files are counted (`include: src/**`), including those no test imports: an untested
 service weighs zero instead of disappearing from the measure.

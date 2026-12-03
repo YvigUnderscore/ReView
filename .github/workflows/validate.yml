@@ -17,8 +17,8 @@
 # the E2E job failed on every branch. Moving the runner is a deliberate change, made together
 # with the Playwright release that supports it (1.65 for 26.04).
 #
-# Node 26: version of the runtime images (backend/Dockerfile `node:26-slim`,
-# frontend/Dockerfile `node:26-alpine`).
+# Node 26: version of the runtime images (apps/server/Dockerfile `node:26-slim`,
+# apps/web/Dockerfile `node:26-alpine`).
 name: Validation
 
 on:
@@ -49,8 +49,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
 
-    # `backend/src/config/env.ts` validates the environment at load time and stops the
-    # process if a variable is missing: without `backend/.env` in CI, any unit test importing
+    # `apps/server/src/config/env.ts` validates the environment at load time and stops the
+    # process if a variable is missing: without `apps/server/.env` in CI, any unit test importing
     # the configuration would die before running. Dummy values: no service is reachable in
     # this job, and nothing here is a secret.
     env:
@@ -66,20 +66,18 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
-      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      # pnpm at the `packageManager` version of the root package.json (the workspace root).
       - name: Installer pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: backend/package.json
+          package_json_file: package.json
 
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Installer Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v6
@@ -92,13 +90,9 @@ jobs:
 
       # `--frozen-lockfile` fails instead of rewriting a stale lockfile: the install follows it
       # exactly, which the freshness check of THIRD-PARTY-NOTICES.md depends on.
-      - name: Dépendances backend (pnpm install)
+      # One install at the root for the whole workspace (backend and frontend, one lockfile).
+      - name: Dependencies (pnpm install)
         run: pnpm install --frozen-lockfile
-        working-directory: backend
-
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
 
       - name: Suite de validation (checks)
         run: bash scripts/validate.sh --part=checks
@@ -163,20 +157,18 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
-      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      # pnpm at the `packageManager` version of the root package.json (the workspace root).
       - name: Installer pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: backend/package.json
+          package_json_file: package.json
 
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -216,20 +208,16 @@ jobs:
 
       # Both packages: the backend test run also covers the root scripts (scripts/**/*.test.mjs),
       # some of which read the frontend's installed packages.
-      - name: Dépendances backend (pnpm install)
+      # One install at the root for the whole workspace (backend and frontend, one lockfile).
+      - name: Dependencies (pnpm install)
         run: pnpm install --frozen-lockfile
-        working-directory: backend
-
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
 
       # Ephemeral job database: the schema comes from versioned migrations, never from a
       # `db push`. Integration tests are written for both a blank database and an already
       # populated one (cf. src/integration/api.itest.ts).
       - name: Appliquer les migrations Prisma
         run: pnpm exec prisma migrate deploy
-        working-directory: backend
+        working-directory: apps/server
 
       - name: Suite de validation (backend + intégration)
         run: bash scripts/validate.sh --part=backend --with-integration
@@ -240,8 +228,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
 
-    # `backend/src/config/env.ts` validates the environment at load time and stops the
-    # process if a variable is missing: without `backend/.env` in CI, any unit test importing
+    # `apps/server/src/config/env.ts` validates the environment at load time and stops the
+    # process if a variable is missing: without `apps/server/.env` in CI, any unit test importing
     # the configuration would die before running. Dummy values: no service is reachable in
     # this job, and nothing here is a secret.
     env:
@@ -257,24 +245,22 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
-      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      # pnpm at the `packageManager` version of the root package.json (the workspace root).
       - name: Installer pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: backend/package.json
+          package_json_file: package.json
 
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
+      # This part only needs the frontend: `--filter` installs that package alone from the root lockfile.
+      - name: Dependencies, frontend only (pnpm install)
+        run: pnpm install --frozen-lockfile --filter @review/web
 
       - name: Suite de validation (frontend)
         run: bash scripts/validate.sh --part=frontend
@@ -325,7 +311,7 @@ jobs:
           POSTGRES_USER: review
           POSTGRES_PASSWORD: review_ci
           # The application's own database, as on a development machine. The integration suite
-          # derives and resets `review_itest` itself (backend/src/integration/itestEnv.ts); pointing
+          # derives and resets `review_itest` itself (apps/server/src/integration/itestEnv.ts); pointing
           # the app at that database made the E2E run on what the integration tests left there — a
           # studio whose admin is `ci-admin@review.local` — so every Playwright sign-in was refused.
           POSTGRES_DB: review
@@ -362,26 +348,24 @@ jobs:
       S3_FORCE_PATH_STYLE: 'true'
       REDIS_URL: redis://localhost:6379
       # Backend output of the Playwright run (playwright.config.ts), kept for the failure steps below.
-      E2E_SERVER_LOG: ${{ github.workspace }}/frontend/e2e-logs/backend.log
+      E2E_SERVER_LOG: ${{ github.workspace }}/apps/web/e2e-logs/backend.log
 
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
-      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      # pnpm at the `packageManager` version of the root package.json (the workspace root).
       - name: Installer pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: backend/package.json
+          package_json_file: package.json
 
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -419,22 +403,18 @@ jobs:
             minio mc mb --ignore-existing ci/review
 
 
-      - name: Dépendances backend (pnpm install)
+      # One install at the root for the whole workspace (backend and frontend, one lockfile).
+      - name: Dependencies (pnpm install)
         run: pnpm install --frozen-lockfile
-        working-directory: backend
 
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
-
-      # Browser for the Playwright smoke (frontend/e2e); system libraries included.
+      # Browser for the Playwright smoke (apps/web/e2e); system libraries included.
       - name: Installer Chromium (Playwright)
         run: pnpm exec playwright install --with-deps chromium
-        working-directory: frontend
+        working-directory: apps/web
 
       - name: Appliquer les migrations Prisma
         run: pnpm exec prisma migrate deploy
-        working-directory: backend
+        working-directory: apps/server
 
       - name: Suite de validation (E2E Playwright)
         run: bash scripts/validate.sh --part=e2e
@@ -449,9 +429,9 @@ jobs:
         with:
           name: playwright-e2e
           path: |
-            frontend/test-results
-            frontend/playwright-report
-            frontend/e2e-logs
+            apps/web/test-results
+            apps/web/playwright-report
+            apps/web/e2e-logs
           if-no-files-found: ignore
           retention-days: 14
 

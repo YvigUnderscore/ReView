@@ -21,8 +21,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 
 /** The repository's catalogue sets: same language registry, independent keys. */
 export const CATALOG_SETS = [
-  { name: 'frontend', dir: 'frontend/src/v2/i18n' },
-  { name: 'backend', dir: 'backend/src/i18n' },
+  { name: 'frontend', dir: 'apps/web/src/v2/i18n' },
+  { name: 'backend', dir: 'apps/server/src/i18n' },
 ];
 
 export const CLDR_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];

@@ -28,7 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BACKEND = path.join(repoRoot, 'backend');
+const BACKEND = path.join(repoRoot, 'apps', 'server');
 const ALLOWED_FILE = path.join(repoRoot, 'scripts/prisma-drift-allowed.json');
 
 /** Shadow database: Prisma replays the migrations there, then empties it. Never a working database. */
@@ -158,7 +158,7 @@ function main() {
   console.log(`\x1b[0;32m✓ schema.prisma et les migrations décrivent la même base${suffix}\x1b[0m`);
 }
 
-/** Fallback outside CI: the variable lives in `backend/.env`, not in the shell environment. */
+/** Fallback outside CI: the variable lives in `apps/server/.env`, not in the shell environment. */
 function readDotenvDatabaseUrl() {
   const file = path.join(BACKEND, '.env');
   if (!existsSync(file)) return null;

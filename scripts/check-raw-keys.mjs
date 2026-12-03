@@ -28,10 +28,10 @@ import { createRequire } from 'node:module';
 import { relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ts = createRequire(resolve('frontend/package.json'))('typescript');
+const ts = createRequire(resolve('apps/web/package.json'))('typescript');
 
-const PROJECT = 'frontend/tsconfig.json';
-const CATALOG = 'frontend/src/v2/i18n/messages/en.json';
+const PROJECT = 'apps/web/tsconfig.json';
+const CATALOG = 'apps/web/src/v2/i18n/messages/en.json';
 
 /** Tolerated remainder of bare keys — debt to be paid down, never raised. */
 const CEILING = 0;
@@ -81,7 +81,7 @@ export const loadCatalogKeys = (catalog = CATALOG) =>
 function loadProgram() {
   const configPath = resolve(PROJECT);
   const raw = ts.readConfigFile(configPath, ts.sys.readFile);
-  const parsed = ts.parseJsonConfigFileContent(raw.config, ts.sys, resolve('frontend'));
+  const parsed = ts.parseJsonConfigFileContent(raw.config, ts.sys, resolve('apps/web'));
   return ts.createProgram(parsed.fileNames, { ...parsed.options, noEmit: true });
 }
 

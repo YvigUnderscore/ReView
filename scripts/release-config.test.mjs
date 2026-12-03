@@ -62,7 +62,7 @@ describe('workflow de release', () => {
     }
     // The worker is the only image to bundle Blender + USD.
     expect(RELEASE).toMatch(
-      /image: review-worker\n +context: \.\/backend\n +dockerfile: \.\/backend\/Dockerfile\n +usd: '1'/,
+      /image: review-worker\n +context: \.\n +dockerfile: \.\/apps\/server\/Dockerfile\n +usd: '1'/,
     );
   });
 
@@ -92,7 +92,7 @@ describe('workflow de release', () => {
     // published answered "commit: null, builtAt: null" on /api/version: an instance
     // unable to name itself, whereas AGPL §13 assumes knowing which commit it
     // correspond.
-    const backendDockerfile = read('backend/Dockerfile');
+    const backendDockerfile = read('apps/server/Dockerfile');
     for (const arg of ['APP_VERSION', 'GIT_SHA', 'BUILD_DATE']) {
       expect(backendDockerfile, arg).toMatch(new RegExp(`^ARG ${arg}=`, 'm'));
       expect(RELEASE, arg).toContain(`${arg}=`);

@@ -23,7 +23,7 @@
 #     (`docker compose pull`), nothing is built on the studio's server;
 #   • build — otherwise: `git checkout <version>` then `up -d --build`.
 #
-# Migrations are applied by the backend container on startup (backend/start.sh,
+# Migrations are applied by the backend container on startup (apps/server/start.sh,
 # `prisma migrate deploy`, no destructive fallback). A failed migration keeps the API from
 # answering: the probe fails and the rollback kicks in.
 #
