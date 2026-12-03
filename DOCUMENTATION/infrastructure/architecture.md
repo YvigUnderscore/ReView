@@ -172,7 +172,7 @@ process that opened it.
 
 ## The frontend, and the two nginx layers
 
-The SPA is **React 19 + Vite 8 + Tailwind** with shadcn-style primitives, TanStack Query for
+The SPA is **React 19 + Vite 8 + Tailwind 4** with shadcn-style primitives, TanStack Query for
 every fetch and Zustand for cross-page state (uploads, auth). It is built into static files and
 served by nginx, which also proxies `/api/` and `/socket.io/` — the browser only ever talks to
 one origin.

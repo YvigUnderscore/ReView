@@ -70,7 +70,7 @@
 
   <!-- Bande 2 : frontend -->
   <rect class="band" x="28" y="138" width="744" height="122" rx="10"/>
-  <text class="t" x="44" y="164">frontend/ — React 19, Vite 7, Tailwind</text>
+  <text class="t" x="44" y="164">frontend/ — React 19, Vite 8, Tailwind 4</text>
   <text class="d" x="756" y="164" text-anchor="end">one bundle, fourteen languages</text>
   <rect class="panel" x="44" y="176" width="224" height="30" rx="9"/>
   <text class="l" x="156" y="196" text-anchor="middle">v2/pages/ (one folder per area)</text>
