@@ -25,3 +25,4 @@ apps/web/public/docs/
 !.env.example
 backups/
 nginx/certs/
+.turbo/
