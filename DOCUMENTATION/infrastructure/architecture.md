@@ -2,7 +2,7 @@
 
 *How the API, the worker, Redis, PostgreSQL and MinIO fit together — and which one takes the instance down.*
 
-> Updated: 2026-10-08
+> Updated: 2026-12-03
 
 One instance is one studio. It is six containers in the default stack, seven in production,
 and it holds exactly three kinds of state: rows in PostgreSQL, objects in MinIO, and
@@ -172,7 +172,7 @@ process that opened it.
 
 ## The frontend, and the two nginx layers
 
-The SPA is **React 19 + Vite 7 + Tailwind** with shadcn-style primitives, TanStack Query for
+The SPA is **React 19 + Vite 8 + Tailwind 4** with shadcn-style primitives, TanStack Query for
 every fetch and Zustand for cross-page state (uploads, auth). It is built into static files and
 served by nginx, which also proxies `/api/` and `/socket.io/` — the browser only ever talks to
 one origin.

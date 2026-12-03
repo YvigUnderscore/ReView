@@ -35,7 +35,7 @@ import { notify } from './NotificationService';
 import * as DepartmentService from './DepartmentService';
 import * as PipelineStatusService from './PipelineStatusService';
 import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { Prisma, Role, TaskStatus } from '@prisma/client';
+import { Prisma, Role, TaskStatus } from '../generated/prisma/client';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 

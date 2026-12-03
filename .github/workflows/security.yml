@@ -35,7 +35,7 @@ jobs:
   # Every lockfile against the OSV database (npm advisories, GitHub advisories, PyPI…).
   dependencies:
     name: OSV-Scanner (lockfiles)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -46,15 +46,15 @@ jobs:
           # Exceptions live in osv-scanner.toml, each with a reason and an expiry date.
           scan-args: |-
             --config=osv-scanner.toml
-            --lockfile=backend/package-lock.json
-            --lockfile=frontend/package-lock.json
+            --lockfile=backend/pnpm-lock.yaml
+            --lockfile=frontend/pnpm-lock.yaml
 
   # Secrets in the commits this event brings, not the whole history: a finding blocks the change
   # that introduced it. The scheduled run has no new commit, so the job does not run there.
   secrets:
     name: gitleaks (new commits)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

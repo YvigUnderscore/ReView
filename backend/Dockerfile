@@ -1,36 +1,48 @@
-# ReView 2.0 backend — Node 22 (glibc) for binary compatibility (ffmpeg, prisma) + AWS SDK v3
+# ReView 2.0 backend — Node 26 (glibc) for binary compatibility (ffmpeg, prisma) + AWS SDK v3
 #
-# TWO STAGES, like frontend/Dockerfile. The runtime image ships neither the TypeScript sources
-# nor the devDependencies (typescript, vitest, eslint, tsx, supertest...), and does not run as
-# root. The worker runs ffmpeg, assimp and Blender on user-uploaded files: code execution
+# THREE STAGES: build, production-only dependencies, runtime. The runtime image ships neither the
+# TypeScript sources, nor the devDependencies (typescript, vitest, eslint, tsx, supertest...),
+# nor pnpm itself, and does not run as root. The worker runs ffmpeg, assimp and Blender on user-uploaded files: code execution
 # gained through that surface must not come with uid 0, a compiler, a TypeScript runner and
 # the Prisma CLI (i.e. direct database access).
 
 # ── Stage 1: build ────────────────────────────────────────────────────────────────────────
-FROM node:22-slim AS build
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /app
 
-# openssl: `prisma generate` uses it to pick the query engine for the platform.
+# openssl: the Prisma CLI uses it to pick the schema engine for the platform.
 RUN apt-get update -y \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-# package.json + schema before the install: the postinstall hook (prisma generate) needs the
-# schema, and the install layer stays cached as long as neither changes.
-COPY package*.json ./
+# pnpm, at the version of `packageManager` in package.json (scripts/infra-config.test.mjs checks
+# that they match). Installed in the build stages only: the runtime image never runs it.
+ARG PNPM_VERSION=11.29.0
+RUN npm install -g pnpm@${PNPM_VERSION} && npm cache clean --force
+
+# Manifest, lockfile + schema before the install: the postinstall hook (prisma generate) needs
+# the schema, and the install layer stays cached as long as none of them changes.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
 COPY prisma ./prisma
-# `npm ci`, not `npm install`: the build must reproduce the lockfile tree EXACTLY, otherwise
-# two images built on different dates do not run the same code.
-RUN npm ci
+# `--frozen-lockfile`: the build must reproduce the lockfile tree EXACTLY, otherwise two images
+# built on different dates do not run the same code.
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
-# Compiles TypeScript -> dist/ (and prisma/seed.ts -> dist/seed.js, see `build:seed`).
-RUN npm run build
+# Compiles TypeScript -> dist/, the generated Prisma client included (and prisma/seed.ts ->
+# dist/seed/, see `build:seed`).
+RUN pnpm run build
 
-# ── Stage 2: runtime ──────────────────────────────────────────────────────────────────────
-FROM node:22-slim
+# ── Stage 2: runtime dependencies ─────────────────────────────────────────────────────────
+# A fresh production-only install, copied whole into the runtime image below. pnpm links its
+# packages with relative symlinks inside node_modules, which COPY keeps as they are.
+FROM build AS runtime-deps
+RUN rm -rf node_modules && pnpm install --prod --frozen-lockfile
+
+# ── Stage 3: runtime ──────────────────────────────────────────────────────────────────────
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 # The image also ships third-party programs under their own licences: FFmpeg always, and
 # Blender and usd-core with INSTALL_USD_TOOLS=1, both GPL-2.0-or-later. Whoever redistributes
@@ -106,12 +118,11 @@ RUN if [ -n "$INSTALL_USD_TOOLS" ]; then \
     fi
 
 # RUNTIME dependencies only. `prisma` is a dependency (not a devDependency): start.sh runs
-# the CLI on every start for `migrate deploy`, so it cannot be pruned. The postinstall hook
-# generates the Prisma client here, once and for all; the container never has to do it again
-# (nor could it: node_modules belongs to root).
-COPY package*.json ./
+# the CLI on every start for `migrate deploy`, so it cannot be pruned; prisma.config.ts gives it
+# the database URL. The application client comes compiled in dist/ from the build stage.
+COPY package.json prisma.config.ts ./
 COPY prisma ./prisma
-RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=runtime-deps /app/node_modules ./node_modules
 
 COPY --from=build /app/dist ./dist
 

@@ -3,7 +3,7 @@
 
 import type { Request } from 'express';
 import { z } from 'zod';
-import { MediaStatus, type Prisma } from '@prisma/client';
+import { MediaStatus, type Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { notFound } from '../../lib/errors';
 import { pickMostAdvanced } from '../../lib/pipelineOrder';

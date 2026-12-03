@@ -12,7 +12,7 @@ vi.mock('../lib/userView', () => ({
 }));
 
 import { listPresence } from './UserService';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -1,9 +1,64 @@
 /* SPDX-FileCopyrightText: 2026 Yvig Bidon */
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+/* Theme, colours and plugins stay in the JavaScript config, loaded explicitly since Tailwind 4. */
+@config '../tailwind.config.js';
+
+/*
+ * Tailwind 4 changed a few defaults; these keep the look and behaviour of version 3.
+ * - dark: the theme class on <html> (tailwind.config.js darkMode: 'class'), not the OS setting.
+ * - hover: also on touch screens, as before (v4 limits it to devices that can hover).
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant hover (&:hover);
+
+@layer base {
+  /* v4 lowered placeholders to half the text colour and gave buttons the default cursor. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * space-y / space-x, version 3 selector. Tailwind 4 moved the gap from the top of each following
+ * child to the bottom of each preceding one, and an inline child (a <label> above its field)
+ * ignores vertical margins: the gap vanished. The v4 margin is cancelled (one class of specificity,
+ * above its zero), so a flex column does not get the gap twice. As in v3, the children's bottom
+ * margin belongs to the stack, not to their own `mb-*` classes.
+ */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: calc(var(--spacing) * --value(number));
+  }
+  & > :where(:not(:last-child)) {
+    margin-block-end: 0;
+  }
+}
+
+@utility space-y-px {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1px;
+  }
+  & > :where(:not(:last-child)) {
+    margin-block-end: 0;
+  }
+}
+
+@utility -space-x-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-left: calc(var(--spacing) * --value(number) * -1);
+  }
+  & > :where(:not(:last-child)) {
+    margin-inline-end: 0;
+  }
+}
 
 @layer base {
   /*
@@ -265,7 +320,7 @@
    * Anneau de focus clavier (A2). Six fichiers seulement le déclaraient, pour près de
    * trois cents boutons : au clavier, on ne savait pas où l'on était. Posé globalement à
    * partir des tokens, il couvre tout élément focusable sans déclaration par composant.
-   * Les primitives qui gèrent déjà leur focus posent `focus-visible:outline-none` et
+   * Les primitives qui gèrent déjà leur focus posent `focus-visible:outline-hidden` et
    * neutralisent donc cette règle — pas de double anneau.
    */
   :focus-visible {

@@ -4,16 +4,21 @@
 # Continuous integration: replays `scripts/validate.sh`, the repository validation suite.
 #
 # Protected principle (CLAUDE.md): the suite must not be bypassed or weakened. This
-# workflow runs it as-is: no subset of checks, no raised `--max-warnings`, no `|| true` on
+# workflow runs all of it: no check left out, no raised `--max-warnings`, no `|| true` on
 # the command. Any change must extend the suite, never shrink it.
 #
-# Runners are pinned to `ubuntu-24.04`, never `ubuntu-latest`: when that label moved to
-# Ubuntu 26.04 (Dec 2026), the Playwright release in the lockfile could not install Chromium
-# there and the E2E job failed on every branch. Moving the runner is a deliberate change,
-# made together with the Playwright bump that supports it.
+# The suite runs as its four parts (`validate.sh --part=…`, which never overlap), one job each,
+# side by side: every check runs exactly once instead of the whole suite being replayed in three
+# jobs. scripts/ci-workflow.test.mjs fails when a part is missing. The `validation` job at the
+# end is the one required check: it is green only when every other job succeeded.
 #
-# Node 22: version of the runtime images (backend/Dockerfile `node:22-slim`,
-# frontend/Dockerfile `node:22-alpine`).
+# Runners name their Ubuntu release, never `ubuntu-latest`: when that label moved to Ubuntu
+# 26.04 (Dec 2026), the Playwright release in the lockfile could not install Chromium there and
+# the E2E job failed on every branch. Moving the runner is a deliberate change, made together
+# with the Playwright release that supports it (1.65 for 26.04).
+#
+# Node 26: version of the runtime images (backend/Dockerfile `node:26-slim`,
+# frontend/Dockerfile `node:26-alpine`).
 name: Validation
 
 on:
@@ -32,17 +37,17 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: '22'
+  NODE_VERSION: '26'
   PYTHON_VERSION: '3.12'
   RUFF_VERSION: '0.16.9'
 
 jobs:
-  # Full suite without services: SPDX, third-party notices, i18n, color tokens, budgets,
-  # lint/format/typecheck/build/unit tests for both packages.
-  validate:
-    name: validate.sh (unitaire)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+  # Every check that needs no service: licence, notices, i18n, theme, docs, tooling, budgets,
+  # format, lint, types and the two builds.
+  checks:
+    name: validate.sh --part=checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
 
     # `backend/src/config/env.ts` validates the environment at load time and stops the
     # process if a variable is missing: without `backend/.env` in CI, any unit test importing
@@ -61,17 +66,21 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
-      # `npm ci` (not `npm install`) follows the lockfile exactly, which the freshness check
-      # of THIRD-PARTY-NOTICES.md depends on.
       - name: Installer Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v6
         with:
@@ -81,28 +90,30 @@ jobs:
       - name: Installer ruff
         run: pip install "ruff==${{ env.RUFF_VERSION }}"
 
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      # `--frozen-lockfile` fails instead of rewriting a stale lockfile: the install follows it
+      # exactly, which the freshness check of THIRD-PARTY-NOTICES.md depends on.
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
-      - name: Suite de validation
-        run: bash scripts/validate.sh
+      - name: Suite de validation (checks)
+        run: bash scripts/validate.sh --part=checks
 
-  # Same suite, plus integration tests (real Postgres + Redis + MinIO).
+  # Backend tests on real services: Prisma drift, unit tests with coverage, integration tests.
   #
   # BLOCKING. It was not before: the resumable upload test received a 429 from the rate
   # limiter, saturated by the suite itself: more than two hundred calls to the same app from
   # the same address. `createApp({ rateLimit: false })` fixed the cause, the suite is green,
   # and `continue-on-error` has been removed. Do not reinstate it: a job that never blocks
   # eventually stops being read, which is exactly what had happened.
-  integration:
-    name: validate.sh --with-integration (Postgres + Redis + MinIO)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+  backend:
+    name: validate.sh --part=backend --with-integration (Postgres + Redis + MinIO)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
 
     services:
       postgres:
@@ -133,6 +144,7 @@ jobs:
       # arguments, and the MinIO image requires `server /data` to start anything other than its
       # help output. It is therefore started with `docker run` below, on the same host network.
 
+
     env:
       DATABASE_URL: postgresql://review:review_ci@localhost:5432/review_itest?schema=public
       JWT_SECRET: ci-placeholder-secret-not-used-outside-ci
@@ -151,14 +163,20 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -195,38 +213,77 @@ jobs:
           docker exec -e MC_HOST_ci \
             minio mc mb --ignore-existing ci/review
 
-      - name: Installer Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
 
-      # `ruff` is mandatory in validate.sh (no silent skip when absent).
-      - name: Installer ruff
-        run: pip install "ruff==${{ env.RUFF_VERSION }}"
-
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      # Both packages: the backend test run also covers the root scripts (scripts/**/*.test.mjs),
+      # some of which read the frontend's installed packages.
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       # Ephemeral job database: the schema comes from versioned migrations, never from a
       # `db push`. Integration tests are written for both a blank database and an already
       # populated one (cf. src/integration/api.itest.ts).
       - name: Appliquer les migrations Prisma
-        run: npx prisma migrate deploy
+        run: pnpm exec prisma migrate deploy
         working-directory: backend
 
-      - name: Suite de validation + tests d'intégration
-        run: bash scripts/validate.sh --with-integration
+      - name: Suite de validation (backend + intégration)
+        run: bash scripts/validate.sh --part=backend --with-integration
+
+  # Frontend unit tests with coverage: no service, only the frontend packages.
+  frontend:
+    name: validate.sh --part=frontend
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    # `backend/src/config/env.ts` validates the environment at load time and stops the
+    # process if a variable is missing: without `backend/.env` in CI, any unit test importing
+    # the configuration would die before running. Dummy values: no service is reachable in
+    # this job, and nothing here is a secret.
+    env:
+      DATABASE_URL: postgresql://validate:validate@localhost:5432/validate
+      JWT_SECRET: ci-placeholder-secret-not-used-outside-ci
+      S3_ENDPOINT: http://localhost:9000
+      S3_ACCESS_KEY: ci-placeholder
+      S3_SECRET_KEY: ci-placeholder-secret
+      S3_BUCKET: review
+      REDIS_URL: redis://localhost:6379
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v5
+
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
+      - name: Installer Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
+
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
+        working-directory: frontend
+
+      - name: Suite de validation (frontend)
+        run: bash scripts/validate.sh --part=frontend
 
   # Python client (clients/python): zero runtime dependency, so only the linter is installed.
   # ruff is mandatory here too: no silent skip.
   python-client:
     name: Client Python (ruff + compileall + unittest)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     defaults:
       run:
@@ -254,12 +311,12 @@ jobs:
       - name: Tests (unittest)
         run: python -m unittest discover -s tests -t . -v
 
-  # E2E: the same suite through its `--with-e2e` path (integration + Playwright smoke, which
-  # starts backend and frontend). Same services as `integration`.
+
+  # E2E: Playwright smoke, which starts backend and frontend dev servers on the app's own database.
   e2e:
-    name: validate.sh --with-e2e (Playwright + Postgres + Redis + MinIO)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    name: validate.sh --part=e2e (Playwright + Postgres + Redis + MinIO)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
 
     services:
       postgres:
@@ -294,6 +351,7 @@ jobs:
       # arguments, and the MinIO image requires `server /data` to start anything other than its
       # help output. It is therefore started with `docker run` below, on the same host network.
 
+
     env:
       DATABASE_URL: postgresql://review:review_ci@localhost:5432/review?schema=public
       JWT_SECRET: ci-placeholder-secret-not-used-outside-ci
@@ -303,10 +361,6 @@ jobs:
       S3_BUCKET: review
       S3_FORCE_PATH_STYLE: 'true'
       REDIS_URL: redis://localhost:6379
-      # The schema.prisma <-> migrations drift check is skipped when no database is reachable
-      # (machine without docker). Here one is, so it becomes mandatory; otherwise the only place
-      # it could run would also be the only place not requiring it.
-      REVIEW_REQUIRE_DRIFT_CHECK: '1'
       # Backend output of the Playwright run (playwright.config.ts), kept for the failure steps below.
       E2E_SERVER_LOG: ${{ github.workspace }}/frontend/e2e-logs/backend.log
 
@@ -314,14 +368,20 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v5
 
+      # pnpm at the `packageManager` version of backend/package.json (frontend pins the same one).
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
       - name: Installer Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
           cache-dependency-path: |
-            backend/package-lock.json
-            frontend/package-lock.json
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       # Same image and version as docker-compose.yml (scripts/ci-workflow.test.mjs checks this):
       # `minio/minio` is no longer published, and `latest` broke this job the day the repository
@@ -358,37 +418,26 @@ jobs:
           docker exec -e MC_HOST_ci \
             minio mc mb --ignore-existing ci/review
 
-      - name: Installer Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
 
-      # `ruff` is mandatory in validate.sh (no silent skip when absent).
-      - name: Installer ruff
-        run: pip install "ruff==${{ env.RUFF_VERSION }}"
-
-      - name: Dépendances backend (npm ci)
-        run: npm ci
+      - name: Dépendances backend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: backend
 
-      - name: Dépendances frontend (npm ci)
-        run: npm ci
+      - name: Dépendances frontend (pnpm install)
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
-      # Ephemeral job database: the schema comes from versioned migrations, never from a
-      # `db push`. Integration tests are written for both a blank database and an already
-      # populated one (cf. src/integration/api.itest.ts).
       # Browser for the Playwright smoke (frontend/e2e); system libraries included.
       - name: Installer Chromium (Playwright)
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: frontend
 
       - name: Appliquer les migrations Prisma
-        run: npx prisma migrate deploy
+        run: pnpm exec prisma migrate deploy
         working-directory: backend
 
-      - name: Suite de validation + E2E Playwright
-        run: bash scripts/validate.sh --with-e2e
+      - name: Suite de validation (E2E Playwright)
+        run: bash scripts/validate.sh --part=e2e
 
       - name: Journal du backend (E2E)
         if: failure()
@@ -405,3 +454,25 @@ jobs:
             frontend/e2e-logs
           if-no-files-found: ignore
           retention-days: 14
+
+  # The one check the `dev` and `main` rulesets require. `if: always()` so that it still runs
+  # (and fails) when a job it waits for failed or was cancelled: a skipped required check would
+  # otherwise block the merge without saying why.
+  validation:
+    name: Validation (all parts)
+    if: always()
+    needs: [checks, backend, frontend, e2e, python-client]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A validation job did not succeed ($result)." >&2
+              exit 1
+            fi
+          done

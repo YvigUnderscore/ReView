@@ -43,7 +43,7 @@ vi.mock('./searchComments', async (importOriginal) => ({
   searchComments: vi.fn().mockResolvedValue([]),
 }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { searchEntities } from './search';
 import { prisma } from './prisma';
 

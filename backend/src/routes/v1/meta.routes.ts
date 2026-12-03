@@ -12,7 +12,7 @@ import {
   TaskStatus,
   TaskType,
   VersionStatus,
-} from '@prisma/client';
+} from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { validate } from '../../middleware/validate';
 import { requireScope, assertTokenProject } from '../../middleware/scope';

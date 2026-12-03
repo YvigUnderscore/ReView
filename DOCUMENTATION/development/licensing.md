@@ -166,16 +166,22 @@ SPDX expressions are evaluated properly rather than string-matched: `OR` offers 
 one acceptable branch is enough (`(MPL-2.0 OR Apache-2.0)` passes); `AND` imposes both, so all
 branches must pass (`(MIT AND SSPL-1.0)` does not); a `WITH` exception only lifts obligations,
 so the licence it qualifies is what gets examined. A package whose `package.json` omits the
-field but whose `LICENSE` file is unambiguous goes through `LICENSE_OVERRIDES`, checked by
-hand.
+field or does not write valid SPDX, but whose `LICENSE` file is unambiguous, goes through
+`LICENSE_OVERRIDES`, checked by hand for that exact version.
 
-Every dependency is AGPL-3.0 compatible. Two points worth knowing:
+Every dependency linked into ReView is AGPL-3.0 compatible. Three points worth knowing:
 
 - **Apache-2.0** (62 packages, including the AWS SDK, Prisma and hls.js) is compatible with
   GPLv3 and AGPLv3, but **not** with GPLv2. Adopting a v2-only licence would mean replacing
   them, so version 3 is not negotiable here.
 - **MPL-2.0** dependencies (`web-push`, `lightningcss`) carry no "Incompatible With Secondary
   Licenses" notice, so they may be combined under the AGPL.
+- **EPL-2.0** is accepted for one package only, `elkjs`, through `LICENSE_EXCEPTIONS` (package
+  name and exact licence; any other EPL package still fails), decided by the project owner on
+  3 December 2026. It is a graph-layout tool inside the database browser of the Prisma CLI
+  (`prisma` → `@prisma/studio-core`). The CLI ships in the backend image only to run migrations:
+  it is a separate program, never linked into the application code, so the image aggregates it
+  rather than combining it with AGPL code.
 
 > [!TIP]
 > Adding a dependency is two commands, in this order: install it, then run
@@ -212,7 +218,7 @@ knowing before you add a file outside the scan.
 | `backend/src`, `backend/scripts`, `backend/prisma` | `.ts`, `.prisma` | Yes |
 | `frontend/src`, `frontend/scripts`, `frontend/e2e` | `.ts`, `.tsx`, `.js`, `.css` | Yes |
 | `scripts/` | `.mjs`, `.sh` | Yes |
-| Nine root configs (vitest, eslint, playwright, postcss, tailwind, vite) | `.ts`, `.js` | Yes |
+| Eight root configs (vitest, eslint, playwright, tailwind, vite) | `.ts`, `.js` | Yes |
 | `clients/python`, `clients/dcc` | `.py` — headers present, written by hand | **No** |
 | `.github/workflows` | `.yml` — headers present, written by hand | **No** |
 | `monitoring/` | `.yml` — no headers | **No** |

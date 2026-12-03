@@ -9,7 +9,7 @@ const { db } = vi.hoisted(() => ({
 
 vi.mock('./prisma', () => ({ prisma: db }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { assertProjectManager, canManageShotgrid } from './shotgridAccess';
 
 const admin = { id: 1, role: Role.ADMIN };

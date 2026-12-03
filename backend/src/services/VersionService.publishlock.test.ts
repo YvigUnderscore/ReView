@@ -22,7 +22,7 @@ vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
 
 import { update } from './VersionService';
 import { prisma } from '../lib/prisma';
-import { Role, VersionStatus } from '@prisma/client';
+import { Role, VersionStatus } from '../generated/prisma/client';
 
 const findUnique = vi.mocked(prisma.version.findUnique);
 const updateVersion = vi.mocked(prisma.version.update);

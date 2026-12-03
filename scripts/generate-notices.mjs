@@ -14,7 +14,8 @@
  * Only the **production** tree is kept: devDependencies (vite, eslint, vitest…)
  * are never distributed and therefore have no notice to carry.
  *
- * Zero dependencies: npm resolution is replayed by hand over the package-lock.json files.
+ * Zero dependencies: each package's pnpm-lock.yaml is read by hand and matched to the folders
+ * pnpm installed (`readPnpmWorkspace`), so `pnpm install` must have run in both packages.
  *
  * **Limit closed in F-lot8.** Walking the lockfile tree only sees what is
  * *declared*. A package that copies a third party's code into its own build (mermaid
@@ -23,6 +24,7 @@
  * from the markers bundlers leave (`name@version/node_modules/name/…`) and
  * the output file says so — including when the licence could not be established.
  */
+import { readFileSync, realpathSync } from 'node:fs';
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,14 +38,17 @@ export const WORKSPACES = [
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING|NOTICE)($|[.\-_])/i;
 
 /**
- * Packages that omit the `license` field of their package.json although their licence file
- * removes any ambiguity. Checked by hand, one by one — otherwise the summary would show a
- * misleading "UNKNOWN".
+ * Packages whose `license` field is missing or not valid SPDX although their licence file
+ * removes any ambiguity. Checked by hand, one by one, for that exact version — so an entry wins
+ * over the declared field; otherwise the summary would show a misleading "UNKNOWN".
  */
 export const LICENSE_OVERRIDES = {
   // The package's `license` file: "The MIT License (MIT) — Copyright (c) 2019-present
   // Fabio Spampinato, Andrew Maney". Pulled in by mermaid ← @excalidraw/excalidraw.
   'khroma@2.1.0': 'MIT',
+  // Declared "MIT and ISC", not a valid SPDX expression: its LICENSE file is MIT, and it bundles
+  // d3 modules under ISC. Pulled in by the Prisma CLI (prisma <- @prisma/studio-core).
+  '@visx/vendor@4.0.0-alpha.0': 'MIT AND ISC',
 };
 
 /**
@@ -81,6 +86,32 @@ export const ALLOWED_LICENSES = new Set([
   'WTFPL',
   'Zlib',
 ]);
+
+/**
+ * Licences accepted for ONE named package only, outside `ALLOWED_LICENSES`: an owner decision,
+ * recorded with its reason, that must not open the licence to every other dependency. Matched on
+ * the package name (any version) and the exact declared licence, so a licence change fails again.
+ */
+export const LICENSE_EXCEPTIONS = {
+  // Owner decision, 3 December 2026: elkjs is a graph-layout tool inside the Prisma CLI's database
+  // browser (prisma <- @prisma/studio-core). The CLI ships in the backend image only to run
+  // migrations; it is a separate program, never linked into the application code.
+  elkjs: 'EPL-2.0',
+};
+
+/** Package name of a `name@version` id (a scoped name keeps its leading `@`). */
+function nameOfId(id) {
+  const at = id.lastIndexOf('@');
+  return at > 0 ? id.slice(0, at) : id;
+}
+
+/** Is this package's licence acceptable: allowed in general, or by a named exception? */
+export function isAcceptedPackage({ id, license }) {
+  if (isAllowedLicense(license)) return true;
+  return typeof id === 'string' && Object.hasOwn(LICENSE_EXCEPTIONS, nameOfId(id))
+    ? LICENSE_EXCEPTIONS[nameOfId(id)] === license
+    : false;
+}
 
 /**
  * Evaluates an SPDX expression against `ALLOWED_LICENSES`: `MIT`, `(MIT AND Zlib)`,
@@ -131,48 +162,182 @@ export function isAllowedLicense(expression) {
 }
 
 /**
- * Replays npm resolution: from a folder, a package is looked up in the
- * local node_modules, then up through the parents.
+ * Licences of the platform-specific packages, by name prefix. pnpm only installs the variant for
+ * the current machine and its lockfile carries no licence, so the other variants (`-linux-x64` in
+ * CI, `-win32-x64` on a Windows machine…) can only be attributed from here. Each family was read
+ * in its LICENSE file; an installed variant is checked against this table on every run, and a
+ * platform package missing from it comes out `UNKNOWN`, which the licence gate rejects.
  */
-export function resolveEntry(packages, from, name) {
-  let dir = from;
-  for (;;) {
-    const key = `${dir ? `${dir}/` : ''}node_modules/${name}`;
-    if (packages[key]) return key;
-    if (!dir) return null;
-    const cut = dir.lastIndexOf('/node_modules/');
-    dir = cut < 0 ? '' : dir.slice(0, cut);
+export const PLATFORM_LICENSES = {
+  '@msgpackr-extract/msgpackr-extract-': 'MIT',
+  fsevents: 'MIT',
+};
+
+/** Licence of a platform-specific package from `PLATFORM_LICENSES`, or null when unlisted. */
+export function platformLicense(name) {
+  const prefix = Object.keys(PLATFORM_LICENSES).find(
+    (p) => name === p || (p.endsWith('-') && name.startsWith(p)),
+  );
+  return prefix ? PLATFORM_LICENSES[prefix] : null;
+}
+
+/** Scalar or flow value of a lockfile line: `'quoted'`, `[a, b]`, `{}`, or the raw text. */
+function lockValue(raw) {
+  if (raw.startsWith("'") && raw.endsWith("'")) return raw.slice(1, -1).replace(/''/g, "'");
+  if (raw === '{}') return {};
+  if (raw.startsWith('[') && raw.endsWith(']')) {
+    const inner = raw.slice(1, -1).trim();
+    return inner ? inner.split(',').map((item) => lockValue(item.trim())) : [];
+  }
+  return raw;
+}
+
+/**
+ * Reads `pnpm-lock.yaml` (lockfile format 9). Zero dependencies, so not a YAML parser: the
+ * subset pnpm writes — nested maps by indentation, quoted keys, block lists and one-line flow
+ * values — which is all the lockfile uses. A flow map other than `{}` stays a raw string; the
+ * generator never reads one.
+ */
+export function parsePnpmLock(text) {
+  const root = {};
+  const stack = [{ indent: -1, holder: null, key: null, value: root }];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const indent = raw.length - raw.trimStart().length;
+    while (stack.at(-1).indent >= indent) stack.pop();
+    const top = stack.at(-1);
+
+    if (line.startsWith('- ')) {
+      // First item of a block list: the empty map opened for its key becomes an array.
+      if (!Array.isArray(top.value)) {
+        top.value = [];
+        top.holder[top.key] = top.value;
+      }
+      top.value.push(lockValue(line.slice(2).trim()));
+      continue;
+    }
+    const match = /^('(?:[^']|'')*'|[^':][^:]*):(?:\s+(.*))?$/.exec(line);
+    if (!match) continue;
+    const key = lockValue(match[1]);
+    if (match[2] === undefined) {
+      const value = {};
+      top.value[key] = value;
+      stack.push({ indent, holder: top.value, key, value });
+    } else {
+      top.value[key] = lockValue(match[2]);
+    }
+  }
+  return root;
+}
+
+/**
+ * Snapshot key of a dependency: `name@version`, the version carrying the peers pnpm resolved it
+ * with (`1.0.0(react@19.0.0)`). An alias (`npm:other@^1`) records `other@1.2.3` as its version.
+ */
+export function snapshotKey(name, version) {
+  return /^(@[^/@(]+\/)?[^@(]+@/.test(version) ? version : `${name}@${version}`;
+}
+
+/** `name@version` of a snapshot key, without the peer suffix. */
+const baseId = (key) => key.replace(/\(.*$/, '');
+
+/** The `node_modules` folder holding an installed package (its own name may be scoped). */
+function nodeModulesOf(dir) {
+  const parts = dir.split(path.sep);
+  return parts.slice(0, parts.lastIndexOf('node_modules') + 1).join(path.sep);
+}
+
+/** Real folder of a package linked into a `node_modules` folder, or null when not installed. */
+function locate(nodeModules, name) {
+  if (!nodeModules) return null;
+  try {
+    return realpathSync(path.join(nodeModules, name));
+  } catch {
+    return null;
   }
 }
 
 /**
- * Lockfile keys making up the production tree: we start from the dependencies of the
- * paquet racine et on suit dependencies/optionalDependencies/peerDependencies.
+ * Turns a pnpm lockfile and its installed `node_modules` into what the rest of the script reads:
+ * `lock.packages[key] = { version, license, os?, cpu? }` for every locked package, devDependencies
+ * included (the licence index of the vendored copies needs them), and `tree`, the sorted keys of
+ * the production packages only. A key is the package's installed path relative to the workspace
+ * (`node_modules/.pnpm/a@1.0.0/node_modules/a`), so it doubles as the folder to read; a package
+ * not installed on this machine gets the path pnpm would use, which simply does not exist.
  */
-export function productionTree(lock) {
-  const packages = lock.packages ?? {};
-  const root = packages[''] ?? {};
-  const seen = new Set();
-  const stack = Object.keys(root.dependencies ?? {})
-    .map((name) => resolveEntry(packages, '', name))
-    .filter(Boolean);
+export function readPnpmWorkspace(workspaceDir, model) {
+  const importer = model.importers?.['.'] ?? {};
+  const packages = {};
+  const keyOf = new Map();
 
-  while (stack.length) {
-    const key = stack.pop();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const entry = packages[key] ?? {};
-    const deps = {
-      ...entry.dependencies,
-      ...entry.optionalDependencies,
-      ...entry.peerDependencies,
-    };
-    for (const name of Object.keys(deps)) {
-      const next = resolveEntry(packages, key, name);
-      if (next && !seen.has(next)) stack.push(next);
+  /** Walks the snapshot graph from some root dependencies; returns the keys it reached. */
+  const walk = (roots) => {
+    const reached = new Set();
+    const stack = Object.entries(roots).map(([name, version]) => ({
+      name,
+      version,
+      from: path.join(workspaceDir, 'node_modules'),
+    }));
+    while (stack.length) {
+      const { name, version, from } = stack.pop();
+      if (typeof version !== 'string' || /^(link|file|workspace):/.test(version)) continue;
+      const snap = snapshotKey(name, version);
+      if (!keyOf.has(snap)) {
+        const id = baseId(snap);
+        const realName = id.slice(0, id.lastIndexOf('@'));
+        const dir = locate(from, name);
+        const key = dir
+          ? path.relative(workspaceDir, dir).split(path.sep).join('/')
+          : `node_modules/.pnpm/${snap}/node_modules/${realName}`;
+        keyOf.set(snap, { key, dir, id, realName });
+      }
+      const { key, dir } = keyOf.get(snap);
+      if (reached.has(key)) continue;
+      reached.add(key);
+      const entry = model.snapshots?.[snap] ?? {};
+      const children = { ...entry.dependencies, ...entry.optionalDependencies };
+      for (const [child, childVersion] of Object.entries(children)) {
+        stack.push({ name: child, version: childVersion, from: dir ? nodeModulesOf(dir) : null });
+      }
     }
+    return reached;
+  };
+
+  const versionsOf = (deps) =>
+    Object.fromEntries(Object.entries(deps ?? {}).map(([name, spec]) => [name, spec?.version]));
+  const production = walk({
+    ...versionsOf(importer.dependencies),
+    ...versionsOf(importer.optionalDependencies),
+  });
+  walk(versionsOf(importer.devDependencies));
+
+  for (const { key, dir, id, realName } of keyOf.values()) {
+    const meta = model.packages?.[id] ?? {};
+    const platformSpecific = Array.isArray(meta.os) || Array.isArray(meta.cpu);
+    let declared = null;
+    if (dir) {
+      try {
+        declared = declaredLicense(JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')));
+      } catch {
+        /* unreadable package.json: no licence from it */
+      }
+    }
+    let license = declared;
+    if (platformSpecific) {
+      license = platformLicense(realName);
+      if (license && declared && declared !== license) {
+        throw new Error(`${id} declares ${declared}, PLATFORM_LICENSES says ${license}: update the table.`);
+      }
+    }
+    packages[key] = {
+      version: id.slice(realName.length + 1),
+      license: license ?? 'UNKNOWN',
+      ...(Array.isArray(meta.os) && { os: meta.os }),
+      ...(Array.isArray(meta.cpu) && { cpu: meta.cpu }),
+    };
   }
-  return [...seen].sort();
+  return { lock: { packages }, tree: [...production].sort() };
 }
 
 /** npm name of a lockfile key (`node_modules/a/node_modules/b` → `b`). */
@@ -229,26 +394,23 @@ async function readLicenseText(dir) {
 
 /** Collects the attribution metadata of a workspace. */
 export async function collectWorkspace(repoRoot, workspace, lock, tree) {
-  if (!lock) {
-    const lockPath = path.join(repoRoot, workspace.dir, 'package-lock.json');
-    lock = JSON.parse(await readFile(lockPath, 'utf8'));
-  }
   const seen = new Map();
 
-  for (const key of tree ?? productionTree(lock)) {
+  for (const key of tree) {
     const dir = path.join(repoRoot, workspace.dir, key);
     /*
      * Native binary restricted to one platform: we read nothing from `node_modules`.
      *
-     * npm only installs the variant for the current machine — `@esbuild/win32-x64` here,
+     * The package manager only installs the variant for the current machine — `@esbuild/win32-x64` here,
      * `@esbuild/linux-x64` on the runner. The generator therefore found the `package.json` of
      * one and not of the others, and only wrote the "Source" field for that one: the output
      * file depended on the build OS, and the freshness comparison of `validate.sh` could not
      * succeed on both sides at once. That is what made every CI run fail, over a single line of
      * difference (`@msgpackr-extract/msgpackr-extract-*`).
      *
-     * The lockfile, for its part, describes the 53 to 59 variants identically everywhere: name, version
-     * and licence are enough for attribution, and the output becomes deterministic again.
+     * The lockfile, for its part, describes every variant identically everywhere: name and version
+     * from it and the licence from PLATFORM_LICENSES are enough for attribution, and the output
+     * becomes deterministic again.
      */
     const locked = lock.packages[key] ?? {};
     const platformSpecific = Array.isArray(locked.os) || Array.isArray(locked.cpu);
@@ -268,7 +430,7 @@ export async function collectWorkspace(repoRoot, workspace, lock, tree) {
       id,
       name,
       version,
-      license: declaredLicense(pkg) ?? locked.license ?? LICENSE_OVERRIDES[id] ?? 'UNKNOWN',
+      license: LICENSE_OVERRIDES[id] ?? declaredLicense(pkg) ?? locked.license ?? 'UNKNOWN',
       repository: repositoryUrl(pkg),
       // Same reason as above: the licence text only exists on disk for the installed
       // variant. Reading it would make the output platform-dependent.
@@ -532,8 +694,9 @@ async function main() {
   const locks = [];
   const trees = [];
   for (const workspace of WORKSPACES) {
-    const lock = JSON.parse(await readFile(path.join(repoRoot, workspace.dir, 'package-lock.json'), 'utf8'));
-    const tree = productionTree(lock);
+    const workspaceDir = path.join(repoRoot, workspace.dir);
+    const model = parsePnpmLock(await readFile(path.join(workspaceDir, 'pnpm-lock.yaml'), 'utf8'));
+    const { lock, tree } = readPnpmWorkspace(workspaceDir, model);
     locks.push(lock);
     trees.push(tree);
     sections.push({
@@ -559,7 +722,7 @@ async function main() {
   const rejected = [
     ...sections.flatMap((section) => section.packages),
     ...vendored.filter((v) => v.license),
-  ].filter((pkg) => !isAllowedLicense(pkg.license));
+  ].filter((pkg) => !isAcceptedPackage(pkg));
   if (rejected.length) {
     console.error(`✗ ${rejected.length} dépendance(s) sous licence non compatible AGPL-3.0 :`);
     for (const pkg of rejected) console.error(`  ${pkg.id} — ${pkg.license}`);

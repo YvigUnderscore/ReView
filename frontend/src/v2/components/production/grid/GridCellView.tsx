@@ -135,7 +135,7 @@ export default function GridCellView({
           style={{ width: colWidth - 1 }}
           // The button fills the whole cell: the dots then line up from one row to the next, which is what makes the column
           // scannable, and the target of the right click is the size of what one sees.
-          className="flex min-w-0 items-center gap-1 rounded px-1.5 py-1 transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring"
+          className="flex min-w-0 items-center gap-1 rounded px-1.5 py-1 transition-colors hover:bg-secondary focus:outline-hidden focus:ring-1 focus:ring-ring"
         >
           <StatusDot status={cell.status} />
           {/* `truncate` rather than a name shortened by hand: the column width is already sized for the longest name on the

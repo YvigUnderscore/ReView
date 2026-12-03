@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -9,54 +9,193 @@ import {
   collectVendored,
   declaredLicense,
   describeVendored,
+  isAcceptedPackage,
   isAllowedLicense,
   lockLicenseIndex,
   packageName,
-  productionTree,
+  parsePnpmLock,
+  platformLicense,
+  readPnpmWorkspace,
   renderNotices,
   renderVendored,
   repositoryUrl,
-  resolveEntry,
+  snapshotKey,
   vendoredIdsFrom,
   vendoredLicense,
 } from './generate-notices.mjs';
 
-/** Minimal lockfile: root → a → b, plus an isolated devDependency and a nested duplicate. */
-const lock = {
-  packages: {
-    '': { name: 'app', dependencies: { a: '^1.0.0' }, devDependencies: { tooling: '^9.0.0' } },
-    'node_modules/a': { version: '1.0.0', license: 'MIT', dependencies: { b: '^2.0.0' } },
-    'node_modules/a/node_modules/b': { version: '2.9.0', license: 'ISC' },
-    'node_modules/b': { version: '2.0.0', license: 'ISC' },
-    'node_modules/tooling': { version: '9.0.0', license: 'MIT', dev: true },
-  },
-};
+/**
+ * Minimal pnpm lockfile: root → a → b (a resolved with a peer), an alias, a devDependency, and a
+ * platform-specific optional package that is not installed on this machine.
+ */
+const PNPM_LOCK = `lockfileVersion: '9.0'
 
-describe('resolveEntry', () => {
-  it('prefers the nested node_modules', () => {
-    expect(resolveEntry(lock.packages, 'node_modules/a', 'b')).toBe('node_modules/a/node_modules/b');
+settings:
+  autoInstallPeers: true
+
+importers:
+
+  .:
+    dependencies:
+      a:
+        specifier: ^1.0.0
+        version: 1.0.0(peer@3.0.0)
+    devDependencies:
+      tool-alias:
+        specifier: npm:tooling@^9.0.0
+        version: tooling@9.0.0
+
+packages:
+
+  a@1.0.0:
+    resolution: {integrity: sha512-a}
+    peerDependencies:
+      peer: '*'
+
+  '@scope/b@2.0.0':
+    resolution: {integrity: sha512-b}
+    engines: {node: '>=18'}
+
+  fsevents@2.3.3:
+    resolution: {integrity: sha512-f}
+    os: [darwin]
+
+  peer@3.0.0:
+    resolution: {integrity: sha512-p}
+
+  tooling@9.0.0:
+    resolution: {integrity: sha512-t}
+
+snapshots:
+
+  a@1.0.0(peer@3.0.0):
+    dependencies:
+      '@scope/b': 2.0.0
+      peer: 3.0.0
+    optionalDependencies:
+      fsevents: 2.3.3
+    transitivePeerDependencies:
+      - supports-color
+
+  '@scope/b@2.0.0': {}
+
+  fsevents@2.3.3:
+    optional: true
+
+  peer@3.0.0: {}
+
+  tooling@9.0.0: {}
+`;
+
+describe('parsePnpmLock', () => {
+  const model = parsePnpmLock(PNPM_LOCK);
+
+  it('reads the root importer, quoted keys and flow lists', () => {
+    expect(model.importers['.'].dependencies.a.version).toBe('1.0.0(peer@3.0.0)');
+    expect(model.packages['@scope/b@2.0.0'].engines).toBe("{node: '>=18'}");
+    expect(model.packages['fsevents@2.3.3'].os).toEqual(['darwin']);
   });
 
-  it('goes up to the parent when nothing is nested', () => {
-    expect(resolveEntry(lock.packages, 'node_modules/tooling', 'a')).toBe('node_modules/a');
+  it('reads the snapshots, block lists and empty maps included', () => {
+    expect(model.snapshots['a@1.0.0(peer@3.0.0)'].dependencies).toEqual({
+      '@scope/b': '2.0.0',
+      peer: '3.0.0',
+    });
+    expect(model.snapshots['a@1.0.0(peer@3.0.0)'].transitivePeerDependencies).toEqual(['supports-color']);
+    expect(model.snapshots['peer@3.0.0']).toEqual({});
   });
 
-  it('returns null for a missing package', () => {
-    expect(resolveEntry(lock.packages, '', 'introuvable')).toBeNull();
+  it('ignores Windows line endings', () => {
+    expect(parsePnpmLock(PNPM_LOCK.replace(/\n/g, '\r\n'))).toEqual(model);
   });
 });
 
-describe('productionTree', () => {
-  it('follows the transitive dependencies from the root', () => {
-    expect(productionTree(lock)).toEqual(['node_modules/a', 'node_modules/a/node_modules/b']);
+describe('snapshotKey', () => {
+  it('joins the name and the resolved version, peers included', () => {
+    expect(snapshotKey('a', '1.0.0(peer@3.0.0)')).toBe('a@1.0.0(peer@3.0.0)');
+    expect(snapshotKey('@scope/b', '2.0.0')).toBe('@scope/b@2.0.0');
   });
 
-  it('leaves out the devDependencies, never redistributed', () => {
-    expect(productionTree(lock)).not.toContain('node_modules/tooling');
+  it('follows an alias to the real package', () => {
+    expect(snapshotKey('tool-alias', 'tooling@9.0.0')).toBe('tooling@9.0.0');
+    expect(snapshotKey('typescript-native', '@typescript/native@7.0.2')).toBe('@typescript/native@7.0.2');
+  });
+});
+
+describe('readPnpmWorkspace', () => {
+  const roots = [];
+  afterAll(() => {
+    for (const dir of roots) rmSync(dir, { recursive: true, force: true });
   });
 
-  it('supports a lockfile without dependencies', () => {
-    expect(productionTree({ packages: { '': {} } })).toEqual([]);
+  /** Lays out node_modules the way pnpm does: a store folder per package, links to it. */
+  const install = () => {
+    const ws = mkdtempSync(path.join(tmpdir(), 'review-pnpm-'));
+    roots.push(ws);
+    const store = (dir, name, license) => {
+      const full = path.join(ws, 'node_modules', '.pnpm', dir, 'node_modules', name);
+      mkdirSync(full, { recursive: true });
+      writeFileSync(path.join(full, 'package.json'), JSON.stringify({ name, license }));
+      return full;
+    };
+    const link = (target, at) => {
+      mkdirSync(path.dirname(at), { recursive: true });
+      symlinkSync(target, at, 'junction');
+    };
+    const a = store('a@1.0.0_peer@3.0.0', 'a', 'MIT');
+    const b = store('@scope+b@2.0.0', '@scope/b', 'ISC');
+    const peer = store('peer@3.0.0', 'peer', 'MIT');
+    const tooling = store('tooling@9.0.0', 'tooling', 'Apache-2.0');
+    const nm = path.join(ws, 'node_modules', '.pnpm', 'a@1.0.0_peer@3.0.0', 'node_modules');
+    link(a, path.join(ws, 'node_modules', 'a'));
+    link(tooling, path.join(ws, 'node_modules', 'tool-alias'));
+    link(b, path.join(nm, '@scope', 'b'));
+    link(peer, path.join(nm, 'peer'));
+    return ws;
+  };
+
+  it('keeps the production tree only, as installed paths', () => {
+    const { tree } = readPnpmWorkspace(install(), parsePnpmLock(PNPM_LOCK));
+    expect(tree).toEqual([
+      'node_modules/.pnpm/@scope+b@2.0.0/node_modules/@scope/b',
+      'node_modules/.pnpm/a@1.0.0_peer@3.0.0/node_modules/a',
+      'node_modules/.pnpm/fsevents@2.3.3/node_modules/fsevents',
+      'node_modules/.pnpm/peer@3.0.0/node_modules/peer',
+    ]);
+  });
+
+  it('describes every locked package, devDependencies included, with its licence', () => {
+    const { lock } = readPnpmWorkspace(install(), parsePnpmLock(PNPM_LOCK));
+    expect(lock.packages['node_modules/.pnpm/tooling@9.0.0/node_modules/tooling']).toEqual({
+      version: '9.0.0',
+      license: 'Apache-2.0',
+    });
+    expect(lock.packages['node_modules/.pnpm/@scope+b@2.0.0/node_modules/@scope/b'].license).toBe('ISC');
+  });
+
+  it('takes the licence of a platform package that is not installed from the checked table', () => {
+    const { lock } = readPnpmWorkspace(install(), parsePnpmLock(PNPM_LOCK));
+    expect(lock.packages['node_modules/.pnpm/fsevents@2.3.3/node_modules/fsevents']).toEqual({
+      version: '2.3.3',
+      license: 'MIT',
+      os: ['darwin'],
+    });
+  });
+
+  it('marks an unlisted platform package UNKNOWN, which the licence gate then rejects', () => {
+    const lockText = PNPM_LOCK.replace(/fsevents/g, 'native-thing');
+    const { lock } = readPnpmWorkspace(install(), parsePnpmLock(lockText));
+    expect(lock.packages['node_modules/.pnpm/native-thing@2.3.3/node_modules/native-thing'].license).toBe(
+      'UNKNOWN',
+    );
+  });
+});
+
+describe('platformLicense', () => {
+  it('matches every variant of a listed family', () => {
+    expect(platformLicense('@msgpackr-extract/msgpackr-extract-linux-x64')).toBe('MIT');
+    expect(platformLicense('fsevents')).toBe('MIT');
+    expect(platformLicense('@esbuild/linux-x64')).toBeNull();
   });
 });
 
@@ -177,6 +316,22 @@ describe('renderNotices', () => {
   });
 });
 
+describe('isAcceptedPackage', () => {
+  it('accepts a licence outside the allow-list only for the package named in the exception', () => {
+    expect(isAcceptedPackage({ id: 'elkjs@0.11.1', license: 'EPL-2.0' })).toBe(true);
+    expect(isAcceptedPackage({ id: 'other-graph@1.0.0', license: 'EPL-2.0' })).toBe(false);
+    expect(isAcceptedPackage({ id: '@scope/elkjs@1.0.0', license: 'EPL-2.0' })).toBe(false);
+  });
+
+  it('fails again when the excepted package changes its licence', () => {
+    expect(isAcceptedPackage({ id: 'elkjs@0.12.0', license: 'SSPL-1.0' })).toBe(false);
+  });
+
+  it('still accepts any package under an allowed licence', () => {
+    expect(isAcceptedPackage({ id: '@visx/vendor@4.0.0-alpha.0', license: 'MIT AND ISC' })).toBe(true);
+  });
+});
+
 describe('isAllowedLicense', () => {
   it('accepts the permissive licences found in the production tree', () => {
     for (const id of ['MIT', 'Apache-2.0', 'ISC', 'BSD-3-Clause', '0BSD', 'MPL-2.0', 'OFL-1.1']) {
@@ -268,6 +423,12 @@ describe('collectVendored', () => {
     return { root, lock: { packages } };
   };
 
+  /** Production keys of a test lockfile: everything but the root and the devDependencies. */
+  const shippedTree = (lock) =>
+    Object.keys(lock.packages)
+      .filter((k) => k && !lock.packages[k].dev)
+      .sort();
+
   const marker = (id, name) => `__commonJS({"../node_modules/.pnpm/${id}/node_modules/${name}/i.js"(){}});`;
 
   it('counts the internal copies of the package, including the one the lockfile does not see', async () => {
@@ -285,7 +446,7 @@ describe('collectVendored', () => {
         'node_modules/host/node_modules/nested/index.js': marker('deep@1.0.0', 'deep'),
       },
     );
-    const found = await collectVendored(root, { dir: 'ws' }, lock, productionTree(lock));
+    const found = await collectVendored(root, { dir: 'ws' }, lock, shippedTree(lock));
     expect([...found.keys()].sort()).toEqual(['execa@5.1.1', 'js-yaml@4.1.1']);
     expect([...found.get('js-yaml@4.1.1')]).toEqual(['host']);
   });
@@ -299,7 +460,7 @@ describe('collectVendored', () => {
       },
       { 'node_modules/host/index.js': marker('dep@2.0.0', 'dep') },
     );
-    const found = await collectVendored(root, { dir: 'ws' }, lock, productionTree(lock));
+    const found = await collectVendored(root, { dir: 'ws' }, lock, shippedTree(lock));
     expect([...found.keys()]).toEqual([]);
   });
 
@@ -311,7 +472,7 @@ describe('collectVendored', () => {
       },
       { 'node_modules/host/index.js': marker('execa@5.1.1', 'execa') },
     );
-    const found = await collectVendored(root, { dir: 'ws' }, lock, productionTree(lock));
+    const found = await collectVendored(root, { dir: 'ws' }, lock, shippedTree(lock));
     expect([...found.keys()]).toEqual([]);
   });
 });

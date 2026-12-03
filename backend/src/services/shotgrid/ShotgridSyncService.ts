@@ -217,10 +217,10 @@ export async function runSync(projectId: number, options: SyncOptions = {}): Pro
     });
 
     // 1. Status references — everything else refers to them.
-    let taskStatuses = new Map<string, import('@prisma/client').PipelineStatus>();
-    let shotStatuses = new Map<string, import('@prisma/client').PipelineStatus>();
-    let sequenceStatuses = new Map<string, import('@prisma/client').PipelineStatus>();
-    let assetStatuses = new Map<string, import('@prisma/client').PipelineStatus>();
+    let taskStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
+    let shotStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
+    let sequenceStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
+    let assetStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
     // A pass that reads no `sg_status_list` (notes, playlists, versions) does without the reference: neither remote read nor database fallback.
     const readStatuses = wants('statuses');
     if (readStatuses && can(ctx.settings, 'statuses', 'read')) {

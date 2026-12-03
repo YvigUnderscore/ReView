@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Prisma, Role } from '@prisma/client';
+import { Prisma, Role } from '../generated/prisma/client';
 
 // Ensures must remain replayable even when the SQL constraint sees an entity that the prior lookup ignores
 // (trash) or that a concurrent request has just created. The database is mocked: only the recovery from P2002

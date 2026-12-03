@@ -10,7 +10,7 @@ vi.mock('./storage', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
 }));
 
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma/client';
 import {
   effectiveThumbnailUrl,
   firstMediaThumbKeysForShots,

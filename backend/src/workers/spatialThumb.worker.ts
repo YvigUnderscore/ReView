@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '@prisma/client';
+import { MediaStatus } from '../generated/prisma/client';
 import { Worker } from 'bullmq';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

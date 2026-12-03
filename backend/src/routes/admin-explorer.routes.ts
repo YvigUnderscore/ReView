@@ -3,7 +3,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, VersionStatus, MediaKind } from '@prisma/client';
+import { Role, VersionStatus, MediaKind } from '../generated/prisma/client';
 import { authenticate, requireUser } from '../middleware/auth';
 import { requireRole } from '../middleware/rbac';
 import { validate } from '../middleware/validate';

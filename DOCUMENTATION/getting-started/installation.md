@@ -2,7 +2,7 @@
 
 *From `git clone` to a running studio: the installer, host ports, every environment variable, and the guards a production instance must pass.*
 
-> Updated: 2026-09-24
+> Updated: 2026-12-03
 
 ReView ships as a Docker Compose stack, and one instance is one studio. Database, object
 storage, job queue, API, media worker and web front all come up from a single
@@ -22,9 +22,8 @@ then every variable the two containers read.
   allowed 8 GB (`WORKER_MEM_LIMIT`): two simultaneous HLS transcodes and a headless Blender
   loading a USD scene are what that budget buys.
 - **Disk on the right pool.** Decide now where media will live — see `--data-root` below.
-- *(Development only)* **Node.js 22+ and npm.** Both images pin Node 22
-  (`backend/Dockerfile`: `node:22-slim`, `frontend/Dockerfile`: `node:22-alpine`); Vite 7
-  no longer supports Node 18.
+- *(Development only)* **Node.js 26 and pnpm 11.** Both images pin Node 26
+  (`backend/Dockerfile`: `node:26-slim`, `frontend/Dockerfile`: `node:26-alpine`); Vite 8  requires Node 20.19 or later.
 
 ## Install a studio instance
 
@@ -204,7 +203,7 @@ Ports are set in `.env` and consumed by `docker-compose.yml`:
 `PORT` is used for two different things and this trips people up: in `.env` it is the
 **frontend** host port (`"${PORT:-3429}:80"`), while the backend container receives
 `PORT: 3000` hard-coded by the compose file. `backend/src/config/env.ts` defaults `PORT` to
-`3000` for a bare `npm run dev` outside Docker.
+`3000` for a bare `pnpm run dev` outside Docker.
 
 MinIO and, under the development overlay, PostgreSQL and Redis listen on `127.0.0.1` on
 purpose: the MinIO console is a full storage administration UI and Redis has no password at

@@ -242,7 +242,7 @@ docker compose up -d --build
 ```
 
 The application answers on **http://localhost:3429** (API on `:3430`, optional Grafana on
-`:3431`). `npm run seed` in `backend/` then gives you two accounts:
+`:3431`). `pnpm run seed` in `backend/` then gives you two accounts:
 `admin@review.local` / `admin1234` and `artist@review.local` / `artist1234`.
 
 > ⚠️ Seeded accounts are for local development. Never expose a seeded instance.
@@ -284,7 +284,7 @@ owns it. If that person exists in your studio, ReView is ready for them.
 | Layer | Technology |
 |-------|------------|
 | Backend | Node.js + Express 5 + TypeScript + Prisma + PostgreSQL 16 |
-| Frontend | React 19 + Vite 7 + Tailwind CSS + shadcn-style primitives |
+| Frontend | React 19 + Vite 8 + Tailwind CSS + shadcn-style primitives |
 | Auth / Realtime | JWT (+ OIDC SSO, TOTP 2FA) / Socket.io |
 | Jobs | BullMQ + Redis. FFmpeg workers: multi-rendition HLS, thumbnails, 3D→GLB, USD chain (Blender + usd-core → `guc` → assimp) |
 | 3D / Splat | Three.js / Spark (SparkJS) |

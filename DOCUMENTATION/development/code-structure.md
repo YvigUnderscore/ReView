@@ -280,7 +280,7 @@ edits a configuration file by hand, and neither should you.
 | `docker-compose.release.yml` | The same from published images, for a studio that does not build |
 | `nginx/nginx.conf` | TLS termination, and HLS segments served without traversing Node |
 | `monitoring/` | Prometheus targets, `rules/alerts.yml`, provisioned Grafana datasource and dashboard |
-| `.github/workflows/validate.yml` | The validation suite, twice, on every push and pull request |
+| `.github/workflows/validate.yml` | The validation suite, as four parallel parts, on every push and pull request |
 | `.github/workflows/release.yml` | Tag guard, the suite again, image build and publication, GitHub release |
 
 These files pass through no compiler, so their invariants are locked by tests instead:

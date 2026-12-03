@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../app';
-import { MediaStatus } from '@prisma/client';
+import { MediaStatus } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
 import { MAX_PAGE_SIZE } from '../lib/pagination';

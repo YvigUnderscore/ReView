@@ -2,7 +2,7 @@
 
 *The house rules a change must satisfy: languages, licensing, data fetching, layout, right-click, and the backend's safety rules.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-03
 
 These are the rules that are not obvious from reading the code, and that cost a bug each time
 they were rediscovered. [Code structure](code-structure.md) says *where* a thing goes; this
@@ -57,7 +57,7 @@ node scripts/add-license-headers.mjs
 | Comment style `#` | `.sh`, `.py` |
 | Block comment | `.css` |
 | Scanned roots | `backend/src`, `backend/scripts`, `backend/prisma`, `frontend/src`, `frontend/scripts`, `frontend/e2e`, `scripts` |
-| Named extras | The nine package-root config files (`vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`, `tailwind.config.js`…) |
+| Named extras | The eight package-root config files (`vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`, `tailwind.config.js`…) |
 | Never scanned | `node_modules`, `dist`, `build`, `coverage`, `generated`, `migrations` |
 
 > [!IMPORTANT]
@@ -258,13 +258,14 @@ Until the checksum is put back in order, write a migration like this:
 
 ```bash
 # 1. Generate the SQL by diffing the applied database against schema.prisma
-npx prisma migrate diff \
-  --from-schema-datasource backend/prisma/schema.prisma \
-  --to-schema-datamodel    backend/prisma/schema.prisma \
-  --script > backend/prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql
+# (from backend/: prisma.config.ts gives the database URL)
+pnpm exec prisma migrate diff \
+  --from-config-datasource \
+  --to-schema prisma/schema.prisma \
+  --script > prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql
 
 # 2. Apply it, and record it in _prisma_migrations
-npx prisma migrate deploy
+pnpm exec prisma migrate deploy
 
 # 3. Prove the result matches the schema
 node scripts/check-prisma-drift.mjs

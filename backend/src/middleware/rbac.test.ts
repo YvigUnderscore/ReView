@@ -11,7 +11,7 @@ vi.mock('../lib/prisma', () => ({
 }));
 
 import type { Request, Response, NextFunction } from 'express';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { AppError } from '../lib/errors';
 import { prisma } from '../lib/prisma';
 import {

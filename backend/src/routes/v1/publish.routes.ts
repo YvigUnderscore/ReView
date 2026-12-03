@@ -3,7 +3,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../../generated/prisma/client';
 import { validate } from '../../middleware/validate';
 import { requireScope, assertTokenProject } from '../../middleware/scope';
 import { assertProjectAccess } from '../../middleware/rbac';

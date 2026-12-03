@@ -54,7 +54,8 @@ async function createDatabaseIfMissing(url: string, name: string): Promise<void>
   const file = join(dir, 'create-database.sql');
   try {
     await writeFile(file, `CREATE DATABASE "${name}";`, 'utf8');
-    await prisma(['db', 'execute', '--url', adminDatabaseUrl(url), '--file', file]);
+    // The CLI takes its target from prisma.config.ts, which reads DATABASE_URL.
+    await prisma(['db', 'execute', '--file', file], { DATABASE_URL: adminDatabaseUrl(url) });
     say(`  base « ${name} » créée`);
   } catch {
     // Already present: a real connection failure will be reported by `migrate reset`.
@@ -69,7 +70,8 @@ export default async function setup(): Promise<void> {
   say(`\x1b[1;36m▶ Intégration — base jetable « ${name} »\x1b[0m`);
 
   await createDatabaseIfMissing(url, name);
-  await prisma(['migrate', 'reset', '--force', '--skip-generate', '--skip-seed'], {
+  // Since Prisma 7, reset neither generates the client nor seeds: no flags needed for that.
+  await prisma(['migrate', 'reset', '--force'], {
     DATABASE_URL: url,
   });
   say('  migrations appliquées, base vide\n');

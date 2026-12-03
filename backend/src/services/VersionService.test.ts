@@ -29,7 +29,7 @@ import { create, update, publishAll, purge, remove, list } from './VersionServic
 import { prisma } from '../lib/prisma';
 import { emitToProject } from './SocketService';
 import { purgeVersion } from '../lib/trash';
-import { Role, VersionStatus } from '@prisma/client';
+import { Role, VersionStatus } from '../generated/prisma/client';
 
 const siblings = vi.mocked(prisma.version.findMany);
 const connection = vi.mocked(prisma.shotgridConnection.findUnique);

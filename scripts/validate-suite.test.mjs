@@ -29,9 +29,9 @@ describe('validate.sh — étapes du lot « vert veut dire que ça marche »', (
   it('mesure la couverture des deux paquets et la confronte à ses planchers', () => {
     expect(VALIDATE).toMatch(/check-coverage\.mjs" backend/);
     expect(VALIDATE).toMatch(/check-coverage\.mjs" frontend/);
-    // The measurement replaces the bare `npm test` when the provider is there: never in addition, never
+    // The measurement replaces the bare `pnpm test` when the provider is there: never in addition, never
     // in place of the check. Both branches do run the tests.
-    expect(VALIDATE).toMatch(/npx vitest run --coverage/);
+    expect(VALIDATE).toMatch(/pnpm exec vitest run --coverage/);
   });
 
   it('fait entrer les scripts Python des workers dans la chaîne qualité', () => {
@@ -54,7 +54,7 @@ describe('validate.sh — étapes du lot « vert veut dire que ça marche »', (
 
   it('n’avale aucun échec : pas de `|| true` sur une étape de contrôle', () => {
     const neutralized = VALIDATE.split('\n').filter(
-      (line) => /\|\|\s*true/.test(line) && /node |npm |npx |ruff |compileall/.test(line),
+      (line) => /\|\|\s*true/.test(line) && /node |pnpm |npm |npx |ruff |compileall/.test(line),
     );
     expect(neutralized).toEqual([]);
   });

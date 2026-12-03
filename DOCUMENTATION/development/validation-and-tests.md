@@ -2,7 +2,7 @@
 
 *What `validate.sh` and CI check, in what order, and the ratchets that may only ever tighten.*
 
-> Updated: 2026-12-02
+> Updated: 2026-12-03
 
 `scripts/validate.sh` is the single answer to "is this committable?". It is a **protected
 principle** of the repository: it may be extended, never weakened. No skipping a step, no
@@ -20,16 +20,28 @@ bash scripts/validate.sh                     # every static check + unit tests
 bash scripts/validate.sh --with-integration  # + integration tests (docker stack required)
 bash scripts/validate.sh --with-e2e          # + Playwright smoke (implies --with-integration)
 bash scripts/validate.sh --with-shotgrid     # + the end-to-end ShotGrid harness
+bash scripts/validate.sh --part=frontend     # one part only, as a CI job runs it
 ```
 
 | Flag | What it adds | What it needs |
 |---|---|---|
-| *(none)* | Everything that runs without a service | Node 22, both `node_modules` installed |
+| *(none)* | Everything that runs without a service | Node 26, both `node_modules` installed |
 | `--with-integration` | `backend/src/integration/*.itest.ts` | Postgres, Redis and MinIO reachable |
 | `--with-e2e` | The Playwright smoke path — **also turns on `--with-integration`** | The above, plus a browser (`E2E_CHANNEL=msedge` on local Windows) |
 | `--with-shotgrid` | `run-shotgrid-e2e.mjs`: a simulated site with three same-coded projects, plus the scenario | A **running** ReView backend, reached over HTTP |
 
 Flags combine: `--with-integration --with-shotgrid` is valid.
+
+The suite is made of four **parts** that never overlap. Without `--part`, all four run in
+order: that is the full suite, and what you run before you push. `--part=<name>` runs one of
+them, which is how CI spreads the suite over parallel jobs.
+
+| Part | What it runs |
+|---|---|
+| `checks` | Licence, notices, i18n, theme, docs, tooling, budgets, then format, lint, types and the build of both packages. No service. |
+| `backend` | The Prisma drift check, backend unit tests with coverage, and the integration tests when `--with-integration` is given |
+| `frontend` | Frontend unit tests with coverage |
+| `e2e` | The Playwright smoke path (`--part=e2e` turns on `--with-e2e` by itself) |
 
 > [!IMPORTANT]
 > `--with-shotgrid` is deliberately outside `--with-integration`. The integration tests mount
@@ -109,7 +121,7 @@ says so out loud rather than pretending to have run.
 |---|---|---|
 | Python `compileall` (and `ruff`) | No `python3` or `python` on `PATH` | — |
 | `check-prisma-drift.mjs` | No Postgres reachable | `REVIEW_REQUIRE_DRIFT_CHECK=1`, which the CI integration job sets |
-| `check-coverage.mjs` | `@vitest/coverage-v8` is not installed in that package | Installing it (`npm i -D @vitest/coverage-v8`) |
+| `check-coverage.mjs` | `@vitest/coverage-v8` is not installed in that package | Installing it (`pnpm add -D @vitest/coverage-v8`) |
 
 ## The ratchets, and which way they may move
 
@@ -142,15 +154,26 @@ and is covered much less. One threshold would average them into meaninglessness.
 ## Continuous integration
 
 `.github/workflows/validate.yml` runs on every push to `dev` or `main`, every pull request and
-every manual dispatch, under Node 22 — the version the runtime images use. Concurrency is one
+every manual dispatch, under Node 26 — the version the runtime images use. Concurrency is one
 run per ref: a new push cancels the previous one.
 
-![The trigger fans out into two jobs: validate runs the suite with placeholder environment values and no reachable service, integration runs it against real Postgres, Redis and MinIO with the drift check made mandatory. Both block.](../assets/development/ci-jobs.svg)
+![The trigger fans out into five parallel jobs: the four parts of validate.sh and the Python client. A last job waits for all five and is green only when every one succeeded.](../assets/development/ci-jobs.svg)
 
-| Job | What it runs | Blocking |
-|---|---|---|
-| `validate.sh (unitaire)` | `bash scripts/validate.sh`, 45 min timeout | Yes |
-| `validate.sh --with-integration` | The same plus the integration tests, against `postgres:16`, `redis:7` and a MinIO container, 60 min timeout | Yes |
+Each part of the suite runs exactly once, in its own job, side by side. The wait is the
+slowest part, not the whole suite three times over.
+
+| Job | What it runs |
+|---|---|
+| `validate.sh --part=checks` | `bash scripts/validate.sh --part=checks`, placeholder environment, no service |
+| `validate.sh --part=backend --with-integration` | Drift check, backend unit and integration tests, against `postgres:16`, `redis:7` and a MinIO container |
+| `validate.sh --part=frontend` | Frontend unit tests, placeholder environment, no service |
+| `validate.sh --part=e2e` | Playwright smoke against the same services, on the app's own database |
+| `Client Python` | ruff, compileall and unittest in `clients/python` |
+| `Validation (all parts)` | Waits for the five jobs above and fails unless every one succeeded. **This is the check the `dev` ruleset requires.** |
+
+`scripts/ci-workflow.test.mjs` keeps the split honest: it fails when a part of
+`validate.sh` has no job, when a part runs twice or with a narrower command, or when the
+final job stops waiting for one of the others.
 
 Three details of that workflow are worth knowing before you change it:
 
@@ -161,7 +184,7 @@ Three details of that workflow are worth knowing before you change it:
 - **MinIO is started with `docker run`, not as a service container.** A GitHub Actions service
   container takes neither command nor arguments, and the MinIO image needs `server /data` to
   start anything other than its help text.
-- **Neither job is allowed `continue-on-error`.** The integration job was non-blocking for a
+- **No job is allowed `continue-on-error`.** The integration job was non-blocking for a
   while, because the resumable-upload test was getting a `429` from the rate limiter — saturated
   by the suite itself, two hundred calls on the same app from the same address.
   `createApp({ rateLimit: false })` fixed the cause, and the exemption was removed. A job that
@@ -179,7 +202,7 @@ Three details of that workflow are worth knowing before you change it:
 
 | Where | What | Blocks |
 |---|---|---|
-| `security.yml`, job `dependencies` | OSV-Scanner reads both `package-lock.json` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
+| `security.yml`, job `dependencies` | OSV-Scanner reads both `pnpm-lock.yaml` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
 | `security.yml`, job `secrets` | gitleaks scans the commits the push or pull request brings (not the whole history) with `.gitleaks.toml`: default rules plus the CI placeholder values. The binary is checked against a pinned sha256 before it runs. | Yes |
 | `release.yml`, job `images` | Trivy scans each image after a local build and **before the push**. A `CRITICAL` vulnerability with a fix available stops the release; `HIGH` ones and those without a fix are listed in the log. | `CRITICAL` with a fix |
 
@@ -200,7 +223,7 @@ No Python dependency scan is configured: `clients/python` has no runtime depende
 
 ## ESLint rule sets
 
-Both packages run `npm run lint` (`eslint . --max-warnings 0`) and offer `npm run lint:fix`.
+Both packages run `pnpm run lint` (`eslint . --max-warnings 0`) and offer `pnpm run lint:fix`.
 
 ### Backend (`backend/eslint.config.mjs`)
 
@@ -291,7 +314,7 @@ The `.png` images under `DOCUMENTATION/assets/` are **generated**, never taken b
 
 ```bash
 cd frontend && E2E_DOCS=1 DOCS_FIXTURES=/path/to/fixtures E2E_CHANNEL=msedge \
-  npx playwright test e2e/docs-capture.spec.ts
+  pnpm exec playwright test e2e/docs-capture.spec.ts
 ```
 
 `E2E_DOCS=1` is not optional: without it the capture spec is in `testIgnore` and Playwright

@@ -21,7 +21,7 @@ import { join } from 'node:path';
  * - **English interface**, like the documentation. The language is forced before the
  *   first render, otherwise the application takes the account's language.
  *
- * Lancer : `npx playwright test e2e/docs-capture.spec.ts --project=chromium`
+ * Lancer : `pnpm exec playwright test e2e/docs-capture.spec.ts --project=chromium`
  * (or `E2E_CHANNEL=msedge` locally, like the smoke test).
  */
 

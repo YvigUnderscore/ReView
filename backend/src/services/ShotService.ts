@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AssetType, type Prisma } from '@prisma/client';
+import { AssetType, type Prisma } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import {
   firstMediaThumbKeyForShot,

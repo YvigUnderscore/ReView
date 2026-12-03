@@ -77,7 +77,7 @@ vi.mock('./LiveSessionService', () => ({
   startLiveSync: vi.fn(),
 }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { initSocket } from './SocketService';
 
 type Listener = (...args: unknown[]) => unknown;

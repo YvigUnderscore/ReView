@@ -4,7 +4,7 @@
 import { ignoreFailure } from '../lib/ignoreFailure';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { MediaKind, MediaStatus, TaskType, VersionStatus } from '@prisma/client';
+import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../generated/prisma/client';
 import { createApp } from '../app';
 import { prisma } from '../lib/prisma';
 

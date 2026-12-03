@@ -32,7 +32,7 @@ vi.mock('../lib/projectSettings', () => projectSettings);
 vi.mock('../lib/settings', () => ({ resolveUserLocale: vi.fn().mockResolvedValue('en') }));
 vi.mock('../lib/storage', () => ({ storage: { getObjectBuffer: vi.fn() } }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { exportNotes, orderThread } from './CommentExportService';
 
 const clip = {

@@ -62,7 +62,8 @@ function startFakeClamd(mode: Mode): Promise<void> {
       let total = 0;
       let tail = Buffer.alloc(0);
       sock.on('error', () => undefined);
-      sock.on('data', (d) => {
+      // No encoding is set on this socket, so `data` always carries a Buffer.
+      sock.on('data', (d: Buffer) => {
         total += d.length;
         if (mode === 'ok-after-eof') {
           tail = Buffer.concat([tail, d]).subarray(-4);

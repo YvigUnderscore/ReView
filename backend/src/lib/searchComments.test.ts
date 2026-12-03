@@ -13,7 +13,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./prisma', () => ({ prisma: { $queryRaw: vi.fn() } }));
 
-import { Prisma, Role } from '@prisma/client';
+import { Prisma, Role } from '../generated/prisma/client';
 import { prisma } from './prisma';
 import { searchComments, searchTokens, toTsQuery, htmlToPlainText, excerptAround } from './searchComments';
 

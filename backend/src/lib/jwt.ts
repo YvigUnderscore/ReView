@@ -3,7 +3,7 @@
 
 import jwt, { type SignOptions, type VerifyOptions } from 'jsonwebtoken';
 import { env } from '../config/env';
-import type { Role } from '@prisma/client';
+import type { Role } from '../generated/prisma/client';
 
 /**
  * Payload SIGNED into a session token (access and refresh).

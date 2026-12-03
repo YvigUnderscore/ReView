@@ -46,7 +46,7 @@ const REDACTED_FIELDS = [
 /**
  * Output pretty-printer — **only if it is really there**.
  *
- * `pino-pretty` is a devDependency, and the runtime image is built with `npm ci --omit=dev`: it does not ship it.
+ * `pino-pretty` is a devDependency, and the runtime image is built with `pnpm install --prod`: it does not ship it.
  * Yet the development docker stack sets `NODE_ENV=development` on this same image (which disables the production
  * guards: strong secrets, strict CORS). Both decisions are sound on their own, but their meeting made pino throw
  * "unable to determine transport target for \"pino-pretty\"" **at module load**: the container did not start at

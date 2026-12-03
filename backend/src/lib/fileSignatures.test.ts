@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 import {
   detectVideo,
   detectImage,
