@@ -6,7 +6,7 @@
  *
  * Goes through ESLint's Node API rather than the binary: ESLint cannot
  * apply a configuration to files located outside its base
- * directory, yet the repository configuration lives in `backend/` and the scripts at the
+ * directory, yet the repository configuration lives in `apps/server/` and the scripts at the
  * root. We therefore borrow the backend's ESLint (no new dependency) by
  * giving it the root as base and a flat config placed right here.
  */
@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const requireBackend = createRequire(path.join(ROOT, 'backend', 'package.json'));
+const requireBackend = createRequire(path.join(ROOT, 'apps', 'server', 'package.json'));
 const { ESLint } = requireBackend('eslint');
 const js = requireBackend('@eslint/js');
 const globals = requireBackend('globals');

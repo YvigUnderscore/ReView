@@ -21,7 +21,7 @@ services:
     ports:
       - "${DEV_BIND:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
   # NODE_ENV=development disables the production safeguards (strong secrets, strict CORS; see
-  # backend/src/config/env.ts). Production deploys WITHOUT this override.
+  # apps/server/src/config/env.ts). Production deploys WITHOUT this override.
   backend:
     environment:
       NODE_ENV: development

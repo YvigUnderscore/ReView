@@ -22,26 +22,26 @@ export const LICENSE_ID = 'SPDX-License-Identifier: AGPL-3.0-or-later';
 
 /** Scanned roots, relative to the repository root. */
 export const ROOTS = [
-  'backend/src',
-  'backend/scripts',
-  'backend/prisma',
-  'frontend/src',
-  'frontend/scripts',
-  'frontend/e2e',
+  'apps/server/src',
+  'apps/server/scripts',
+  'apps/server/prisma',
+  'apps/web/src',
+  'apps/web/scripts',
+  'apps/web/e2e',
   'scripts',
 ];
 
 /** Configuration files at the package roots (outside the roots above). */
 export const EXTRA_FILES = [
-  'backend/prisma.config.ts',
-  'backend/vitest.config.ts',
-  'backend/vitest.integration.config.ts',
-  'frontend/eslint.config.js',
-  'frontend/playwright.config.ts',
-  'frontend/tailwind.config.js',
-  'frontend/vite.config.js',
-  'frontend/vitest.config.ts',
-  'frontend/vitest.setup.ts',
+  'apps/server/prisma.config.ts',
+  'apps/server/vitest.config.ts',
+  'apps/server/vitest.integration.config.ts',
+  'apps/web/eslint.config.js',
+  'apps/web/playwright.config.ts',
+  'apps/web/tailwind.config.js',
+  'apps/web/vite.config.js',
+  'apps/web/vitest.config.ts',
+  'apps/web/vitest.setup.ts',
 ];
 
 /** Directories never scanned (dependencies, artefacts, generated code). */

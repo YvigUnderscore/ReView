@@ -26,7 +26,7 @@ bash scripts/validate.sh --part=frontend     # one part only, as a CI job runs i
 | Flag | What it adds | What it needs |
 |---|---|---|
 | *(none)* | Everything that runs without a service | Node 26, both `node_modules` installed |
-| `--with-integration` | `backend/src/integration/*.itest.ts` | Postgres, Redis and MinIO reachable |
+| `--with-integration` | `apps/server/src/integration/*.itest.ts` | Postgres, Redis and MinIO reachable |
 | `--with-e2e` | The Playwright smoke path — **also turns on `--with-integration`** | The above, plus a browser (`E2E_CHANNEL=msedge` on local Windows) |
 | `--with-shotgrid` | `run-shotgrid-e2e.mjs`: a simulated site with three same-coded projects, plus the scenario | A **running** ReView backend, reached over HTTP |
 
@@ -63,7 +63,7 @@ The script fails at the first red step, and nothing after it runs.
 2. **i18n — four checks**: catalogue coherence (`check-translations.mjs`: a lost `{variable}`,
    a plural category the language does not distinguish, an orphan key, a glossary term
    translated); hardcoded UI strings (`check-untranslated.mjs`, which reads **both**
-   `frontend/src` and `backend/src` — ceiling 0 on the front, a frozen debt of 330 on the
+   `apps/web/src` and `apps/server/src` — ceiling 0 on the front, a frozen debt of 330 on the
    back); raw translation keys reaching the screen (`check-raw-keys.mjs`, ceiling 0); and
    **backend messages still
    written in French** (`check-backend-english.mjs`), which arrive on screen verbatim,
@@ -78,8 +78,8 @@ The script fails at the first red step, and nothing after it runs.
    See [Writing documentation](documentation-style.md).
 5. **Tooling** — ESLint on the root `scripts/*.mjs` (`lint-scripts.mjs`, driving the backend's
    ESLint through the Node API), a Prettier check on the same files, `bash -n` on every
-   `scripts/*.sh`, and `python -m compileall` over `backend/src/workers/usd` and
-   `backend/src/workers/ocio` — plus `ruff` when it happens to be installed. The Python
+   `scripts/*.sh`, and `python -m compileall` over `apps/server/src/workers/usd` and
+   `apps/server/src/workers/ocio` — plus `ruff` when it happens to be installed. The Python
    helpers run in production; a syntax error there used to surface at a studio's first USD
    upload.
 6. **Backend route size budget** — 200 lines per route file, the two SPDX lines excluded from
@@ -130,14 +130,14 @@ and each may move in exactly one direction.
 
 | Check | Unit | Current value | Allowed direction | Declared in |
 |---|---|---|---|---|
-| `check-untranslated.mjs` (`frontend/src`) | Hardcoded UI literals | `0` | Down only | `scripts/check-untranslated.mjs` (`CEILINGS`) |
-| `check-untranslated.mjs` (`backend/src`) | Literals in server code, mostly outside any interface | `330` | Down only | `scripts/check-untranslated.mjs` (`BACKEND_DEBT`) |
+| `check-untranslated.mjs` (`apps/web/src`) | Hardcoded UI literals | `0` | Down only | `scripts/check-untranslated.mjs` (`CEILINGS`) |
+| `check-untranslated.mjs` (`apps/server/src`) | Literals in server code, mostly outside any interface | `330` | Down only | `scripts/check-untranslated.mjs` (`BACKEND_DEBT`) |
 | `check-raw-keys.mjs` | Keys reaching the screen unresolved | `0` | Down only | `scripts/check-raw-keys.mjs` (`CEILING`) |
-| `a11y.names.test.ts` | Form controls with no accessible name | `24` | Down only | `frontend/src/a11y.names.test.ts` |
+| `a11y.names.test.ts` | Form controls with no accessible name | `24` | Down only | `apps/web/src/a11y.names.test.ts` |
 | `check-coverage.mjs` | Statements and branches, **per folder** | Unset — the provider is not installed yet | Up only | `scripts/coverage-floors.json` |
 | `check-bundle-budget.mjs` | Gzip bytes before the first screen, stylesheet included | `280 000` (measured at 258.6 kB over four files) | Down only | `scripts/check-bundle-budget.mjs` (`ENTRY_BUDGET_GZIP`) |
 | Route budget | Lines per backend route file | `200` | Down only | `scripts/validate.sh` |
-| `max-lines` | Code lines per component or page | `300` | Down only | `frontend/eslint.config.js` |
+| `max-lines` | Code lines per component or page | `300` | Down only | `apps/web/eslint.config.js` |
 | ESLint | Warnings | `0` | Fixed | Both ESLint configs |
 
 Coverage floors are **per folder** on purpose: a single global number is inflated by the easy
@@ -177,7 +177,7 @@ final job stops waiting for one of the others.
 
 Three details of that workflow are worth knowing before you change it:
 
-- **The placeholder environment is not optional.** `backend/src/config/env.ts` validates the
+- **The placeholder environment is not optional.** `apps/server/src/config/env.ts` validates the
   environment at import and stops the process if a variable is missing, so without it every
   unit test that imports the configuration would die before running. Nothing in that block is
   a secret, and nothing it names is reachable in that job.
@@ -225,7 +225,7 @@ No Python dependency scan is configured: `clients/python` has no runtime depende
 
 Both packages run `pnpm run lint` (`eslint . --max-warnings 0`) and offer `pnpm run lint:fix`.
 
-### Backend (`backend/eslint.config.mjs`)
+### Backend (`apps/server/eslint.config.mjs`)
 
 - `@eslint/js` recommended + `typescript-eslint` recommended;
 - **type-aware promise safety** (through `tsconfig.eslint.json`): `no-floating-promises`,
@@ -238,7 +238,7 @@ Both packages run `pnpm run lint` (`eslint . --max-warnings 0`) and offer `pnpm 
   `no-identical-title`, `no-commented-out-tests`, `no-standalone-expect`, `valid-expect` with
   `maxArgs: 2`, since `expect(value, message)` is supported vitest usage in a loop.
 
-### Frontend (`frontend/eslint.config.js`)
+### Frontend (`apps/web/eslint.config.js`)
 
 Everything the backend has, in its browser flavour, plus:
 
@@ -275,7 +275,7 @@ Everything the backend has, in its browser flavour, plus:
   frontend run.
 - Frontend tests run under happy-dom. Pure logic is extracted into testable modules (`v2/lib/`,
   `pages/docs/…`) rather than asserted through a full page.
-- Integration tests (`backend/src/integration/*.itest.ts`) need Postgres, Redis and MinIO, and
+- Integration tests (`apps/server/src/integration/*.itest.ts`) need Postgres, Redis and MinIO, and
   are written to pass against a virgin database as well as an already populated one.
 - Accessibility is measured inside the ordinary frontend run: `theme.a11y.test.ts` checks the
   contrast of every theme token, `a11y.names.test.ts` counts unnamed form controls against its

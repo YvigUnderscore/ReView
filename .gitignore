@@ -10,9 +10,9 @@ storage/
 /tmp/
 
 # Build artifacts
-backend/dist/
-frontend/dist/
-frontend/public/docs/
+apps/server/dist/
+apps/web/dist/
+apps/web/public/docs/
 *.tsbuildinfo
 
 # Logs & test coverage
@@ -37,10 +37,10 @@ AGENTS.md
 design_handoff_review_chrome/
 
 # Playwright output
-frontend/test-results/
-frontend/playwright-report/
-frontend/e2e-logs/
-frontend/blob-report/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e-logs/
+apps/web/blob-report/
 
 # Production TLS certificates (mounted into nginx): never committed
 nginx/certs/

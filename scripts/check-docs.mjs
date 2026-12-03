@@ -77,7 +77,7 @@ export const RENDER_EXT = Object.keys(RENDER_SIGNATURES);
 export const RENDER_MAX_BYTES = 4 * 1024 * 1024;
 
 /**
- * Heading anchor — same shape as `frontend/src/v2/pages/docs/docsRender.ts`. The two
+ * Heading anchor — same shape as `apps/web/src/v2/pages/docs/docsRender.ts`. The two
  * implementations must stay in agreement: this check validates the anchors the application
  * sets, and a link accepted here must work there.
  */

@@ -75,12 +75,12 @@ describe('unusedKeys', () => {
 describe('repository sets', () => {
   it('declares both catalogues, the frontend also citing the backend sources', () => {
     const frontend = SETS.find((s) => s.name === 'frontend');
-    const roots = frontend.roots.map((r) => r.split(/[\\/]/).slice(-2).join('/'));
-    expect(roots).toEqual(['frontend/src', 'backend/src']);
+    const roots = frontend.roots.map((r) => r.split(/[\\/]/).slice(-3).join('/'));
+    expect(roots).toEqual(['apps/web/src', 'apps/server/src']);
     expect(catalogKeys(frontend.catalog).length).toBeGreaterThan(1000);
   });
 
-  // This case re-reads all of `backend/src` looking for citations: a few
+  // This case re-reads all of `apps/server/src` looking for citations: a few
   // tens of milliseconds on a development machine, several seconds on a
   // shared runner — vitest's five-second ceiling was reached there.
   it('ne trouve aucune clé morte côté backend', () => {

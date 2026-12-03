@@ -29,7 +29,7 @@ ReView-app/
 ├── clients/
 │   ├── python/                  # the client and the `review` CLI — standard library only
 │   └── dcc/                     # Blender add-on, Nuke menu and afterRender hook
-├── backend/
+├── apps/server/
 │   ├── prisma/schema.prisma     # single source of truth for the data model
 │   ├── prisma/migrations/       # committed; see conventions.md on `migrate diff`
 │   └── src/
@@ -46,7 +46,7 @@ ReView-app/
 │       ├── integration/         # *.itest.ts — run against the Docker stack
 │       └── routes/              # one thin router per domain (≤ 200 lines)
 │           └── v1/              #   the versioned integration API, mounted on /api/v1
-└── frontend/
+└── apps/web/
     ├── e2e/                     # Playwright: the smoke path, and the documentation captures
     ├── scripts/build-docs.mjs   # DOCUMENTATION/ → public/docs + manifest
     └── src/
@@ -86,7 +86,7 @@ render farm call, and it does not change shape without a version bump.
 | Permission | `requireRole` + membership filtering | The same, **plus** `requireScope` (`middleware/scope.ts`) |
 | Stability | Follows the UI | Versioned; a breaking change means `/api/v2` |
 | Rate limit | The global limiter | Its own window: 10 000 requests per 15 minutes |
-| Router files | `backend/src/routes/*.routes.ts` | `backend/src/routes/v1/` |
+| Router files | `apps/server/src/routes/*.routes.ts` | `apps/server/src/routes/v1/` |
 
 A scope is a `domain:action` pair — `versions:write`, `media:read` — declared per route.
 `lib/apiScopes.ts` holds the catalogue, and it deliberately only lists what a route really
@@ -105,25 +105,25 @@ surface. See [v1 integration](../api/v1-integration.md) and
 
 | You are adding | It belongs in |
 |---|---|
-| A new HTTP endpoint for the interface | `backend/src/routes/<domain>.routes.ts`, mounted in `app.ts` |
-| An endpoint a pipeline tool will call | `backend/src/routes/v1/<domain>.routes.ts` + a `requireScope` |
-| The logic behind either | `backend/src/services/<Domain>Service.ts` |
-| A reusable, side-effect-free rule | `backend/src/lib/<thing>.ts`, with `<thing>.test.ts` next to it |
-| An outbound HTTP call | Never `fetch` — `backend/src/lib/safeFetch.ts` |
-| A bounded list endpoint | The shared helpers of `backend/src/lib/pagination.ts` |
-| A background job | `backend/src/workers/<name>.worker.ts` + an enqueue helper in `services/JobService.ts` |
-| A Prometheus metric | `backend/src/lib/metrics.ts`, exposed on `GET /metrics` |
-| A dependency health probe | `backend/src/routes/health.routes.ts` (`/live`, `/ready`) |
-| A screen | `frontend/src/v2/pages/<area>/` |
-| A widget used by two screens | `frontend/src/v2/components/` |
-| A generic primitive (dialog, menu, badge) | `frontend/src/v2/components/ui/` |
-| A query key | `frontend/src/v2/lib/query.ts` (`qk`) |
-| A fetch or mutation hook | `frontend/src/v2/lib/queries.ts`, or `lib/<domain>Api.ts` for a large domain |
-| A list screen that can grow past one page | `frontend/src/v2/lib/infiniteList.ts` + `components/ListSentinel.tsx` |
-| Pure UI logic worth testing (menu shapes, filters, formatting) | `frontend/src/v2/lib/<thing>.ts` + `<thing>.test.ts` |
-| A user-visible string | `frontend/src/v2/i18n/messages/*.json`, via `scripts/i18n-add.mjs` |
-| An email or notification string | `backend/src/i18n/messages/*.json`, same script with `--set=backend` |
-| A manual page | `DOCUMENTATION/<section>/<page>.md`, registered in `frontend/scripts/build-docs.mjs` |
+| A new HTTP endpoint for the interface | `apps/server/src/routes/<domain>.routes.ts`, mounted in `app.ts` |
+| An endpoint a pipeline tool will call | `apps/server/src/routes/v1/<domain>.routes.ts` + a `requireScope` |
+| The logic behind either | `apps/server/src/services/<Domain>Service.ts` |
+| A reusable, side-effect-free rule | `apps/server/src/lib/<thing>.ts`, with `<thing>.test.ts` next to it |
+| An outbound HTTP call | Never `fetch` — `apps/server/src/lib/safeFetch.ts` |
+| A bounded list endpoint | The shared helpers of `apps/server/src/lib/pagination.ts` |
+| A background job | `apps/server/src/workers/<name>.worker.ts` + an enqueue helper in `services/JobService.ts` |
+| A Prometheus metric | `apps/server/src/lib/metrics.ts`, exposed on `GET /metrics` |
+| A dependency health probe | `apps/server/src/routes/health.routes.ts` (`/live`, `/ready`) |
+| A screen | `apps/web/src/v2/pages/<area>/` |
+| A widget used by two screens | `apps/web/src/v2/components/` |
+| A generic primitive (dialog, menu, badge) | `apps/web/src/v2/components/ui/` |
+| A query key | `apps/web/src/v2/lib/query.ts` (`qk`) |
+| A fetch or mutation hook | `apps/web/src/v2/lib/queries.ts`, or `lib/<domain>Api.ts` for a large domain |
+| A list screen that can grow past one page | `apps/web/src/v2/lib/infiniteList.ts` + `components/ListSentinel.tsx` |
+| Pure UI logic worth testing (menu shapes, filters, formatting) | `apps/web/src/v2/lib/<thing>.ts` + `<thing>.test.ts` |
+| A user-visible string | `apps/web/src/v2/i18n/messages/*.json`, via `scripts/i18n-add.mjs` |
+| An email or notification string | `apps/server/src/i18n/messages/*.json`, same script with `--set=backend` |
+| A manual page | `DOCUMENTATION/<section>/<page>.md`, registered in `apps/web/scripts/build-docs.mjs` |
 | A task an operator runs on their server | `scripts/*.sh`, with its invariants in `scripts/ops-scripts.test.mjs` |
 
 Four rules explain most of that table:
@@ -141,7 +141,7 @@ Four rules explain most of that table:
   enforced by ESLint `max-lines` and by the validation script respectively.
 
 Tests are **colocated**: `DepartmentService.ts` and `DepartmentService.test.ts` sit in the
-same folder. Integration tests are the exception — they live in `backend/src/integration/`
+same folder. Integration tests are the exception — they live in `apps/server/src/integration/`
 as `*.itest.ts` because they need the Docker stack.
 
 ## A feature end to end
@@ -151,11 +151,11 @@ order shows the shape every feature follows.
 
 | Layer | File | What it does |
 |---|---|---|
-| Route | `backend/src/routes/departments.routes.ts` | Declares the Zod schemas, applies `authenticate` and `requireRole`, calls the service |
-| Service | `backend/src/services/DepartmentService.ts` | Resolves project → studio inheritance, validates that a step belongs to the project or the studio |
-| Types | `frontend/src/v2/types/api.ts` | The `Department` shape, shared by every consumer |
-| Query layer | `frontend/src/v2/lib/departmentsApi.ts` | `useDepartments`, `useSetEntityDepartments`, `useToggleEntityDepartment` and their invalidations |
-| UI | `frontend/src/v2/lib/assignMenu.ts` + `useAssignMenu.tsx` | Pure menu description, then the hook that renders it and writes |
+| Route | `apps/server/src/routes/departments.routes.ts` | Declares the Zod schemas, applies `authenticate` and `requireRole`, calls the service |
+| Service | `apps/server/src/services/DepartmentService.ts` | Resolves project → studio inheritance, validates that a step belongs to the project or the studio |
+| Types | `apps/web/src/v2/types/api.ts` | The `Department` shape, shared by every consumer |
+| Query layer | `apps/web/src/v2/lib/departmentsApi.ts` | `useDepartments`, `useSetEntityDepartments`, `useToggleEntityDepartment` and their invalidations |
+| UI | `apps/web/src/v2/lib/assignMenu.ts` + `useAssignMenu.tsx` | Pure menu description, then the hook that renders it and writes |
 
 Two details from that file are worth copying rather than rediscovering:
 
@@ -224,7 +224,7 @@ Reference documentation: [Python client](../api/python-client.md) and
 
 ## Reading the ShotGrid integration
 
-`backend/src/services/shotgrid/` is the largest service folder and the one where the split
+`apps/server/src/services/shotgrid/` is the largest service folder and the one where the split
 carries the most meaning. Each file is one concern, and the boundaries are the ones that were
 paid for in bugs.
 

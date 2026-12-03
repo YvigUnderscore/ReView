@@ -158,15 +158,15 @@ jobs:
         include:
           - image: review-backend
             context: .
-            dockerfile: ./backend/Dockerfile
+            dockerfile: ./apps/server/Dockerfile
             usd: '0'
           - image: review-worker
             context: .
-            dockerfile: ./backend/Dockerfile
+            dockerfile: ./apps/server/Dockerfile
             usd: '1'
           - image: review-frontend
             context: .
-            dockerfile: ./frontend/Dockerfile
+            dockerfile: ./apps/web/Dockerfile
             usd: '0'
           # Operations agent: ~40 MB, no product dependency. It holds the docker socket at
           # the studio, so it is built separately and stays auditable at a glance

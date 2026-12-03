@@ -13,7 +13,7 @@ what runs inside: [Architecture](architecture.md), [Jobs & workers](jobs-and-wor
 ## Where configuration comes from
 
 `.env` at the repository root is the single operator-facing file. Copy `.env.example`, which
-documents the **52** variables of `backend/src/config/env.ts` — bar the four the compose file
+documents the **52** variables of `apps/server/src/config/env.ts` — bar the four the compose file
 owns outright (`S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE`, see the
 precedence table below) — plus the compose-only ones, grouped, commented, and with the optional
 ones left commented out rather than emptied.
@@ -117,7 +117,7 @@ and what they are keyed on are in [Security model](security.md#rate-limiting).
 
 ## The schema gate at boot
 
-`backend/start.sh` runs `prisma migrate deploy` and **stops the container if it fails** —
+`apps/server/start.sh` runs `prisma migrate deploy` and **stops the container if it fails** —
 stderr intact, non-zero exit, database untouched.
 
 ![The container waits for the three native healthchecks, runs prisma generate, then either the explicit db push path or prisma migrate deploy, and only then starts the application; each gate has an explicit refusal.](../assets/infrastructure/container-boot-gates.svg)
@@ -204,7 +204,7 @@ Nothing runs on `latest`. Two installations made on two dates must run the same 
 | `pgsty/minio` | `RELEASE.2026-08-04T00-00-00Z` (community fork of MinIO: `minio/minio` is no longer published; keeps the full web console) | `MINIO_VERSION` |
 | `prom/prometheus` | `v3.5.0` (3.5 LTS line) | `PROMETHEUS_VERSION` |
 | `grafana/grafana-oss` | `11.6.1` (the provisioned dashboard is schemaVersion 39) | `GRAFANA_VERSION` |
-| `nginx` | `1.27-alpine`, both in `frontend/Dockerfile` and in the production proxy | — |
+| `nginx` | `1.27-alpine`, both in `apps/web/Dockerfile` and in the production proxy | — |
 | `postgres` / `redis` / `clamav` | `16-alpine` / `7-alpine` / `stable` | — |
 | `review-backend`, `review-worker`, `review-frontend` | published by the release workflow, **no default** | `REVIEW_IMAGE_PREFIX` + `REVIEW_IMAGE_TAG`, both written `${VAR:?}` — compose refuses to start without them |
 
@@ -259,7 +259,7 @@ harsher one for a single NAS.
 
 Neither nginx compressed anything, while `scripts/check-bundle-budget.mjs` measures and caps the
 entry bundle **in gzip** (430 kB): browsers were downloading roughly three times the figure the
-validation suite tracks. Both `frontend/nginx.conf` and `nginx/nginx.conf` now carry:
+validation suite tracks. Both `apps/web/nginx.conf` and `nginx/nginx.conf` now carry:
 
 ```nginx
 gzip on;

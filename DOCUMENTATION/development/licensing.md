@@ -215,8 +215,8 @@ knowing before you add a file outside the scan.
 
 | Path | Picked up | Enforced by `validate.sh` |
 |---|---|---|
-| `backend/src`, `backend/scripts`, `backend/prisma` | `.ts`, `.prisma` | Yes |
-| `frontend/src`, `frontend/scripts`, `frontend/e2e` | `.ts`, `.tsx`, `.js`, `.css` | Yes |
+| `apps/server/src`, `apps/server/scripts`, `apps/server/prisma` | `.ts`, `.prisma` | Yes |
+| `apps/web/src`, `apps/web/scripts`, `apps/web/e2e` | `.ts`, `.tsx`, `.js`, `.css` | Yes |
 | `scripts/` | `.mjs`, `.sh` | Yes |
 | Eight root configs (vitest, eslint, playwright, tailwind, vite) | `.ts`, `.js` | Yes |
 | `clients/python`, `clients/dcc` | `.py` — headers present, written by hand | **No** |

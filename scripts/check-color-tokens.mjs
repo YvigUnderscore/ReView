@@ -30,7 +30,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ROOT = 'frontend/src';
+const ROOT = 'apps/web/src';
 
 /** Tailwind utilities that carry a colour. */
 export const COLOR_PREFIXES = [

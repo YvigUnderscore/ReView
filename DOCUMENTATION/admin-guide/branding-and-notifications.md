@@ -191,8 +191,8 @@ Three properties are worth knowing before you debug a missing notification:
 - **The `type` is derived from the kind, never passed in.** It used to be a free string, which
   is how one review decision came to be written `review_decision` where everything else is
   upper-case — a type the front end did not recognise, so a click that never opened the review.
-- **The registry is duplicated on purpose**, in `backend/src/lib/notificationKinds.ts` and
-  `frontend/src/v2/lib/notificationKinds.ts`, and a test fails if the two copies drift. Same
+- **The registry is duplicated on purpose**, in `apps/server/src/lib/notificationKinds.ts` and
+  `apps/web/src/v2/lib/notificationKinds.ts`, and a test fails if the two copies drift. Same
   contract as `i18n/locales.json`.
 
 > [!NOTE]

@@ -84,7 +84,7 @@
   <!-- 4 : défauts Zod -->
   <rect class="band" x="20" y="336" width="540" height="56" rx="10"/>
   <text class="t" x="44" y="360">4 — Zod defaults</text>
-  <text class="d" x="44" y="378">backend/src/config/env.ts — what applies when nothing is set</text>
+  <text class="d" x="44" y="378">apps/server/src/config/env.ts — what applies when nothing is set</text>
 
   <!-- Notes -->
   <rect class="panel-w" x="580" y="42" width="200" height="110" rx="9"/>

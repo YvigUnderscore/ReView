@@ -5,7 +5,7 @@
 > Updated: 2026-09-20
 
 `/api` is the surface the web interface consumes. It is assembled in
-`backend/src/app.ts` from one router per domain (`backend/src/routes/*.routes.ts`), and
+`apps/server/src/app.ts` from one router per domain (`apps/server/src/routes/*.routes.ts`), and
 this page is the map of that assembly: what lives behind each prefix, which prefixes are
 shared by several routers, and which paths are declared before `/:id` so that a literal
 segment is not read as an identifier.

@@ -28,11 +28,11 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Paths anchored on the repository root and not on the current directory: the backend
-// vitest suite runs this file from `backend/`.
+// vitest suite runs this file from `apps/server/`.
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...parts) => join(repoRoot, ...parts);
 
-const ts = createRequire(at('frontend', 'package.json'))('typescript');
+const ts = createRequire(at('apps', 'web', 'package.json'))('typescript');
 
 /** Tolerated remainder of dead keys — debt to be paid down, never raised. */
 const CEILING = 0;
@@ -48,13 +48,13 @@ const CEILING = 0;
 export const SETS = [
   {
     name: 'frontend',
-    catalog: at('frontend/src/v2/i18n/messages/en.json'),
-    roots: [at('frontend/src'), at('backend/src')],
+    catalog: at('apps/web/src/v2/i18n/messages/en.json'),
+    roots: [at('apps/web/src'), at('apps/server/src')],
   },
   {
     name: 'backend',
-    catalog: at('backend/src/i18n/messages/en.json'),
-    roots: [at('backend/src')],
+    catalog: at('apps/server/src/i18n/messages/en.json'),
+    roots: [at('apps/server/src')],
   },
 ];
 

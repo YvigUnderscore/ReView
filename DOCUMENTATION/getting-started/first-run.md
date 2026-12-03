@@ -38,7 +38,7 @@ to be done to "log in the first time".
 
 ## The setup endpoints
 
-The wizard is backed by two routes (`backend/src/routes/setup.routes.ts`), both public by
+The wizard is backed by two routes (`apps/server/src/routes/setup.routes.ts`), both public by
 nature — no account exists yet. The whole `/api/setup` prefix is rate-limited to **10 requests
 per 15 minutes per IP**, on top of the `studio.count() > 0` guard.
 
@@ -97,7 +97,7 @@ session id, so even this very first administrator token can be cut off — see
 
 ## Seed accounts (development)
 
-The development seed (`backend/prisma/seed.ts`) is idempotent — it upserts on unique keys —
+The development seed (`apps/server/prisma/seed.ts`) is idempotent — it upserts on unique keys —
 and creates a demo studio `ReView Studio` with:
 
 | Account | Password | Role |
@@ -153,7 +153,7 @@ application renews sessions with.
 You are already signed in as the administrator the wizard created. In order:
 
 1. **Open Admin** (sidebar) and review the studio settings. The defaults that matter most,
-   with the values applied when the setting row is absent (`backend/src/lib/settings.ts`):
+   with the values applied when the setting row is absent (`apps/server/src/lib/settings.ts`):
 
    | Setting | Key | Default |
    |---------|-----|---------|

@@ -42,7 +42,7 @@ export function serviceBlocks(yaml) {
   return new Map([...blocks].map(([name, body]) => [name, body.join('\n')]));
 }
 
-/** The variables declared by the Zod schema of backend/src/config/env.ts. */
+/** The variables declared by the Zod schema of apps/server/src/config/env.ts. */
 export function schemaVariables(source) {
   return [...source.matchAll(/^ {2}([A-Z][A-Z0-9_]*):\s*z\b/gm)].map((m) => m[1]);
 }
@@ -109,8 +109,8 @@ export function outsideLocations(conf) {
   return rest;
 }
 
-describe('backend/start.sh', () => {
-  const startSh = read('backend', 'start.sh');
+describe('apps/server/start.sh', () => {
+  const startSh = read('apps', 'server', 'start.sh');
   // The script's comments describe the removed anti-pattern, and an error message
   // quotes it: it is the EXECUTED code that is inspected, not the prose.
   const commands = startSh
@@ -289,13 +289,13 @@ describe('docker-compose.yml', () => {
 /**
  * `app.set('trust proxy', …)` — textual check, by design.
  *
- * The value itself is covered by backend/src/config/env.test.ts (null default, bounds,
+ * The value itself is covered by apps/server/src/config/env.test.ts (null default, bounds,
  * and the `req.ip` observed on a real Express server). What is missing is the LINK: that
  * app.ts does pass the variable and not a literal. No unit test mounts `createApp`
  * — it arms the Redis transport — so this link is only verifiable here.
  */
-describe('backend/src/app.ts — confiance accordée à X-Forwarded-For', () => {
-  const app = read('backend', 'src', 'app.ts');
+describe('apps/server/src/app.ts — confiance accordée à X-Forwarded-For', () => {
+  const app = read('apps', 'server', 'src', 'app.ts');
 
   it('lit le nombre de proxys de confiance dans la configuration', () => {
     expect(app).toMatch(/app\.set\('trust proxy', env\.TRUST_PROXY\)/);
@@ -311,7 +311,7 @@ describe('backend/src/app.ts — confiance accordée à X-Forwarded-For', () => 
 describe('.env.example', () => {
   const sample = read('.env.example');
   const documented = documentedVariables(sample);
-  const variables = schemaVariables(read('backend', 'src', 'config', 'env.ts'));
+  const variables = schemaVariables(read('apps', 'server', 'src', 'config', 'env.ts'));
 
   // Set by docker-compose from the internal topology: filling them in .env
   // would have no effect. They remain explained in a comment, not as an adjustable line.
@@ -350,7 +350,7 @@ describe('.env.example', () => {
 
 describe('nginx', () => {
   const configs = {
-    'frontend/nginx.conf': read('frontend', 'nginx.conf'),
+    'apps/web/nginx.conf': read('apps', 'web', 'nginx.conf'),
     'nginx/nginx.conf': read('nginx', 'nginx.conf'),
   };
 
@@ -392,7 +392,7 @@ describe('nginx', () => {
   }
 
   it('ne cache jamais index.html (il pointe vers les assets hachés)', () => {
-    const conf = configs['frontend/nginx.conf'];
+    const conf = configs['apps/web/nginx.conf'];
     expect(conf).toMatch(/location = \/index\.html \{[\s\S]*?Cache-Control "no-cache"/);
   });
 
@@ -441,7 +441,7 @@ describe('nginx', () => {
   it("n'annonce une bascule de protocole que lorsque le client en demande une", () => {
     // `Connection 'upgrade'` hard-coded on /api/ announced a protocol change on
     // every ordinary request. The correct form is a `map $http_upgrade` table.
-    const conf = configs['frontend/nginx.conf'];
+    const conf = configs['apps/web/nginx.conf'];
     expect(conf).toMatch(/map \$http_upgrade \$connection_upgrade \{/);
     expect(conf).not.toMatch(/proxy_set_header Connection ['"]upgrade['"];/);
   });
@@ -502,8 +502,8 @@ describe('docker-compose.prod.yml — frontal TLS', () => {
  * (vitest, eslint, tsc, tsx, prettier) → zero, all the .ts sources → zero,
  * 446,2 Mo → 350,6 Mo.
  */
-describe('backend/Dockerfile — image d’exécution', () => {
-  const dockerfile = read('backend', 'Dockerfile');
+describe('apps/server/Dockerfile — image d’exécution', () => {
+  const dockerfile = read('apps', 'server', 'Dockerfile');
   const stages = dockerfile.split(/^FROM /m).slice(1);
   const runtime = stages[stages.length - 1];
 
@@ -519,9 +519,9 @@ describe('backend/Dockerfile — image d’exécution', () => {
     // An install allowed to rewrite the lockfile gives two images built on two dates different
     // code. And the devDependencies are tsx and the TypeScript compiler in the image that
     // processes files uploaded by users.
-    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile --filter backend$/m);
+    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile --filter @review\/server$/m);
     // `pnpm deploy` derives its own lockfile from the workspace one and installs no devDependency.
-    expect(stages[1]).toMatch(/^RUN pnpm --filter backend --prod deploy \/deploy$/m);
+    expect(stages[1]).toMatch(/^RUN pnpm --filter @review\/server --prod deploy \/deploy$/m);
     expect(runtime).toMatch(/^COPY --from=runtime-deps \/deploy\/node_modules \.\/node_modules$/m);
     // The runtime image installs nothing itself, so it needs no package manager run.
     expect(runtime).not.toMatch(/pnpm|npm (ci|install)/);
@@ -529,11 +529,11 @@ describe('backend/Dockerfile — image d’exécution', () => {
 
   it('n’embarque pas les sources dans l’image finale', () => {
     expect(runtime).not.toMatch(/^COPY (\.|backend\/?) \.\/?$/m);
-    expect(runtime).toMatch(/^COPY --from=build \/app\/backend\/dist \.\/dist$/m);
+    expect(runtime).toMatch(/^COPY --from=build \/app\/apps\/server\/dist \.\/dist$/m);
     // Worker resources resolved at runtime under src/: tsc does not copy them. The build context
-    // is the repository root, hence the backend/ prefix.
+    // is the repository root, hence the apps/server/ prefix.
     for (const asset of ['src/workers/usd/*.py', 'src/workers/ocio/*.py']) {
-      expect(runtime, asset).toContain(`COPY backend/${asset}`);
+      expect(runtime, asset).toContain(`COPY apps/server/${asset}`);
     }
   });
 
@@ -546,8 +546,8 @@ describe('backend/Dockerfile — image d’exécution', () => {
 });
 
 describe('backend — le CLI Prisma est une dépendance d’exécution', () => {
-  const pkg = JSON.parse(read('backend', 'package.json'));
-  const startSh = read('backend', 'start.sh');
+  const pkg = JSON.parse(read('apps', 'server', 'package.json'));
+  const startSh = read('apps', 'server', 'start.sh');
 
   it('déclare prisma en dependencies, puisque start.sh l’invoque à chaque démarrage', () => {
     // As a devDependency, `pnpm install --prod` would prune it and `migrate deploy` would fail at the
@@ -579,13 +579,13 @@ describe('pnpm — one version everywhere', () => {
 
   it('pins pnpm once, at the workspace root', () => {
     expect(wanted).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
-    for (const pkg of ['backend', 'frontend']) {
+    for (const pkg of ['apps/server', 'apps/web']) {
       expect(JSON.parse(read(pkg, 'package.json')).packageManager, pkg).toBeUndefined();
     }
   });
 
   it('installs that version in both images', () => {
-    for (const pkg of ['backend', 'frontend']) {
+    for (const pkg of ['apps/server', 'apps/web']) {
       expect(read(pkg, 'Dockerfile'), pkg).toContain(`ARG PNPM_VERSION=${wanted.slice('pnpm@'.length)}\n`);
     }
   });
@@ -593,7 +593,7 @@ describe('pnpm — one version everywhere', () => {
   it('keeps one lockfile, at the workspace root', () => {
     expect(existsSync(join(ROOT, 'pnpm-lock.yaml'))).toBe(true);
     expect(existsSync(join(ROOT, 'package-lock.json'))).toBe(false);
-    for (const pkg of ['backend', 'frontend']) {
+    for (const pkg of ['apps/server', 'apps/web']) {
       for (const file of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package-lock.json']) {
         expect(existsSync(join(ROOT, pkg, file)), `${pkg}/${file}`).toBe(false);
       }

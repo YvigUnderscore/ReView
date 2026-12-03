@@ -25,7 +25,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Resolved from the script, so the check runs from any working directory. */
-const ROOT = resolve(fileURLToPath(import.meta.url), '../../backend/src');
+const ROOT = resolve(fileURLToPath(import.meta.url), '../../apps/server/src');
 
 /**
  * Calls whose string arguments a human reads: the error factories and the JSON bodies written by hand

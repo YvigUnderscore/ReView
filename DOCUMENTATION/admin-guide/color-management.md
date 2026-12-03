@@ -36,7 +36,7 @@ highlights that are not in the file — no transform can invent them.
 | Baker | Covers | Available |
 |-------|--------|-----------|
 | **OpenColorIO** (`bake_lut.py`, PyOpenColorIO) | every display/view of the config, **including tone-mapped ACES output transforms** | in the worker image built with `INSTALL_USD_TOOLS=1` (the default) — see [Exact OCIO baking](#exact-ocio-baking) |
-| **Built-in** (`backend/src/lib/ocioBake.ts`) | `Raw`, `Un-tone-mapped` and `Log` views on SDR displays: gamut conversion, white adaptation and transfer function, all exact | always |
+| **Built-in** (`apps/server/src/lib/ocioBake.ts`) | `Raw`, `Un-tone-mapped` and `Log` views on SDR displays: gamut conversion, white adaptation and transfer function, all exact | always |
 
 `ociobakelut` is **not** in the image — it ships with OCIO's own binaries, which the backend
 image does not install — which is why the exact path goes through Python.
@@ -135,7 +135,7 @@ studio/ocio/luts/{configId}/{display}__{view}__{hash}.cube
 The worker image built with `INSTALL_USD_TOOLS=1` (the Compose default) installs the
 OpenColorIO wheel (BSD-3-Clause, about 30 MB) in the same Python environment as usd-core,
 `/opt/usdenv`. The version is pinned by the `OPENCOLORIO_VERSION` build argument in
-`backend/Dockerfile`, and the build fails if `import PyOpenColorIO` does not work.
+`apps/server/Dockerfile`, and the build fails if `import PyOpenColorIO` does not work.
 
 After upgrading from an image built without it, open *Admin → Colour (OCIO)* and re-bake each
 config with **force**. `USD_PYTHON_BIN` selects the interpreter, so a site that installs

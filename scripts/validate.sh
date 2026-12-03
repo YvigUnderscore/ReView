@@ -135,7 +135,7 @@ part_checks() {
   node "$ROOT/scripts/lint-scripts.mjs"
 
   step "Outillage — format des scripts racine (prettier --check)"
-  ( cd "$ROOT" && ./backend/node_modules/.bin/prettier --check "scripts/**/*.mjs" )
+  ( cd "$ROOT" && ./apps/server/node_modules/.bin/prettier --check "scripts/**/*.mjs" )
 
   # A shell script with broken syntax is only discovered at run time — bash -n sees it beforehand.
   step "Outillage — syntaxe des scripts shell (bash -n)"
@@ -158,7 +158,7 @@ part_checks() {
     skip "Python absent : contrôle des scripts des workers sauté."
   else
     PYTHONPYCACHEPREFIX="$(mktemp -d)" "$PY" -m compileall -q \
-      "$ROOT/backend/src/workers/usd" "$ROOT/backend/src/workers/ocio"
+      "$ROOT/apps/server/src/workers/usd" "$ROOT/apps/server/src/workers/ocio"
   fi
 
   # `ruff` is MANDATORY (pip install ruff): a lint that is silently skipped when the tool is absent
@@ -170,7 +170,7 @@ part_checks() {
     exit 1
   fi
   ruff check --isolated --select E4,E7,E9,F \
-    "$ROOT/backend/src/workers/usd" "$ROOT/backend/src/workers/ocio"
+    "$ROOT/apps/server/src/workers/usd" "$ROOT/apps/server/src/workers/ocio"
 
   # ---------- Budget de taille (10.F4) ----------
   # The frontend is covered by the ESLint rule `max-lines` (300, skipComments). On the
@@ -182,7 +182,7 @@ part_checks() {
   step "Budget — taille des routes backend (≤ 200 lignes)"
   local OVER_BUDGET
   OVER_BUDGET="$(
-    find "$ROOT/backend/src/routes" -name '*.ts' | while read -r f; do
+    find "$ROOT/apps/server/src/routes" -name '*.ts' | while read -r f; do
       n=$(wc -l <"$f")
       if head -1 "$f" | grep -q '^// SPDX-FileCopyrightText'; then
         n=$((n - 2))                                             # les deux lignes SPDX
@@ -199,35 +199,35 @@ part_checks() {
 
   # ---------- Backend ----------
   step "Backend — format (prettier --check)"
-  ( cd "$ROOT/backend" && pnpm run format:check )
+  ( cd "$ROOT/apps/server" && pnpm run format:check )
 
   step "Backend — lint (eslint, zéro warning)"
-  ( cd "$ROOT/backend" && pnpm run lint )
+  ( cd "$ROOT/apps/server" && pnpm run lint )
 
   # The Prisma schema is validated without depending on a database: the dummy URL is enough for `validate`.
   step "Backend — schéma Prisma (prisma validate)"
-  ( cd "$ROOT/backend" && DATABASE_URL="${DATABASE_URL:-postgresql://validate:validate@localhost:5432/validate}" pnpm exec prisma validate )
+  ( cd "$ROOT/apps/server" && DATABASE_URL="${DATABASE_URL:-postgresql://validate:validate@localhost:5432/validate}" pnpm exec prisma validate )
 
   # The lint tsconfig extends the typecheck to the tests, to prisma/ and to the scripts — the build,
   # for its part, only compiles src/.
   step "Backend — typecheck (tsc --noEmit, tests inclus)"
-  ( cd "$ROOT/backend" && pnpm run typecheck )
+  ( cd "$ROOT/apps/server" && pnpm run typecheck )
 
   step "Backend — build (prisma generate + tsc)"
-  ( cd "$ROOT/backend" && pnpm run build )
+  ( cd "$ROOT/apps/server" && pnpm run build )
 
   # ---------- Frontend ----------
   step "Frontend — format (prettier --check)"
-  ( cd "$ROOT/frontend" && pnpm run format:check )
+  ( cd "$ROOT/apps/web" && pnpm run format:check )
 
   step "Frontend — lint (eslint)"
-  ( cd "$ROOT/frontend" && pnpm run lint )
+  ( cd "$ROOT/apps/web" && pnpm run lint )
 
   step "Frontend — typecheck (tsc --noEmit)"
-  ( cd "$ROOT/frontend" && pnpm run typecheck )
+  ( cd "$ROOT/apps/web" && pnpm run typecheck )
 
   step "Frontend — build (vite build)"
-  ( cd "$ROOT/frontend" && pnpm run build )
+  ( cd "$ROOT/apps/web" && pnpm run build )
 
   # Anti-regression guardrail on what the browser downloads before the first screen.
   step "Frontend — budget du bundle d'entrée"
@@ -245,18 +245,18 @@ part_backend() {
   node "$ROOT/scripts/check-prisma-drift.mjs"
 
   step "Backend — tests unitaires (vitest)"
-  if has_coverage_provider "$ROOT/backend"; then
-    ( cd "$ROOT/backend" && pnpm exec vitest run --coverage )
+  if has_coverage_provider "$ROOT/apps/server"; then
+    ( cd "$ROOT/apps/server" && pnpm exec vitest run --coverage )
     step "Backend — couverture (planchers par dossier, à cliquet)"
     node "$ROOT/scripts/check-coverage.mjs" backend
   else
-    ( cd "$ROOT/backend" && pnpm test )
+    ( cd "$ROOT/apps/server" && pnpm test )
     skip "Couverture backend non mesurée : installer @vitest/coverage-v8 (pnpm add -D @vitest/coverage-v8)."
   fi
 
   if [[ "$WITH_INTEGRATION" == "1" ]]; then
     step "Backend — tests d'intégration (vitest, nécessite Postgres+Redis+MinIO)"
-    ( cd "$ROOT/backend" && pnpm run test:integration )
+    ( cd "$ROOT/apps/server" && pnpm run test:integration )
   else
     skip "Tests d'intégration ignorés (relancer avec --with-integration + stack docker)."
   fi
@@ -265,12 +265,12 @@ part_backend() {
 # ==================== Part: frontend (unit tests) ====================
 part_frontend() {
   step "Frontend — tests unitaires (vitest)"
-  if has_coverage_provider "$ROOT/frontend"; then
-    ( cd "$ROOT/frontend" && pnpm exec vitest run --coverage )
+  if has_coverage_provider "$ROOT/apps/web"; then
+    ( cd "$ROOT/apps/web" && pnpm exec vitest run --coverage )
     step "Frontend — couverture (planchers par dossier, à cliquet)"
     node "$ROOT/scripts/check-coverage.mjs" frontend
   else
-    ( cd "$ROOT/frontend" && pnpm test )
+    ( cd "$ROOT/apps/web" && pnpm test )
     skip "Couverture frontend non mesurée : installer @vitest/coverage-v8 (pnpm add -D @vitest/coverage-v8)."
   fi
 }
@@ -279,7 +279,7 @@ part_frontend() {
 part_e2e() {
   if [[ "$WITH_E2E" == "1" ]]; then
     step "E2E — Playwright (smoke + connexion, projets, commentaire de revue ; lance backend+frontend)"
-    ( cd "$ROOT/frontend" && pnpm run test:e2e )
+    ( cd "$ROOT/apps/web" && pnpm run test:e2e )
   else
     skip "E2E skipped (run again with --with-e2e and the docker stack)."
   fi

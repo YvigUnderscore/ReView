@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ROOT = 'frontend/src';
+const ROOT = 'apps/web/src';
 
 /** `text-[13px]`, `text-[0.8rem]` — any font size written by hand. */
 const SIZE_RE = /\btext-\[(\d+(?:\.\d+)?)(px|pt)\]/g;

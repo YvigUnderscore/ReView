@@ -20,9 +20,9 @@ the browser cannot reach MinIO.
 | `postgres` | `postgres:16-alpine` | Primary database (Prisma schema). No host port in the base file |
 | `minio` | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` (community fork of MinIO, pinned, override with `MINIO_VERSION`) | S3-compatible object storage for every binary — originals, HLS renditions, thumbnails, attachments, HDRIs |
 | `redis` | `redis:7-alpine` | BullMQ queue backend. No host port in the base file, and **no password** |
-| `backend` | built from `backend/` | Express 5 API + Socket.io realtime server. Host port `BPORT` → container `3000` |
-| `worker` | built from `backend/`, `command: node dist/workers/ffmpeg.worker.js` | One process, six BullMQ consumers (below). No HTTP port; metrics on `9101`, internal only |
-| `frontend` | built from `frontend/Dockerfile` (context = repo root) | React app built by Vite, served by nginx; proxies `/api/` and `/socket.io/` to the backend. Host port `PORT` → container `80` |
+| `backend` | built from `apps/server/` | Express 5 API + Socket.io realtime server. Host port `BPORT` → container `3000` |
+| `worker` | built from `apps/server/`, `command: node dist/workers/ffmpeg.worker.js` | One process, six BullMQ consumers (below). No HTTP port; metrics on `9101`, internal only |
+| `frontend` | built from `apps/web/Dockerfile` (context = repo root) | React app built by Vite, served by nginx; proxies `/api/` and `/socket.io/` to the backend. Host port `PORT` → container `80` |
 
 `backend` and `worker` are built from the **same** image definition. Only the worker passes
 `INSTALL_USD_TOOLS` (default `1`), which adds Blender and a `usd-core` virtualenv and takes
@@ -92,7 +92,7 @@ container start:
 | `clamav` | `clamdscan --ping 1`, 30 s / 10 s / 10 retries, `start_period: 180s` | — |
 
 The worker waiting on the backend healthcheck is deliberate: the backend applies the Prisma
-migrations during boot (`backend/start.sh`), so the worker never talks to an un-migrated
+migrations during boot (`apps/server/start.sh`), so the worker never talks to an un-migrated
 schema. The 40 s `start_period` exists for the same reason. A migration that cannot apply
 fails the boot loudly and leaves the database untouched — there is no destructive fallback.
 
@@ -190,7 +190,7 @@ docker compose up -d --scale worker=3
 ## Frontend build context
 
 The frontend image is built with the **repo root** as Docker context (`build.context: .`,
-`dockerfile: frontend/Dockerfile`) so the build can copy `DOCUMENTATION/` next to the frontend
+`dockerfile: apps/web/Dockerfile`) so the build can copy `DOCUMENTATION/` next to the frontend
 sources and embed it into the app (the `/docs` page, via the `prebuild` script). The root
 `.dockerignore` keeps that context small. A new frontend image therefore also refreshes the
 in-app documentation.

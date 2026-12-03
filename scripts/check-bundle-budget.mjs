@@ -26,7 +26,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = path.join(repoRoot, 'frontend/dist');
+const DIST = path.join(repoRoot, 'apps/web/dist');
 
 /**
  * First-load ceiling, in gzip bytes. Set at 430 KB after the per-route split (D3), which had brought
@@ -112,7 +112,7 @@ export function measureFirstLoad(distDir) {
 function main() {
   const indexHtml = path.join(DIST, 'index.html');
   if (!existsSync(indexHtml)) {
-    console.error("\x1b[0;31m✗ frontend/dist/index.html absent : lancer le build d'abord\x1b[0m");
+    console.error("\x1b[0;31m✗ apps/web/dist/index.html absent : lancer le build d'abord\x1b[0m");
     process.exit(1);
   }
   const { files, bytes, external } = measureFirstLoad(DIST);
