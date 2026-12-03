@@ -1,0 +1,15 @@
+{
+  "name": "review-core",
+  "private": true,
+  "description": "ReView core: the minimal self-hosted review app and the plugin platform (pnpm workspace root)",
+  "packageManager": "pnpm@11.29.0",
+  "license": "AGPL-3.0-or-later",
+  "author": "Yvig Bidon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YvigUnderscore/ReView.git"
+  },
+  "scripts": {
+    "validate": "bash scripts/validate.sh"
+  }
+}

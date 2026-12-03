@@ -116,9 +116,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -128,13 +126,9 @@ jobs:
       - name: Installer ruff
         run: pip install "ruff==${{ env.RUFF_VERSION }}"
 
-      - name: Dépendances backend (pnpm install)
+      # One install at the root for the whole workspace (backend and frontend, one lockfile).
+      - name: Dependencies (pnpm install)
         run: pnpm install --frozen-lockfile
-        working-directory: backend
-
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
 
       - name: Suite de validation
         run: bash scripts/validate.sh
@@ -157,11 +151,11 @@ jobs:
       matrix:
         include:
           - image: review-backend
-            context: ./backend
+            context: .
             dockerfile: ./backend/Dockerfile
             usd: '0'
           - image: review-worker
-            context: ./backend
+            context: .
             dockerfile: ./backend/Dockerfile
             usd: '1'
           - image: review-frontend

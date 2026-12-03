@@ -21,25 +21,31 @@ RUN apt-get update -y \
 ARG PNPM_VERSION=11.29.0
 RUN npm install -g pnpm@${PNPM_VERSION} && npm cache clean --force
 
-# Manifest, lockfile + schema before the install: the postinstall hook (prisma generate) needs
-# the schema, and the install layer stays cached as long as none of them changes.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
-COPY prisma ./prisma
+# The build context is the repository root (one pnpm workspace, one lockfile): the image is
+# built with `-f backend/Dockerfile .`; backend/Dockerfile.dockerignore trims that context.
+# Workspace manifests, lockfile + schema before the install: the postinstall hook (prisma
+# generate) needs the schema, and the install layer stays cached as long as none of them
+# changes. frontend/package.json only lets pnpm match every workspace project to the lockfile.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY frontend/package.json ./frontend/
+COPY backend/package.json backend/prisma.config.ts ./backend/
+COPY backend/prisma ./backend/prisma
 # `--frozen-lockfile`: the build must reproduce the lockfile tree EXACTLY, otherwise two images
-# built on different dates do not run the same code.
-RUN pnpm install --frozen-lockfile
+# built on different dates do not run the same code. `--filter backend`: the backend alone.
+RUN pnpm install --frozen-lockfile --filter backend
 
-COPY . .
+COPY backend ./backend
 
 # Compiles TypeScript -> dist/, the generated Prisma client included (and prisma/seed.ts ->
 # dist/seed/, see `build:seed`).
-RUN pnpm run build
+RUN pnpm --filter backend run build
 
 # ── Stage 2: runtime dependencies ─────────────────────────────────────────────────────────
-# A fresh production-only install, copied whole into the runtime image below. pnpm links its
-# packages with relative symlinks inside node_modules, which COPY keeps as they are.
+# A production-only, self-contained copy of the backend (`pnpm deploy`): its node_modules holds
+# every package itself instead of links into the workspace root, so it is copied whole into
+# the runtime image below. pnpm derives its lockfile from the workspace one: same versions.
 FROM build AS runtime-deps
-RUN rm -rf node_modules && pnpm install --prod --frozen-lockfile
+RUN pnpm --filter backend --prod deploy /deploy
 
 # ── Stage 3: runtime ──────────────────────────────────────────────────────────────────────
 FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
@@ -120,19 +126,19 @@ RUN if [ -n "$INSTALL_USD_TOOLS" ]; then \
 # RUNTIME dependencies only. `prisma` is a dependency (not a devDependency): start.sh runs
 # the CLI on every start for `migrate deploy`, so it cannot be pruned; prisma.config.ts gives it
 # the database URL. The application client comes compiled in dist/ from the build stage.
-COPY package.json prisma.config.ts ./
-COPY prisma ./prisma
-COPY --from=runtime-deps /app/node_modules ./node_modules
+COPY backend/package.json backend/prisma.config.ts ./
+COPY backend/prisma ./prisma
+COPY --from=runtime-deps /deploy/node_modules ./node_modules
 
-COPY --from=build /app/dist ./dist
+COPY --from=build /app/backend/dist ./dist
 
 # Worker Python scripts (USD conversion and analysis, OCIO LUT baking). They are resolved at
 # runtime under `src/workers/...` (ModelConvertService.ts, ocio/bakeRunner.ts): they are
 # resources, not TypeScript, and tsc does not copy them into dist/.
-COPY src/workers/usd/*.py ./src/workers/usd/
-COPY src/workers/ocio/*.py ./src/workers/ocio/
+COPY backend/src/workers/usd/*.py ./src/workers/usd/
+COPY backend/src/workers/ocio/*.py ./src/workers/ocio/
 
-COPY start.sh ./
+COPY backend/start.sh ./
 RUN dos2unix start.sh && chmod +x start.sh
 
 # Build identity.

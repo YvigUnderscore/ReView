@@ -519,19 +519,21 @@ describe('backend/Dockerfile — image d’exécution', () => {
     // An install allowed to rewrite the lockfile gives two images built on two dates different
     // code. And the devDependencies are tsx and the TypeScript compiler in the image that
     // processes files uploaded by users.
-    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile$/m);
-    expect(stages[1]).toMatch(/^RUN rm -rf node_modules && pnpm install --prod --frozen-lockfile$/m);
-    expect(runtime).toMatch(/^COPY --from=runtime-deps \/app\/node_modules \.\/node_modules$/m);
+    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile --filter backend$/m);
+    // `pnpm deploy` derives its own lockfile from the workspace one and installs no devDependency.
+    expect(stages[1]).toMatch(/^RUN pnpm --filter backend --prod deploy \/deploy$/m);
+    expect(runtime).toMatch(/^COPY --from=runtime-deps \/deploy\/node_modules \.\/node_modules$/m);
     // The runtime image installs nothing itself, so it needs no package manager run.
     expect(runtime).not.toMatch(/pnpm|npm (ci|install)/);
   });
 
   it('n’embarque pas les sources dans l’image finale', () => {
-    expect(runtime).not.toMatch(/^COPY \. \.$/m);
-    expect(runtime).toMatch(/^COPY --from=build \/app\/dist \.\/dist$/m);
-    // Worker resources resolved at runtime under src/: tsc does not copy them.
+    expect(runtime).not.toMatch(/^COPY (\.|backend\/?) \.\/?$/m);
+    expect(runtime).toMatch(/^COPY --from=build \/app\/backend\/dist \.\/dist$/m);
+    // Worker resources resolved at runtime under src/: tsc does not copy them. The build context
+    // is the repository root, hence the backend/ prefix.
     for (const asset of ['src/workers/usd/*.py', 'src/workers/ocio/*.py']) {
-      expect(runtime, asset).toContain(`COPY ${asset}`);
+      expect(runtime, asset).toContain(`COPY backend/${asset}`);
     }
   });
 
@@ -572,12 +574,14 @@ describe('backend — le CLI Prisma est une dépendance d’exécution', () => {
 });
 
 describe('pnpm — one version everywhere', () => {
-  // The CI reads `packageManager` from backend/package.json; each image installs its own copy.
-  const wanted = JSON.parse(read('backend', 'package.json')).packageManager;
+  // The CI reads `packageManager` from the root package.json; each image installs its own copy.
+  const wanted = JSON.parse(read('package.json')).packageManager;
 
-  it('pins the same pnpm in both packages', () => {
+  it('pins pnpm once, at the workspace root', () => {
     expect(wanted).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
-    expect(JSON.parse(read('frontend', 'package.json')).packageManager).toBe(wanted);
+    for (const pkg of ['backend', 'frontend']) {
+      expect(JSON.parse(read(pkg, 'package.json')).packageManager, pkg).toBeUndefined();
+    }
   });
 
   it('installs that version in both images', () => {
@@ -586,10 +590,13 @@ describe('pnpm — one version everywhere', () => {
     }
   });
 
-  it('keeps no npm lockfile beside the pnpm one', () => {
+  it('keeps one lockfile, at the workspace root', () => {
+    expect(existsSync(join(ROOT, 'pnpm-lock.yaml'))).toBe(true);
+    expect(existsSync(join(ROOT, 'package-lock.json'))).toBe(false);
     for (const pkg of ['backend', 'frontend']) {
-      expect(existsSync(join(ROOT, pkg, 'pnpm-lock.yaml')), pkg).toBe(true);
-      expect(existsSync(join(ROOT, pkg, 'package-lock.json')), pkg).toBe(false);
+      for (const file of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package-lock.json']) {
+        expect(existsSync(join(ROOT, pkg, file)), `${pkg}/${file}`).toBe(false);
+      }
     }
   });
 });

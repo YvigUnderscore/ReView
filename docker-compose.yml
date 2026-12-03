@@ -97,7 +97,10 @@ services:
     restart: always
 
   backend:
-    build: ./backend
+    # Built from the repository root (one pnpm workspace, one lockfile): see backend/Dockerfile.
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     # The whole .env is loaded: the backend's environment schema (backend/src/config/env.ts)
     # has far more variables than the few listed under `environment:`, and APP_URL, SMTP_*,
     # VAPID_*, LOG_LEVEL, APP_ENCRYPTION_KEY... only reach the container this way (without
@@ -204,7 +207,8 @@ services:
 
   worker:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       args:
         # Blender + usd-core, in the worker image only (1.6 GB -> 3.6 GB). Set to empty for a
         # lighter image; USD then falls back to guc/assimp (see backend/Dockerfile).

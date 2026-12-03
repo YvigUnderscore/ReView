@@ -202,7 +202,7 @@ Three details of that workflow are worth knowing before you change it:
 
 | Where | What | Blocks |
 |---|---|---|
-| `security.yml`, job `dependencies` | OSV-Scanner reads both `pnpm-lock.yaml` files against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
+| `security.yml`, job `dependencies` | OSV-Scanner reads the root `pnpm-lock.yaml` (the one lockfile of the workspace) against the OSV advisory database. Runs on push, pull request and every Monday, so a new advisory turns `dev` red without a code change. Exceptions go in `osv-scanner.toml`, each with a reason and an expiry date. | Yes |
 | `security.yml`, job `secrets` | gitleaks scans the commits the push or pull request brings (not the whole history) with `.gitleaks.toml`: default rules plus the CI placeholder values. The binary is checked against a pinned sha256 before it runs. | Yes |
 | `release.yml`, job `images` | Trivy scans each image after a local build and **before the push**. A `CRITICAL` vulnerability with a fix available stops the release; `HIGH` ones and those without a fix are listed in the log. | `CRITICAL` with a fix |
 
