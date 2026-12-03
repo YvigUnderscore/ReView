@@ -30,7 +30,7 @@ const SheetContent = forwardRef<
         // is not an outside click, and must not close the panel.
         onFocusOutside={(e) => e.preventDefault()}
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col border-l border-border bg-card text-card-foreground shadow-xl outline-none',
+          'fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col border-l border-border bg-card text-card-foreground shadow-xl outline-hidden',
           'data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right duration-200',
           className,
         )}

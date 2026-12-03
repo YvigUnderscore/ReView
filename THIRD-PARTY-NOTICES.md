@@ -35538,7 +35538,7 @@ They are recovered from the build markers bundlers leave behind
 > no verbatim license text is available for these copies since they are not installed as
 > packages. Please report anything you find missing.
 
-223 copies, 106 of which with no license established.
+223 copies, 116 of which with no license established.
 
 | Component | Copied inside | License | Determined from |
 | --- | --- | --- | --- |
@@ -35595,13 +35595,13 @@ They are recovered from the build markers bundlers leave behind
 | `@jridgewell/gen-mapping@0.3.13` | `jiti` (backend) | `MIT` | same version in a lockfile |
 | `@jridgewell/remapping@2.3.5` | `jiti` (backend) | `MIT` | same version in a lockfile |
 | `@jridgewell/resolve-uri@3.1.2` | `jiti` (backend) | `MIT` | same version in a lockfile |
-| `@jridgewell/sourcemap-codec@1.5.5` | `jiti` (backend) | `MIT` | same version in a lockfile |
+| `@jridgewell/sourcemap-codec@1.5.5` | `jiti` (backend) | `MIT` | other versions of the package, all agreeing |
 | `@jridgewell/trace-mapping@0.3.31` | `jiti` (backend) | `MIT` | same version in a lockfile |
 | `@js-joda/core@5.6.3` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
 | `@noble/hashes@1.7.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
-| `@nodelib/fs.scandir@2.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `@nodelib/fs.stat@2.0.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `@nodelib/fs.walk@1.2.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
+| `@nodelib/fs.scandir@2.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
+| `@nodelib/fs.stat@2.0.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
+| `@nodelib/fs.walk@1.2.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `@opentelemetry/api@1.9.0` | `@prisma/query-plan-executor` (backend) | `Apache-2.0` | other versions of the package, all agreeing |
 | `@paralleldrive/cuid2@2.2.2` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
 | `@tediousjs/connection-string@0.5.0` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
@@ -35647,8 +35647,8 @@ They are recovered from the build markers bundlers leave behind
 | `execa@5.1.1` | `@prisma/engines` (backend) | **unverified** | not determined |
 | `expect-type@1.2.2` | `@prisma/get-platform` (backend) | `Apache-2.0` | other versions of the package, all agreeing |
 | `expect-type@1.3.0` | `@prisma/get-platform` (backend) | `Apache-2.0` | same version in a lockfile |
-| `fast-glob@3.3.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `fastq@1.15.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `ISC` | other versions of the package, all agreeing |
+| `fast-glob@3.3.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
+| `fastq@1.15.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `fetch-blob@3.2.0` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
 | `fill-range@7.1.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
 | `form-data@4.0.5` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
@@ -35701,8 +35701,8 @@ They are recovered from the build markers bundlers leave behind
 | `mariadb@3.4.5` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
 | `marked@16.3.0` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
 | `merge-stream@2.0.0` | `@prisma/engines`, `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
-| `merge2@1.4.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
-| `micromatch@4.0.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
+| `merge2@1.4.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
+| `micromatch@4.0.8` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `mimic-fn@2.1.0` | `@prisma/engines` (backend) | **unverified** | not determined |
 | `minimatch@3.1.2` | `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `minimatch@3.1.5` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `ISC` | same version in a lockfile |
@@ -35729,15 +35729,15 @@ They are recovered from the build markers bundlers leave behind
 | `postgres-bytea@1.0.0` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
 | `process@0.11.10` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
 | `progress@2.0.3` | `@prisma/fetch-engine` (backend) | **unverified** | not determined |
-| `queue-microtask@1.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
+| `queue-microtask@1.2.3` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `readable-stream@4.4.2` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
 | `resolve-pkg-maps@1.0.0` | `jiti` (backend) | **unverified** | not determined |
 | `retry@0.13.1` | `@prisma/fetch-engine` (backend) | `MIT` | other versions of the package, all agreeing |
-| `reusify@1.0.4` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |
+| `reusify@1.0.4` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `rfdc@1.3.1` | `@prisma/query-plan-executor` (backend) | **unverified** | not determined |
 | `rimraf@3.0.2` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `roughjs@4.6.6_patch` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
-| `run-parallel@1.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | `MIT` | same version in a lockfile |
+| `run-parallel@1.2.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `semver@6.3.1` | `jiti` (backend) | `ISC` | same version in a lockfile |
 | `semver@7.7.0` | `@prisma/query-plan-executor` (backend) | `ISC` | other versions of the package, all agreeing |
 | `slash@3.0.0` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |

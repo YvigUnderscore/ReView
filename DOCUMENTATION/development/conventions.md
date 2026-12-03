@@ -57,7 +57,7 @@ node scripts/add-license-headers.mjs
 | Comment style `#` | `.sh`, `.py` |
 | Block comment | `.css` |
 | Scanned roots | `backend/src`, `backend/scripts`, `backend/prisma`, `frontend/src`, `frontend/scripts`, `frontend/e2e`, `scripts` |
-| Named extras | The nine package-root config files (`vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`, `tailwind.config.js`…) |
+| Named extras | The eight package-root config files (`vitest.config.ts`, `eslint.config.js`, `playwright.config.ts`, `tailwind.config.js`…) |
 | Never scanned | `node_modules`, `dist`, `build`, `coverage`, `generated`, `migrations` |
 
 > [!IMPORTANT]

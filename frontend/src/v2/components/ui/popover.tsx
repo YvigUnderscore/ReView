@@ -25,7 +25,7 @@ const PopoverContent = forwardRef<
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 w-80 rounded-lg border border-border bg-card p-1 text-card-foreground shadow-xl outline-none',
+        'z-50 w-80 rounded-lg border border-border bg-card p-1 text-card-foreground shadow-xl outline-hidden',
         // A menu must not overflow off-screen without a fallback: it used to be
         // `max-height: none; overflow: visible`, so anything below the bottom of the window was
         // unreachable — no wheel, no keyboard. Radix measures the space really available below

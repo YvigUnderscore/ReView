@@ -43,7 +43,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         aria-pressed={active}
         className={cn(
           'ui-pressable flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           'disabled:pointer-events-none disabled:opacity-40',
           // `bordered` is for placing the button on a light surface: it is a control boundary,
           // not a separator — hence `--border-strong` (3:1) and not `--border`.

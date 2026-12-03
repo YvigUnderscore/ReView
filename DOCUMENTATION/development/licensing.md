@@ -218,7 +218,7 @@ knowing before you add a file outside the scan.
 | `backend/src`, `backend/scripts`, `backend/prisma` | `.ts`, `.prisma` | Yes |
 | `frontend/src`, `frontend/scripts`, `frontend/e2e` | `.ts`, `.tsx`, `.js`, `.css` | Yes |
 | `scripts/` | `.mjs`, `.sh` | Yes |
-| Nine root configs (vitest, eslint, playwright, postcss, tailwind, vite) | `.ts`, `.js` | Yes |
+| Eight root configs (vitest, eslint, playwright, tailwind, vite) | `.ts`, `.js` | Yes |
 | `clients/python`, `clients/dcc` | `.py` — headers present, written by hand | **No** |
 | `.github/workflows` | `.yml` — headers present, written by hand | **No** |
 | `monitoring/` | `.yml` — no headers | **No** |

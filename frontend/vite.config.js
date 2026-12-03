@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 const I18N_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'src/v2/i18n');
 const MESSAGES_DIR = path.join(I18N_DIR, 'messages');
@@ -194,7 +195,7 @@ function i18nCatalogPreload() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), i18nCatalogPreload()],
+  plugins: [react(), tailwindcss(), i18nCatalogPreload()],
   // `@/…` = `src/…` (same mapping in tsconfig `paths` and vitest.config.ts).
   resolve: { alias: { '@': path.join(path.dirname(fileURLToPath(import.meta.url)), 'src') } },
   define: {
