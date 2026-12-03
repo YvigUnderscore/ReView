@@ -3,7 +3,7 @@
 
 import { prisma } from './prisma';
 import { publishRedis, subscribeRedis } from './redis';
-import type { Role } from '@prisma/client';
+import type { Role } from '../generated/prisma/client';
 
 /**
  * Cache of the authenticated identity (B3).

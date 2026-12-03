@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AssetType, TaskStatus, TaskType } from '@prisma/client';
+import { AssetType, TaskStatus, TaskType } from '../../generated/prisma/client';
 
 /**
  * ShotGrid <-> ReView conversions: pure functions, with no network or database access.

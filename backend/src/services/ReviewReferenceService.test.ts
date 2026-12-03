@@ -35,7 +35,7 @@ vi.mock('./MediaService', () => ({ assertMediaManage: vi.fn() }));
 
 import { add } from './ReviewReferenceService';
 import { prisma } from '../lib/prisma';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { forbidden } from '../lib/errors';
 
 const author = { id: 12, role: Role.ARTIST };

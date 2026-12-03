@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role, TaskType } from '@prisma/client';
+import { Role, TaskType } from '../generated/prisma/client';
 
 // The DCC path only wrote the `Task.department` string: the relation remained empty, and assignment by
 // department — which queries the relation — ignored these tasks.

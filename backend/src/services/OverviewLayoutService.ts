@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Role } from '@prisma/client';
+import type { Role } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import {
   OVERVIEW_DEFAULTS_SETTING_KEY as KEY,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { MediaStatus, Prisma, Role } from '@prisma/client';
+import { MediaStatus, Prisma, Role } from '../generated/prisma/client';
 import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily';
 import {
   accessibleProjects,

@@ -14,7 +14,7 @@
  * Bytes are never guessed: each signature carries the reference of the specification it comes from.
  */
 
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 
 const ascii = (buf: Buffer, start: number, end: number): string => buf.toString('utf8', start, end);
 

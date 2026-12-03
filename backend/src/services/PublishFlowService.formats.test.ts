@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MediaKind, Role } from '@prisma/client';
+import { MediaKind, Role } from '../generated/prisma/client';
 
 /**
  * Refusal of unreadable formats **before** the transfer.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { z } from 'zod';
 import { authenticate, requireUser } from '../middleware/auth';
 import { requireRole } from '../middleware/rbac';

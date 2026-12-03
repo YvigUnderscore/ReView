@@ -5,7 +5,7 @@ import { Worker } from 'bullmq';
 import { redisConnectionOptions } from '../lib/redis';
 import { QUEUE_NAMES, type MediaJobData } from '../lib/queues';
 import { prisma } from '../lib/prisma';
-import { MediaStatus, Prisma } from '@prisma/client';
+import { MediaStatus, Prisma } from '../generated/prisma/client';
 import { logger } from '../lib/logger';
 import { startStorageCleanupWorker } from './storageCleanup.worker';
 import { startWebhookWorker } from './webhook.worker';

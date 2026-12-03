@@ -20,7 +20,7 @@ vi.mock('../lib/sessions', () => ({
 vi.mock('../lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
 vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { revalidateSocket, sweepSockets, type AuthedSocket } from './SocketService';
 
 const active = { id: 7, email: 'sup@studio.com', role: Role.SUPERVISOR, disabledAt: null };

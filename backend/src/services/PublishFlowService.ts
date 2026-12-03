@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ignoreFailure } from '../lib/ignoreFailure';
-import { MediaKind, Role, VersionStatus } from '@prisma/client';
+import { MediaKind, Role, VersionStatus } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { badRequest, notFound } from '../lib/errors';
 import { resolveProjectIdForVersion } from '../lib/pipeline';

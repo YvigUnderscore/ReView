@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { TaskType } from '@prisma/client';
+import { TaskType } from '../generated/prisma/client';
 import type { CsvIssue, ParsedEntry, ProjectCsvParse } from '../lib/projectCsvParse';
 import { resolveFrameRange } from '../lib/projectCsvParse';
 import { inferTaskType } from './PipelineEnsureService';

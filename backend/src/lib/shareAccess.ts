@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import jwt from 'jsonwebtoken';
-import type { ShareLink } from '@prisma/client';
+import type { ShareLink } from '../generated/prisma/client';
 import { env } from '../config/env';
 import { JWT_ALGORITHM, JWT_VERIFY_OPTIONS } from './jwt';
 

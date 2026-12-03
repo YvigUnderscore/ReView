@@ -21,7 +21,7 @@ import { listPublished, listReviews } from './MediaService';
 import { prisma } from '../lib/prisma';
 import { storage } from '../lib/storage';
 import { checkProjectAccess } from '../middleware/rbac';
-import { MediaKind, MediaStatus, Role } from '@prisma/client';
+import { MediaKind, MediaStatus, Role } from '../generated/prisma/client';
 
 const findMany = vi.mocked(prisma.mediaObject.findMany);
 const count = vi.mocked(prisma.mediaObject.count);

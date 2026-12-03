@@ -44,7 +44,7 @@ vi.mock('../lib/projectRoles', () => ({
 import { create, publishAll, update } from './VersionService';
 import { prisma } from '../lib/prisma';
 import { publish } from './ApiEventService';
-import { Role, VersionStatus } from '@prisma/client';
+import { Role, VersionStatus } from '../generated/prisma/client';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 

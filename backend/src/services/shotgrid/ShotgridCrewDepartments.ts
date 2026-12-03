@@ -5,7 +5,7 @@ import { logger } from '../../lib/logger';
 import { asEntityRef, asString, type SgRecord } from './shotgridMapper';
 import type { ShotgridClient } from './ShotgridClient';
 import { findByKey } from '../DepartmentService';
-import type { Department } from '@prisma/client';
+import type { Department } from '../../generated/prisma/client';
 
 /**
  * A person's department, as the site declares it (batch 10).

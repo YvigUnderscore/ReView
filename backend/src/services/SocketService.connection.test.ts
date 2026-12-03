@@ -83,7 +83,7 @@ vi.mock('./LiveSessionService', () => ({
   startLiveSync: vi.fn(),
 }));
 
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { encodeSessionRevocation, SESSION_REVOCATION_CHANNEL } from '../lib/sessions';
 import { initSocket, disconnectRevokedSockets, type AuthedSocket } from './SocketService';
 

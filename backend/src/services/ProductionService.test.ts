@@ -22,7 +22,7 @@ import {
   type ProductionTask,
 } from './ProductionService';
 import { prisma } from '../lib/prisma';
-import { TaskStatus } from '@prisma/client';
+import { TaskStatus } from '../generated/prisma/client';
 
 const NOW = new Date('2026-08-18T12:00:00Z'); // a Tuesday
 

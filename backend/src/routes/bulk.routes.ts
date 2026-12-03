@@ -3,7 +3,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { TaskStatus, VersionStatus } from '@prisma/client';
+import { TaskStatus, VersionStatus } from '../generated/prisma/client';
 import { authenticate, requireUser } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import * as BulkService from '../services/BulkService';

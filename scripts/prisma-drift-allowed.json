@@ -1,7 +1,7 @@
 {
   "$comment": [
     "Divergences ADMISES entre prisma/migrations et prisma/schema.prisma, telles que",
-    "`prisma migrate diff --from-migrations --to-schema-datamodel --script` les écrit.",
+    "`prisma migrate diff --from-migrations --to-schema --script` les écrit.",
     "Une seule raison d'y figurer : l'objet SQL ne s'exprime pas dans le langage de schéma",
     "Prisma. Toute autre divergence est un `migrate dev` oublié — et doit rester rouge.",
     "La liste est stricte dans les deux sens : une entrée qui ne se produit plus fait",

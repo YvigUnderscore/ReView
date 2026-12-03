@@ -3,7 +3,7 @@
 
 import { type Router, type Request } from 'express';
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role } from '../generated/prisma/client';
 import { requireRole, assertProjectAccess } from '../middleware/rbac';
 import { validate } from '../middleware/validate';
 import { notFound } from '../lib/errors';

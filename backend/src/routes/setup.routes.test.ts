@@ -22,7 +22,7 @@ vi.mock('../lib/sessions', () => ({ createSession: vi.fn().mockResolvedValue('si
 
 import express from 'express';
 import request from 'supertest';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma/client';
 import setupRoutes from './setup.routes';
 import { errorHandler } from '../middleware/error';
 

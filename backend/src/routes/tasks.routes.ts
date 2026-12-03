@@ -3,7 +3,7 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { TaskType, TaskStatus } from '@prisma/client';
+import { TaskType, TaskStatus } from '../generated/prisma/client';
 import { authenticate, requireUser } from '../middleware/auth';
 import { assertProjectAccess } from '../middleware/rbac';
 import { validate } from '../middleware/validate';

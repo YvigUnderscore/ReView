@@ -9,7 +9,7 @@ import { mkdtemp, rm, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { type MediaJobData } from '../../lib/queues';
 import { prisma } from '../../lib/prisma';
 import { storage, StorageService } from '../../lib/storage';
-import { MediaStatus, Prisma } from '@prisma/client';
+import { MediaStatus, Prisma } from '../../generated/prisma/client';
 import { logger } from '../../lib/logger';
 import { getTranscodeConfig, selectRenditions, type TranscodeConfig } from '../../lib/transcodeConfig';
 import { buildMasterPlaylist, hlsContentType, renditionName, type HlsRendition } from '../../lib/hls';

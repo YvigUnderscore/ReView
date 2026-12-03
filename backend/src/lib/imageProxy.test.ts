@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { MediaKind } from '@prisma/client';
+import { MediaKind } from '../generated/prisma/client';
 import { SUPPORTED_EXTENSIONS } from './fileSignatures';
 import {
   BROWSER_IMAGE_EXTENSIONS,
