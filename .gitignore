@@ -26,8 +26,8 @@ plans/
 # Local progress logs
 logs/
 
-# AI agent context files (local only)
-CLAUDE.md
+# AI agent context files. CLAUDE.md and AGENTS-shared.md are versioned (shared rules of the
+# three ReView repositories); any other agent file stays local.
 AGENTS.md
 
 # Internal reports (audits...). Not to be confused with DOCUMENTATION/, which is committed.
