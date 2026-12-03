@@ -2,7 +2,7 @@
 
 *Install an ACES config, bake its display LUTs, and know exactly which pixels the transform reaches.*
 
-> Updated: 2026-08-23
+> Updated: 2026-12-02
 
 ReView manages colour with OpenColorIO (OCIO) configs. The official **ACES** configs from the
 Academy Software Foundation are fetched directly from their GitHub releases; projects then
@@ -35,7 +35,7 @@ highlights that are not in the file — no transform can invent them.
 
 | Baker | Covers | Available |
 |-------|--------|-----------|
-| **OpenColorIO** (`bake_lut.py`, PyOpenColorIO) | every display/view of the config, **including tone-mapped ACES output transforms** | only if the wheel is installed — see [Enabling exact OCIO baking](#enabling-exact-ocio-baking) |
+| **OpenColorIO** (`bake_lut.py`, PyOpenColorIO) | every display/view of the config, **including tone-mapped ACES output transforms** | in the worker image built with `INSTALL_USD_TOOLS=1` (the default) — see [Exact OCIO baking](#exact-ocio-baking) |
 | **Built-in** (`backend/src/lib/ocioBake.ts`) | `Raw`, `Un-tone-mapped` and `Log` views on SDR displays: gamut conversion, white adaptation and transfer function, all exact | always |
 
 `ociobakelut` is **not** in the image — it ships with OCIO's own binaries, which the backend
@@ -110,8 +110,8 @@ studio/ocio/luts/{configId}/{display}__{view}__{hash}.cube
 ```
 
 - **When.** Installing a config queues a bake job (`ocio-bake`, one job per config, at most 64
-  display/view couples). *Re-bake* re-runs it — do that after installing the OpenColorIO
-  tooling, with `force` to overwrite LUTs baked by the built-in path.
+  display/view couples). *Re-bake* re-runs it — do that after upgrading from an image
+  without OpenColorIO, with `force` to overwrite LUTs baked by the built-in path.
 - **On demand.** If a viewer asks for a couple that has no LUT yet, the API bakes the built-in
   one immediately (it needs no external tool) and queues an OpenColorIO bake for the rest. The
   couple is checked against the config first: an unknown display or view is refused with
@@ -123,29 +123,25 @@ studio/ocio/luts/{configId}/{display}__{view}__{hash}.cube
   is visible rather than assumed.
 - Deleting a config also deletes its baked LUTs (`studio/ocio/luts/{configId}/`).
 
-> [!WARNING]
+> [!NOTE]
 > `ocio-bake` is a **BullMQ queue of its own**, deliberately separate from `media-processing`
-> so a bake never delays a transcode. It is **not** shown on *Admin → Maintenance → Jobs*,
-> which lists only `media`, `storage-cleanup` and `webhooks`: a bake that keeps failing leaves
-> no trace on that screen. Watch the worker logs, or point a BullMQ dashboard at the same
-> Redis. See [Jobs & workers](../infrastructure/jobs-and-workers.md).
+> so a bake never delays a transcode. It is exported with the other queues to Prometheus
+> (`queue="ocio-bake"`), but it is **not** shown on *Admin → Maintenance → Jobs*, which lists
+> only `media`, `storage-cleanup` and `webhooks`: watch the gauges or the worker logs. See
+> [Jobs & workers](../infrastructure/jobs-and-workers.md).
 
-### Enabling exact OCIO baking
+### Exact OCIO baking
 
-The worker image already carries a Python virtual environment for USD
-(`INSTALL_USD_TOOLS=1`, `/opt/usdenv`). Add the OpenColorIO wheel to it — it is BSD-3-Clause,
-about 30 MB, and pulls no system package:
+The worker image built with `INSTALL_USD_TOOLS=1` (the Compose default) installs the
+OpenColorIO wheel (BSD-3-Clause, about 30 MB) in the same Python environment as usd-core,
+`/opt/usdenv`. The version is pinned by the `OPENCOLORIO_VERSION` build argument in
+`backend/Dockerfile`, and the build fails if `import PyOpenColorIO` does not work.
 
-```dockerfile
-# backend/Dockerfile, inside the INSTALL_USD_TOOLS block, next to usd-core:
-&& /opt/usdenv/bin/pip install --no-cache-dir "opencolorio==2.4.*"
-```
+After upgrading from an image built without it, open *Admin → Colour (OCIO)* and re-bake each
+config with **force**. `USD_PYTHON_BIN` selects the interpreter, so a site that installs
+PyOpenColorIO elsewhere only has to point that variable at the right Python.
 
-Rebuild the worker image, then *Admin → Colour (OCIO)* → re-bake each config with **force**.
-`USD_PYTHON_BIN` selects the interpreter, so a site that installs PyOpenColorIO elsewhere only
-has to point that variable at the right Python.
-
-Without the wheel nothing fails: the bake job falls back to the built-in colorimetric baker
+In a lighter image built without `INSTALL_USD_TOOLS`, nothing fails: the bake job falls back to the built-in colorimetric baker
 and skips the views it cannot do exactly.
 
 ## Per-project display and view
@@ -194,9 +190,9 @@ automatically.
 2. On the show: *Project → Settings → Colour management*, leave the config on the studio
    default and pick the display that matches the review room's monitor and the view the show is
    graded for.
-3. **Install the OpenColorIO wheel on the worker** (see
-   [Enabling exact OCIO baking](#enabling-exact-ocio-baking)) and re-bake, otherwise the ACES
-   output transforms of that config have no LUT and the image viewer will say so.
+3. **Check the worker has OpenColorIO** (see [Exact OCIO baking](#exact-ocio-baking)):
+   without it the ACES output transforms of that config have no LUT and the image viewer will
+   say so.
 4. **Tell the team what this does and does not do.** Still images are shown through the chosen
    display/view; video, 3D and splat are not. Exposure and gamma are per-reviewer reading aids,
    they never travel with a note, and no export carries the transform.

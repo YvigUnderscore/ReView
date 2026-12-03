@@ -559,6 +559,13 @@ function matchFilter(record, [field, op, value]) {
       return typeof actual === 'string' && actual.toLowerCase().includes(String(value).toLowerCase());
     case 'starts_with':
       return typeof actual === 'string' && actual.toLowerCase().startsWith(String(value).toLowerCase());
+    case 'in_last': {
+      // [count, unit]: used by the writer's re-read after an ambiguous create.
+      const [count, unit] = Array.isArray(value) ? value : [];
+      const unitMs = { MINUTE: 60_000, HOUR: 3_600_000, DAY: 86_400_000, WEEK: 604_800_000 }[unit];
+      const at = Date.parse(String(actual));
+      return Boolean(unitMs) && Number.isFinite(at) && Date.now() - at <= Number(count) * unitMs;
+    }
     default:
       return true;
   }

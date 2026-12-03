@@ -233,6 +233,26 @@ describe('ShotgridClient', () => {
     expect(out).toHaveLength(1);
   });
 
+  /** A create that failed server-side may have been written: resending it would file a duplicate (the writer re-reads). */
+  it('does not resend a create after a server error', async () => {
+    fetchMock.mockResolvedValueOnce(authOk());
+    fetchMock.mockImplementation(async () => json({ errors: [{ detail: 'busy' }] }, 503));
+
+    const client = new ShotgridClient(creds);
+    await expect(client.unsafeCreate('Version', { code: 'v1' })).rejects.toMatchObject({ status: 503 });
+    const creates = fetchMock.mock.calls.filter((c) => String(c[0]).endsWith('/entity/Version'));
+    expect(creates).toHaveLength(1);
+  });
+
+  it('still resends a create refused for rate limiting: the site wrote nothing', async () => {
+    fetchMock.mockResolvedValueOnce(authOk());
+    fetchMock.mockResolvedValueOnce(json({ errors: [{ detail: 'slow down' }] }, 429));
+    fetchMock.mockResolvedValueOnce(json({ data: { id: 5, type: 'Version', attributes: {} } }));
+
+    const client = new ShotgridClient(creds);
+    await expect(client.unsafeCreate('Version', { code: 'v1' })).resolves.toMatchObject({ id: 5 });
+  });
+
   it('does not retry a plainly invalid request', async () => {
     fetchMock.mockResolvedValueOnce(authOk());
     fetchMock.mockImplementation(async () => json({ errors: [{ detail: 'bad field' }] }, 400));

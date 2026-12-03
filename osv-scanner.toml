@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Yvig Bidon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# OSV-Scanner exceptions (.github/workflows/security.yml passes this file with --config).
+# Every entry names the advisory, why it does not reach a studio, and an expiry date: past that
+# date the job fails again and the exception has to be argued anew, never silently extended.
+
+# minimatch 10 (ReDoS on crafted patterns). Development dependency only, reached through the
+# lint and test tooling, which never sees a pattern from a user. The fix exists only in
+# minimatch 11, a major its parents do not accept yet; Renovate brings it with them.
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-02-28
+reason = "Dev-only (lint/test tooling, no user-supplied pattern); fix needs minimatch 11, not yet accepted by its parents."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+effectiveUntil = 2027-02-28
+reason = "Dev-only (lint/test tooling, no user-supplied pattern); fix needs minimatch 11, not yet accepted by its parents."

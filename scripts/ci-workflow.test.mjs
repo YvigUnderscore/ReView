@@ -116,6 +116,68 @@ describe('validation workflow', () => {
   });
 });
 
+/** Every `uses:` reference of a workflow, comments removed. */
+export function actionRefs(text) {
+  return [...text.matchAll(/^\s*(?:- )?uses: (\S+)/gm)].map((m) => m[1]);
+}
+
+describe('security tooling', () => {
+  const SECURITY = stripComments(read('.github/workflows/security.yml'));
+  const RELEASE = stripComments(read('.github/workflows/release.yml'));
+
+  it('scans on push, pull request and a weekly schedule, read-only', () => {
+    expect(SECURITY).toMatch(/^ {2}push:$/m);
+    expect(SECURITY).toMatch(/^ {2}pull_request:$/m);
+    expect(SECURITY).toMatch(/^ {2}schedule:$/m);
+    expect(SECURITY).toMatch(/^permissions:\n {2}contents: read$/m);
+  });
+
+  it('blocks on findings', () => {
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=backend\/package-lock\.json/);
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--lockfile=frontend\/package-lock\.json/);
+    expect(jobBlock(SECURITY, 'secrets')).toMatch(/sha256sum -c -/);
+    // An OSV exception must expire: a permanent one would hide the advisory for good.
+    expect(jobBlock(SECURITY, 'dependencies')).toMatch(/--config=osv-scanner\.toml/);
+    const ignores = read('osv-scanner.toml').split('[[IgnoredVulns]]').slice(1);
+    for (const entry of ignores) {
+      expect(entry).toMatch(/^effectiveUntil = \d{4}-\d\d-\d\d$/m);
+      expect(entry).toMatch(/^reason = ".+"$/m);
+    }
+    expect(SECURITY).not.toMatch(/continue-on-error|\|\| true/);
+  });
+
+  it('pins every action of the security and release workflows to a commit', () => {
+    // A tag can be moved after the fact; these workflows run with publishing permissions.
+    for (const ref of [...actionRefs(SECURITY), ...actionRefs(RELEASE)]) {
+      expect(ref).toMatch(/@[0-9a-f]{40}$/);
+    }
+  });
+
+  it('scans each release image before pushing it', () => {
+    const images = jobBlock(RELEASE, 'images');
+    const gate = images.indexOf('name: Scan the image (gate)');
+    const push = images.indexOf('push: ${{ needs.guard.outputs.publish');
+    expect(gate).toBeGreaterThan(-1);
+    expect(push).toBeGreaterThan(gate);
+    expect(images.slice(gate, push)).toMatch(/exit-code: '1'/);
+  });
+
+  it('pins every runner to an explicit Ubuntu release', () => {
+    // `ubuntu-latest` moved to 26.04 under our feet and broke the Playwright install.
+    for (const file of ['validate.yml', 'security.yml', 'release.yml']) {
+      const runners = [...read(`.github/workflows/${file}`).matchAll(/runs-on: (\S+)/g)].map((m) => m[1]);
+      expect(runners.length).toBeGreaterThan(0);
+      for (const runner of runners) expect(runner).toMatch(/^ubuntu-\d\d\.\d\d$/);
+    }
+  });
+
+  it('sends dependency updates to dev, never to main', () => {
+    const renovate = read('.github/renovate.json5');
+    expect(renovate).toMatch(/baseBranchPatterns: \['dev'\]/);
+    expect(renovate).not.toMatch(/'main'/);
+  });
+});
+
 describe('public repository tooling', () => {
   it('leaves .github committable', () => {
     const ignored = read('.gitignore')

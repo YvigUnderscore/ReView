@@ -19,17 +19,18 @@ beforeAll(async () => {
 });
 
 describe('queue declarations', () => {
-  it('the seven queues are labelled, none escapes the metrics', () => {
+  it('the eight queues are labelled, none escapes the metrics', () => {
     expect(Object.keys(mod.QUEUE_LABELS).sort()).toEqual([
       'maintenance',
       'media',
+      'ocio-bake',
       'shotgrid',
       'spatial-thumb',
       'storage-cleanup',
       'timeline-export',
       'webhooks',
     ]);
-    expect(mod.ALL_QUEUES).toHaveLength(7);
+    expect(mod.ALL_QUEUES).toHaveLength(8);
   });
 
   it('every queue declared in QUEUE_NAMES is labelled', () => {

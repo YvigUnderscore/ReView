@@ -7,6 +7,11 @@
 # workflow runs it as-is: no subset of checks, no raised `--max-warnings`, no `|| true` on
 # the command. Any change must extend the suite, never shrink it.
 #
+# Runners are pinned to `ubuntu-24.04`, never `ubuntu-latest`: when that label moved to
+# Ubuntu 26.04 (Dec 2026), the Playwright release in the lockfile could not install Chromium
+# there and the E2E job failed on every branch. Moving the runner is a deliberate change,
+# made together with the Playwright bump that supports it.
+#
 # Node 22: version of the runtime images (backend/Dockerfile `node:22-slim`,
 # frontend/Dockerfile `node:22-alpine`).
 name: Validation
@@ -36,7 +41,7 @@ jobs:
   # lint/format/typecheck/build/unit tests for both packages.
   validate:
     name: validate.sh (unitaire)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     # `backend/src/config/env.ts` validates the environment at load time and stops the
@@ -96,7 +101,7 @@ jobs:
   # eventually stops being read, which is exactly what had happened.
   integration:
     name: validate.sh --with-integration (Postgres + Redis + MinIO)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     services:
@@ -221,7 +226,7 @@ jobs:
   # ruff is mandatory here too: no silent skip.
   python-client:
     name: Client Python (ruff + compileall + unittest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -253,7 +258,7 @@ jobs:
   # starts backend and frontend). Same services as `integration`.
   e2e:
     name: validate.sh --with-e2e (Playwright + Postgres + Redis + MinIO)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 75
 
     services:
