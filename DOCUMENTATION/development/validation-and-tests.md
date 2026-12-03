@@ -2,7 +2,7 @@
 
 *What `validate.sh` and CI check, in what order, and the ratchets that may only ever tighten.*
 
-> Updated: 2026-12-02
+> Updated: 2026-12-03
 
 `scripts/validate.sh` is the single answer to "is this committable?". It is a **protected
 principle** of the repository: it may be extended, never weakened. No skipping a step, no
@@ -24,7 +24,7 @@ bash scripts/validate.sh --with-shotgrid     # + the end-to-end ShotGrid harness
 
 | Flag | What it adds | What it needs |
 |---|---|---|
-| *(none)* | Everything that runs without a service | Node 22, both `node_modules` installed |
+| *(none)* | Everything that runs without a service | Node 26, both `node_modules` installed |
 | `--with-integration` | `backend/src/integration/*.itest.ts` | Postgres, Redis and MinIO reachable |
 | `--with-e2e` | The Playwright smoke path — **also turns on `--with-integration`** | The above, plus a browser (`E2E_CHANNEL=msedge` on local Windows) |
 | `--with-shotgrid` | `run-shotgrid-e2e.mjs`: a simulated site with three same-coded projects, plus the scenario | A **running** ReView backend, reached over HTTP |
@@ -142,7 +142,7 @@ and is covered much less. One threshold would average them into meaninglessness.
 ## Continuous integration
 
 `.github/workflows/validate.yml` runs on every push to `dev` or `main`, every pull request and
-every manual dispatch, under Node 22 — the version the runtime images use. Concurrency is one
+every manual dispatch, under Node 26 — the version the runtime images use. Concurrency is one
 run per ref: a new push cancels the previous one.
 
 ![The trigger fans out into two jobs: validate runs the suite with placeholder environment values and no reachable service, integration runs it against real Postgres, Redis and MinIO with the drift check made mandatory. Both block.](../assets/development/ci-jobs.svg)

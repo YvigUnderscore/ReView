@@ -2,7 +2,7 @@
 
 *From `git clone` to a running studio: the installer, host ports, every environment variable, and the guards a production instance must pass.*
 
-> Updated: 2026-09-24
+> Updated: 2026-12-03
 
 ReView ships as a Docker Compose stack, and one instance is one studio. Database, object
 storage, job queue, API, media worker and web front all come up from a single
@@ -22,8 +22,8 @@ then every variable the two containers read.
   allowed 8 GB (`WORKER_MEM_LIMIT`): two simultaneous HLS transcodes and a headless Blender
   loading a USD scene are what that budget buys.
 - **Disk on the right pool.** Decide now where media will live — see `--data-root` below.
-- *(Development only)* **Node.js 22+ and npm.** Both images pin Node 22
-  (`backend/Dockerfile`: `node:22-slim`, `frontend/Dockerfile`: `node:22-alpine`); Vite 7
+- *(Development only)* **Node.js 26 and npm.** Both images pin Node 26
+  (`backend/Dockerfile`: `node:26-slim`, `frontend/Dockerfile`: `node:26-alpine`); Vite 7
   no longer supports Node 18.
 
 ## Install a studio instance

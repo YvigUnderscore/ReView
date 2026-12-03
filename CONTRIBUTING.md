@@ -137,7 +137,7 @@ of the translation catalogues.
 
 The same suite runs on GitHub Actions
 ([`.github/workflows/validate.yml`](.github/workflows/validate.yml)) on every push to
-`dev`/`main` and on every pull request, under Node 22, the version the runtime images use:
+`dev`/`main` and on every pull request, under Node 26, the version the runtime images use:
 
 | Job | What it runs | Blocking |
 |---|---|---|

@@ -44,7 +44,7 @@ export function jobBlock(text, id) {
   return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
-/** Node major version required by an image (`FROM node:22-slim` → `22`). */
+/** Node major version required by an image (`FROM node:26-slim@sha256:…` → `26`). */
 export function dockerNodeMajor(dockerfile) {
   return dockerfile.match(/^FROM node:(\d+)/m)?.[1] ?? null;
 }

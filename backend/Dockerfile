@@ -1,4 +1,4 @@
-# ReView 2.0 backend — Node 22 (glibc) for binary compatibility (ffmpeg, prisma) + AWS SDK v3
+# ReView 2.0 backend — Node 26 (glibc) for binary compatibility (ffmpeg, prisma) + AWS SDK v3
 #
 # TWO STAGES, like frontend/Dockerfile. The runtime image ships neither the TypeScript sources
 # nor the devDependencies (typescript, vitest, eslint, tsx, supertest...), and does not run as
@@ -7,7 +7,7 @@
 # the Prisma CLI (i.e. direct database access).
 
 # ── Stage 1: build ────────────────────────────────────────────────────────────────────────
-FROM node:22-slim AS build
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /app
 
@@ -30,7 +30,7 @@ COPY . .
 RUN npm run build
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────────────────
-FROM node:22-slim
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 # The image also ships third-party programs under their own licences: FFmpeg always, and
 # Blender and usd-core with INSTALL_USD_TOOLS=1, both GPL-2.0-or-later. Whoever redistributes
