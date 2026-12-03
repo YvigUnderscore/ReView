@@ -9067,7 +9067,7 @@ MIT License
     SOFTWARE
 ```
 
-### @types/node@22.19.21
+### @types/node@26.6.11
 
 - License: `MIT`
 - Source: https://github.com/DefinitelyTyped/DefinitelyTyped
@@ -14900,7 +14900,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### undici-types@6.21.0
+### undici-types@8.9.0
 
 - License: `MIT`
 - Source: https://github.com/nodejs/undici
