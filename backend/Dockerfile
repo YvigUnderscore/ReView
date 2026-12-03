@@ -80,6 +80,9 @@ ARG INSTALL_USD_TOOLS=
 ARG BLENDER_VERSION=4.5.9
 ARG BLENDER_SHA256=dcdc3eca6c9825bb35a8033b689c053f3cb5a9b0cd2a61b2eac2a49436b4ad3d
 ARG USD_CORE_VERSION=26.8
+# PyOpenColorIO for the exact OCIO LUT bake (workers/ocio/bake_lut.py). It shares the usd-core venv,
+# which `USD_PYTHON_BIN` points at; without it every bake silently fell back to the built-in baker.
+ARG OPENCOLORIO_VERSION=2.6.0
 RUN if [ -n "$INSTALL_USD_TOOLS" ]; then \
       apt-get update -y \
       && apt-get install -y --no-install-recommends \
@@ -95,8 +98,10 @@ RUN if [ -n "$INSTALL_USD_TOOLS" ]; then \
       && rm -rf /opt/blender/*/datafiles/locale /opt/blender/*/datafiles/studiolights \
       && python3 -m venv /opt/usdenv \
       && /opt/usdenv/bin/pip install --no-cache-dir "usd-core==${USD_CORE_VERSION}" \
+           "opencolorio==${OPENCOLORIO_VERSION}" \
       && /opt/blender/blender --version \
       && /opt/usdenv/bin/python3 -c "import pxr; print('usd-core ready')" \
+      && /opt/usdenv/bin/python3 -c "import PyOpenColorIO; print('opencolorio ready')" \
       && rm -rf /var/lib/apt/lists/*; \
     fi
 

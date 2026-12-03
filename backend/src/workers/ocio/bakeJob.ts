@@ -16,6 +16,7 @@ import {
 } from '../../lib/ocioBake';
 import { getConfigDisplays, getEntry } from '../../services/OcioService';
 import { bakeWithPython, probePyOcio } from './bakeRunner';
+import type { BakeRequest } from '../../lib/queues';
 import { ignoreFailure } from '../../lib/ignoreFailure';
 
 /**
@@ -31,14 +32,7 @@ import { ignoreFailure } from '../../lib/ignoreFailure';
 /** Cap on pairs baked in one pass (an ACES config exposes ~40). */
 export const MAX_COUPLES = 64;
 
-export interface BakeRequest {
-  configId: string;
-  /** Specific pair to bake; otherwise all pairs of the config. */
-  display?: string;
-  view?: string;
-  /** Re-bake even if the object already exists (tooling change). */
-  force?: boolean;
-}
+export type { BakeRequest } from '../../lib/queues';
 
 export interface BakeReport {
   configId: string;

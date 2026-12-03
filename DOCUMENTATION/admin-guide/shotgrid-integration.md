@@ -2,7 +2,7 @@
 
 *Link a project to ShotGrid and keep both sides honest: what is exchanged, when it travels, and what cannot be undone.*
 
-> Updated: 2026-09-24
+> Updated: 2026-12-02
 
 Link a ReView project to a ShotGrid project and keep both in step. Sequences, shots,
 assets, tasks, statuses, schedule and published media flow into ReView; review decisions,
@@ -715,6 +715,17 @@ Two edge cases, both deliberate:
 
 Whenever ReView creates or adopts a version this way, the link is marked as "media already
 here", so the next synchronisation does not download back the file that was just sent.
+
+### A create that fails half-way
+
+Every entity ReView creates on the site (version, note, playlist, task) goes through one
+writer. When the site answers a create with a server error (5xx), or the connection drops
+before any answer, the site may still have written the entity. ReView therefore **never sends
+the create again as it is**: it searches the linked project for an entity created in the last
+hour with the same fields and entity links. If it finds one, ReView adopts the most recent and
+logs a warning (*ShotGrid create failed after the site wrote the entity*); if not, the error
+goes up and the job's own retry runs a fresh create. A refusal (4xx) wrote nothing and is not
+searched; a rate-limit answer (429) is retried as before.
 
 ### When the site refuses a field
 

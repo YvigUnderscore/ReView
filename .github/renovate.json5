@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Yvig Bidon
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Dependency updates. Renovate opens pull requests against `dev`, never `main`; each one goes
+// through the same validation workflow as any other change.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // A tag can be moved after the fact; a commit SHA cannot. Release and security workflows
+    // run third-party code with repository permissions, so every action is pinned to a digest.
+    'helpers:pinGitHubActionDigests',
+    'docker:pinDigests',
+  ],
+  baseBranchPatterns: ['dev'],
+  timezone: 'Europe/Paris',
+  // Cron syntax (the English form is deprecated): Monday, midnight to 6am.
+  schedule: ['* 0-5 * * 1'],
+  prConcurrentLimit: 5,
+  labels: ['dependencies'],
+  // Lockfiles are refreshed every month even without a declared bump: transitive fixes land
+  // without waiting for a direct dependency to move.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* 0-5 1 * *'],
+  },
+  // Security fixes skip the weekly schedule (Renovate's default for vulnerability alerts).
+  vulnerabilityAlerts: {
+    enabled: true,
+    labels: ['security'],
+  },
+  packageRules: [
+    {
+      // One pull request per package for routine bumps, instead of one per dependency.
+      matchManagers: ['npm'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'npm {{packageFileDir}} minor and patch',
+      groupSlug: 'npm-{{packageFileDir}}-minor-patch',
+    },
+    {
+      // Only patches of development tooling merge on their own, and only once CI is green.
+      // Runtime dependencies, majors and images always wait for a human review.
+      matchManagers: ['npm'],
+      matchDepTypes: ['devDependencies'],
+      matchUpdateTypes: ['patch'],
+      automerge: true,
+    },
+    {
+      matchManagers: ['github-actions'],
+      groupName: 'GitHub Actions',
+    },
+    {
+      // The Node major follows the runtime images, decided by hand (scripts/ci-workflow.test.mjs
+      // checks that CI and both Dockerfiles agree). Renovate must not move one of them alone.
+      matchPackageNames: ['node', '@types/node'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // Postgres, Redis and MinIO majors change on-disk formats: a migration, not a bump.
+      matchDatasources: ['docker'],
+      matchPackageNames: ['postgres', 'redis', '/minio/'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+  ],
+}

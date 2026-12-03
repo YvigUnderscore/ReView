@@ -41,7 +41,7 @@ jobs:
   # Check that the tag is publishable: SemVer version and release notes present.
   guard:
     name: Étiquette et CHANGELOG
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.resolve.outputs.version }}
       publish: ${{ steps.resolve.outputs.publish }}
@@ -98,7 +98,7 @@ jobs:
   # Run the repository validation suite as-is. No image is pushed before it passes.
   validate:
     name: validate.sh
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: guard
     timeout-minutes: 45
     env:
@@ -146,7 +146,7 @@ jobs:
   # this the day a studio runs on ARM.
   images:
     name: Image ${{ matrix.image }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [guard, validate]
     timeout-minutes: 120
     permissions:
@@ -188,6 +188,47 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Build into the local daemon first, so the image is scanned before anything is pushed.
+      # The push step below reuses the same build cache.
+      - name: Build for the scan
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          push: false
+          build-args: |
+            INSTALL_USD_TOOLS=${{ matrix.usd }}
+            APP_VERSION=${{ needs.guard.outputs.version }}
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+          tags: local/${{ matrix.image }}:scan
+          cache-from: type=gha,scope=${{ matrix.image }}
+
+      # A release never ships a CRITICAL vulnerability that already has a fix: the fix is a base
+      # image or package bump, which is cheaper than an advisory to studios. Vulnerabilities
+      # without a fix and HIGH ones are listed in the log but do not block.
+      - name: Scan the image (report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: local/${{ matrix.image }}:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'
+
+      - name: Scan the image (gate)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: local/${{ matrix.image }}:scan
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '1'
+          skip-setup-trivy: true
+
       - name: Construire et publier
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -219,7 +260,7 @@ jobs:
   # repository nobody reviews.
   publish:
     name: Release GitHub
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [guard, images]
     if: needs.guard.outputs.publish == 'true'
     permissions:

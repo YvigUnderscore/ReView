@@ -8,19 +8,20 @@ vi.mock('../../lib/logger', () => ({
 }));
 
 import { ShotgridWriter } from './ShotgridWriter';
-import type { ShotgridClient } from './ShotgridClient';
+import { ShotgridApiError, type ShotgridClient } from './ShotgridClient';
 
 const findById = vi.fn();
 const unsafeCreate = vi.fn();
 const unsafeUpdate = vi.fn();
 const unsafeUploadFile = vi.fn();
+const search = vi.fn();
 
 const SCOPE = { sgProjectId: 42, sgProjectName: 'ALPHA' };
 
 function writer() {
   return new ShotgridWriter({
     ...SCOPE,
-    client: { findById, unsafeCreate, unsafeUpdate, unsafeUploadFile } as unknown as ShotgridClient,
+    client: { findById, unsafeCreate, unsafeUpdate, unsafeUploadFile, search } as unknown as ShotgridClient,
   });
 }
 
@@ -33,6 +34,7 @@ beforeEach(() => {
   unsafeCreate.mockResolvedValue({ id: 900, type: 'Shot' });
   unsafeUpdate.mockResolvedValue({ id: 7, type: 'Shot' });
   unsafeUploadFile.mockResolvedValue(undefined);
+  search.mockResolvedValue([]);
 });
 
 describe('update', () => {
@@ -111,6 +113,75 @@ describe('create', () => {
     await writer().create('Note', {}, { asUserLogin: 'lea@studio.fr' });
 
     expect(unsafeCreate).toHaveBeenCalledWith('Note', expect.anything(), 'lea@studio.fr');
+  });
+});
+
+/**
+ * A create that ends in a server error or a cut connection is ambiguous: the site may have written the entity before
+ * failing. Sending it again would file a duplicate in the studio's production, so the writer re-reads instead.
+ */
+describe('create after an ambiguous failure', () => {
+  const payload = {
+    code: 'SH010_comp_v003',
+    sg_task: { type: 'Task', id: 31 },
+    versions: [{ type: 'Version', id: 5 }],
+  };
+
+  it('adopts the entity the site wrote before answering a server error', async () => {
+    unsafeCreate.mockRejectedValue(new ShotgridApiError('Bad gateway', 502));
+    search.mockResolvedValue([{ id: 901, type: 'Version' }]);
+
+    await expect(writer().create('Version', payload)).resolves.toMatchObject({ id: 901 });
+    expect(unsafeCreate).toHaveBeenCalledTimes(1);
+    expect(search).toHaveBeenCalledWith(
+      'Version',
+      expect.objectContaining({
+        filters: expect.arrayContaining([
+          ['project', 'is', { type: 'Project', id: 42 }],
+          ['code', 'is', 'SH010_comp_v003'],
+          ['sg_task', 'is', { type: 'Task', id: 31 }],
+          ['created_at', 'in_last', [1, 'HOUR']],
+        ]),
+        sort: '-id',
+      }),
+    );
+    // A multi-entity field cannot be matched with `is`: it is left out of the re-read.
+    const filters = search.mock.calls[0]?.[1]?.filters as unknown[][];
+    expect(filters.some((f) => f[0] === 'versions')).toBe(false);
+  });
+
+  it('re-reads after a connection cut as well', async () => {
+    unsafeCreate.mockRejectedValue(new TypeError('fetch failed'));
+    search.mockResolvedValue([{ id: 902, type: 'Version' }]);
+
+    await expect(writer().create('Version', payload)).resolves.toMatchObject({ id: 902 });
+  });
+
+  it('rethrows the original error when the site wrote nothing', async () => {
+    const failure = new ShotgridApiError('Bad gateway', 502);
+    unsafeCreate.mockRejectedValue(failure);
+    search.mockResolvedValue([]);
+
+    await expect(writer().create('Version', payload)).rejects.toBe(failure);
+  });
+
+  it('does not re-read after a refusal: a 4xx wrote nothing', async () => {
+    unsafeCreate.mockRejectedValue(new ShotgridApiError('bad field', 400));
+
+    await expect(writer().create('Version', payload)).rejects.toMatchObject({ status: 400 });
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it('still checks the project of the adopted entity', async () => {
+    unsafeCreate.mockRejectedValue(new ShotgridApiError('Bad gateway', 502));
+    search.mockResolvedValue([{ id: 903, type: 'Version' }]);
+    findById.mockResolvedValue({
+      id: 903,
+      type: 'Version',
+      project: { type: 'Project', id: 99, name: 'BETA' },
+    });
+
+    await expect(writer().create('Version', payload)).rejects.toThrow();
   });
 });
 

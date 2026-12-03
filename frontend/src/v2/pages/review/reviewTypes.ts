@@ -6,6 +6,7 @@ import type { ReviewAssignee } from '../../types/entities';
 import { normalizeAnim } from './camera/channels/model';
 import { readSplatEditPart, type SplatEditPartData } from './splat/splatEditPart';
 import type { CameraAnimV2 } from './camera/channels/model';
+import { framesToTimecode } from '../../lib/timecode';
 
 /** Shared review types and utilities (split 10.C2). */
 
@@ -343,16 +344,9 @@ export const VIEWER_ZONE_FULLSCREEN =
 /** Media zone of a video player, depending on whether immersive full screen is active. */
 export const viewerZone = (fullscreen: boolean) => (fullscreen ? VIEWER_ZONE_FULLSCREEN : VIEWER_ZONE);
 
-/** HH:MM:SS:FF timecode from a frame index and the fps. */
+/** Non-drop HH:MM:SS:FF timecode from a frame index and the fps (see `lib/timecode.ts`). */
 export function tcFromFrame(frame: number, fps: number): string {
-  const f = Math.max(0, Math.round(frame));
-  const totalSec = Math.floor(f / fps);
-  const ff = f % Math.round(fps);
-  const ss = totalSec % 60,
-    mm = Math.floor(totalSec / 60) % 60,
-    hh = Math.floor(totalSec / 3600);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(hh)}:${p(mm)}:${p(ss)}:${p(ff)}`;
+  return framesToTimecode(frame, fps);
 }
 
 /** Duration mm:ss (timeline). */
