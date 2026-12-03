@@ -9,6 +9,7 @@ import {
   collectVendored,
   declaredLicense,
   describeVendored,
+  isAcceptedPackage,
   isAllowedLicense,
   lockLicenseIndex,
   packageName,
@@ -174,6 +175,22 @@ describe('renderNotices', () => {
     expect(withVendored).toContain('## Vendored third-party code');
     expect(withVendored).toContain('js-yaml@4.1.1');
     expect(withVendored.startsWith(renderNotices(sections).trimEnd())).toBe(true);
+  });
+});
+
+describe('isAcceptedPackage', () => {
+  it('accepts a licence outside the allow-list only for the package named in the exception', () => {
+    expect(isAcceptedPackage({ id: 'elkjs@0.11.1', license: 'EPL-2.0' })).toBe(true);
+    expect(isAcceptedPackage({ id: 'other-graph@1.0.0', license: 'EPL-2.0' })).toBe(false);
+    expect(isAcceptedPackage({ id: '@scope/elkjs@1.0.0', license: 'EPL-2.0' })).toBe(false);
+  });
+
+  it('fails again when the excepted package changes its licence', () => {
+    expect(isAcceptedPackage({ id: 'elkjs@0.12.0', license: 'SSPL-1.0' })).toBe(false);
+  });
+
+  it('still accepts any package under an allowed licence', () => {
+    expect(isAcceptedPackage({ id: '@visx/vendor@4.0.0-alpha.0', license: 'MIT AND ISC' })).toBe(true);
   });
 });
 
