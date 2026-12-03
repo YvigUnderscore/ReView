@@ -86,3 +86,6 @@ __pycache__/
 # `check-docs.mjs` checks (caption required, never orphaned, type proven by its bytes, size
 # capped). Versioning it in `motion/out/` too would open a second, unchecked asset tree.
 /motion/
+
+# Turborepo local task cache
+.turbo/

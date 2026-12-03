@@ -26,6 +26,9 @@ ReView-app/
 ├── monitoring/                  # Prometheus targets, alert rules, Grafana provisioning
 ├── nginx/                       # TLS termination, and HLS segments served without Node
 ├── scripts/                     # two families: the validation checkers, and operations
+├── packages/                    # 3.0 packages (@review/*): sdk, contracts, ui, app, core-server,
+│                                #   config, plus the shared tsconfig and eslint-config; empty
+│                                #   until a phase moves code in (turbo builds them in order)
 ├── clients/
 │   ├── python/                  # the client and the `review` CLI — standard library only
 │   └── dcc/                     # Blender add-on, Nuke menu and afterRender hook

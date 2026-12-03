@@ -5,6 +5,7 @@
 # every package. Install from here; `pnpm --filter <name> <script>` runs a package's script.
 packages:
   - apps/*
+  - packages/*
 
 # Transitive versions forced for security fixes (moved from npm's `overrides` field). They apply
 # to the whole workspace; an entry only acts where the package is in the tree.

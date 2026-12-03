@@ -1,0 +1,16 @@
+{
+  "name": "@review/tsconfig",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared TypeScript settings of the ReView packages",
+  "license": "AGPL-3.0-or-later",
+  "author": "Yvig Bidon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YvigUnderscore/ReView.git",
+    "directory": "packages/tsconfig"
+  },
+  "files": [
+    "base.json"
+  ]
+}

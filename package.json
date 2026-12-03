@@ -10,6 +10,10 @@
     "url": "https://github.com/YvigUnderscore/ReView.git"
   },
   "scripts": {
-    "validate": "bash scripts/validate.sh"
+    "validate": "bash scripts/validate.sh",
+    "packages": "turbo run lint build --filter \"./packages/*\""
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
   }
 }
