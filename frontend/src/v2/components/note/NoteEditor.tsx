@@ -225,7 +225,8 @@ export default function NoteEditor({
 
   return (
     <NoteImageProvider value={resolve}>
-      <div ref={surface} className="flex h-full flex-col gap-3">
+      {/* flex-1, not h-full: the dialog header sits above, so 100% height pushed the footer out. */}
+      <div ref={surface} className="flex min-h-0 flex-1 flex-col gap-3">
         <div className="flex items-center gap-1">
           <NoteTemplateMenu
             projectId={projectId}
