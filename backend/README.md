@@ -47,7 +47,8 @@ docker compose up -d postgres minio redis
 #    S3_SECRET_KEY=minioadmin
 #    JWT_SECRET=<at least 16 characters>
 
-# 3. Dependencies + Prisma client (postinstall) + schema
+# 3. Dependencies + Prisma client (postinstall) + schema. One pnpm workspace for the whole
+#    repository: `pnpm install` (here or at the root) installs it from the root lockfile.
 pnpm install
 pnpm run prisma:migrate      # applies the existing migrations (prisma migrate dev)
 pnpm run build               # also compiles prisma/seed.ts to dist/seed/

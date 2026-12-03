@@ -112,13 +112,17 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
+      # pnpm at the `packageManager` version of the root package.json; setup-node's pnpm cache
+      # below needs pnpm already on the PATH.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: package.json
+
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-          cache-dependency-path: |
-            backend/pnpm-lock.yaml
-            frontend/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -128,13 +132,9 @@ jobs:
       - name: Installer ruff
         run: pip install "ruff==${{ env.RUFF_VERSION }}"
 
-      - name: Dépendances backend (pnpm install)
+      # One install at the root for the whole workspace (backend and frontend, one lockfile).
+      - name: Dependencies (pnpm install)
         run: pnpm install --frozen-lockfile
-        working-directory: backend
-
-      - name: Dépendances frontend (pnpm install)
-        run: pnpm install --frozen-lockfile
-        working-directory: frontend
 
       - name: Suite de validation
         run: bash scripts/validate.sh
@@ -157,11 +157,11 @@ jobs:
       matrix:
         include:
           - image: review-backend
-            context: ./backend
+            context: .
             dockerfile: ./backend/Dockerfile
             usd: '0'
           - image: review-worker
-            context: ./backend
+            context: .
             dockerfile: ./backend/Dockerfile
             usd: '1'
           - image: review-frontend

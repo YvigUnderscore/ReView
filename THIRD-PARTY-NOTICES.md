@@ -15,7 +15,7 @@ dependencies are listed: build-time tooling is never redistributed.
 | License | Packages |
 | --- | --- |
 | MIT | 585 |
-| ISC | 80 |
+| ISC | 81 |
 | Apache-2.0 | 77 |
 | BSD-3-Clause | 13 |
 | Unlicense | 3 |
@@ -30,7 +30,7 @@ dependencies are listed: build-time tooling is never redistributed.
 | MIT-0 | 1 |
 | MPL-2.0 | 1 |
 | OFL-1.1 | 1 |
-| **Total** | **770** |
+| **Total** | **771** |
 
 Runtime services that ReView talks to over the network (PostgreSQL, Redis, MinIO,
 ClamAV, Prometheus, Grafana, nginx) run as separate programs in their own containers.
@@ -43,7 +43,7 @@ and OpenColorIO (BSD-3-Clause, Copyright Contributors to the OpenColorIO Project
 
 ## Backend (Node.js runtime)
 
-400 packages.
+401 packages.
 
 ### @asteasolutions/zod-to-openapi@8.5.0
 
@@ -13838,6 +13838,27 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
+### d3-format@3.1.2
+
+- License: `ISC`
+- Source: https://github.com/d3/d3-format
+
+```text
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
 ### d3-geo@3.1.0
 
 - License: `ISC`
@@ -15431,7 +15452,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### es-object-atoms@1.1.1
+### es-object-atoms@1.1.2
 
 - License: `MIT`
 - Source: https://github.com/ljharb/es-object-atoms
@@ -21156,7 +21177,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### source-map-js@1.2.2
+### source-map-js@1.3.0
 
 - License: `BSD-3-Clause`
 - Source: 7rulnik/source-map-js
@@ -35576,7 +35597,7 @@ They are recovered from the build markers bundlers leave behind
 > no verbatim license text is available for these copies since they are not installed as
 > packages. Please report anything you find missing.
 
-221 copies, 116 of which with no license established.
+222 copies, 116 of which with no license established.
 
 | Component | Copied inside | License | Determined from |
 | --- | --- | --- | --- |
@@ -35678,6 +35699,7 @@ They are recovered from the build markers bundlers leave behind
 | `delayed-stream@1.0.0` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
 | `dir-glob@3.0.1` | `@prisma/fetch-engine`, `@prisma/get-platform` (backend) | **unverified** | not determined |
 | `dompurify@3.4.0` | `mermaid` (frontend) | `(MPL-2.0 OR Apache-2.0)` | other versions of the package, all agreeing |
+| `es-object-atoms@1.1.1` | `@prisma/query-plan-executor` (backend) | `MIT` | other versions of the package, all agreeing |
 | `es-set-tostringtag@2.1.0` | `@prisma/query-plan-executor` (backend) | `MIT` | same version in a lockfile |
 | `es-toolkit@1.45.1` | `mermaid` (frontend) | `MIT` | other versions of the package, all agreeing |
 | `escape-string-regexp@5.0.0` | `@prisma/get-platform` (backend) | `MIT` | other versions of the package, all agreeing |

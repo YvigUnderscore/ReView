@@ -1,0 +1,27 @@
+# Build context of frontend/Dockerfile: the repository root (the build needs frontend/ and
+# DOCUMENTATION/). BuildKit reads this file instead of the root .dockerignore for that build.
+# Everything else is excluded to keep the context small.
+.git
+**/node_modules
+**/dist
+**/coverage
+*.log
+backend/*
+!backend/package.json
+storage/
+dev_data/
+logs/
+docs/
+plans/
+tmp/
+assets_for_testing/
+# Tesseract (documentation animation renders): proprietary tool, never in a ReView image.
+motion/
+frontend/public/docs/
+
+# Secrets and local data: never part of a build context
+.env
+.env.*
+!.env.example
+backups/
+nginx/certs/

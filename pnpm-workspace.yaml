@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Yvig Bidon
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The one pnpm root of this repository: a single lockfile (pnpm-lock.yaml beside this file) for
+# every package. Install from here; `pnpm --filter <name> <script>` runs a package's script.
+packages:
+  - backend
+  - frontend
+
+# Transitive versions forced for security fixes (moved from npm's `overrides` field). They apply
+# to the whole workspace; an entry only acts where the package is in the tree.
+overrides:
+  effect: ^3.22.1
+  katex: ^0.18.2
+  lodash-es: ^4.18.1
+  nanoid@<3.3.18: 3.3.18
+  nanoid@4: 5.1.16
+  postcss-selector-parser: ^7.1.6
+  ws: ^8.23.0
+
+# Dependencies allowed to run install scripts; any other one fails the install (pnpm's
+# `strictDepBuilds`). Prisma fetches its engines, esbuild and msgpackr-extract check their
+# platform binary.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+
+# `pnpm deploy` (backend image) builds its own lockfile from this one only for injected
+# workspace packages (pnpm 11). No package depends on another yet, so this changes no install.
+injectWorkspacePackages: true

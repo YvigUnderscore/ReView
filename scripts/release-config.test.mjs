@@ -62,7 +62,7 @@ describe('workflow de release', () => {
     }
     // The worker is the only image to bundle Blender + USD.
     expect(RELEASE).toMatch(
-      /image: review-worker\n +context: \.\/backend\n +dockerfile: \.\/backend\/Dockerfile\n +usd: '1'/,
+      /image: review-worker\n +context: \.\n +dockerfile: \.\/backend\/Dockerfile\n +usd: '1'/,
     );
   });
 

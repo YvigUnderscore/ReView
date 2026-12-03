@@ -3,22 +3,26 @@
 # Node 26: the runtime pinned for 3.0 (Vite 8 requires 20.19+).
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS build
 
-WORKDIR /app/frontend
+WORKDIR /app
 
-# pnpm, at the version of `packageManager` in frontend/package.json (scripts/infra-config.test.mjs
+# pnpm, at the version of `packageManager` in the root package.json (scripts/infra-config.test.mjs
 # checks that they match). The nginx stage below never sees it.
 ARG PNPM_VERSION=11.29.0
 RUN npm install -g pnpm@${PNPM_VERSION} && npm cache clean --force
 
-# Dependencies (cached layer). `--frozen-lockfile`: the install follows the lockfile exactly.
-COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# Dependencies (cached layer), from the one workspace lockfile at the repository root.
+# `--frozen-lockfile`: the install follows the lockfile exactly; `--filter frontend`: this
+# package alone. backend/package.json only lets pnpm match every workspace project to the lockfile.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY backend/package.json ./backend/
+COPY frontend/package.json ./frontend/
+RUN pnpm install --frozen-lockfile --filter frontend
 
 # Frontend sources + product documentation (served in-app on /docs)
-COPY frontend/ ./
-COPY DOCUMENTATION/ ../DOCUMENTATION/
+COPY frontend/ ./frontend/
+COPY DOCUMENTATION/ ./DOCUMENTATION/
 
-RUN pnpm run build
+RUN pnpm --filter frontend run build
 
 # Stage 2: Serve the application with Nginx
 # Pinned version, aligned with the TLS proxy in docker-compose.prod.yml: plain `alpine`
