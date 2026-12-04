@@ -15,8 +15,9 @@ const run = promisify(execFile);
  * Prepares the integration suite: a fresh database on every run.
  *
  * Two steps, in this order:
- *  1. create the database if it does not exist (a fresh Postgres instance, or a new machine,
- *     only has `review`);
+ *  1. drop and create the database: `migrate reset` only empties the schemas `schema.prisma`
+ *     models (`public`), so a schema only migrations create (`core`) would survive a previous
+ *     run and fail its migration;
  *  2. `prisma migrate reset --force`: the schema is rebuilt **by the versioned migrations**,
  *     never by a `db push`. A broken migration therefore fails the suite here, instead of being
  *     discovered in production.
@@ -48,17 +49,24 @@ const prisma = (args: string[], env: NodeJS.ProcessEnv = {}) =>
     maxBuffer: 8 * 1024 * 1024,
   });
 
-/** Creates the database if missing. Its existence is the common case: failure here is then expected. */
-async function createDatabaseIfMissing(url: string, name: string): Promise<void> {
+/**
+ * Drops and creates the database (its name ends in `_itest`: `loadItestDatabaseUrl` checked it).
+ * One statement per call: `DROP DATABASE` and `CREATE DATABASE` cannot run in a transaction block.
+ */
+async function recreateDatabase(url: string, name: string): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), 'review-itest-'));
-  const file = join(dir, 'create-database.sql');
-  try {
-    await writeFile(file, `CREATE DATABASE "${name}";`, 'utf8');
+  const file = join(dir, 'database.sql');
+  const execute = async (statement: string) => {
+    await writeFile(file, statement, 'utf8');
     // The CLI takes its target from prisma.config.ts, which reads DATABASE_URL.
     await prisma(['db', 'execute', '--file', file], { DATABASE_URL: adminDatabaseUrl(url) });
-    say(`  base « ${name} » créée`);
+  };
+  try {
+    await execute(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE);`);
+    await execute(`CREATE DATABASE "${name}";`);
+    say(`  database "${name}" recreated`);
   } catch {
-    // Already present: a real connection failure will be reported by `migrate reset`.
+    // Not allowed to drop or create it: a real connection failure will be reported by `migrate reset`.
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -69,7 +77,7 @@ export default async function setup(): Promise<void> {
   const name = databaseNameOf(url);
   say(`\x1b[1;36m▶ Intégration — base jetable « ${name} »\x1b[0m`);
 
-  await createDatabaseIfMissing(url, name);
+  await recreateDatabase(url, name);
   // Since Prisma 7, reset neither generates the client nor seeds: no flags needed for that.
   await prisma(['migrate', 'reset', '--force'], {
     DATABASE_URL: url,
