@@ -74,7 +74,7 @@ beforeEach(() => {
   caller.user = { id: 7, email: 'artist@studio.com', role: 'ARTIST' };
   caller.apiToken = undefined;
   db.mediaFile.findUnique.mockImplementation(() => Promise.resolve({ ...media }));
-  db.version.findUnique.mockResolvedValue({ task: { shot: { projectId: 42 } }, asset: null });
+  db.version.findUnique.mockResolvedValue({ stack: { projectId: 42 } });
   db.projectMembership.findUnique.mockResolvedValue({ userId: 7, projectId: 42 });
 });
 

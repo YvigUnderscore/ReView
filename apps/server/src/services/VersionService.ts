@@ -14,6 +14,7 @@ import { assertWritable } from '../lib/publishLock.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles.js';
 import { versionSelect, toVersion } from '../lib/v1Resources.js';
+import { versionsOfAsset, versionsOfTask } from '../lib/versionParent.js';
 import * as ApiEventService from './ApiEventService.js';
 
 /**
@@ -63,7 +64,7 @@ async function publishVersionEvent(
 /** Versions of a Task or an Asset. Media count aligned with real visibility. */
 export async function list(userId: number, taskId?: number, assetId?: number) {
   const versions = await prisma.version.findMany({
-    where: taskId ? { taskId, deletedAt: null } : { assetId, deletedAt: null },
+    where: { ...(taskId ? versionsOfTask(taskId) : versionsOfAsset(assetId ?? 0)), deletedAt: null },
     orderBy: { createdAt: 'desc' },
     include: {
       author: { select: { id: true, name: true } },
@@ -100,7 +101,7 @@ export interface CreateVersionInput {
  * was deleted.
  */
 async function autoName(projectId: number, body: CreateVersionInput): Promise<string> {
-  const where = body.taskId ? { taskId: body.taskId } : { assetId: body.assetId };
+  const where = body.taskId ? versionsOfTask(body.taskId) : versionsOfAsset(body.assetId ?? 0);
   const [siblings, connection, task, asset] = await Promise.all([
     prisma.version.findMany({ where, select: { name: true } }),
     prisma.shotgridConnection.findUnique({ where: { projectId }, select: { active: true } }),
