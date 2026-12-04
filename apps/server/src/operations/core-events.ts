@@ -8,7 +8,19 @@ import type { WebhookEvent } from '../lib/webhooks.js';
  * The core's event types (`domain.pastTense`), the event registry: an operation may only emit a type
  * listed here, and every type listed here is emitted by an operation (two-way test).
  */
-export const CORE_EVENT_TYPES: readonly EventType[] = ['version.statusChanged'];
+export const CORE_EVENT_TYPES: readonly EventType[] = [
+  'version.statusChanged',
+  'folder.created',
+  'folder.renamed',
+  'folder.moved',
+  'folder.trashed',
+  'folder.restored',
+  'media.created',
+  'media.renamed',
+  'media.moved',
+  'media.trashed',
+  'media.restored',
+];
 
 /**
  * Event types a migration writes straight into the log, outside any operation: a data migration
