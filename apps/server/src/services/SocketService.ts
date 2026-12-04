@@ -413,7 +413,7 @@ function registerLiveRoom(socketServer: SocketServer, socket: AuthedSocket, uid:
     const meta: LiveSessionMeta =
       target.type === 'media' ? { projectId, mediaId: target.id } : { projectId, playlistId: target.id };
     if (!getLiveState(key) && target.type === 'media') {
-      const media = await prisma.mediaObject.findUnique({
+      const media = await prisma.mediaFile.findUnique({
         where: { id: target.id },
         select: { versionId: true },
       });

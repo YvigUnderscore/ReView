@@ -218,7 +218,7 @@ export async function getDashboard(user: SessionUser) {
         asset: { select: { name: true } },
       },
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: mediaWhere,
       orderBy: { createdAt: 'desc' },
       take: 10,
@@ -241,16 +241,16 @@ export async function getDashboard(user: SessionUser) {
     }),
     prisma.project.count({ where: access }),
     // Media actually in review: published, ready, with no decision given.
-    prisma.mediaObject.count({ where: inReviewWhere }),
+    prisma.mediaFile.count({ where: inReviewWhere }),
     prisma.comment.count({ where: commentWhere }),
     // 7-day trends — same scopes as the counters they accompany.
-    prisma.mediaObject.count({ where: { ...inReviewWhere, createdAt: { gte: weekAgo } } }),
+    prisma.mediaFile.count({ where: { ...inReviewWhere, createdAt: { gte: weekAgo } } }),
     prisma.comment.count({ where: { ...commentWhere, createdAt: { gte: weekAgo } } }),
     // My retakes/rejections: what requires an immediate action from me.
     prisma.task.count({ where: myRetakesWhere(user) }),
     // What is expected of ME: the reviews entrusted to me that have not yet received a decision (and not, as
     // before, the verdicts expected from the whole studio).
-    prisma.mediaObject.count({ where: awaitingMyReviewWhere(user) }),
+    prisma.mediaFile.count({ where: awaitingMyReviewWhere(user) }),
     // Recent projects (mirror of the sort of GET /api/projects) — progress is computed afterwards.
     prisma.project.findMany({
       where: access,

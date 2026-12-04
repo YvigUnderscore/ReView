@@ -73,7 +73,7 @@ const PREVIEW_COUNT = 4;
 async function resolveVersionIds(projectId: number, versionIds: number[], mediaIds: number[]) {
   const fromMedia =
     mediaIds.length > 0
-      ? await prisma.mediaObject.findMany({
+      ? await prisma.mediaFile.findMany({
           where: { id: { in: mediaIds }, deletedAt: null },
           select: { versionId: true },
         })

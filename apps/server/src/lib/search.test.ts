@@ -21,7 +21,7 @@ vi.mock('./prisma.js', () => {
       asset: delegate(),
       task: delegate(),
       version: delegate(),
-      mediaObject: delegate(),
+      mediaFile: delegate(),
       playlist: delegate(),
       user: delegate(),
       projectMembership: delegate(),
@@ -121,7 +121,7 @@ describe('searchEntities — an ARTIST only sees their projects', () => {
   });
 
   it('shows an unpublished media only to its uploader', () => {
-    const where = whereOf(prisma.mediaObject.findMany) as { AND: Record<string, unknown>[] };
+    const where = whereOf(prisma.mediaFile.findMany) as { AND: Record<string, unknown>[] };
     expect(where.AND[0]).toMatchObject({
       deletedAt: null,
       status: 'READY',
@@ -156,7 +156,7 @@ describe('searchEntities — a CLIENT is an external contributor', () => {
   });
 
   it('sees no draft, not even their own', () => {
-    const where = whereOf(prisma.mediaObject.findMany) as { AND: Record<string, unknown>[] };
+    const where = whereOf(prisma.mediaFile.findMany) as { AND: Record<string, unknown>[] };
     expect(where.AND[0]).toMatchObject({ published: true });
     expect(where.AND[0]).not.toHaveProperty('OR');
   });
@@ -203,7 +203,7 @@ describe('searchEntities — bounded results', () => {
       assets: argsOf<{ take: number }>(prisma.asset.findMany).take,
       tasks: argsOf<{ take: number }>(prisma.task.findMany).take,
       versions: argsOf<{ take: number }>(prisma.version.findMany).take,
-      media: argsOf<{ take: number }>(prisma.mediaObject.findMany).take,
+      media: argsOf<{ take: number }>(prisma.mediaFile.findMany).take,
       playlists: argsOf<{ take: number }>(prisma.playlist.findMany).take,
       people: argsOf<{ take: number }>(prisma.user.findMany).take,
       episodes: argsOf<{ take: number }>(prisma.episode.findMany).take,
@@ -446,7 +446,7 @@ describe('searchEntities — formatting of the results', () => {
   });
 
   it('returns the media with its shot and its version number', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([
       {
         id: 88,
         originalName: 'SH0120_comp_v012.mov',

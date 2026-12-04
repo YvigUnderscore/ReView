@@ -75,7 +75,7 @@ router.get(
   async (req, res) => {
     const id = Number(req.params.id);
     await requireVersionProject(req, id);
-    const rows = await prisma.mediaObject.findMany({
+    const rows = await prisma.mediaFile.findMany({
       where: { versionId: id, deletedAt: null },
       orderBy: { createdAt: 'asc' },
       select: mediaSelect,

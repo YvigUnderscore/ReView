@@ -148,7 +148,7 @@ export async function initSequence(user: SessionUser, input: InitSequenceInput) 
   const summary = sequenceSummary(frames.map((f) => f.frame));
   const declaredSize = frames.reduce((acc, f) => acc + Math.max(0, f.size), 0);
 
-  const pending = await prisma.mediaObject.findFirst({
+  const pending = await prisma.mediaFile.findFirst({
     where: {
       uploaderId: user.id,
       versionId: input.versionId,
@@ -193,7 +193,7 @@ export async function initSequence(user: SessionUser, input: InitSequenceInput) 
   const storagePrefix = sequenceFramePrefix(created.storageKey);
 
   await prisma.$transaction([
-    prisma.mediaObject.update({
+    prisma.mediaFile.update({
       where: { id: created.mediaObjectId },
       data: { storageKey: manifestKey, metadata: { sequencePending: true } },
     }),
@@ -232,7 +232,7 @@ async function listUploadedFrameNames(prefix: string): Promise<string[]> {
 
 /** Loads a sequence being uploaded that belongs to the caller. */
 async function loadOwnSequence(user: SessionUser, id: number, status: MediaStatus) {
-  const media = await prisma.mediaObject.findFirst({
+  const media = await prisma.mediaFile.findFirst({
     where: { id, uploaderId: user.id, status },
     include: { imageSequence: true },
   });
@@ -334,7 +334,7 @@ export async function completeSequence(user: SessionUser, id: number, note?: str
         totalSize: BigInt(totalSize),
       },
     });
-    return tx.mediaObject.update({
+    return tx.mediaFile.update({
       where: { id },
       data: {
         status: MediaStatus.PROCESSING,
@@ -400,7 +400,7 @@ async function assertFrameHeaders(
  * parallel — under their original name, since that is what served as the key.
  */
 export async function listSequenceFrames(user: SessionUser, id: number) {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     include: { imageSequence: true },
   });

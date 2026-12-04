@@ -53,7 +53,7 @@ export type LatestOptions = z.infer<typeof latestQuery> & { projectId: number; v
  * media belongs only to whoever uploaded it (see `MediaService.getUrl`). Without this filter a
  * project member would read their colleagues' work in progress, download URLs included.
  */
-const mediaFilter = (opts: { published: boolean; viewerId: number }): Prisma.MediaObjectWhereInput =>
+const mediaFilter = (opts: { published: boolean; viewerId: number }): Prisma.MediaFileWhereInput =>
   opts.published
     ? { deletedAt: null, published: true, status: MediaStatus.READY }
     : { deletedAt: null, OR: [{ published: true }, { uploaderId: opts.viewerId }] };

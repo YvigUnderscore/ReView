@@ -17,7 +17,7 @@ const objects: { key: string; size: number }[] = [];
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
-    mediaObject: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
+    mediaFile: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     imageSequence: { create: vi.fn(), update: vi.fn() },
     version: { findUnique: vi.fn() },
     user: { update: vi.fn() },
@@ -93,12 +93,12 @@ beforeEach(() => {
     uploadUrl: 'https://minio/put',
     namingWarning: false,
   });
-  vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue(null);
+  vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue(null);
   vi.mocked(prisma.$transaction).mockImplementation(async (arg: unknown) =>
     typeof arg === 'function'
       ? (arg as (tx: unknown) => Promise<unknown>)({
           imageSequence: { update: vi.fn() },
-          mediaObject: { update: vi.fn(async () => ({ id: 42, status: MediaStatus.PROCESSING })) },
+          mediaFile: { update: vi.fn(async () => ({ id: 42, status: MediaStatus.PROCESSING })) },
         })
       : Promise.all(arg as Promise<unknown>[]),
   );
@@ -150,7 +150,7 @@ describe('initSequence: refuse before the transfer', () => {
   });
 
   it('resumes an interrupted upload by listing what has already arrived (storage is authoritative)', async () => {
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({
       id: 42,
       imageSequence: { storagePrefix: PREFIX, framerate: 24 },
     } as never);
@@ -165,7 +165,7 @@ describe('initSequence: refuse before the transfer', () => {
 
 describe('frameUploadUrls: the name becomes a key', () => {
   beforeEach(() => {
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({
       id: 42,
       imageSequence: { storagePrefix: PREFIX, extension: '.exr', pattern: 'plan.%04d.exr' },
     } as never);
@@ -191,7 +191,7 @@ describe('frameUploadUrls: the name becomes a key', () => {
 
 describe('completeSequence: what arrived is authoritative', () => {
   beforeEach(() => {
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({
       id: 42,
       versionId: 12,
       uploaderId: 3,
@@ -273,7 +273,7 @@ describe('completeSequence: what arrived is authoritative', () => {
 
 describe('listSequenceFrames: the original deliverable', () => {
   beforeEach(() => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue({
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue({
       id: 42,
       versionId: 12,
       uploaderId: 3,
@@ -305,7 +305,7 @@ describe('listSequenceFrames: the original deliverable', () => {
   });
 
   it('refuses a media without a sequence', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue({ id: 42, imageSequence: null } as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue({ id: 42, imageSequence: null } as never);
     await expect(listSequenceFrames(user, 42)).rejects.toThrow('Media has no image sequence');
   });
 });

@@ -93,9 +93,9 @@ async function main(): Promise<void> {
       data: { taskId: task.id, name: 'V01', status: VersionStatus.REVIEW, authorId: artist.id },
     }));
 
-  const existingMedia = await prisma.mediaObject.findFirst({ where: { versionId: version.id } });
+  const existingMedia = await prisma.mediaFile.findFirst({ where: { versionId: version.id } });
   if (!existingMedia) {
-    await prisma.mediaObject.create({
+    await prisma.mediaFile.create({
       data: {
         versionId: version.id,
         kind: MediaKind.VIDEO,

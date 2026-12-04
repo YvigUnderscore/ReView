@@ -7,7 +7,7 @@ vi.mock('../lib/prisma.js', () => ({
   prisma: {
     playlist: { findFirst: vi.fn() },
     version: { findFirst: vi.fn() },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
   },
 }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
@@ -74,7 +74,7 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
   });
 
   it('de-duplicates the selection and keeps only the published media of the project', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([{ id: 11 }, { id: 12 }] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([{ id: 11 }, { id: 12 }] as never);
     await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: [11, 12, 11] })).resolves.toMatchObject(
       { scope: ShareScope.MEDIA, mediaIds: [11, 12] },
     );
@@ -83,7 +83,7 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
   // A requested but unpublished media would become visible on the day it is published, without
   // anyone having decided so: we refuse the creation rather than silently ignoring it.
   it('refuses the selection if a media is not shareable', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([{ id: 11 }] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([{ id: 11 }] as never);
     await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: [11, 99] })).rejects.toMatchObject({
       code: 'SCOPE_TARGET_FOREIGN',
     });
@@ -94,7 +94,7 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
     await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: tooMany })).rejects.toMatchObject({
       code: 'SCOPE_SELECTION_TOO_LARGE',
     });
-    expect(prisma.mediaObject.findMany).not.toHaveBeenCalled();
+    expect(prisma.mediaFile.findMany).not.toHaveBeenCalled();
   });
 });
 

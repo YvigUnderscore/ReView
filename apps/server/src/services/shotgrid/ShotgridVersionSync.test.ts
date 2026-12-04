@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
     shotgridLink: { findUnique: vi.fn() },
     task: { findFirst: vi.fn(), create: vi.fn() },
     version: { findUnique: vi.fn(), update: vi.fn(), create: vi.fn() },
-    mediaObject: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    mediaFile: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
   },
   links: { mapSgToLocal: vi.fn(), removeLink: vi.fn(), upsertLink: vi.fn() },
   pull: { confirmGone: vi.fn(), noteUnknownStatus: vi.fn(), touch: vi.fn() },
@@ -310,8 +310,8 @@ describe('importVersion', () => {
       parentSegment: 's',
       versionName: 'v1',
     });
-    h.db.mediaObject.create.mockResolvedValue({ id: 500 });
-    h.db.mediaObject.update.mockResolvedValue({ id: 500, kind: 'VIDEO' });
+    h.db.mediaFile.create.mockResolvedValue({ id: 500 });
+    h.db.mediaFile.update.mockResolvedValue({ id: 500, kind: 'VIDEO' });
     await importVersion(ctx, version(1, { sg_uploaded_movie_mp4: { name: 'a.mp4' } }), true);
     expect(h.links.upsertLink).toHaveBeenCalledTimes(2);
     expect(h.links.upsertLink.mock.calls[1]![0].data.mediaImported).toBe(true);
@@ -365,7 +365,7 @@ describe('importVersionMedia', () => {
     expect(ok).toBe(false);
     expect(destroy).toHaveBeenCalled();
     expect(journal.count).toHaveBeenCalledWith('media', 'skipped');
-    expect(h.db.mediaObject.create).not.toHaveBeenCalled();
+    expect(h.db.mediaFile.create).not.toHaveBeenCalled();
   });
 
   it('gives up when the version has no storage context', async () => {
@@ -387,11 +387,11 @@ describe('importVersionMedia', () => {
       parentSegment: 's',
       versionName: 'v1',
     });
-    h.db.mediaObject.create.mockResolvedValue({ id: 501 });
+    h.db.mediaFile.create.mockResolvedValue({ id: 501 });
     expect(
       await importVersionMedia(ctx, record({ sg_uploaded_movie_mp4: { name: 'a.mp4' } }), 100, 'v1'),
     ).toBe(false);
-    expect(h.db.mediaObject.delete).toHaveBeenCalledWith({ where: { id: 501 } });
+    expect(h.db.mediaFile.delete).toHaveBeenCalledWith({ where: { id: 501 } });
     expect(journal.log).toHaveBeenCalledWith(
       'warn',
       'shotgrid.log.mediaTooLarge',
@@ -410,12 +410,12 @@ describe('importVersionMedia', () => {
       parentSegment: 's',
       versionName: 'v1',
     });
-    h.db.mediaObject.create.mockImplementation(async ({ data }) => ({ id: 502, ...data }));
-    h.db.mediaObject.update.mockImplementation(async ({ data }) => ({ id: 502, kind: 'VIDEO', ...data }));
+    h.db.mediaFile.create.mockImplementation(async ({ data }) => ({ id: 502, ...data }));
+    h.db.mediaFile.update.mockImplementation(async ({ data }) => ({ id: 502, kind: 'VIDEO', ...data }));
     const value = { type: 'Attachment', id: 900, name: 'shot 010.mov' };
     expect(await importVersionMedia(ctx, record({ sg_uploaded_movie: value }), 100, 'SH010_v001')).toBe(true);
 
-    const created = h.db.mediaObject.create.mock.calls[0]![0].data;
+    const created = h.db.mediaFile.create.mock.calls[0]![0].data;
     expect(created).toMatchObject({
       versionId: 100,
       kind: 'VIDEO',
@@ -432,7 +432,7 @@ describe('importVersionMedia', () => {
       expect.any(String),
       'video/quicktime',
     );
-    expect(h.db.mediaObject.update.mock.calls[0]![0].data).toMatchObject({ size: 6n, status: 'PROCESSING' });
+    expect(h.db.mediaFile.update.mock.calls[0]![0].data).toMatchObject({ size: 6n, status: 'PROCESSING' });
     expect(h.links.upsertLink).toHaveBeenCalledWith(
       expect.objectContaining({ localType: 'media', sgType: 'Attachment', sgId: 900 }),
     );
@@ -449,8 +449,8 @@ describe('importVersionMedia', () => {
       parentSegment: 's',
       versionName: 'v1',
     });
-    h.db.mediaObject.create.mockImplementation(async ({ data }) => ({ id: 503, ...data }));
-    h.db.mediaObject.update.mockImplementation(async ({ data }) => ({ id: 503, kind: 'IMAGE', ...data }));
+    h.db.mediaFile.create.mockImplementation(async ({ data }) => ({ id: 503, ...data }));
+    h.db.mediaFile.update.mockImplementation(async ({ data }) => ({ id: 503, kind: 'IMAGE', ...data }));
     const ok = await importVersionMedia(
       ctx,
       record({ sg_uploaded_movie_mp4: { attachment: { url: 'https://s3/still' }, name: 'still.png' } }),
@@ -458,7 +458,7 @@ describe('importVersionMedia', () => {
       'v1',
     );
     expect(ok).toBe(true);
-    expect(h.db.mediaObject.create.mock.calls[0]![0].data).toMatchObject({
+    expect(h.db.mediaFile.create.mock.calls[0]![0].data).toMatchObject({
       kind: 'IMAGE',
       originalName: 'still.png',
     });

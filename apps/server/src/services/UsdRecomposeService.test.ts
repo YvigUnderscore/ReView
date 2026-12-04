@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { mediaObject: { findUnique: vi.fn(), update: vi.fn() } },
+  prisma: { mediaFile: { findUnique: vi.fn(), update: vi.fn() } },
 }));
 vi.mock('./MediaService.js', () => ({ assertMediaManage: vi.fn() }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
@@ -38,12 +38,12 @@ const usdMedia = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(prisma.mediaObject.update).mockResolvedValue({} as never);
+  vi.mocked(prisma.mediaFile.update).mockResolvedValue({} as never);
 });
 
 describe('recomposeUsd (45.E)', () => {
   it('records the filtered selection and queues a conversion', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia() as never);
 
     const res = await recomposeUsd(USER, 1, {
       variants: { '/World/Asset': { modelingVariant: 'lo', inconnu: 'x' } },
@@ -55,14 +55,14 @@ describe('recomposeUsd (45.E)', () => {
       purpose: 'proxy',
     });
     // The request lives in the metadata: it survives BullMQ retries and reprocess runs.
-    const update = vi.mocked(prisma.mediaObject.update).mock.calls[0]![0];
+    const update = vi.mocked(prisma.mediaFile.update).mock.calls[0]![0];
     expect((update.data.metadata as Record<string, unknown>).usdRequest).toEqual(res.selection);
     expect(update.data.status).toBe('PROCESSING');
     expect(enqueueMediaJob).toHaveBeenCalledWith({ mediaObjectId: 1, kind: 'convert3d' });
   });
 
   it('ignores a variant invented by the client', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia() as never);
 
     const res = await recomposeUsd(USER, 1, {
       variants: { '/World/Asset': { modelingVariant: 'variante_pirate' } },
@@ -77,7 +77,7 @@ describe('recomposeUsd (45.E)', () => {
    * and since the media is published from upload, refusing it after publication amounted to refusing it outright, whereas it is the gesture that makes a USD scene viewable.
    */
   it('accepts a published media: recomposing derives a representation, without touching the file', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia({ published: true }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia({ published: true }) as never);
 
     const res = await recomposeUsd(USER, 1, { variants: {}, purpose: 'render' });
 
@@ -86,19 +86,19 @@ describe('recomposeUsd (45.E)', () => {
   });
 
   it('refuses a non-3D media and a media without a USD description', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia({ kind: 'VIDEO' }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia({ kind: 'VIDEO' }) as never);
     await expect(recomposeUsd(USER, 1, { variants: {}, purpose: 'render' })).rejects.toMatchObject({
       code: 'NOT_3D',
     });
 
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia({ metadata: {} }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia({ metadata: {} }) as never);
     await expect(recomposeUsd(USER, 1, { variants: {}, purpose: 'render' })).rejects.toMatchObject({
       code: 'NOT_USD',
     });
   });
 
   it('refuses an unfinalized upload', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(usdMedia({ status: 'UPLOADING' }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(usdMedia({ status: 'UPLOADING' }) as never);
     await expect(recomposeUsd(USER, 1, { variants: {}, purpose: 'render' })).rejects.toMatchObject({
       code: 'NOT_FINALIZED',
     });

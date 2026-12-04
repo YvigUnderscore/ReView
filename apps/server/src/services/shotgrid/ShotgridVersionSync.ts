@@ -435,7 +435,7 @@ export async function importVersionMedia(
     ctx.settings.media.naming === 'filename'
       ? sourceFilename
       : sgMediaName({ code: versionName, sourceFilename, mimeType: contentType });
-  const media = await prisma.mediaObject.create({
+  const media = await prisma.mediaFile.create({
     data: {
       versionId,
       kind: kindFromContentType(contentType, filename),
@@ -476,7 +476,7 @@ export async function importVersionMedia(
         { name: versionName, sizeMo: Math.round(bytes / 1024 / 1024), limitMo: ctx.settings.media.maxSizeMo },
         { sgType: 'Version', sgId: record.id },
       );
-      await prisma.mediaObject.delete({ where: { id: media.id } });
+      await prisma.mediaFile.delete({ where: { id: media.id } });
       return false;
     }
     await storage.uploadFile(storageKey, tmpPath, contentType);
@@ -484,7 +484,7 @@ export async function importVersionMedia(
     rmSync(tmpPath, { force: true });
   }
 
-  const uploaded = await prisma.mediaObject.update({
+  const uploaded = await prisma.mediaFile.update({
     where: { id: media.id },
     data: { storageKey, size: BigInt(bytes || size || 0), status: MediaStatus.PROCESSING },
   });

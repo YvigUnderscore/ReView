@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
     watch: { findMany: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn() },
-    mediaObject: { findUnique: vi.fn() },
+    mediaFile: { findUnique: vi.fn() },
     version: { findUnique: vi.fn() },
   },
 }));
@@ -39,7 +39,7 @@ describe('setWatch (32.G)', () => {
 
 describe('notifyWatchers (32.G)', () => {
   it('notifies the followers of the media chain, exclusions deducted', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue({
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue({
       versionId: 42,
       version: { assetId: null, task: { shotId: 7, assetId: null } },
     } as never);
@@ -88,7 +88,7 @@ describe('notifyWatchers (32.G)', () => {
   });
 
   it('unknown media: nobody to notify', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(null);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(null);
     const out = await notifyWatchers({
       mediaObjectId: 999,
       projectId: 2,

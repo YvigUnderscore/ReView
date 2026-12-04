@@ -31,7 +31,7 @@ vi.mock('bullmq', () => ({
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
-    mediaObject: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    mediaFile: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
@@ -95,20 +95,20 @@ function gaussianPly(): Buffer {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(prisma.mediaObject.updateMany).mockResolvedValue({ count: 1 });
+  vi.mocked(prisma.mediaFile.updateMany).mockResolvedValue({ count: 1 });
   vi.mocked(renderModelThumbnail).mockResolvedValue({ rendered: true, reason: '' });
   vi.mocked(storage.downloadToFile).mockResolvedValue(undefined);
 });
 
 describe('renderSpatialThumb — what it refuses to do', () => {
   it('does nothing for a vanished media', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(null);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(null);
     await expect(renderSpatialThumb(42)).resolves.toBe('missing');
     expect(renderModelThumbnail).not.toHaveBeenCalled();
   });
 
   it('never overwrites a thumbnail already in place (manual or client capture)', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ thumbnailKey: 'derived/42/thumbnail.jpg' }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('exists');
@@ -116,19 +116,19 @@ describe('renderSpatialThumb — what it refuses to do', () => {
   });
 
   it('ignores non-spatial media, already handled by the FFmpeg worker', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ kind: MediaKind.VIDEO, originalName: 'plan.mp4' }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('unsupported');
   });
 
   it('waits for the GLB while the conversion runs, and gives up if it failed', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ originalName: 'set.usdz', status: MediaStatus.PROCESSING }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('pending');
 
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ originalName: 'set.usdz', status: MediaStatus.FAILED }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('unsupported');
@@ -137,22 +137,22 @@ describe('renderSpatialThumb — what it refuses to do', () => {
 
 describe('renderSpatialThumb — rendu 3D', () => {
   it('renders the native GLB and sets the key without touching the media status', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
     await expect(renderSpatialThumb(42)).resolves.toBe('rendered');
 
     expect(vi.mocked(storage.downloadToFile).mock.calls[0]![0]).toBe('projects/p/hero.glb');
     expect(vi.mocked(storage.uploadFile).mock.calls[0]!.slice(0, 1)).toEqual(['derived/42/thumbnail.png']);
     expect(vi.mocked(storage.uploadFile).mock.calls[0]![2]).toBe('image/png');
     // Conditional write: never overwrite, never change the status.
-    expect(vi.mocked(prisma.mediaObject.updateMany).mock.calls[0]![0]).toEqual({
+    expect(vi.mocked(prisma.mediaFile.updateMany).mock.calls[0]![0]).toEqual({
       where: { id: 42, thumbnailKey: null },
       data: { thumbnailKey: 'derived/42/thumbnail.png' },
     });
-    expect(prisma.mediaObject.update).not.toHaveBeenCalled();
+    expect(prisma.mediaFile.update).not.toHaveBeenCalled();
   });
 
   it('renders the derived GLB when the media has been converted', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ originalName: 'set.usdz', metadata: { glbKey: 'derived/42/model.glb' } }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('rendered');
@@ -160,20 +160,20 @@ describe('renderSpatialThumb — rendu 3D', () => {
   });
 
   it('Blender missing from the image: clean failure, logged, no stuck media', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
     vi.mocked(renderModelThumbnail).mockResolvedValue({ rendered: false, reason: 'blender-missing' });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('no-render');
     expect(storage.uploadFile).not.toHaveBeenCalled();
-    expect(prisma.mediaObject.updateMany).not.toHaveBeenCalled();
-    expect(prisma.mediaObject.update).not.toHaveBeenCalled();
+    expect(prisma.mediaFile.updateMany).not.toHaveBeenCalled();
+    expect(prisma.mediaFile.update).not.toHaveBeenCalled();
     expect(vi.mocked(logger.warn).mock.calls[0]![0]).toContain('blender-missing');
   });
 });
 
 describe('renderSpatialThumb — rendu splat', () => {
   beforeEach(() => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ kind: MediaKind.SPLAT, originalName: 'scan.ply', storageKey: 'projects/p/scan.ply' }) as never,
     );
   });
@@ -203,7 +203,7 @@ describe('renderSpatialThumb — rendu splat', () => {
     vi.mocked(storage.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
       await writeFile(dest, gaussianPly());
     });
-    vi.mocked(prisma.mediaObject.updateMany).mockResolvedValue({ count: 0 });
+    vi.mocked(prisma.mediaFile.updateMany).mockResolvedValue({ count: 0 });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('raced');
     expect(storage.deleteObject).toHaveBeenCalledWith('derived/42/thumbnail.png');

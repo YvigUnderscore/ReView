@@ -8,7 +8,7 @@ vi.mock('../lib/prisma.js', () => ({
     $queryRaw: vi.fn(),
     comment: { findMany: vi.fn(), count: vi.fn(), groupBy: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn(), count: vi.fn() },
+    mediaFile: { findMany: vi.fn(), count: vi.fn() },
     task: { findMany: vi.fn(), count: vi.fn() },
     project: { count: vi.fn(), findMany: vi.fn() },
   },
@@ -33,7 +33,7 @@ import { Role, TaskStatus } from '../generated/prisma/client.js';
 
 const comments = vi.mocked(prisma.comment.findMany);
 const versions = vi.mocked(prisma.version.findMany);
-const media = vi.mocked(prisma.mediaObject.findMany);
+const media = vi.mocked(prisma.mediaFile.findMany);
 const tasks = vi.mocked(prisma.task.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);
 
@@ -88,11 +88,11 @@ function stubEmpty() {
   queryRaw.mockResolvedValue([] as never);
   vi.mocked(prisma.project.count).mockResolvedValue(2);
   vi.mocked(prisma.project.findMany).mockResolvedValue([] as never);
-  vi.mocked(prisma.mediaObject.count).mockResolvedValue(5);
+  vi.mocked(prisma.mediaFile.count).mockResolvedValue(5);
   // Media in review (5), 7-day window (1), then what is expected of me (4) — the order of the getDashboard
   // calls. "Awaiting my review" became a count of media: it is `ReviewAssignment` that decides, not the tasks
   // waiting for the whole studio.
-  vi.mocked(prisma.mediaObject.count)
+  vi.mocked(prisma.mediaFile.count)
     .mockResolvedValueOnce(5)
     .mockResolvedValueOnce(1)
     .mockResolvedValueOnce(4);
@@ -238,7 +238,7 @@ describe('DashboardService.getDashboard', () => {
    */
   it('counts what is expected of ME: reviews entrusted to me, decision not yet given', async () => {
     await getDashboard(artist);
-    const counts = vi.mocked(prisma.mediaObject.count).mock.calls.map((c) => JSON.stringify(c[0]!.where));
+    const counts = vi.mocked(prisma.mediaFile.count).mock.calls.map((c) => JSON.stringify(c[0]!.where));
     // The personal queue goes through ReviewAssignment, and through it alone.
     const personnel = counts.filter((w) => w.includes('"reviewerId":3'));
     expect(personnel).toHaveLength(1);

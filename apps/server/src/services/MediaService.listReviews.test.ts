@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), count: vi.fn() } },
+  prisma: { mediaFile: { findMany: vi.fn(), count: vi.fn() } },
 }));
 vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
@@ -21,12 +21,12 @@ import { listReviews } from './MediaService.js';
 import { prisma } from '../lib/prisma.js';
 import { Role, type Prisma } from '../generated/prisma/client.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
-const count = vi.mocked(prisma.mediaObject.count);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
+const count = vi.mocked(prisma.mediaFile.count);
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 const artist = { id: 3, role: Role.ARTIST };
 
-function lastWhere(): Prisma.MediaObjectWhereInput {
+function lastWhere(): Prisma.MediaFileWhereInput {
   return findMany.mock.calls[0]![0]!.where!;
 }
 

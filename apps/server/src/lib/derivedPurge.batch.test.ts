@@ -9,7 +9,7 @@ vi.mock('./prisma.js', () => ({
     task: { findMany: vi.fn() },
     asset: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn(), update: vi.fn() },
+    mediaFile: { findMany: vi.fn(), update: vi.fn() },
   },
 }));
 vi.mock('./storage.js', () => ({
@@ -25,8 +25,8 @@ const setting = vi.mocked(prisma.setting.findUnique);
 const taskFindMany = vi.mocked(prisma.task.findMany);
 const assetFindMany = vi.mocked(prisma.asset.findMany);
 const versionFindMany = vi.mocked(prisma.version.findMany);
-const mediaFindMany = vi.mocked(prisma.mediaObject.findMany);
-const mediaUpdate = vi.mocked(prisma.mediaObject.update);
+const mediaFindMany = vi.mocked(prisma.mediaFile.findMany);
+const mediaUpdate = vi.mocked(prisma.mediaFile.update);
 const deletePrefix = vi.mocked(storage.deletePrefix);
 const deleteObject = vi.mocked(storage.deleteObject);
 

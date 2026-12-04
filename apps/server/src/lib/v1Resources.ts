@@ -88,7 +88,7 @@ export const mediaSelect = {
   size: true,
   published: true,
   createdAt: true,
-} satisfies Prisma.MediaObjectSelect;
+} satisfies Prisma.MediaFileSelect;
 
 export const versionSelect = {
   id: true,
@@ -123,7 +123,7 @@ type ShotRow = Prisma.ShotGetPayload<{ select: typeof shotSelect }>;
 type AssetRow = Prisma.AssetGetPayload<{ select: typeof assetSelect }>;
 type TaskRow = Prisma.TaskGetPayload<{ select: typeof taskSelect }>;
 type VersionRow = Prisma.VersionGetPayload<{ select: typeof versionSelect }>;
-type MediaRow = Prisma.MediaObjectGetPayload<{ select: typeof mediaSelect }>;
+type MediaRow = Prisma.MediaFileGetPayload<{ select: typeof mediaSelect }>;
 type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
 
 // ── Actors ─────────────────────────────────────────────────────────────────

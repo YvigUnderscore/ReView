@@ -41,7 +41,7 @@ function readUsdInfo(metadata: unknown): UsdModelInfo | null {
  */
 export async function recomposeUsd(user: SessionUser, id: number, input: RecomposeInput) {
   await assertMediaManage(id, user);
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { id: true, kind: true, published: true, status: true, metadata: true },
   });
@@ -69,7 +69,7 @@ export async function recomposeUsd(user: SessionUser, id: number, input: Recompo
     usdRequest: request as unknown as Prisma.InputJsonValue,
   } as Prisma.InputJsonObject;
 
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id },
     data: { status: MediaStatus.PROCESSING, metadata },
   });

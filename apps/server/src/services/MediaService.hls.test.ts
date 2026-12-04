@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Readable } from 'node:stream';
 
-vi.mock('../lib/prisma.js', () => ({ prisma: { mediaObject: { findUnique: vi.fn() } } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { mediaFile: { findUnique: vi.fn() } } }));
 vi.mock('../lib/storage.js', () => ({
   storage: {
     getObjectBuffer: vi.fn(),
@@ -34,7 +34,7 @@ import { logMediaAccess } from '../lib/mediaAccess.js';
 import { signMediaPlaybackToken } from '../lib/mediaToken.js';
 import { Role } from '../generated/prisma/client.js';
 
-const findUnique = vi.mocked(prisma.mediaObject.findUnique);
+const findUnique = vi.mocked(prisma.mediaFile.findUnique);
 const getObjectBuffer = vi.mocked(storage.getObjectBuffer);
 const getObjectStream = vi.mocked(storage.getObjectStream);
 const presign = vi.mocked(storage.getPresignedGetUrl);

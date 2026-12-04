@@ -168,7 +168,7 @@ function toClip(media: MediaRow, fallbackFps: number, duration?: number): ClipCo
 /** Media of a list of versions, in the given order (one clip per media). */
 async function mediaOfVersions(versionIds: number[], viewerId: number, fps: number): Promise<ClipContext[]> {
   if (versionIds.length === 0) return [];
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: { versionId: { in: versionIds }, status: MediaStatus.READY, ...visibleTo(viewerId) },
     orderBy: { createdAt: 'asc' },
     select: mediaSelect,
@@ -191,7 +191,7 @@ async function playlistClips(id: number, viewerId: number, fps: number): Promise
   });
   const versionIds = items.map((i) => i.versionId);
   if (versionIds.length === 0) return [];
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: { versionId: { in: versionIds }, status: MediaStatus.READY, ...visibleTo(viewerId) },
     orderBy: { createdAt: 'asc' },
     select: mediaSelect,
@@ -207,7 +207,7 @@ async function playlistClips(id: number, viewerId: number, fps: number): Promise
 async function timelineClips(id: number, viewerId: number): Promise<{ label: string; clips: ClipContext[] }> {
   const view = await resolveTimeline(id);
   const ids = view.items.map((it) => it.mediaId).filter((m): m is number => m !== null);
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: { id: { in: ids }, ...visibleTo(viewerId) },
     select: mediaSelect,
   });
@@ -229,7 +229,7 @@ export async function collectClips(
   fps: number,
 ): Promise<{ label: string; clips: ClipContext[] }> {
   if (scope === 'media') {
-    const row = await prisma.mediaObject.findFirst({
+    const row = await prisma.mediaFile.findFirst({
       where: { id, ...visibleTo(viewerId) },
       select: mediaSelect,
     });

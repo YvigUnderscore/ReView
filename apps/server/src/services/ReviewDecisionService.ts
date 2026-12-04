@@ -226,7 +226,7 @@ async function announceDecision(
   // Common reference for ALL recipients: the version's first media, the only id the front end
   // can open. The author used to receive the VERSION id and followers the MEDIA id for the same event,
   // so one of the two links was wrong by construction, and it was the one of the person most concerned.
-  const firstMedia = await prisma.mediaObject.findFirst({
+  const firstMedia = await prisma.mediaFile.findFirst({
     where: { versionId },
     orderBy: { id: 'asc' },
     select: { id: true },
@@ -420,7 +420,7 @@ export async function decideAsGuest(
     metadata: { shareLinkId: guest.shareLinkId, status: status.name, guestName: guest.name },
   });
 
-  const firstMedia = await prisma.mediaObject.findFirst({
+  const firstMedia = await prisma.mediaFile.findFirst({
     where: { versionId },
     orderBy: { id: 'asc' },
     select: { id: true },

@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
+  prisma: { mediaFile: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
 }));
 vi.mock('./storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
@@ -22,7 +22,7 @@ import {
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);
 
 /**

@@ -4,15 +4,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // `vi.mock` is hoisted to the top of the file: the doubles must be too.
-const { comment, mediaObject, shotgridLink, links, touch } = vi.hoisted(() => ({
+const { comment, mediaFile, shotgridLink, links, touch } = vi.hoisted(() => ({
   comment: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
-  mediaObject: { findFirst: vi.fn() },
+  mediaFile: { findFirst: vi.fn() },
   shotgridLink: { findUnique: vi.fn() },
   links: { mapSgToLocal: vi.fn(), upsertLink: vi.fn(), findByLocal: vi.fn() },
   touch: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma.js', () => ({ prisma: { comment, mediaObject, shotgridLink } }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: { comment, mediaFile, shotgridLink } }));
 vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../../lib/annotationSvg.js', () => ({ annotationToSvg: vi.fn(() => null) }));
 vi.mock('../../config/env.js', () => ({ env: { APP_URL: null } }));
@@ -65,7 +65,7 @@ beforeEach(() => {
     type === 'version' ? new Map([[900, { localId: 31 }]]) : new Map(),
   );
   links.upsertLink.mockResolvedValue(undefined);
-  mediaObject.findFirst.mockResolvedValue({ id: 71 });
+  mediaFile.findFirst.mockResolvedValue({ id: 71 });
   shotgridLink.findUnique.mockResolvedValue(null);
   comment.create.mockResolvedValue({ id: 555 });
 });

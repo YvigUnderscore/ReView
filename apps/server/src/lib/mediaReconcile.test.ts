@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('./queues.js', () => ({ mediaQueue: { getJobs: mocks.getJobs } }));
 vi.mock('./prisma.js', () => ({
-  prisma: { mediaObject: { findMany: mocks.findMany, updateMany: mocks.updateMany } },
+  prisma: { mediaFile: { findMany: mocks.findMany, updateMany: mocks.updateMany } },
 }));
 vi.mock('./logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 

@@ -56,7 +56,7 @@ export const taskInProjects = (access: Prisma.ProjectWhereInput): Prisma.TaskWhe
 export function publishedMediaInScope(
   user: SessionUser,
   version: Prisma.VersionWhereInput = {},
-): Prisma.MediaObjectWhereInput {
+): Prisma.MediaFileWhereInput {
   return {
     deletedAt: null,
     published: true,
@@ -72,7 +72,7 @@ export function publishedMediaInScope(
  * the figure said "in the database". An approved or rejected version is no longer in review — it belongs in
  * the history, not in a waiting counter.
  */
-export const mediaInReviewWhere = (user: SessionUser): Prisma.MediaObjectWhereInput =>
+export const mediaInReviewWhere = (user: SessionUser): Prisma.MediaFileWhereInput =>
   publishedMediaInScope(user, { reviewStatusId: null });
 
 /**
@@ -87,7 +87,7 @@ export const mediaInReviewWhere = (user: SessionUser): Prisma.MediaObjectWhereIn
  * out of the count: nothing is awaited from me on a decided version. Same scope as
  * `/reviews?assigned=me&decision=none`, the view the card opens.
  */
-export const awaitingMyReviewWhere = (user: SessionUser): Prisma.MediaObjectWhereInput =>
+export const awaitingMyReviewWhere = (user: SessionUser): Prisma.MediaFileWhereInput =>
   publishedMediaInScope(user, { reviewStatusId: null, reviewers: { some: { reviewerId: user.id } } });
 
 /**

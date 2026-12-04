@@ -120,7 +120,7 @@ export async function listProjects() {
       const [usage, versions, media] = await Promise.all([
         getProjectStorageUsage(p.id),
         prisma.version.count({ where: versionWhere({ projectId: p.id }) }),
-        prisma.mediaObject.count({
+        prisma.mediaFile.count({
           where: { deletedAt: null, version: versionWhere({ projectId: p.id }) },
         }),
       ]);
@@ -209,7 +209,7 @@ export async function projectDetail(id: number) {
   const [usage, versions, mediaAgg, comments, assets, members] = await Promise.all([
     getProjectStorageUsage(id),
     prisma.version.count({ where: versionWhere({ projectId: id }) }),
-    prisma.mediaObject.aggregate({
+    prisma.mediaFile.aggregate({
       where: { deletedAt: null, version: versionWhere({ projectId: id }) },
       _count: { _all: true },
       _sum: { size: true },

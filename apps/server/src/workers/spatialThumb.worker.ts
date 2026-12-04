@@ -62,7 +62,7 @@ export class SpatialThumbPendingError extends Error {
 
 /** Renders and stores the thumbnail of a spatial media. Only throws on infrastructure incidents. */
 export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbOutcome> {
-  const media = await prisma.mediaObject.findUnique({ where: { id: mediaId } });
+  const media = await prisma.mediaFile.findUnique({ where: { id: mediaId } });
   if (!media) return 'missing';
   if (media.thumbnailKey) return 'exists';
 
@@ -108,7 +108,7 @@ export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbO
     const key = StorageService.thumbnailKey(mediaId, 'png');
     await storage.uploadFile(key, png, 'image/png');
     // Conditional write: a concurrent client capture may have won in the meantime.
-    const { count } = await prisma.mediaObject.updateMany({
+    const { count } = await prisma.mediaFile.updateMany({
       where: { id: mediaId, thumbnailKey: null },
       data: { thumbnailKey: key },
     });

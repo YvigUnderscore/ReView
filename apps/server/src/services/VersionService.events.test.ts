@@ -17,7 +17,7 @@ vi.mock('../lib/prisma.js', () => ({
       update: vi.fn(),
       findMany: vi.fn(() => Promise.resolve([])),
     },
-    mediaObject: { findMany: vi.fn(() => Promise.resolve([])) },
+    mediaFile: { findMany: vi.fn(() => Promise.resolve([])) },
     project: { findFirst: vi.fn().mockResolvedValue({ status: 'ACTIVE' }) },
     shotgridConnection: { findUnique: vi.fn() },
     task: { findUnique: vi.fn() },

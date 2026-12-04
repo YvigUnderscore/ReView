@@ -18,7 +18,7 @@ vi.mock('../lib/prisma.js', () => ({
       update: vi.fn(),
       deleteMany: vi.fn(),
     },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
     $transaction: vi.fn((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
   },
@@ -39,7 +39,7 @@ beforeEach(() => {
 
 describe('create (33.A)', () => {
   it('resolves mediaIds → versions, de-duplicates and orders the initial items', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([
       { versionId: 5 },
       { versionId: 6 },
       { versionId: 5 },

@@ -19,7 +19,7 @@ vi.mock('../lib/prisma.js', () => ({
     shot: { findMany: vi.fn(), updateMany: vi.fn() },
     asset: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
     task: { findMany: vi.fn() },
   },
 }));
@@ -107,13 +107,13 @@ describe('batch access check: number of queries', () => {
   });
 
   it('200 media from the same project: one read and ONE MediaService guard', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue(
       ids.map((id) => ({ id, uploaderId: 3, version: chain })) as never,
     );
 
     await bulkDelete(artist, 'media', ids);
 
-    expect(prisma.mediaObject.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.mediaFile.findMany).toHaveBeenCalledTimes(1);
     // Before: 200 calls, i.e. about 1,200 queries before the first write.
     expect(assertMediaManage).toHaveBeenCalledTimes(1);
     expect(effectiveProjectRole).toHaveBeenCalledTimes(1);

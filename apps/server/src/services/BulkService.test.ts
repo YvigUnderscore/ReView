@@ -11,7 +11,7 @@ vi.mock('../lib/prisma.js', () => ({
     shot: { findMany: vi.fn(), updateMany: vi.fn() },
     asset: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
     task: { findMany: vi.fn() },
   },
 }));
@@ -129,32 +129,32 @@ describe('BulkService.bulkDelete: RBAC per domain', () => {
    * by one (following cases).
    */
   it('delegates media to assertMediaManage, once per project', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 3)] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 3)] as never);
     await bulkDelete(artist, 'media', [4, 5]);
     expect(assertMediaManage).toHaveBeenCalledTimes(1);
     expect(assertMediaManage).toHaveBeenCalledWith(4, artist);
   });
 
   it('calls the guard for each distinct project in the selection', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([mediaRow(4, 3, 7), mediaRow(5, 3, 8)] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([mediaRow(4, 3, 7), mediaRow(5, 3, 8)] as never);
     await bulkDelete(artist, 'media', [4, 5]);
     expect(assertMediaManage).toHaveBeenCalledTimes(2);
     expect(assertMediaManage).toHaveBeenCalledWith(5, artist);
   });
 
   it('refuses a media uploaded by someone else to a non-manager of the project', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 99)] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 99)] as never);
     await expect(bulkDelete(artist, 'media', [4, 5])).rejects.toMatchObject({ statusCode: 403 });
   });
 
   it("lets a project manager delete someone else's media", async () => {
     vi.mocked(effectiveProjectRole).mockResolvedValue(Role.SUPERVISOR);
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 99)] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([mediaRow(4, 3), mediaRow(5, 99)] as never);
     await expect(bulkDelete(artist, 'media', [4, 5])).resolves.toBe(2);
   });
 
   it('refuses an unknown media', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([mediaRow(4, 3)] as never);
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([mediaRow(4, 3)] as never);
     await expect(bulkDelete(artist, 'media', [4, 404])).rejects.toMatchObject({ statusCode: 404 });
   });
 });

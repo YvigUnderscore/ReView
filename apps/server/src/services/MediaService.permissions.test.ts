@@ -16,7 +16,7 @@ import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
 const { db } = vi.hoisted(() => ({
   db: {
-    mediaObject: { findUnique: vi.fn() },
+    mediaFile: { findUnique: vi.fn() },
     version: { findUnique: vi.fn() },
     project: { findUnique: vi.fn() },
     reviewReference: { findMany: vi.fn() },
@@ -99,7 +99,7 @@ async function detailFor(opts: {
   published: boolean;
   manager: boolean;
 }) {
-  db.mediaObject.findUnique.mockResolvedValue(media);
+  db.mediaFile.findUnique.mockResolvedValue(media);
   db.version.findUnique.mockResolvedValue({ authorId: opts.authorId, published: opts.published });
   db.project.findUnique.mockResolvedValue({ startFrame: 1001 });
   db.reviewReference.findMany.mockResolvedValue([]);
