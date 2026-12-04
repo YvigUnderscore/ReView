@@ -197,6 +197,20 @@ part_checks() {
     exit 1
   fi
 
+  # ---------- Packages (packages/*) ----------
+  # Prettier comes from apps/server, like the scripts/ check above: the root installs no copy.
+  step "Packages — format (prettier --check)"
+  ( cd "$ROOT" && ./apps/server/node_modules/.bin/prettier --check "packages/**/*.{ts,js,json,md}" )
+
+  # Turborepo runs lint and build in dependency order. Telemetry off: nothing leaves the machine.
+  # Before the backend: the server compiles against the packages' `dist` types (`@review/core-server`,
+  # `@review/contracts`).
+  step "Packages — lint + build (turbo, eslint type-aware, tsc -b)"
+  ( cd "$ROOT" && TURBO_TELEMETRY_DISABLED=1 pnpm exec turbo run lint build --filter "./packages/*" )
+
+  step "Packages — unit tests (turbo, vitest)"
+  ( cd "$ROOT" && TURBO_TELEMETRY_DISABLED=1 pnpm exec turbo run test --filter "./packages/*" )
+
   # ---------- Backend ----------
   step "Backend — format (prettier --check)"
   ( cd "$ROOT/apps/server" && pnpm run format:check )
@@ -233,14 +247,6 @@ part_checks() {
   step "Frontend — budget du bundle d'entrée"
   node "$ROOT/scripts/check-bundle-budget.mjs"
 
-  # ---------- Packages (packages/*) ----------
-  # Prettier comes from apps/server, like the scripts/ check above: the root installs no copy.
-  step "Packages — format (prettier --check)"
-  ( cd "$ROOT" && ./apps/server/node_modules/.bin/prettier --check "packages/**/*.{ts,js,json,md}" )
-
-  # Turborepo runs lint and build in dependency order. Telemetry off: nothing leaves the machine.
-  step "Packages — lint + build (turbo, eslint type-aware, tsc -b)"
-  ( cd "$ROOT" && TURBO_TELEMETRY_DISABLED=1 pnpm exec turbo run lint build --filter "./packages/*" )
 }
 
 # ==================== Part: backend (tests; Postgres for drift and integration) ====================

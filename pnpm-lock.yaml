@@ -45,6 +45,12 @@ importers:
       '@prisma/client':
         specifier: ^7.10.1
         version: 7.10.1(@typescript/typescript6@6.0.2)(prisma@7.10.1(@types/node@26.6.11)(@types/react-dom@19.2.3(@types/react@19.3.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(magicast@0.5.5)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))
+      '@review/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@review/core-server':
+        specifier: workspace:*
+        version: link:../../packages/core-server
       '@socket.io/redis-adapter':
         specifier: ^8.3.0
         version: 8.3.0(socket.io-adapter@2.5.8(supports-color@7.2.0))(supports-color@7.2.0)
@@ -93,6 +99,9 @@ importers:
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
+      kysely:
+        specifier: ^0.29.9
+        version: 0.29.9
       nodemailer:
         specifier: ^10.2.1
         version: 10.2.1
@@ -466,6 +475,16 @@ importers:
         version: typescript@7.0.2
 
   packages/core-server:
+    dependencies:
+      '@review/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      kysely:
+        specifier: ^0.29.9
+        version: 0.29.9
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@review/eslint-config':
         specifier: workspace:*
@@ -476,12 +495,18 @@ importers:
       eslint:
         specifier: ^10.8.1
         version: 10.8.1(jiti@2.7.0)(supports-color@7.2.0)
+      fastify:
+        specifier: ^5.12.8
+        version: 5.12.8
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
       typescript-native:
         specifier: npm:typescript@^7.0.2
         version: typescript@7.0.2
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0(supports-color@7.2.0))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/eslint-config:
     dependencies:
@@ -4814,6 +4839,10 @@ packages:
 
   khroma@2.1.0:
     resolution: {integrity: sha512-Ls993zuzfayK269Svk9hzpeGUKob/sIgZzyHYdjQoAdQetRKpOLj+k/QQQ/6Qi0Yz65mlROrfd+Ev+1+7dz9Kw==}
+
+  kysely@0.29.9:
+    resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
+    engines: {node: '>=22.0.0'}
 
   langium@3.3.1:
     resolution: {integrity: sha512-QJv/h939gDpvT+9SiLVlY7tZC3xB2qK57v0J04Sh9wpMb6MP1q8gB21L3WIo8T5P1MSMg3Ep14L7KkDCFG3y4w==}
@@ -11077,6 +11106,8 @@ snapshots:
       json-buffer: 3.0.1
 
   khroma@2.1.0: {}
+
+  kysely@0.29.9: {}
 
   langium@3.3.1:
     dependencies:
