@@ -44,21 +44,13 @@ export const resolveProjectIdForTask = async (id: number): Promise<number | null
   return task.shot?.projectId ?? task.asset?.projectId ?? null;
 };
 
+/** A version's project is its media's (phase 2b: read through the tree, not the task or asset). */
 export const resolveProjectIdForVersion = async (id: number): Promise<number | null> => {
   const version = await prisma.version.findUnique({
     where: { id },
-    select: {
-      asset: { select: { projectId: true } },
-      task: {
-        select: { shot: { select: { projectId: true } }, asset: { select: { projectId: true } } },
-      },
-    },
+    select: { stack: { select: { projectId: true } } },
   });
-  if (!version) return null;
-  if (version.asset) return version.asset.projectId;
-  if (version.task?.shot) return version.task.shot.projectId;
-  if (version.task?.asset) return version.task.asset.projectId;
-  return null;
+  return version?.stack?.projectId ?? null;
 };
 
 export const resolveProjectIdForMedia = async (id: number): Promise<number | null> => {

@@ -46,7 +46,7 @@ const membership = (role: Role | null) => ({ userId: 7, projectId: PROJECT, role
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(checkProjectAccess).mockResolvedValue(true); // member: membership alone is not enough
-  db.version.findUnique.mockResolvedValue({ asset: { projectId: PROJECT }, task: null });
+  db.version.findUnique.mockResolvedValue({ stack: { projectId: PROJECT } });
   db.mediaFile.findUnique.mockResolvedValue(OWN_MEDIA);
   db.projectMembership.findUnique.mockResolvedValue(membership(null));
 });

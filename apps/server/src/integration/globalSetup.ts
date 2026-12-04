@@ -86,6 +86,17 @@ BEGIN
   IF found IS NOT NULL THEN
     RAISE EXCEPTION 'folder tree drift after the integration suite: %', found;
   END IF;
+  -- Step 5 reads a version's parent through \`version_parent\` (media and folder): it must name the
+  -- same task and asset as the V2 columns it replaces, for every version.
+  SELECT string_agg('Version ' || v."id" || ': task ' || coalesce(p."task_id"::text, '-')
+                    || ' asset ' || coalesce(p."asset_id"::text, '-'), '; ') INTO found
+    FROM (SELECT v.* FROM "Version" v LEFT JOIN version_parent p ON p."version_id" = v."id"
+           WHERE p."task_id" IS DISTINCT FROM v."taskId" OR p."asset_id" IS DISTINCT FROM v."assetId"
+           LIMIT 20) v
+    LEFT JOIN version_parent p ON p."version_id" = v."id";
+  IF found IS NOT NULL THEN
+    RAISE EXCEPTION 'version_parent disagrees with Version.taskId/assetId: %', found;
+  END IF;
 END
 $$;`;
 
@@ -95,7 +106,7 @@ async function checkTreeDrift(url: string): Promise<void> {
   try {
     await writeFile(file, DRIFT_CHECK, 'utf8');
     await prisma(['db', 'execute', '--file', file], { DATABASE_URL: url });
-    say('  folder tree: no drift');
+    say('  folder tree: no drift; version_parent agrees with the V2 columns');
   } catch (error) {
     // Vitest reports a teardown error but still exits 0: the exit code is set here.
     say(`\x1b[1;31m  ${error instanceof Error ? error.message : String(error)}\x1b[0m`);
