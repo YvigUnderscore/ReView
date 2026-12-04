@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { describeMounts } from '../../lib/openapiRoutes';
-import { V1_BASE_PATH, V1_MOUNTS } from './index';
+import { describeMounts } from '../../lib/openapiRoutes.js';
+import { V1_BASE_PATH, V1_MOUNTS } from './index.js';
 
 /**
  * URL plan of API v1, read the way the OpenAPI generator reads it.

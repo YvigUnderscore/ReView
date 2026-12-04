@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     board: { findUnique: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/get/${key}`)),
     getPresignedPutUrl: vi.fn((key: string) => Promise.resolve(`https://minio/put/${key}`)),
@@ -17,9 +17,9 @@ vi.mock('../lib/storage', () => ({
   },
 }));
 
-import { AppError } from '../lib/errors';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
+import { AppError } from '../lib/errors.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
 import {
   MAX_DOCUMENT_BYTES,
   MAX_ELEMENTS,
@@ -30,7 +30,7 @@ import {
   presignBoardFiles,
   readBoard,
   writeBoard,
-} from './BoardService';
+} from './BoardService.js';
 
 const rect = (id: string) => ({ id, type: 'rectangle', x: 0, y: 0, width: 10, height: 10 });
 const storedFile = (id: string) => ({ id, mimeType: 'image/png', created: 1 });

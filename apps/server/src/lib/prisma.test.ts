@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { poolSettings } from './prisma';
+import { poolSettings } from './prisma.js';
 
 /**
  * PERF-04 / INFRA-10 — the pool must not follow the hardware, and a runaway query must not hold its connection forever.

@@ -3,14 +3,14 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, UserStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as UserService from '../services/UserService';
-import * as InvitationService from '../services/InvitationService';
-import { revokeAllSessions } from '../lib/sessions';
-import { logAudit } from '../services/AuditService';
+import { Role, UserStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as UserService from '../services/UserService.js';
+import * as InvitationService from '../services/InvitationService.js';
+import { revokeAllSessions } from '../lib/sessions.js';
+import { logAudit } from '../services/AuditService.js';
 
 const router = Router();
 router.use(authenticate);

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * Review statistics per project (43.A, issue #123): time per shot, notes/retakes per version, convergence per sequence.

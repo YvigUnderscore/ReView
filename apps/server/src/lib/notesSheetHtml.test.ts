@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { renderNotesSheet, sanitizeInlineSvg, type SheetLabels, type SheetNote } from './notesSheetHtml';
-import { annotationToSvg } from './annotationSvg';
+import { renderNotesSheet, sanitizeInlineSvg, type SheetLabels, type SheetNote } from './notesSheetHtml.js';
+import { annotationToSvg } from './annotationSvg.js';
 
 /**
  * The sheet is the only HTML ReView composes from text typed by users that someone will open in a browser. Two

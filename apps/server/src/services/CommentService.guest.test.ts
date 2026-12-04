@@ -3,23 +3,23 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     comment: { create: vi.fn(), findUnique: vi.fn() },
     projectMembership: { findMany: vi.fn().mockResolvedValue([]) },
     project: { findFirst: vi.fn().mockResolvedValue({ status: 'ACTIVE' }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn(), sendDiscord: vi.fn() }));
-vi.mock('./ReviewReferenceService', () => ({ purgeForComment: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn(), sendDiscord: vi.fn() }));
+vi.mock('./ReviewReferenceService.js', () => ({ purgeForComment: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(), getPresignedPutUrl: vi.fn() },
 }));
-vi.mock('../lib/userView', () => ({
+vi.mock('../lib/userView.js', () => ({
   toPublicUser: vi.fn(async (u: unknown) => u),
   toPublicUserOrDeleted: vi.fn(
     async (u: unknown, externalName?: string | null) =>
@@ -27,12 +27,12 @@ vi.mock('../lib/userView', () => ({
   ),
 }));
 
-import { createGuest } from './CommentService';
-import { prisma } from '../lib/prisma';
-import { notify, sendDiscord } from './NotificationService';
-import { notifyWatchers } from './WatchService';
-import { publish } from './ApiEventService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
+import { createGuest } from './CommentService.js';
+import { prisma } from '../lib/prisma.js';
+import { notify, sendDiscord } from './NotificationService.js';
+import { notifyWatchers } from './WatchService.js';
+import { publish } from './ApiEventService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 /**
  * A client's feedback used to go through a bare `prisma.comment.create` followed by a single socket emit:

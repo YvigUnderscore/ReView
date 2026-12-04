@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
-import { badRequest } from '../lib/errors';
-import { checkProjectAccess } from '../middleware/rbac';
-import { storage } from '../lib/storage';
-import { NOTE_KINDS, resolveProject, type NoteKind } from './EntityNoteService';
+import { Role } from '../generated/prisma/client.js';
+import { badRequest } from '../lib/errors.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { storage } from '../lib/storage.js';
+import { NOTE_KINDS, resolveProject, type NoteKind } from './EntityNoteService.js';
 
 /**
  * The images that a sheet carries itself.

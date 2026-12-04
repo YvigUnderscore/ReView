@@ -1,28 +1,28 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ignoreFailure } from '../lib/ignoreFailure';
-import { MediaKind, Role, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { parsePipelinePath } from '../lib/pipelinePath';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
+import { MediaKind, Role, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { parsePipelinePath } from '../lib/pipelinePath.js';
 import {
   getExtension,
   inferKindFromExtension,
   isSupportedExtension,
   SUPPORTED_EXTENSIONS,
-} from '../lib/fileSignatures';
-import { looksLikeSequencePattern } from '../lib/imageSequence';
-import { versionSelect, mediaSelect, toVersion, toMedia } from '../lib/v1Resources';
-import * as MediaService from './MediaService';
-import * as Ensure from './PipelineEnsureService';
-import * as Resolve from './PipelineResolveService';
-import * as VersionService from './VersionService';
-import * as ApiEventService from './ApiEventService';
-import type { UsdRequest } from './ModelConvertService';
-import { setReviewers, type ReviewerInput } from './ReviewAssignmentService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
+} from '../lib/fileSignatures.js';
+import { looksLikeSequencePattern } from '../lib/imageSequence.js';
+import { versionSelect, mediaSelect, toVersion, toMedia } from '../lib/v1Resources.js';
+import * as MediaService from './MediaService.js';
+import * as Ensure from './PipelineEnsureService.js';
+import * as Resolve from './PipelineResolveService.js';
+import * as VersionService from './VersionService.js';
+import * as ApiEventService from './ApiEventService.js';
+import type { UsdRequest } from './ModelConvertService.js';
+import { setReviewers, type ReviewerInput } from './ReviewAssignmentService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 /**
  * Publishing from a DCC in two calls (API v1).

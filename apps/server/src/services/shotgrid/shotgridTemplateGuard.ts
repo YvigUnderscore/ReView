@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from '../../lib/logger';
-import { badRequest } from '../../lib/errors';
-import { asString, type SgRecord } from './shotgridMapper';
+import { logger } from '../../lib/logger.js';
+import { badRequest } from '../../lib/errors.js';
+import { asString, type SgRecord } from './shotgridMapper.js';
 
 /**
  * Protection of ShotGrid template projects.

@@ -16,24 +16,24 @@ const { db, hdri } = vi.hoisted(() => ({
   hdri: { findWithUrl: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
 }));
-vi.mock('./MediaService', () => ({
+vi.mock('./MediaService.js', () => ({
   mediaViewKey: vi.fn((media: { storageKey: string }) => media.storageKey),
 }));
-vi.mock('./HdriService', () => hdri);
-vi.mock('../lib/projectSettings', () => ({
+vi.mock('./HdriService.js', () => hdri);
+vi.mock('../lib/projectSettings.js', () => ({
   resolveProjectSettingsById: vi.fn(() => Promise.resolve({ defaultLighting: { exposure: 1 } })),
 }));
 // The ratio inheritance chain has its own bench (`lib/deliveryAspect`); here we only check that the guest
 // receives it, otherwise their frame falls back to an arbitrary 16:9.
-vi.mock('../lib/deliveryAspect', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(2.39)) }));
+vi.mock('../lib/deliveryAspect.js', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(2.39)) }));
 
-import type { MediaObject } from '../generated/prisma/client';
-import { buildClientMediaSource } from './ClientMediaSourceService';
-import { resolveDeliveryAspect } from '../lib/deliveryAspect';
+import type { MediaObject } from '../generated/prisma/client.js';
+import { buildClientMediaSource } from './ClientMediaSourceService.js';
+import { resolveDeliveryAspect } from '../lib/deliveryAspect.js';
 
 const VERSION = 77;
 

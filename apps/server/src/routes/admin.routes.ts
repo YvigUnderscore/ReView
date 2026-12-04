@@ -3,31 +3,31 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import { getPublicOidcConfig, updateOidcConfig, oidcConfigSchema } from '../lib/oidcConfig';
-import { brandingUploadSchema, presignBrandingUpload } from '../lib/branding';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import { getPublicOidcConfig, updateOidcConfig, oidcConfigSchema } from '../lib/oidcConfig.js';
+import { brandingUploadSchema, presignBrandingUpload } from '../lib/branding.js';
 import {
   getDerivedPurgeConfig,
   setDerivedPurgeConfig,
   derivedPurgeSchema,
   purgeObsoleteDerived,
-} from '../lib/derivedPurge';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { logAudit } from '../services/AuditService';
+} from '../lib/derivedPurge.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { logAudit } from '../services/AuditService.js';
 import {
   getStudioProjectDefaults,
   setStudioProjectDefaults,
   projectSettingsSchema,
-} from '../lib/projectSettings';
-import { getTranscodeConfig, setTranscodeConfig, transcodeConfigSchema } from '../lib/transcodeConfig';
-import { getStudioBurninConfig, setStudioBurninConfig, burninConfigSchema } from '../lib/burnin';
-import * as AdminService from '../services/AdminService';
-import adminRetentionRoutes from './admin-retention.routes';
+} from '../lib/projectSettings.js';
+import { getTranscodeConfig, setTranscodeConfig, transcodeConfigSchema } from '../lib/transcodeConfig.js';
+import { getStudioBurninConfig, setStudioBurninConfig, burninConfigSchema } from '../lib/burnin.js';
+import * as AdminService from '../services/AdminService.js';
+import adminRetentionRoutes from './admin-retention.routes.js';
 
 const router = Router();
 router.use(authenticate, requireRole(Role.ADMIN));

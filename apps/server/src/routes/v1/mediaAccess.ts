@@ -3,14 +3,14 @@
 
 import type { Request } from 'express';
 import { z } from 'zod';
-import type { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { notFound } from '../../lib/errors';
-import { mediaSelect, toMedia } from '../../lib/v1Resources';
-import { storage } from '../../lib/storage';
-import { mediaSourceKey } from '../../services/MediaService';
-import { requireMediaProject } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { notFound } from '../../lib/errors.js';
+import { mediaSelect, toMedia } from '../../lib/v1Resources.js';
+import { storage } from '../../lib/storage.js';
+import { mediaSourceKey } from '../../services/MediaService.js';
+import { requireMediaProject } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * File reads from API v1: the half of the contract that was missing.

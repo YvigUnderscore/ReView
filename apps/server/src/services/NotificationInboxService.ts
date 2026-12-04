@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
 
 /**
  * A user's notification inbox: reading and acknowledging. Producing notifications lives in

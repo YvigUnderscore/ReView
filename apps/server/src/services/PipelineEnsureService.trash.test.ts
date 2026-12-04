@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Prisma, Role } from '../generated/prisma/client';
+import { Prisma, Role } from '../generated/prisma/client.js';
 
 // Ensures must remain replayable even when the SQL constraint sees an entity that the prior lookup ignores
 // (trash) or that a concurrent request has just created. The database is mocked: only the recovery from P2002
 // is under test.
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     sequence: { findFirst: vi.fn(), create: vi.fn() },
     shot: { findFirst: vi.fn(), create: vi.fn() },
@@ -16,16 +16,22 @@ vi.mock('../lib/prisma', () => ({
     version: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertProjectManage: vi.fn(),
   assertCanContribute: vi.fn(),
 }));
 
-import { ensureSequence, ensureShot, ensureAsset, ensureTask, ensureVersion } from './PipelineEnsureService';
-import { prisma } from '../lib/prisma';
-import { emitToProject } from './SocketService';
+import {
+  ensureSequence,
+  ensureShot,
+  ensureAsset,
+  ensureTask,
+  ensureVersion,
+} from './PipelineEnsureService.js';
+import { prisma } from '../lib/prisma.js';
+import { emitToProject } from './SocketService.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 

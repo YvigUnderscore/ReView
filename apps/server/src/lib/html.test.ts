@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { escapeHtml } from './html';
+import { escapeHtml } from './html.js';
 
 /**
  * Escaping serves three contexts: a text node, an attribute in double quotes, an attribute in single quotes. Two

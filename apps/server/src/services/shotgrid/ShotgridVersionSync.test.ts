@@ -20,26 +20,28 @@ const h = vi.hoisted(() => ({
   enqueueMediaJob: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: h.db }));
-vi.mock('../../lib/logger', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: h.db }));
+vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
-vi.mock('../../lib/pipeline', () => ({ resolveStorageContextForVersion: h.resolveStorageContextForVersion }));
-vi.mock('../../lib/storage', () => ({
+vi.mock('../../lib/pipeline.js', () => ({
+  resolveStorageContextForVersion: h.resolveStorageContextForVersion,
+}));
+vi.mock('../../lib/storage.js', () => ({
   storage: { uploadFile: h.uploadFile },
   StorageService: {
     mediaKey: (a: { projectSlug: string; mediaId: number; filename: string }) =>
       `projects/${a.projectSlug}/${a.mediaId}/${a.filename}`,
   },
 }));
-vi.mock('../../lib/queues', () => ({ enqueueMediaJob: h.enqueueMediaJob }));
-vi.mock('../../lib/trash', () => ({ softDeleteVersion: h.softDeleteVersion }));
-vi.mock('./shotgridLinks', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./shotgridLinks')>()),
+vi.mock('../../lib/queues.js', () => ({ enqueueMediaJob: h.enqueueMediaJob }));
+vi.mock('../../lib/trash.js', () => ({ softDeleteVersion: h.softDeleteVersion }));
+vi.mock('./shotgridLinks.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./shotgridLinks.js')>()),
   ...h.links,
 }));
-vi.mock('./ShotgridMediaNaming', () => ({ realignMediaNames: h.realignMediaNames }));
-vi.mock('./ShotgridPullService', () => h.pull);
+vi.mock('./ShotgridMediaNaming.js', () => ({ realignMediaNames: h.realignMediaNames }));
+vi.mock('./ShotgridPullService.js', () => h.pull);
 
 import {
   importVersion,
@@ -47,7 +49,7 @@ import {
   listImportableVersions,
   pullPublishedFiles,
   pullVersions,
-} from './ShotgridVersionSync';
+} from './ShotgridVersionSync.js';
 
 type Ctx = Parameters<typeof pullVersions>[0];
 const PROJECT = { type: 'Project', id: 50 };

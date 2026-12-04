@@ -3,10 +3,10 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { VisitTargetType } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
+import { VisitTargetType } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
 import {
   resolveProjectIdForAsset,
   resolveProjectIdForMedia,
@@ -14,9 +14,9 @@ import {
   resolveProjectIdForSequence,
   resolveProjectIdForShot,
   resolveProjectIdForTask,
-} from '../lib/pipeline';
-import { notFound } from '../lib/errors';
-import * as EntityVisitService from '../services/EntityVisitService';
+} from '../lib/pipeline.js';
+import { notFound } from '../lib/errors.js';
+import * as EntityVisitService from '../services/EntityVisitService.js';
 
 /**
  * Visit acknowledgement (Phase 50, batch 9): "I opened it, turn off the glow".

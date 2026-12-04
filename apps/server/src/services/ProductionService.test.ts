@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     $queryRaw: vi.fn(),
     sequence: { findMany: vi.fn() },
@@ -20,9 +20,9 @@ import {
   projectEnd,
   weekStartOf,
   type ProductionTask,
-} from './ProductionService';
-import { prisma } from '../lib/prisma';
-import { TaskStatus } from '../generated/prisma/client';
+} from './ProductionService.js';
+import { prisma } from '../lib/prisma.js';
+import { TaskStatus } from '../generated/prisma/client.js';
 
 const NOW = new Date('2026-08-18T12:00:00Z'); // a Tuesday
 

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import type { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { AppError, badRequest } from '../lib/errors';
-import { storage } from '../lib/storage';
+import type { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { AppError, badRequest } from '../lib/errors.js';
+import { storage } from '../lib/storage.js';
 
 /**
  * Mood/reference boards (9.B): persistence of the Excalidraw scene.

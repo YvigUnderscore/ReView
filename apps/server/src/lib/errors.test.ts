@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { AppError, badRequest, conflict, forbidden, notFound, unauthorized } from './errors';
+import { AppError, badRequest, conflict, forbidden, notFound, unauthorized } from './errors.js';
 
 /**
  * The error code is what the client translates: it is the code, not the English message, that decides the

@@ -3,15 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { listActiveSessions, revokeSession } from '../lib/sessions';
-import { clearRefreshCookie } from '../lib/refreshCookie';
-import { API_SCOPES } from '../lib/apiTokens';
-import { ALL_SCOPES } from '../lib/apiScopes';
-import * as ApiTokenService from '../services/ApiTokenService';
-import { logAudit } from '../services/AuditService';
-import { badRequest, notFound } from '../lib/errors';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { listActiveSessions, revokeSession } from '../lib/sessions.js';
+import { clearRefreshCookie } from '../lib/refreshCookie.js';
+import { API_SCOPES } from '../lib/apiTokens.js';
+import { ALL_SCOPES } from '../lib/apiScopes.js';
+import * as ApiTokenService from '../services/ApiTokenService.js';
+import { logAudit } from '../services/AuditService.js';
+import { badRequest, notFound } from '../lib/errors.js';
 
 /**
  * Account security (36.B/36.C): active sessions and personal API tokens.

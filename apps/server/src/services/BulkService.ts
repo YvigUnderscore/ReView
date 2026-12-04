@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, TaskStatus, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import * as DepartmentService from './DepartmentService';
-import { checkProjectAccess } from '../middleware/rbac';
-import { canManageProject, effectiveProjectRole } from '../lib/projectRoles';
-import { forbidden, notFound } from '../lib/errors';
+import { Role, TaskStatus, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import * as DepartmentService from './DepartmentService.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { canManageProject, effectiveProjectRole } from '../lib/projectRoles.js';
+import { forbidden, notFound } from '../lib/errors.js';
 import {
   softDeleteProjects,
   softDeleteEpisodes,
@@ -29,12 +29,12 @@ import {
   purgeAssets,
   purgeVersions,
   purgeMedias,
-} from '../lib/trash';
-import { logAudit } from './AuditService';
-import { assertMediaManage } from './MediaService';
-import * as ShotService from './ShotService';
-import * as TaskService from './TaskService';
-import * as VersionService from './VersionService';
+} from '../lib/trash.js';
+import { logAudit } from './AuditService.js';
+import { assertMediaManage } from './MediaService.js';
+import * as ShotService from './ShotService.js';
+import * as TaskService from './TaskService.js';
+import * as VersionService from './VersionService.js';
 
 /**
  * Batch actions (13.C). Each id is **re-validated** (project access + business RBAC) before any mutation: if

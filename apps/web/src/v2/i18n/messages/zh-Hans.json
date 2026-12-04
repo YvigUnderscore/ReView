@@ -3175,6 +3175,7 @@
   "error.SMTP_PASSWORD_UNREADABLE": "已保存的 SMTP 密码无法再解密，请重新输入。",
   "error.TASK_NAME_TAKEN": "该阶段已有同名任务。",
   "error.TASK_HAS_VERSIONS": { "other": "该任务还有 {count} 个 version，请先删除。" },
+  "error.PAYLOAD_TOO_LARGE": "请求过大。",
   "about.title": "关于本实例",
   "about.version": "Version",
   "about.builtAt": "构建时间",

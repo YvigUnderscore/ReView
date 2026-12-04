@@ -10,10 +10,10 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 
-import { assertBelongsToProject, listForProject, resolveByLegacy } from './PipelineStatusService';
-import { TaskStatus } from '../generated/prisma/client';
+import { assertBelongsToProject, listForProject, resolveByLegacy } from './PipelineStatusService.js';
+import { TaskStatus } from '../generated/prisma/client.js';
 
 const local = [
   { id: 1, scope: 'task', code: 'todo', origin: 'local', legacyStatus: TaskStatus.TODO },

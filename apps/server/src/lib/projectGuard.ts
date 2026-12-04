@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { forbidden, notFound } from './errors';
+import { prisma } from './prisma.js';
+import { forbidden, notFound } from './errors.js';
 
 /**
  * Archive lock (38.B): an ARCHIVED project is read-only — any write of content/structure is refused (403 PROJECT_ARCHIVED).

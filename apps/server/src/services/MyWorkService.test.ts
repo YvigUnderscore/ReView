@@ -3,18 +3,18 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     task: { findMany: vi.fn(), count: vi.fn() },
     comment: { findMany: vi.fn(), count: vi.fn() },
   },
 }));
 
-import { Role } from '../generated/prisma/client';
-import { listMyComments, listMyTasks } from './MyWorkService';
-import { prisma } from '../lib/prisma';
-import { myOpenTasksWhere, myRetakesWhere, taskOfProject } from '../lib/homeScope';
-import type { PaginationParams } from '../lib/pagination';
+import { Role } from '../generated/prisma/client.js';
+import { listMyComments, listMyTasks } from './MyWorkService.js';
+import { prisma } from '../lib/prisma.js';
+import { myOpenTasksWhere, myRetakesWhere, taskOfProject } from '../lib/homeScope.js';
+import type { PaginationParams } from '../lib/pagination.js';
 
 /**
  * The two cross-cutting views that unfold the Home page counters.

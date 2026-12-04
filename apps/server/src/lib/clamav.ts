@@ -4,8 +4,8 @@
 import { Socket } from 'node:net';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { env } from '../config/env';
-import { logger } from './logger';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
 
 /**
  * ClamAV INSTREAM client (37.E), dependency-free: the file is sent in chunks prefixed by their size

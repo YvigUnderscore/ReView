@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { getDefaultLocale, resolveUserLocale } from '../lib/settings';
-import { t, type MessageKey, type TParams } from '../i18n';
-import { emitToUser } from './SocketService';
-import { sendToUser } from './PushService';
-import { isValidDiscordWebhook } from '../lib/sanitize';
-import { safeFetch } from '../lib/safeFetch';
-import { logger } from '../lib/logger';
-import { NOTIFICATION_TYPE, channelEnabled, type NotificationKind } from '../lib/notificationKinds';
+import { type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { getDefaultLocale, resolveUserLocale } from '../lib/settings.js';
+import { t, type MessageKey, type TParams } from '../i18n/index.js';
+import { emitToUser } from './SocketService.js';
+import { sendToUser } from './PushService.js';
+import { isValidDiscordWebhook } from '../lib/sanitize.js';
+import { safeFetch } from '../lib/safeFetch.js';
+import { logger } from '../lib/logger.js';
+import { NOTIFICATION_TYPE, channelEnabled, type NotificationKind } from '../lib/notificationKinds.js';
 
 /**
  * Creates an in-app notification and pushes it in real time to the targeted user.

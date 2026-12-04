@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { PipelineStatus, ShotgridLink } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { AppError } from '../../lib/errors';
-import { logger } from '../../lib/logger';
-import type { ConnectionContext } from './ShotgridConfigService';
-import type { SyncJournal } from './ShotgridSyncJournal';
-import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard';
-import { asDate, asEntityRef, asString, type SgRecord } from './shotgridMapper';
-import { can, parseSettings, sgCreateLink } from './shotgridSettings';
-import { mapSgToLocal, upsertLink } from './shotgridLinks';
-import { localTarget, statusPatch } from './ShotgridPullService';
+import type { PipelineStatus, ShotgridLink } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { AppError } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
+import type { ConnectionContext } from './ShotgridConfigService.js';
+import type { SyncJournal } from './ShotgridSyncJournal.js';
+import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard.js';
+import { asDate, asEntityRef, asString, type SgRecord } from './shotgridMapper.js';
+import { can, parseSettings, sgCreateLink } from './shotgridSettings.js';
+import { mapSgToLocal, upsertLink } from './shotgridLinks.js';
+import { localTarget, statusPatch } from './ShotgridPullService.js';
 
 /**
  * The ShotGrid Episode entity.

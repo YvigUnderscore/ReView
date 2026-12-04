@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { isValidDiscordWebhook, isValidSlackWebhook } from '../lib/sanitize';
-import { safeFetch } from '../lib/safeFetch';
-import { getDefaultLocale } from '../lib/settings';
-import { t, type MessageKey, type TParams } from '../i18n';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { isValidDiscordWebhook, isValidSlackWebhook } from '../lib/sanitize.js';
+import { safeFetch } from '../lib/safeFetch.js';
+import { getDefaultLocale } from '../lib/settings.js';
+import { t, type MessageKey, type TParams } from '../i18n/index.js';
 
 /**
  * Team messaging notifications (42.B, #67): posts a message to the incoming webhooks of Discord

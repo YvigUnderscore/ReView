@@ -3,19 +3,18 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { VersionStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
+import { VersionStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
 import {
   resolveProjectIdForVersion,
   resolveProjectIdForTask,
   resolveProjectIdForAsset,
-} from '../lib/pipeline';
-import { assertProjectManage } from '../lib/projectRoles';
-import { badRequest, notFound } from '../lib/errors';
-import * as VersionService from '../services/VersionService';
-import * as ReviewDecisionService from '../services/ReviewDecisionService';
+} from '../lib/pipeline.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import * as VersionService from '../services/VersionService.js';
+import * as ReviewDecisionService from '../services/ReviewDecisionService.js';
 
 const router = Router();
 router.use(authenticate);
@@ -154,25 +153,8 @@ router.post('/:id/restore', validate({ params: idParam }), async (req, res) => {
   res.status(204).end();
 });
 
-// POST /api/versions/:id/decision: review decision (SUPERVISOR+), recorded in history (Phase 31)
-router.post(
-  '/:id/decision',
-  validate({
-    params: idParam,
-    body: z.object({ statusId: z.number().int(), comment: z.string().max(2000).optional() }),
-  }),
-  async (req, res) => {
-    const id = Number(req.params.id);
-    const projectId = await resolveVersionAccess(req, id);
-    // Deciding a review is a supervision act ON THIS PROJECT: the effective role counts (38.E), not the
-    // global role, otherwise a supervisor named on the project would be excluded.
-    await assertProjectManage(requireUser(req).id, requireUser(req).role, projectId);
-    const { statusId, comment } = req.body as { statusId: number; comment?: string };
-    res.status(201).json({
-      decision: await ReviewDecisionService.decide(requireUser(req), projectId, id, statusId, comment),
-    });
-  },
-);
+// POST /api/versions/:id/decision is served by the operation registry: `version.setStatus`
+// (operations/version-set-status.ts).
 
 // GET /api/versions/:id/decisions: decision history (project members)
 router.get('/:id/decisions', validate({ params: idParam }), async (req, res) => {

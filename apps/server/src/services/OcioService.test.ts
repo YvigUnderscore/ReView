@@ -14,8 +14,8 @@ import {
   install,
   isAllowedAssetHost,
   __resetReleasesCache,
-} from './OcioService';
-import { lutStorageKey } from '../lib/ocioBake';
+} from './OcioService.js';
+import { lutStorageKey } from '../lib/ocioBake.js';
 
 const CONFIG_ID = '11111111-1111-4111-8111-111111111111';
 const OCIO_TEXT = `displays:
@@ -51,11 +51,11 @@ const { storageMock, enqueueMock, findUniqueMock, upsertMock } = vi.hoisted(() =
   upsertMock: vi.fn(() => Promise.resolve({})),
 }));
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { setting: { findUnique: findUniqueMock, upsert: upsertMock } },
 }));
-vi.mock('../lib/storage', () => ({ storage: storageMock }));
-vi.mock('../workers/ocio/queue', () => ({ enqueueOcioBake: enqueueMock }));
+vi.mock('../lib/storage.js', () => ({ storage: storageMock }));
+vi.mock('../workers/ocio/queue.js', () => ({ enqueueOcioBake: enqueueMock }));
 
 const release = (tag: string, assetNames: string[]) => ({
   tag_name: tag,

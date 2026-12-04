@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { bestScore, rankBy } from './searchRank';
-import { excerptAround, searchTokens } from './searchComments';
+import { Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { bestScore, rankBy } from './searchRank.js';
+import { excerptAround, searchTokens } from './searchComments.js';
 
 /**
  * What the global search did not find.

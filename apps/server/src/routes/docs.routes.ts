@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
-import { buildOpenApiDocument } from '../lib/openapi';
-import { V1_BASE_PATH, V1_MOUNTS } from './v1';
-import { getSourceUrl } from '../lib/settings';
-import { localeFromAcceptLanguage, t } from '../i18n';
+import { buildOpenApiDocument } from '../lib/openapi.js';
+import { V1_BASE_PATH, V1_MOUNTS } from './v1/index.js';
+import { getSourceUrl } from '../lib/settings.js';
+import { localeFromAcceptLanguage, t } from '../i18n/index.js';
 // The URL lands in an `href`: `safeSourceUrl` has filtered the protocol, we neutralize the rest.
-import { escapeHtml } from '../lib/html';
+import { escapeHtml } from '../lib/html.js';
 
 /**
  * API documentation: OpenAPI specification generated from Zod, plus the Scalar interface.

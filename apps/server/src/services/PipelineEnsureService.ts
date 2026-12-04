@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AssetType, Prisma, Role, TaskType, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, conflict } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertCanContribute, assertProjectManage } from '../lib/projectRoles';
-import { parsePipelinePath } from '../lib/pipelinePath';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { sequenceSelect, shotSelect, assetSelect, taskSelect, versionSelect } from '../lib/v1Resources';
-import * as DepartmentService from './DepartmentService';
-import { emitToProject } from './SocketService';
+import { AssetType, Prisma, Role, TaskType, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, conflict } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertCanContribute, assertProjectManage } from '../lib/projectRoles.js';
+import { parsePipelinePath } from '../lib/pipelinePath.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { sequenceSelect, shotSelect, assetSelect, taskSelect, versionSelect } from '../lib/v1Resources.js';
+import * as DepartmentService from './DepartmentService.js';
+import { emitToProject } from './SocketService.js';
 
 /**
  * Idempotent creation of the pipeline structure (API v1).

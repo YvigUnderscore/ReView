@@ -3,9 +3,9 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import * as ReviewReferenceService from '../services/ReviewReferenceService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import * as ReviewReferenceService from '../services/ReviewReferenceService.js';
 
 /**
  * Reference images of a 2D review, **attached to a comment** (displayed when the comment is selected,

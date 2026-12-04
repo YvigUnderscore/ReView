@@ -3,11 +3,11 @@
 
 import { createServer, type Server } from 'node:http';
 import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
-import { env } from '../config/env';
-import { secretEquals } from '../lib/crypto';
-import { logger } from '../lib/logger';
-import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown';
-import { appVersion } from '../lib/version';
+import { env } from '../config/env.js';
+import { secretEquals } from '../lib/crypto.js';
+import { logger } from '../lib/logger.js';
+import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
+import { appVersion } from '../lib/version.js';
 
 /**
  * Observability for the worker process.

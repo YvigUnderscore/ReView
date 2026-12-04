@@ -40,8 +40,8 @@ vi.mock('@aws-sdk/client-s3', () => {
 });
 vi.mock('@aws-sdk/s3-request-presigner', () => ({ getSignedUrl: signed }));
 vi.mock('node:fs', () => ({ createReadStream: vi.fn(() => 'flux'), createWriteStream: vi.fn() }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env', () => ({
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -54,7 +54,7 @@ vi.mock('../config/env', () => ({
   },
 }));
 
-import { storage, PRESIGN_WINDOW_SECONDS, PRESIGN_CACHE_MAX } from './storage';
+import { storage, PRESIGN_WINDOW_SECONDS, PRESIGN_CACHE_MAX } from './storage.js';
 
 /** Options passed to the presigner on the last call that actually signed. */
 const lastSigningOptions = () => signed.mock.calls.at(-1)![2] as { expiresIn: number; signingDate: Date };

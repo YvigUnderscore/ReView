@@ -3,9 +3,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
 
-import { logger } from './logger';
+import { logger } from './logger.js';
 import {
   admitPacket,
   attachSocketRateLimit,
@@ -17,7 +17,7 @@ import {
   DEFAULT_MAX_PAYLOAD_BYTES,
   type RateLimitedSocket,
   type SocketBudget,
-} from './socketRateLimit';
+} from './socketRateLimit.js';
 
 /**
  * Two properties to hold at the same time, and they pull in opposite directions:

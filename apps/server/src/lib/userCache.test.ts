@@ -4,12 +4,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { db } = vi.hoisted(() => ({ db: { user: { findUnique: vi.fn() } } }));
-vi.mock('./prisma', () => ({ prisma: db }));
+vi.mock('./prisma.js', () => ({ prisma: db }));
 
-import { getAuthUser, invalidateAuthUser, __testing } from './userCache';
-import { __redisTesting, enableRedisTransport } from './redis';
-import { createFakeRedis, type FakeRedis } from './redisFake';
-import { Role } from '../generated/prisma/client';
+import { getAuthUser, invalidateAuthUser, __testing } from './userCache.js';
+import { __redisTesting, enableRedisTransport } from './redis.js';
+import { createFakeRedis, type FakeRedis } from './redisFake.js';
+import { Role } from '../generated/prisma/client.js';
 
 const user = { id: 1, email: 'a@b.c', role: Role.ARTIST, disabledAt: null };
 let redis: FakeRedis;

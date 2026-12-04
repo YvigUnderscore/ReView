@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, Prisma } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { logger } from './logger';
-import { mediaQueue } from './queues';
+import { MediaStatus, Prisma } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { logger } from './logger.js';
+import { mediaQueue } from './queues.js';
 
 /**
  * Reconciliation of media stuck in `PROCESSING`.

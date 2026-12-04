@@ -3,18 +3,18 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, VersionStatus, MediaKind } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import { revokeSession } from '../lib/sessions';
-import { notFound } from '../lib/errors';
-import { logAudit } from '../services/AuditService';
-import * as AdminUserService from '../services/AdminUserService';
-import * as AdminProjectService from '../services/AdminProjectService';
-import * as AdminContentService from '../services/AdminContentService';
-import { storageReport } from '../services/AdminStorageService';
+import { Role, VersionStatus, MediaKind } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import { revokeSession } from '../lib/sessions.js';
+import { notFound } from '../lib/errors.js';
+import { logAudit } from '../services/AuditService.js';
+import * as AdminUserService from '../services/AdminUserService.js';
+import * as AdminProjectService from '../services/AdminProjectService.js';
+import * as AdminContentService from '../services/AdminContentService.js';
+import { storageReport } from '../services/AdminStorageService.js';
 
 /**
  * Administration explorer (admin overhaul): detailed records per entity (users, projects with their

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { detectDelimiter, splitCsvLine } from './projectCsv';
+import { detectDelimiter, splitCsvLine } from './projectCsv.js';
 import {
   detectColumns,
   indexByField,
   type ColumnOverride,
   type CsvField,
   type DetectedColumn,
-} from './projectCsvColumns';
+} from './projectCsvColumns.js';
 
 /**
  * Enriched reading of a pipeline CSV: episode, sequence, shot, sheet, frame range, tasks, department, status, assignment and dates.

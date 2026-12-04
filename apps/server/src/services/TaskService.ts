@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role, TaskType, TaskStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notify } from './NotificationService';
-import { emitToProject } from './SocketService';
-import { AppError, badRequest, forbidden, notFound } from '../lib/errors';
+import { Prisma, Role, TaskType, TaskStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notify } from './NotificationService.js';
+import { emitToProject } from './SocketService.js';
+import { AppError, badRequest, forbidden, notFound } from '../lib/errors.js';
 import {
   type PaginationParams,
   MAX_PAGE_SIZE,
@@ -13,17 +13,17 @@ import {
   pageArgs,
   paginateCursor,
   withCursor,
-} from '../lib/pagination';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles';
-import { canWriteTask, parseTaskPolicy, writableDepartments } from '../lib/taskDepartmentPolicy';
-import { SETTING_KEYS } from '../lib/settings';
-import { taskSelect, toTask } from '../lib/v1Resources';
-import * as ApiEventService from './ApiEventService';
-import { assertAssignable } from './EntityAssigneeService';
-import * as DepartmentService from './DepartmentService';
-import * as PipelineStatusService from './PipelineStatusService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
+} from '../lib/pagination.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles.js';
+import { canWriteTask, parseTaskPolicy, writableDepartments } from '../lib/taskDepartmentPolicy.js';
+import { SETTING_KEYS } from '../lib/settings.js';
+import { taskSelect, toTask } from '../lib/v1Resources.js';
+import * as ApiEventService from './ApiEventService.js';
+import { assertAssignable } from './EntityAssigneeService.js';
+import * as DepartmentService from './DepartmentService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 /**
  * Business logic for tasks (list, creation XOR Shot/Asset, update with differentiated rights,

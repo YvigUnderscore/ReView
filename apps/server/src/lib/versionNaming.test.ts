@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { nextNumber, nextVersionName, versionNumber } from './versionNaming';
+import { nextNumber, nextVersionName, versionNumber } from './versionNaming.js';
 
 describe('versionNumber', () => {
   it('reads both conventions', () => {

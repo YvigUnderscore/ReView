@@ -3,16 +3,16 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { env } from '../config/env';
-import * as Config from '../services/shotgrid/ShotgridConfigService';
-import { parseSettings, shotgridSettingsSchema } from '../services/shotgrid/shotgridSettings';
-import { assertProjectManager } from '../lib/shotgridAccess';
-import { scheduleShotgridJobs } from '../services/shotgrid/ShotgridSchedule';
-import { logger } from '../lib/logger';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { env } from '../config/env.js';
+import * as Config from '../services/shotgrid/ShotgridConfigService.js';
+import { parseSettings, shotgridSettingsSchema } from '../services/shotgrid/shotgridSettings.js';
+import { assertProjectManager } from '../lib/shotgridAccess.js';
+import { scheduleShotgridJobs } from '../services/shotgrid/ShotgridSchedule.js';
+import { logger } from '../lib/logger.js';
 import type { Request } from 'express';
 
 /**

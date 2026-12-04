@@ -10,7 +10,7 @@ import {
   replaceStoredSettings,
   sanitizeOverride,
   type ProjectSettings,
-} from './projectSettings';
+} from './projectSettings.js';
 
 /** Studio reference defaults — the project inherits from them. */
 const STUDIO: ProjectSettings = {

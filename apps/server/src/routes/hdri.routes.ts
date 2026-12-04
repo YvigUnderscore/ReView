@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as HdriService from '../services/HdriService';
-import { HDRI_FORMATS } from '../services/HdriService';
-import { logAudit } from '../services/AuditService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as HdriService from '../services/HdriService.js';
+import { HDRI_FORMATS } from '../services/HdriService.js';
+import { logAudit } from '../services/AuditService.js';
 
 /**
  * HDRI library (Phase 15 V4). Read access for any authenticated user (the 3D viewer needs it); writes

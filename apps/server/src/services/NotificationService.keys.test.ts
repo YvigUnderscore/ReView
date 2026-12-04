@@ -17,9 +17,9 @@ import path from 'node:path';
  * emitted here and expected there.
  */
 
-const BACKEND_SRC = path.join(__dirname, '..');
+const BACKEND_SRC = path.join(import.meta.dirname, '..');
 const FRONT_CATALOG = path.join(
-  __dirname,
+  import.meta.dirname,
   '..',
   '..',
   '..',

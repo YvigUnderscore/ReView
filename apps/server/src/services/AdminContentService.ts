@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma, MediaKind, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { toPublicUser } from '../lib/userView';
-import { pageArgs, paginate, orderByFrom, type PaginationParams } from '../lib/pagination';
+import type { Prisma, MediaKind, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { toPublicUser } from '../lib/userView.js';
+import { pageArgs, paginate, orderByFrom, type PaginationParams } from '../lib/pagination.js';
 
 /**
  * Global content lists for administration: versions (all projects, filtered by

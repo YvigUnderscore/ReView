@@ -4,14 +4,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // The ShotGrid import only wrote the `department` string: on a project driven from the site, ALL tasks had `departmentId = null`.
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./ShotgridClient', () => ({ clientForSiteRecord: vi.fn() }));
-vi.mock('../../lib/queues', () => ({ shotgridQueue: { add: vi.fn() } }));
-vi.mock('../../lib/storage', () => ({ storage: {}, StorageService: {} }));
-vi.mock('../DepartmentService', () => ({ resolveForTask: vi.fn() }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./ShotgridClient.js', () => ({ clientForSiteRecord: vi.fn() }));
+vi.mock('../../lib/queues.js', () => ({ shotgridQueue: { add: vi.fn() } }));
+vi.mock('../../lib/storage.js', () => ({ storage: {}, StorageService: {} }));
+vi.mock('../DepartmentService.js', () => ({ resolveForTask: vi.fn() }));
 
-import { departmentResolver } from './ShotgridPullService';
-import { resolveForTask } from '../DepartmentService';
+import { departmentResolver } from './ShotgridPullService.js';
+import { resolveForTask } from '../DepartmentService.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -10,9 +10,9 @@ const { putObject, deleteObject, setThumbnail } = vi.hoisted(() => ({
   setThumbnail: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../../lib/storage', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/storage.js', () => ({
   storage: {
     putObject: (...a: unknown[]) => putObject(...a),
     deleteObject: (...a: unknown[]) => deleteObject(...a),
@@ -21,12 +21,12 @@ vi.mock('../../lib/storage', () => ({
     entityThumbnailKey: (holder: string, id: number, ext: string) => `entity-thumbs/${holder}/${id}${ext}`,
   },
 }));
-vi.mock('../EntityThumbnailService', () => ({
+vi.mock('../EntityThumbnailService.js', () => ({
   set: (...a: unknown[]) => setThumbnail(...a),
 }));
 
-import { syncThumbnail, thumbnailIdentity } from './ShotgridThumbnails';
-import type { PullContext } from './ShotgridPullService';
+import { syncThumbnail, thumbnailIdentity } from './ShotgridThumbnails.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 /** URL as the site returns it: a content-addressed path, volatile signature. */
 const URL_V1 =

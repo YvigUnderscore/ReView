@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type StorageCleanupJobData } from '../lib/queues';
-import { storage } from '../lib/storage';
-import { logger } from '../lib/logger';
-import { registerWorkerShutdown } from './shutdown';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type StorageCleanupJobData } from '../lib/queues.js';
+import { storage } from '../lib/storage.js';
+import { logger } from '../lib/logger.js';
+import { registerWorkerShutdown } from './shutdown.js';
 
 /**
  * Storage cleanup worker (retries orphaned MinIO objects).

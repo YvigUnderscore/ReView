@@ -18,7 +18,7 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
 
 import {
   assertEpisodeCreationAllowed,
@@ -27,7 +27,7 @@ import {
   pullEpisodes,
   pullSequenceEpisodes,
   type EpisodePullContext,
-} from './ShotgridEpisodes';
+} from './ShotgridEpisodes.js';
 
 const journal = {
   count: vi.fn(),

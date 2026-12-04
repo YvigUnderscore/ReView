@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ShareScope } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
-import { isMailerConfigured, sendMail } from '../lib/mailer';
-import { mailLayout, mailButton, MAIL_ACCENT, MAIL_MUTED } from '../lib/mailTemplate';
+import { ShareScope } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
+import { isMailerConfigured, sendMail } from '../lib/mailer.js';
+import { mailLayout, mailButton, MAIL_ACCENT, MAIL_MUTED } from '../lib/mailTemplate.js';
 // A single, shared escaping: the local copy forgot quotes, which is the one that matters
 // in an attribute, so the one whose absence is costly.
-import { escapeHtml as esc } from '../lib/html';
-import { displayName } from '../lib/userView';
-import { logAudit } from './AuditService';
-import { badRequest, notFound } from '../lib/errors';
-import { t, type Locale } from '../i18n';
+import { escapeHtml as esc } from '../lib/html.js';
+import { displayName } from '../lib/userView.js';
+import { logAudit } from './AuditService.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { t, type Locale } from '../i18n/index.js';
 
 /**
  * Sends the share link by email, from the Shares tab.

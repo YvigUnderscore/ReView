@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { Role } from '../generated/prisma/client';
-import { authenticate } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { rateLimit, identityRateKey } from '../middleware/rateLimit';
-import { badRequest } from '../lib/errors';
-import * as BackupCatalogService from '../services/BackupCatalogService';
-import * as OpsService from '../services/OpsService';
-import * as ReleaseService from '../services/ReleaseService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { rateLimit, identityRateKey } from '../middleware/rateLimit.js';
+import { badRequest } from '../lib/errors.js';
+import * as BackupCatalogService from '../services/BackupCatalogService.js';
+import * as OpsService from '../services/OpsService.js';
+import * as ReleaseService from '../services/ReleaseService.js';
 
 /**
  * Operating the instance from the administration: which version is running, which one has been

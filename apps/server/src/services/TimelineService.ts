@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, Role, type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { resolveProjectSettingsById, type Department } from '../lib/projectSettings';
-import { buildItems, diffItems, totalDuration, type PickRow, type ShotRow } from '../lib/timelineBuild';
-import { masterKey } from '../lib/timelineExport';
-import { latestForShots, type LatestPick } from './PipelineLatestService';
-import { storage } from '../lib/storage';
-import { emitToProject } from './SocketService';
-import { enqueueTimelineExport, timelineExportJobId, timelineExportQueue } from '../lib/queues';
+import { MediaKind, Role, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { resolveProjectSettingsById, type Department } from '../lib/projectSettings.js';
+import { buildItems, diffItems, totalDuration, type PickRow, type ShotRow } from '../lib/timelineBuild.js';
+import { masterKey } from '../lib/timelineExport.js';
+import { latestForShots, type LatestPick } from './PipelineLatestService.js';
+import { storage } from '../lib/storage.js';
+import { emitToProject } from './SocketService.js';
+import { enqueueTimelineExport, timelineExportJobId, timelineExportQueue } from '../lib/queues.js';
 
 /**
  * Automatic timeline (montage) of a sequence or a project (Phase 45).

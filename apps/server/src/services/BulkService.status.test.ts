@@ -11,13 +11,13 @@ const { findMany, update, emitShotsUpdated, checkAccess, logAudit } = vi.hoisted
   logAudit: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: { shot: { findMany } } }));
-vi.mock('./ShotService', () => ({ update, emitShotsUpdated }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: checkAccess }));
-vi.mock('./AuditService', () => ({ logAudit }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { shot: { findMany } } }));
+vi.mock('./ShotService.js', () => ({ update, emitShotsUpdated }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: checkAccess }));
+vi.mock('./AuditService.js', () => ({ logAudit }));
 
-import { bulkPatchShotStatus } from './BulkService';
-import { Role } from '../generated/prisma/client';
+import { bulkPatchShotStatus } from './BulkService.js';
+import { Role } from '../generated/prisma/client.js';
 
 const user = { id: 5, role: Role.SUPERVISOR };
 

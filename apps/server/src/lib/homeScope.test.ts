@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { MediaStatus, Prisma, Role } from '../generated/prisma/client';
-import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily';
+import { MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
+import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily.js';
 import {
   accessibleProjects,
   awaitingMyReviewWhere,
@@ -11,7 +11,7 @@ import {
   mediaInReviewWhere,
   myOpenTasksWhere,
   myRetakesWhere,
-} from './homeScope';
+} from './homeScope.js';
 
 /**
  * The four Home counters, on their scope.

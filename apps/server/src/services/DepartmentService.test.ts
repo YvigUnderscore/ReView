@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../generated/prisma/client.js';
 
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/prisma', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     department: {
       findMany: vi.fn(),
@@ -40,9 +40,9 @@ import {
   setUserDepartments,
   syncFromSettings,
   update,
-} from './DepartmentService';
-import { prisma } from '../lib/prisma';
-import { logAudit } from './AuditService';
+} from './DepartmentService.js';
+import { prisma } from '../lib/prisma.js';
+import { logAudit } from './AuditService.js';
 
 /** Actor of the logged gestures — the caller always knows it (`req.user`). */
 const ACTOR = { id: 42 };

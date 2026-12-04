@@ -7,19 +7,19 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn() }, shareLink: { findUnique: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/sessions', () => ({ isSessionActive: vi.fn().mockResolvedValue(true) }));
-vi.mock('../lib/shareAccess', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/sessions.js', () => ({ isSessionActive: vi.fn().mockResolvedValue(true) }));
+vi.mock('../lib/shareAccess.js', () => ({
   shareState: vi.fn(() => 'ok'),
   verifyShareSession: vi.fn(() => false),
 }));
 
 import jwt from 'jsonwebtoken';
-import { authenticateSocket, type AuthedSocket } from './socketAuth';
-import { isSessionActive } from '../lib/sessions';
-import { shareState, verifyShareSession } from '../lib/shareAccess';
-import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt';
-import { env } from '../config/env';
+import { authenticateSocket, type AuthedSocket } from './socketAuth.js';
+import { isSessionActive } from '../lib/sessions.js';
+import { shareState, verifyShareSession } from '../lib/shareAccess.js';
+import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt.js';
+import { env } from '../config/env.js';
 
 const dbUser = { id: 7, email: 'artist@studio.com', role: 'ARTIST' as const };
 

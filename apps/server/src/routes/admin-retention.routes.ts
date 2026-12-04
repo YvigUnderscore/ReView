@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { validate } from '../middleware/validate';
-import { logAudit } from '../services/AuditService';
+import { validate } from '../middleware/validate.js';
+import { logAudit } from '../services/AuditService.js';
 import {
   MANUAL_MAX_BATCHES,
   RETENTION_DEFAULTS,
@@ -11,8 +11,8 @@ import {
   retentionPolicySchema,
   setRetentionPolicy,
   sweepRetention,
-} from '../services/RetentionService';
-import { requireUser } from '../middleware/auth';
+} from '../services/RetentionService.js';
+import { requireUser } from '../middleware/auth.js';
 
 /**
  * Log retention: reading and setting retention durations, manual triggering of the sweep. The policy

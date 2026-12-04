@@ -6,34 +6,39 @@ import ffmpeg from 'fluent-ffmpeg';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
 import { mkdtemp, rm, readdir, mkdir, writeFile } from 'node:fs/promises';
-import { type MediaJobData } from '../../lib/queues';
-import { prisma } from '../../lib/prisma';
-import { storage, StorageService } from '../../lib/storage';
-import { MediaStatus, Prisma } from '../../generated/prisma/client';
-import { logger } from '../../lib/logger';
-import { getTranscodeConfig, selectRenditions, type TranscodeConfig } from '../../lib/transcodeConfig';
-import { buildMasterPlaylist, hlsContentType, renditionName, type HlsRendition } from '../../lib/hls';
-import { planTimelineSprite } from '../../lib/timelineSprite';
-import { planWaveformBins, waveformFromPcmFile } from '../../lib/audioWaveform';
-import { sceneFrames } from '../../lib/sceneDetect';
-import { publishWorkerEvent } from '../../lib/workerEvents';
-import { resolveProjectIdForVersion } from '../../lib/pipeline';
-import { buildSlateLines, resolveBurninConfig, type BurninContext, type SlateInfo } from '../../lib/burnin';
-import { SETTING_KEYS } from '../../lib/settings';
-import { qualityEncoderArgs } from '../../lib/videoEncoder';
-import { sha256File } from '../../lib/checksum';
-import { isClamavEnabled, scanFile } from '../../lib/clamav';
-import { logAudit } from '../../services/AuditService';
-import { sourceFormatLabel } from '../../lib/modelConvert';
-import { convertToGlb, DEFAULT_USD_REQUEST, type UsdRequest } from '../../services/ModelConvertService';
-import { ffmpegTimeoutMs } from '../../lib/ffmpegTimeout';
-import { NO_TRAITS, sourceTraits, type SourceTraits } from '../../lib/masterTraits';
+import { type MediaJobData } from '../../lib/queues.js';
+import { prisma } from '../../lib/prisma.js';
+import { storage, StorageService } from '../../lib/storage.js';
+import { MediaStatus, Prisma } from '../../generated/prisma/client.js';
+import { logger } from '../../lib/logger.js';
+import { getTranscodeConfig, selectRenditions, type TranscodeConfig } from '../../lib/transcodeConfig.js';
+import { buildMasterPlaylist, hlsContentType, renditionName, type HlsRendition } from '../../lib/hls.js';
+import { planTimelineSprite } from '../../lib/timelineSprite.js';
+import { planWaveformBins, waveformFromPcmFile } from '../../lib/audioWaveform.js';
+import { sceneFrames } from '../../lib/sceneDetect.js';
+import { publishWorkerEvent } from '../../lib/workerEvents.js';
+import { resolveProjectIdForVersion } from '../../lib/pipeline.js';
+import {
+  buildSlateLines,
+  resolveBurninConfig,
+  type BurninContext,
+  type SlateInfo,
+} from '../../lib/burnin.js';
+import { SETTING_KEYS } from '../../lib/settings.js';
+import { qualityEncoderArgs } from '../../lib/videoEncoder.js';
+import { sha256File } from '../../lib/checksum.js';
+import { isClamavEnabled, scanFile } from '../../lib/clamav.js';
+import { logAudit } from '../../services/AuditService.js';
+import { sourceFormatLabel } from '../../lib/modelConvert.js';
+import { convertToGlb, DEFAULT_USD_REQUEST, type UsdRequest } from '../../services/ModelConvertService.js';
+import { ffmpegTimeoutMs } from '../../lib/ffmpegTimeout.js';
+import { NO_TRAITS, sourceTraits, type SourceTraits } from '../../lib/masterTraits.js';
 import {
   imageDecodeInputOptions,
   needsWebProxy,
   webProxyKey,
   WEB_PROXY_CONTENT_TYPE,
-} from '../../lib/imageProxy';
+} from '../../lib/imageProxy.js';
 import {
   localFrameName,
   localFramePattern,
@@ -43,9 +48,9 @@ import {
   SEQUENCE_MASTER_CRF,
   SEQUENCE_MASTER_FILENAME,
   SEQUENCE_MASTER_SCALE,
-} from '../../lib/imageSequence';
-import { mediaJobProgress, type MediaJobProgress, type MediaJobStep } from '../../lib/mediaProgress';
-import { ignoreFailure } from '../../lib/ignoreFailure';
+} from '../../lib/imageSequence.js';
+import { mediaJobProgress, type MediaJobProgress, type MediaJobStep } from '../../lib/mediaProgress.js';
+import { ignoreFailure } from '../../lib/ignoreFailure.js';
 import {
   probe,
   runFfmpeg,
@@ -61,7 +66,7 @@ import {
   makeSlateImage,
   buildClientDerivative,
   SLATE_SEC,
-} from './commands';
+} from './commands.js';
 
 /**
  * Publishes the progress on the BullMQ job.

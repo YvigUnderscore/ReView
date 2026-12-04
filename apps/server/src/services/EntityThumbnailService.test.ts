@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     sequence: { findFirst: vi.fn(), update: vi.fn() },
     shot: { findFirst: vi.fn(), update: vi.fn() },
@@ -11,7 +11,7 @@ vi.mock('../lib/prisma', () => ({
   },
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedPutUrl: vi.fn().mockResolvedValue('https://minio/put'),
     forgetPresignedUrl: vi.fn(),
@@ -21,9 +21,9 @@ vi.mock('../lib/storage', () => ({
   },
 }));
 
-import { presign, resolveProject, set } from './EntityThumbnailService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
+import { presign, resolveProject, set } from './EntityThumbnailService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
 
 beforeEach(() => vi.clearAllMocks());
 

@@ -15,23 +15,23 @@ const { search, session } = vi.hoisted(() => ({
   session: { user: { id: 7, role: 'ARTIST' } },
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = session.user as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rateLimit', () => ({
+vi.mock('../middleware/rateLimit.js', () => ({
   rateLimit: () => (_req: Request, _res: Response, next: NextFunction) => next(),
   identityRateKey: () => 'test',
 }));
-vi.mock('../lib/search', () => search);
+vi.mock('../lib/search.js', () => search);
 
 import express from 'express';
 import request from 'supertest';
-import searchRoutes from './search.routes';
-import { errorHandler } from '../middleware/error';
+import searchRoutes from './search.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/search', searchRoutes).use(errorHandler);
 

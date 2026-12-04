@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { env } from '../config/env';
-import { escapeHtml as esc } from '../lib/html';
-import { logger } from '../lib/logger';
-import { isMailerConfigured, sendMail } from '../lib/mailer';
-import { unsubscribeUrl } from '../lib/unsubscribe';
-import { mailLayout, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from '../lib/mailTemplate';
-import { displayName } from '../lib/userView';
-import { resolveUserLocale } from '../lib/settings';
-import { formatTag, t, type Locale } from '../i18n';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { escapeHtml as esc } from '../lib/html.js';
+import { logger } from '../lib/logger.js';
+import { isMailerConfigured, sendMail } from '../lib/mailer.js';
+import { unsubscribeUrl } from '../lib/unsubscribe.js';
+import { mailLayout, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from '../lib/mailTemplate.js';
+import { displayName } from '../lib/userView.js';
+import { resolveUserLocale } from '../lib/settings.js';
+import { formatTag, t, type Locale } from '../i18n/index.js';
 
 /**
  * Daily email digest (backlog P2 10.G): summary of the previous day's activity, per project, sent to users

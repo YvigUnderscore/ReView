@@ -4,23 +4,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mocks of external dependencies (no real DB/Redis/MinIO connection in this unit test).
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     mediaObject: { findUnique: vi.fn(), delete: vi.fn() },
     project: { findUnique: vi.fn(), delete: vi.fn() },
   },
 }));
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: { deleteObject: vi.fn(), deleteObjects: vi.fn(), deletePrefix: vi.fn() },
 }));
-vi.mock('./queues', () => ({
+vi.mock('./queues.js', () => ({
   enqueueStorageCleanup: vi.fn(),
 }));
 
-import { purgeMedia, purgeProject } from './trash';
-import { prisma } from './prisma';
-import { storage } from './storage';
-import { enqueueStorageCleanup } from './queues';
+import { purgeMedia, purgeProject } from './trash.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
+import { enqueueStorageCleanup } from './queues.js';
 
 const findUnique = vi.mocked(prisma.mediaObject.findUnique);
 const deleteMedia = vi.mocked(prisma.mediaObject.delete);

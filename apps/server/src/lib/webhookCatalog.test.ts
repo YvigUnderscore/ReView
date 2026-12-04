@@ -4,8 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { WEBHOOK_EVENTS } from './webhooks';
-import { EMITTED_WEBHOOK_EVENTS, PHANTOM_WEBHOOK_EVENTS, isEmittedWebhookEvent } from './webhookCatalog';
+import { WEBHOOK_EVENTS } from './webhooks.js';
+import { EMITTED_WEBHOOK_EVENTS, PHANTOM_WEBHOOK_EVENTS, isEmittedWebhookEvent } from './webhookCatalog.js';
 
 /**
  * The catalog must not lie. An administrator who ticks an event expects a call: subscribing to
@@ -17,7 +17,7 @@ import { EMITTED_WEBHOOK_EVENTS, PHANTOM_WEBHOOK_EVENTS, isEmittedWebhookEvent }
  * without removing it from its list.
  */
 
-const SRC = join(__dirname, '..');
+const SRC = join(import.meta.dirname, '..');
 /** Files that talk ABOUT the catalog rather than emit: they do not count. */
 const IGNORED = new Set(['webhooks.ts', 'webhookCatalog.ts', 'webhookCatalog.test.ts']);
 

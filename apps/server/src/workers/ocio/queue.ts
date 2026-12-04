@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ocioBakeQueue } from '../../lib/queues';
-import { logger } from '../../lib/logger';
-import type { BakeRequest } from './bakeJob';
+import { ocioBakeQueue } from '../../lib/queues.js';
+import { logger } from '../../lib/logger.js';
+import type { BakeRequest } from './bakeJob.js';
 
 /**
  * Requests a bake. **Never throws**: a config installs even without a reachable Redis,

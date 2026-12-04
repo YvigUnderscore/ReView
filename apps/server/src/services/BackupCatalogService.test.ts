@@ -10,7 +10,7 @@ const { config, opened } = vi.hoisted(() => ({
   config: { dir: undefined as string | undefined },
   opened: [] as string[],
 }));
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     get BACKUPS_DIR() {
       return config.dir;
@@ -18,7 +18,7 @@ vi.mock('../config/env', () => ({
   },
 }));
 
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
 // The real module, under surveillance: the service imports `readFile` at load time, so a `vi.spyOn`
 // installed afterwards would never see anything pass, and the "only opens the manifest" check would be a
@@ -34,7 +34,7 @@ vi.mock('node:fs/promises', async () => {
   };
 });
 
-import { list, parseManifest } from './BackupCatalogService';
+import { list, parseManifest } from './BackupCatalogService.js';
 
 /** A backup folder as `scripts/backup.sh` leaves it behind. */
 function fixture(entries: Record<string, string | null>): string {

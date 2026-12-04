@@ -3,9 +3,9 @@
 
 import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { Role } from '../generated/prisma/client';
-import { signAccessToken, signRefreshToken, signTwoFaToken, verifyToken, verifyTwoFaToken } from './jwt';
-import { env } from '../config/env';
+import { Role } from '../generated/prisma/client.js';
+import { signAccessToken, signRefreshToken, signTwoFaToken, verifyToken, verifyTwoFaToken } from './jwt.js';
+import { env } from '../config/env.js';
 
 const payload = { id: 7, email: 'artist@studio.com', role: Role.ARTIST, sid: 'abc' };
 

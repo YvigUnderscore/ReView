@@ -3,10 +3,10 @@
 
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { env } from '../config/env';
-import { prisma } from '../lib/prisma';
-import { ITEST_DATABASE_SUFFIX } from './itestEnv';
+import { createApp } from '../app.js';
+import { env } from '../config/env.js';
+import { prisma } from '../lib/prisma.js';
+import { ITEST_DATABASE_SUFFIX } from './itestEnv.js';
 
 /**
  * Isolation properties of the integration suite, verified by the suite itself.
@@ -15,7 +15,7 @@ import { ITEST_DATABASE_SUFFIX } from './itestEnv';
  * database, or by receiving 429s instead of their assertions. This file exists so that a
  * regression in the plumbing shows up as a failure, and a failure here.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 describe('Integration — database isolation', () => {
   it('the suite writes to a disposable database, never to the development one', async () => {
@@ -48,12 +48,12 @@ describe('Integration — disabled rate limiters (createApp({ rateLimit: false }
     expect([...codes]).not.toContain(429);
   });
 
-  it('the option is refused outside NODE_ENV=test: no instance can end up without a rate limiter', () => {
+  it('the option is refused outside NODE_ENV=test: no instance can end up without a rate limiter', async () => {
     const mutable = env as { NODE_ENV: string };
     const saved = mutable.NODE_ENV;
     mutable.NODE_ENV = 'production';
     try {
-      expect(() => createApp({ rateLimit: false })).toThrow(/NODE_ENV=test/);
+      await expect(createApp({ rateLimit: false })).rejects.toThrow(/NODE_ENV=test/);
     } finally {
       mutable.NODE_ENV = saved;
     }

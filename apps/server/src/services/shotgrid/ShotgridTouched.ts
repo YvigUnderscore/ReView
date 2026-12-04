@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { emitToProject, isWorkerProcess } from '../SocketService';
-import { publishWorkerEvent } from '../../lib/workerEvents';
+import { emitToProject, isWorkerProcess } from '../SocketService.js';
+import { publishWorkerEvent } from '../../lib/workerEvents.js';
 
 /**
  * What a synchronization pass really touched.

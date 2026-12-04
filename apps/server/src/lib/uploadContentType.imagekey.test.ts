@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { imageTypeFromKey, OPAQUE_CONTENT_TYPE } from './uploadContentType';
+import { imageTypeFromKey, OPAQUE_CONTENT_TYPE } from './uploadContentType.js';
 
 /**
  * Avatars, the studio logo and attachments are uploaded via presigned PUT, whose signature does

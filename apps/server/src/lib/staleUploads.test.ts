@@ -3,17 +3,17 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: { mediaObject: { findMany: vi.fn(), deleteMany: vi.fn() } },
 }));
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: { deleteObject: vi.fn(), deletePrefix: vi.fn(), abortMultipartUpload: vi.fn() },
 }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
 
-import { purgeStaleUploads, STALE_UPLOAD_HOURS } from './staleUploads';
-import { prisma } from './prisma';
-import { storage } from './storage';
+import { purgeStaleUploads, STALE_UPLOAD_HOURS } from './staleUploads.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
 
 const findMany = vi.mocked(prisma.mediaObject.findMany);
 const deleteMany = vi.mocked(prisma.mediaObject.deleteMany);

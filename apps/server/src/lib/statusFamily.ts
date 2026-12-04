@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, TaskStatus } from '../generated/prisma/client';
+import { Prisma, TaskStatus } from '../generated/prisma/client.js';
 
 /**
  * Status family: the common vocabulary of all gauges (steering, home page, project

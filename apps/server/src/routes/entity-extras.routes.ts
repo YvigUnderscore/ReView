@@ -3,15 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess, requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { NOTE_KINDS, TEMPLATE_SCOPES } from '../services/EntityNoteService';
-import * as EntityNoteService from '../services/EntityNoteService';
-import * as EntityAssigneeService from '../services/EntityAssigneeService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess, requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { NOTE_KINDS, TEMPLATE_SCOPES } from '../services/EntityNoteService.js';
+import * as EntityNoteService from '../services/EntityNoteService.js';
+import * as EntityAssigneeService from '../services/EntityAssigneeService.js';
 
 /**
  * What a pipeline entity carries in addition to its technical record: the people who answer for it,

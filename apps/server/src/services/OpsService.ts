@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { getSourceUrl } from '../lib/settings';
-import { appVersion, compareSemver } from '../lib/version';
-import * as BackupCatalogService from './BackupCatalogService';
-import type { BackupCatalog } from './BackupCatalogService';
-import * as OpsSpoolService from './OpsSpoolService';
-import type { Mechanism, RunSummary } from './OpsSpoolService';
-import * as ReleaseService from './ReleaseService';
-import type { ReleaseError, ReleaseInfo } from './ReleaseService';
+import { getSourceUrl } from '../lib/settings.js';
+import { appVersion, compareSemver } from '../lib/version.js';
+import * as BackupCatalogService from './BackupCatalogService.js';
+import type { BackupCatalog } from './BackupCatalogService.js';
+import * as OpsSpoolService from './OpsSpoolService.js';
+import type { Mechanism, RunSummary } from './OpsSpoolService.js';
+import * as ReleaseService from './ReleaseService.js';
+import type { ReleaseError, ReleaseInfo } from './ReleaseService.js';
 
 /**
  * What the "Updates & backups" screen needs to know, in one response.

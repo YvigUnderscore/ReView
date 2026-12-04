@@ -11,11 +11,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * final SQL and the parameters exactly as Prisma would send them.
  */
 
-vi.mock('./prisma', () => ({ prisma: { $queryRaw: vi.fn() } }));
+vi.mock('./prisma.js', () => ({ prisma: { $queryRaw: vi.fn() } }));
 
-import { Prisma, Role } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { searchComments, searchTokens, toTsQuery, htmlToPlainText, excerptAround } from './searchComments';
+import { Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { searchComments, searchTokens, toTsQuery, htmlToPlainText, excerptAround } from './searchComments.js';
 
 let captured: Prisma.Sql | null = null;
 let rows: Record<string, unknown>[] = [];

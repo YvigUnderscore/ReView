@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess, requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as ReviewDecisionService from '../services/ReviewDecisionService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess, requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as ReviewDecisionService from '../services/ReviewDecisionService.js';
 
 /**
  * Customizable review statuses of the studio (Phase 31.A).

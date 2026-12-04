@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  */
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     pushSubscription: {
       upsert: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock('../lib/prisma', () => ({
     setting: { findUnique: vi.fn(), create: vi.fn() },
   },
 }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
 vi.mock('web-push', () => ({
   default: {
     generateVAPIDKeys: vi.fn(() => ({ publicKey: 'pub', privateKey: 'priv' })),
@@ -30,8 +30,8 @@ vi.mock('web-push', () => ({
     sendNotification: vi.fn(async () => undefined),
   },
 }));
-vi.mock('../config/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../config/env')>();
+vi.mock('../config/env.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../config/env.js')>();
   return {
     ...actual,
     env: {
@@ -45,8 +45,8 @@ vi.mock('../config/env', async (importOriginal) => {
 
 import { lookup } from 'node:dns/promises';
 import webpush from 'web-push';
-import { prisma } from '../lib/prisma';
-import { saveSubscription, sendToUser } from './PushService';
+import { prisma } from '../lib/prisma.js';
+import { saveSubscription, sendToUser } from './PushService.js';
 
 const PUBLIC_ADDRESS = [{ address: '93.184.216.34', family: 4 }];
 const keys = { p256dh: 'p', auth: 'a' };

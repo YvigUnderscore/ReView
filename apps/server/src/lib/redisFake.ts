@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { RedisClientLike } from './redis';
+import type { RedisClientLike } from './redis.js';
 
 /**
  * In-memory test double of the Redis client (`lib/redis`).

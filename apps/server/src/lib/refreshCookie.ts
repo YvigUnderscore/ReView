@@ -3,7 +3,7 @@
 
 import type { CookieOptions, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 /**
  * The refresh token lives in a cookie the page cannot read.

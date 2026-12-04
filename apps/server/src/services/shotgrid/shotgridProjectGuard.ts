@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { asEntityRef, type SgRecord } from './shotgridMapper';
+import { asEntityRef, type SgRecord } from './shotgridMapper.js';
 
 /**
  * Project scope guard.

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { parsePipelinePath, type PipelinePath, type PipelineEntityKind } from '../lib/pipelinePath';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { parsePipelinePath, type PipelinePath, type PipelineEntityKind } from '../lib/pipelinePath.js';
 import {
   projectSelect,
   sequenceSelect,
@@ -11,7 +11,7 @@ import {
   assetSelect,
   taskSelect,
   versionSelect,
-} from '../lib/v1Resources';
+} from '../lib/v1Resources.js';
 
 /**
  * Resolution of pipeline entities from names (API v1).

@@ -3,15 +3,15 @@
 
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { AUTHENTICATED_ACTORS, buildRbacFixture, type Actor, type RbacFixture } from './rbacFixture';
+import { createApp } from '../app.js';
+import { AUTHENTICATED_ACTORS, buildRbacFixture, type Actor, type RbacFixture } from './rbacFixture.js';
 import {
   AUTHORIZATION_MATRIX,
   placeholders,
   substitute,
   substituteBody,
   type MatrixCase,
-} from './rbacMatrix';
+} from './rbacMatrix.js';
 
 /**
  * Authorization matrix engine.
@@ -20,7 +20,7 @@ import {
  * cover therefore never requires touching this file, which was the condition set by the audit
  * ("write it so it is easy to extend").
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 let fixture: RbacFixture;
 

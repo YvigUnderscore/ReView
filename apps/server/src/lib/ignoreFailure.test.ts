@@ -3,10 +3,10 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./logger', () => ({ logger: { warn: vi.fn(), debug: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { warn: vi.fn(), debug: vi.fn() } }));
 
-import { logger } from './logger';
-import { ignoreFailure } from './ignoreFailure';
+import { logger } from './logger.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 describe('ignoreFailure', () => {
   beforeEach(() => vi.clearAllMocks());

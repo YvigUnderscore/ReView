@@ -10,7 +10,7 @@ import {
   ffmpegTimeoutMessage,
   ffmpegTimeoutMs,
   isFfmpegTimeout,
-} from './ffmpegTimeout';
+} from './ffmpegTimeout.js';
 
 describe('ffmpegTimeoutMs', () => {
   it('unknown duration: flat rate', () => {

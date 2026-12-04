@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
-import { isPrivateAddress, expandIPv6 } from './ssrfGuard';
+import { isPrivateAddress, expandIPv6 } from './ssrfGuard.js';
 
 /**
  * One and the same IPv6 address can be written in several ways. A prefix check on the

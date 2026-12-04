@@ -9,7 +9,7 @@ import {
   blenderThumbTimeoutReason,
   buildThumbArgs,
   parseThumbSummary,
-} from './blenderThumb';
+} from './blenderThumb.js';
 
 describe('buildThumbArgs', () => {
   it('launches Blender without preferences or add-on, and makes the script fail with a non-zero exit code', () => {

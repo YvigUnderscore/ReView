@@ -3,14 +3,14 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { notFound } from '../lib/errors';
-import { reviewNoteSchema } from '../lib/projectSettings';
-import * as AssignmentService from '../services/AssignmentService';
-import * as ReviewAssignmentService from '../services/ReviewAssignmentService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { notFound } from '../lib/errors.js';
+import { reviewNoteSchema } from '../lib/projectSettings.js';
+import * as AssignmentService from '../services/AssignmentService.js';
+import * as ReviewAssignmentService from '../services/ReviewAssignmentService.js';
 
 /**
  * Assigning a person to an asset, a shot, or the review of a version.

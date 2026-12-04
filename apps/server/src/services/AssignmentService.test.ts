@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
 const { db, tasks, departments } = vi.hoisted(() => ({
   db: {
@@ -20,21 +20,21 @@ const { db, tasks, departments } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', async () => {
-  const actual = await vi.importActual<typeof import('../lib/projectRoles')>('../lib/projectRoles');
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', async () => {
+  const actual = await vi.importActual<typeof import('../lib/projectRoles.js')>('../lib/projectRoles');
   return { ...actual, assertProjectManage: vi.fn(), effectiveProjectRole: vi.fn() };
 });
-vi.mock('./TaskService', () => tasks);
-vi.mock('./DepartmentService', () => departments);
+vi.mock('./TaskService.js', () => tasks);
+vi.mock('./DepartmentService.js', () => departments);
 // `assertAssignable` now lives in `EntityAssigneeService` and is exercised here for real: it is its two
 // boundary dependencies that are stubbed, not the guard itself.
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/userView', () => ({ avatarUrl: vi.fn(async () => null) }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/userView.js', () => ({ avatarUrl: vi.fn(async () => null) }));
 
-import { effectiveProjectRole } from '../lib/projectRoles';
-import { assignEntity, assignMany } from './AssignmentService';
+import { effectiveProjectRole } from '../lib/projectRoles.js';
+import { assignEntity, assignMany } from './AssignmentService.js';
 
 const actor = { id: 1, role: Role.ADMIN };
 

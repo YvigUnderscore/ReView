@@ -13,8 +13,8 @@ import {
   pluralTag,
   t,
   type MessageKey,
-} from './index';
-import enMessages from './messages/en.json';
+} from './index.js';
+import enMessages from './messages/en.json' with { type: 'json' };
 
 describe('registre serveur', () => {
   it('English is the base language', () => {

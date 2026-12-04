@@ -3,14 +3,14 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertProjectManager } from '../lib/shotgridAccess';
-import * as Config from '../services/shotgrid/ShotgridConfigService';
-import { runSync } from '../services/shotgrid/ShotgridSyncService';
-import { createTaskFromStep, listProjectMembers, listSteps } from '../services/shotgrid/ShotgridSteps';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertProjectManager } from '../lib/shotgridAccess.js';
+import * as Config from '../services/shotgrid/ShotgridConfigService.js';
+import { runSync } from '../services/shotgrid/ShotgridSyncService.js';
+import { createTaskFromStep, listProjectMembers, listSteps } from '../services/shotgrid/ShotgridSteps.js';
 
 /**
  * Realigning a single entity on ShotGrid.

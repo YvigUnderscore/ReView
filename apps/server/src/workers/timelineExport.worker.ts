@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type TimelineExportJobData } from '../lib/queues';
-import { storage } from '../lib/storage';
-import { logger } from '../lib/logger';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type TimelineExportJobData } from '../lib/queues.js';
+import { storage } from '../lib/storage.js';
+import { logger } from '../lib/logger.js';
 import {
   concatList,
   masterKey,
@@ -19,11 +19,11 @@ import {
   placeholderFilter,
   placeholderInputs,
   type ExportProfile,
-} from '../lib/timelineExport';
-import { exportPlan, type ExportSegment } from '../services/TimelineService';
-import { FfmpegTimeoutError, ffmpegTimeoutMs } from '../lib/ffmpegTimeout';
-import { registerWorkerShutdown } from './shutdown';
-import { ignoreFailure } from '../lib/ignoreFailure';
+} from '../lib/timelineExport.js';
+import { exportPlan, type ExportSegment } from '../services/TimelineService.js';
+import { FfmpegTimeoutError, ffmpegTimeoutMs } from '../lib/ffmpegTimeout.js';
+import { registerWorkerShutdown } from './shutdown.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Export of an automatic edit into a single file (Phase 45).

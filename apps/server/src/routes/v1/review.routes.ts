@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { reviewNoteSchema } from '../../lib/projectSettings';
-import * as ReviewAssignmentService from '../../services/ReviewAssignmentService';
-import * as ReviewDecisionService from '../../services/ReviewDecisionService';
-import { actorOf, idParam, requireProjectId, requireVersionProject } from './helpers';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { reviewNoteSchema } from '../../lib/projectSettings.js';
+import * as ReviewAssignmentService from '../../services/ReviewAssignmentService.js';
+import * as ReviewDecisionService from '../../services/ReviewDecisionService.js';
+import { actorOf, idParam, requireProjectId, requireVersionProject } from './helpers.js';
 
 /**
  * The review round, integration side: who must look at what, and what the studio concluded.

@@ -4,9 +4,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../lib/prisma';
-import { validate } from '../middleware/validate';
-import { rateLimit } from '../middleware/rateLimit';
+import { prisma } from '../lib/prisma.js';
+import { validate } from '../middleware/validate.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 import {
   loadShare,
   loadShareWithSession,
@@ -20,15 +20,15 @@ import {
   createShareDecision,
   shareDecisionStatuses,
   type ShareCommentInput,
-} from '../services/ClientShareService';
-import { buildClientMediaSource } from '../services/ClientMediaSourceService';
-import { guestCommentBody, guestDecisionBody } from './clientShareBodies';
-import { guestCommentRateLimit } from './clientShareLimits';
-import { signShareSession, verifyShareSession } from '../lib/shareAccess';
-import { getWatermarkConfig } from '../lib/watermarkConfig';
-import { logAudit } from '../services/AuditService';
-import { logMediaAccess } from '../lib/mediaAccess';
-import { badRequest, notFound, unauthorized } from '../lib/errors';
+} from '../services/ClientShareService.js';
+import { buildClientMediaSource } from '../services/ClientMediaSourceService.js';
+import { guestCommentBody, guestDecisionBody } from './clientShareBodies.js';
+import { guestCommentRateLimit } from './clientShareLimits.js';
+import { signShareSession, verifyShareSession } from '../lib/shareAccess.js';
+import { getWatermarkConfig } from '../lib/watermarkConfig.js';
+import { logAudit } from '../services/AuditService.js';
+import { logMediaAccess } from '../lib/mediaAccess.js';
+import { badRequest, notFound, unauthorized } from '../lib/errors.js';
 
 /**
  * PUBLIC routes (no JWT) for secure client sharing (35.C/35.D).

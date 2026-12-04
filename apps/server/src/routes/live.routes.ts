@@ -3,10 +3,10 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { listLiveSessions } from '../services/LiveSessionService';
+import { authenticate } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { listLiveSessions } from '../services/LiveSessionService.js';
 
 const router = Router();
 router.use(authenticate);

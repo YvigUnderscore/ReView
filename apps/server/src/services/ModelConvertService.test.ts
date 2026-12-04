@@ -7,7 +7,7 @@ import { mkdtemp, rm, writeFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { convertToGlb } from './ModelConvertService';
+import { convertToGlb } from './ModelConvertService.js';
 
 /**
  * Conversion paths verifiable **without an external binary**: the direct copy of a GLB and the hardening of

@@ -7,23 +7,23 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/crypto', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/crypto.js', () => ({
   encryptSecret: (s: string) => s,
   decryptSecret: (s: string) => s,
 }));
-vi.mock('../lib/sessions', () => ({ createSession: vi.fn().mockResolvedValue('sid-1') }));
-vi.mock('../lib/userView', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/sessions.js', () => ({ createSession: vi.fn().mockResolvedValue('sid-1') }));
+vi.mock('../lib/userView.js', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import auth2faRoutes from './auth-2fa.routes';
-import { errorHandler } from '../middleware/error';
-import { signTwoFaToken } from '../lib/jwt';
-import { generateTotpSecret, currentTotp, generateBackupCodes, __testing } from '../lib/twofa';
-import { createFakeRedis } from '../lib/redisFake';
-import { __redisTesting } from '../lib/redis';
+import auth2faRoutes from './auth-2fa.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { signTwoFaToken } from '../lib/jwt.js';
+import { generateTotpSecret, currentTotp, generateBackupCodes, __testing } from '../lib/twofa.js';
+import { createFakeRedis } from '../lib/redisFake.js';
+import { __redisTesting } from '../lib/redis.js';
 
 const app = express().use(express.json()).use('/api/auth/2fa', auth2faRoutes).use(errorHandler);
 

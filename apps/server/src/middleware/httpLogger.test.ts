@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { redactUrl } from './httpLogger';
+import { redactUrl } from './httpLogger.js';
 
 /**
  * Logs are kept for a long time and read by more people than the database: a token that lands in

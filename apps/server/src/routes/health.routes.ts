@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { getSourceUrl } from '../lib/settings';
-import { appVersion } from '../lib/version';
-import { isShuttingDown } from '../lib/gracefulShutdown';
-import { createReadinessCache, dependencyProbes, runChecks, READY_CACHE_MS } from '../lib/health';
+import { getSourceUrl } from '../lib/settings.js';
+import { appVersion } from '../lib/version.js';
+import { isShuttingDown } from '../lib/gracefulShutdown.js';
+import { createReadinessCache, dependencyProbes, runChecks, READY_CACHE_MS } from '../lib/health.js';
 // Re-export: the mechanics moved to lib/health; the historical callers (tests, the system
 // administration screen) still find it here.
-export * from '../lib/health';
+export * from '../lib/health.js';
 
 /**
  * Health probes and instance version.

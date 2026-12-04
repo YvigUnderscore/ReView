@@ -3,8 +3,8 @@
 
 import { extendZodWithOpenApi, OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
-import { paginationQuery } from './pagination';
-import { describeMounts } from './openapiRoutes';
+import { paginationQuery } from './pagination.js';
+import { describeMounts } from './openapiRoutes.js';
 import type { Router } from 'express';
 
 /**

@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     $queryRaw: vi.fn(),
     comment: { findMany: vi.fn(), count: vi.fn(), groupBy: vi.fn() },
@@ -13,12 +13,12 @@ vi.mock('../lib/prisma', () => ({
     project: { count: vi.fn(), findMany: vi.fn() },
   },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 // The home page shows the same image as elsewhere: the project's thumbnail, otherwise that of its first
 // published media. The grouped election is tested in `lib/thumbnails`.
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/thumbnails.js', () => ({
   effectiveThumbnailUrl: vi.fn(async (key: string | null, fallback: string | null) => {
     const chosen = key ?? fallback;
     return chosen ? `https://minio/${chosen}` : null;
@@ -26,10 +26,10 @@ vi.mock('../lib/thumbnails', () => ({
   firstMediaThumbKeysForProjects: vi.fn(async () => new Map<number, string>()),
 }));
 
-import { getDashboard } from './DashboardService';
-import { prisma } from '../lib/prisma';
-import { firstMediaThumbKeysForProjects } from '../lib/thumbnails';
-import { Role, TaskStatus } from '../generated/prisma/client';
+import { getDashboard } from './DashboardService.js';
+import { prisma } from '../lib/prisma.js';
+import { firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
+import { Role, TaskStatus } from '../generated/prisma/client.js';
 
 const comments = vi.mocked(prisma.comment.findMany);
 const versions = vi.mocked(prisma.version.findMany);

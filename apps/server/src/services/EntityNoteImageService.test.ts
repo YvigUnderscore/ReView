@@ -2,23 +2,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn(async (key: string) => `https://minio/${key}?sig`),
     getPresignedPutUrl: vi.fn(async (key: string) => `https://minio/${key}?put`),
   },
 }));
-vi.mock('./EntityNoteService', async () => {
-  const actual = await vi.importActual<typeof import('./EntityNoteService')>('./EntityNoteService');
+vi.mock('./EntityNoteService.js', async () => {
+  const actual = await vi.importActual<typeof import('./EntityNoteService.js')>('./EntityNoteService');
   return { ...actual, resolveProject: vi.fn() };
 });
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
-import { checkProjectAccess } from '../middleware/rbac';
-import { resolveProject } from './EntityNoteService';
-import { buildNoteImageKey, parseNoteImageKey, presign, resolveMany } from './EntityNoteImageService';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { resolveProject } from './EntityNoteService.js';
+import { buildNoteImageKey, parseNoteImageKey, presign, resolveMany } from './EntityNoteImageService.js';
 
 const VIEWER = { id: 7, role: Role.ARTIST };
 

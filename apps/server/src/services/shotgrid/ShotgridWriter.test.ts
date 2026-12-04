@@ -3,12 +3,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../lib/logger', () => ({
+vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { ShotgridWriter } from './ShotgridWriter';
-import { ShotgridApiError, type ShotgridClient } from './ShotgridClient';
+import { ShotgridWriter } from './ShotgridWriter.js';
+import { ShotgridApiError, type ShotgridClient } from './ShotgridClient.js';
 
 const findById = vi.fn();
 const unsafeCreate = vi.fn();

@@ -3,13 +3,13 @@
 
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { ApiTokenKind, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { generateApiToken } from '../lib/apiTokens';
-import { isGrantableScope } from '../lib/apiScopes';
-import { badRequest, conflict, forbidden, notFound } from '../lib/errors';
-import { slugify } from '../lib/slug';
-import { logAudit } from './AuditService';
+import { ApiTokenKind, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { generateApiToken } from '../lib/apiTokens.js';
+import { isGrantableScope } from '../lib/apiScopes.js';
+import { badRequest, conflict, forbidden, notFound } from '../lib/errors.js';
+import { slugify } from '../lib/slug.js';
+import { logAudit } from './AuditService.js';
 
 /**
  * API tokens (API v1): issuance, listing and revocation.

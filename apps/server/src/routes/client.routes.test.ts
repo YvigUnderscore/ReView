@@ -32,12 +32,12 @@ const { db, share, media, emptyBrowse } = vi.hoisted(() => {
   return { db: { project: { findFirst: vi.fn() } }, share, media, emptyBrowse };
 });
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../services/ClientShareService', () => ({
+vi.mock('../services/ClientShareService.js', () => ({
   loadShare: vi.fn(() => Promise.resolve(share)),
   loadShareWithSession: vi.fn(() => Promise.resolve(share)),
   consumeView: vi.fn(),
@@ -50,25 +50,25 @@ vi.mock('../services/ClientShareService', () => ({
   createShareDecision: vi.fn(() => Promise.resolve({ id: 5 })),
   shareDecisionStatuses: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('../services/ClientMediaSourceService', () => ({
+vi.mock('../services/ClientMediaSourceService.js', () => ({
   buildClientMediaSource: vi.fn(() => Promise.resolve({ url: 'https://minio/plate?sig' })),
 }));
-vi.mock('../lib/shareAccess', () => ({
+vi.mock('../lib/shareAccess.js', () => ({
   signShareSession: vi.fn(() => 'share-auth'),
   verifyShareSession: vi.fn(() => true),
 }));
-vi.mock('../lib/watermarkConfig', () => ({
+vi.mock('../lib/watermarkConfig.js', () => ({
   getWatermarkConfig: vi.fn(() => Promise.resolve({ shares: false, opacity: 0.2 })),
 }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
-vi.mock('./clientShareLimits', () => ({ guestCommentRateLimit: [] }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('./clientShareLimits.js', () => ({ guestCommentRateLimit: [] }));
 
 import express from 'express';
 import request from 'supertest';
-import clientRoutes from './client.routes';
-import { errorHandler } from '../middleware/error';
-import { notFound } from '../lib/errors';
+import clientRoutes from './client.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { notFound } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/client', clientRoutes).use(errorHandler);
 
@@ -89,10 +89,10 @@ describe('GET /api/client/:token/media/:id/url', () => {
 
   /** The derivative follows the scope of the link: it is `findShareMedia` that decides, not the caller. */
   it('builds nothing when the media is outside the scope of the link', async () => {
-    const { findShareMedia } = await import('../services/ClientShareService');
+    const { findShareMedia } = await import('../services/ClientShareService.js');
     vi.mocked(findShareMedia).mockRejectedValueOnce(notFound('Media not found'));
     await request(app).get(`/api/client/${token}/media/128/url`).expect(404);
-    const { buildClientMediaSource } = await import('../services/ClientMediaSourceService');
+    const { buildClientMediaSource } = await import('../services/ClientMediaSourceService.js');
     expect(buildClientMediaSource).not.toHaveBeenCalled();
   });
 });
@@ -109,7 +109,7 @@ describe('GET /api/client/:token — what the home page lets out', () => {
   });
 
   it("returns the service's tree and playlists, without rewriting them", async () => {
-    const { listShareMedia, listSharePlaylists } = await import('../services/ClientShareService');
+    const { listShareMedia, listSharePlaylists } = await import('../services/ClientShareService.js');
     vi.mocked(listShareMedia).mockResolvedValueOnce({
       media: [{ id: 7 }],
       browse: { ...emptyBrowse, shots: [{ id: 20, code: 'SH020' }] },
@@ -128,7 +128,7 @@ describe('GET /api/client/:token — what the home page lets out', () => {
   // Playlist cards carry only identifiers: they can only be bounded to the served page if the service
   // knows that page.
   it('only claims playlists together with the media actually served', async () => {
-    const { listShareMedia, listSharePlaylists } = await import('../services/ClientShareService');
+    const { listShareMedia, listSharePlaylists } = await import('../services/ClientShareService.js');
     vi.mocked(listShareMedia).mockResolvedValueOnce({
       media: [{ id: 7 }, { id: 9 }],
       browse: emptyBrowse,
@@ -146,12 +146,12 @@ describe('GET /api/client/:token — what the home page lets out', () => {
    */
   it('discloses neither project nor tree before unlocking', async () => {
     share.passwordHash = 'hash';
-    const { verifyShareSession } = await import('../lib/shareAccess');
+    const { verifyShareSession } = await import('../lib/shareAccess.js');
     vi.mocked(verifyShareSession).mockReturnValueOnce(false);
 
     const res = await request(app).get(`/api/client/${token}`).expect(200);
     expect(res.body).toEqual({ locked: true, studio: {} });
-    const { listShareMedia } = await import('../services/ClientShareService');
+    const { listShareMedia } = await import('../services/ClientShareService.js');
     expect(listShareMedia).not.toHaveBeenCalled();
   });
 });
@@ -168,7 +168,7 @@ describe("POST /api/client/:token/media/:id/comments — the guest's drawing", (
    */
   it('passes the annotation on to the service instead of silently dropping it', async () => {
     await post({ ...base, annotation: [rect] }).expect(201);
-    const { createShareComment } = await import('../services/ClientShareService');
+    const { createShareComment } = await import('../services/ClientShareService.js');
     expect(vi.mocked(createShareComment).mock.calls[0]?.[2].annotation).toEqual([rect]);
   });
 
@@ -180,13 +180,13 @@ describe("POST /api/client/:token/media/:id/comments — the guest's drawing", (
       ...base,
       annotation: [{ type: 'splat-paint', points: [0, 0, 0], color: '#ffffff', width: 1 }],
     }).expect(400);
-    const { createShareComment } = await import('../services/ClientShareService');
+    const { createShareComment } = await import('../services/ClientShareService.js');
     expect(createShareComment).not.toHaveBeenCalled();
   });
 
   it('accepts feedback without an annotation, as before', async () => {
     await post(base).expect(201);
-    const { createShareComment } = await import('../services/ClientShareService');
+    const { createShareComment } = await import('../services/ClientShareService.js');
     expect(vi.mocked(createShareComment).mock.calls[0]?.[2].annotation).toBeUndefined();
   });
 });

@@ -3,24 +3,24 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     sequence: { findMany: vi.fn() },
     shot: { findMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteProject: vi.fn(),
   restoreProject: vi.fn(),
   purgeProject: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({ effectiveThumbnailUrl: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => ({ effectiveThumbnailUrl: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
 
-import { importCsv } from './ProjectService';
-import { prisma } from '../lib/prisma';
+import { importCsv } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
 
 const admin = { id: 1, role: 'ADMIN' as const };
 type ManyArgs = { data: Record<string, unknown>[] };

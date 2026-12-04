@@ -2,25 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role, TaskType } from '../generated/prisma/client';
+import { Role, TaskType } from '../generated/prisma/client.js';
 
 // The DCC path only wrote the `Task.department` string: the relation remained empty, and assignment by
 // department — which queries the relation — ignored these tasks.
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     task: { findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({ assertProjectManage: vi.fn(), assertCanContribute: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ resolveForTask: vi.fn(), findByKey: vi.fn() }));
-vi.mock('../lib/projectSettings', () => ({ resolveProjectSettingsById: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({ assertProjectManage: vi.fn(), assertCanContribute: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ resolveForTask: vi.fn(), findByKey: vi.fn() }));
+vi.mock('../lib/projectSettings.js', () => ({ resolveProjectSettingsById: vi.fn() }));
 
-import { ensureTask } from './PipelineEnsureService';
-import { prisma } from '../lib/prisma';
-import { findByKey, resolveForTask } from './DepartmentService';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
+import { ensureTask } from './PipelineEnsureService.js';
+import { prisma } from '../lib/prisma.js';
+import { findByKey, resolveForTask } from './DepartmentService.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 const shot = { shotId: 3 };

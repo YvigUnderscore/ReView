@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { ffmpegFraction, mediaJobProgress, parseTimemarkSec, type MediaJobStep } from './mediaProgress';
+import { ffmpegFraction, mediaJobProgress, parseTimemarkSec, type MediaJobStep } from './mediaProgress.js';
 
 describe('mediaJobProgress', () => {
   it('start of a step — lower bound of the range', () => {

@@ -9,7 +9,7 @@ import {
   dailyDigestPattern,
   normalizeHour,
   weeklyReportPattern,
-} from './maintenanceSchedule';
+} from './maintenanceSchedule.js';
 
 describe('normalizeHour', () => {
   it('accepts a valid hour', () => {

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { forbidden, notFound, unauthorized } from '../lib/errors';
-import { effectiveProjectRole, canManageProject, canContribute } from '../lib/projectRoles';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { forbidden, notFound, unauthorized } from '../lib/errors.js';
+import { effectiveProjectRole, canManageProject, canContribute } from '../lib/projectRoles.js';
 
 /**
  * What the caller is going to DO with the project.
@@ -120,7 +120,7 @@ export const checkProjectAccess = async (
  * same as `assertCanContribute`), otherwise the interface would tell someone who can see the project
  * perfectly well but does not write to it that they have "no access to this project".
  */
-const projectAccessError = (
+export const projectAccessError = (
   outcome: Exclude<ProjectAccessOutcome, 'granted'>,
   intent: ProjectAccessIntent,
 ): Error => {

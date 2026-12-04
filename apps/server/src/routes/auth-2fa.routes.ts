@@ -4,11 +4,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../lib/prisma';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { rateLimit } from '../middleware/rateLimit';
-import { encryptSecret, decryptSecret } from '../lib/crypto';
+import { prisma } from '../lib/prisma.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { rateLimit } from '../middleware/rateLimit.js';
+import { encryptSecret, decryptSecret } from '../lib/crypto.js';
 import {
   generateTotpSecret,
   otpauthUri,
@@ -17,13 +17,13 @@ import {
   consumeBackupCode,
   consumeTotpOnceShared,
   hashBackupCode,
-} from '../lib/twofa';
-import { signAccessToken, signRefreshToken, verifyTwoFaToken } from '../lib/jwt';
-import { setRefreshCookie } from '../lib/refreshCookie';
-import { createSession } from '../lib/sessions';
-import { toSessionUser } from '../lib/userView';
-import { logAudit } from '../services/AuditService';
-import { badRequest, unauthorized } from '../lib/errors';
+} from '../lib/twofa.js';
+import { signAccessToken, signRefreshToken, verifyTwoFaToken } from '../lib/jwt.js';
+import { setRefreshCookie } from '../lib/refreshCookie.js';
+import { createSession } from '../lib/sessions.js';
+import { toSessionUser } from '../lib/userView.js';
+import { logAudit } from '../services/AuditService.js';
+import { badRequest, unauthorized } from '../lib/errors.js';
 
 /** 2FA TOTP (36.A): enrolment, activation, deactivation, verification at login. */
 const router = Router();

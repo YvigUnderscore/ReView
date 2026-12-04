@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { isUsdModel } from './modelConvert';
+import { isUsdModel } from './modelConvert.js';
 
 /**
  * Choice of the **root layer** of a USD scene delivered as an archive (Phase 45, 45.A). Pure and

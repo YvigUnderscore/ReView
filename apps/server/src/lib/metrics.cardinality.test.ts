@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { routeLabel, __testing } from './metrics';
+import { routeLabel, __testing } from './metrics.js';
 
 /**
  * Every distinct value of the `route` label creates a persistent series in the Prometheus registry.

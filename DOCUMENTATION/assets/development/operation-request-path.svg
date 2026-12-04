@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 462" width="800" height="462" role="img" aria-labelledby="fig-title fig-desc">
+  <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <title id="fig-title">A request through the HTTP shell and the operation registry</title>
+  <desc id="fig-desc">The Fastify shell adds V2 headers and the error format, then hands the request to the native scope or to Express. A native route is generated from an operation, which runs scope, input, access, handler, output and event checks in one transaction; side effects run after the commit, and nothing runs after a rollback.</desc>
+  <style>
+    .bg { fill: #f7f9fc; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel-a { fill: #e6f7fa; stroke: #0e7490; stroke-width: 1.5; }
+    .panel-w { fill: #fef6e7; stroke: #b45309; stroke-width: 1.5; }
+    .panel-d { fill: #fdeceb; stroke: #b91c1c; stroke-width: 1.5; }
+    .panel-o { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .band { fill: #eef2f7; stroke: none; }
+    .t { fill: #0f172a; font: 600 13px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .l { fill: #1e293b; font: 500 12px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .d { fill: #5a6779; font: 400 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .m { fill: #5a6779; font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .a { fill: #0e7490; font: 600 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .ok { fill: #15803d; }
+    .no { fill: #b91c1c; }
+    .conn { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    .conn-a { stroke: #0e7490; stroke-width: 1.5; fill: none; }
+    .conn-o { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .head { fill: #94a3b8; }
+    .head-a { fill: #0e7490; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d121b; }
+      .panel { fill: #151b27; stroke: #2a3348; }
+      .panel-a { fill: #06262c; stroke: #22d3ee; }
+      .panel-w { fill: #2a2109; stroke: #f5b301; }
+      .panel-d { fill: #2b1113; stroke: #f87171; }
+      .panel-o { fill: #151b27; stroke: #4a5872; }
+      .band { fill: #111725; }
+      .t { fill: #e6ebef; }
+      .l { fill: #cfd7e2; }
+      .d { fill: #93a0b4; }
+      .m { fill: #93a0b4; }
+      .a { fill: #22d3ee; }
+      .ok { fill: #34d399; }
+      .no { fill: #f87171; }
+      .conn { stroke: #4a5872; }
+      .conn-a { stroke: #22d3ee; }
+      .conn-o { stroke: #4a5872; }
+      .head { fill: #4a5872; }
+      .head-a { fill: #22d3ee; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+    <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head-a" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="800" height="462" rx="10"/>
+  <rect class="panel" x="20" y="30" width="170" height="46" rx="9"/>
+  <text class="l" x="34" y="50">Web client or API</text>
+  <text class="d" x="34" y="67">a session or an API token</text>
+  <rect class="panel" x="230" y="30" width="360" height="46" rx="9"/>
+  <text class="l" x="244" y="50">Fastify shell</text>
+  <text class="d" x="244" y="67">headers · CORS · request id · ETag · error format</text>
+  <path class="conn" d="M190 53 L228 53" marker-end="url(#arrow)"/>
+  <rect class="panel-a" x="40" y="130" width="340" height="46" rx="9"/>
+  <text class="l" x="54" y="150">Native scope</text>
+  <text class="d" x="54" y="167">access log · metrics · rate limits · JSON body</text>
+  <rect class="panel" x="420" y="130" width="340" height="46" rx="9"/>
+  <text class="l" x="434" y="150">Express scope</text>
+  <text class="d" x="434" y="167">V2 routes, until the sweep moves them</text>
+  <path class="conn" d="M330 76 L330 103 L210 103 L210 128" marker-end="url(#arrow)"/>
+  <path class="conn" d="M490 76 L490 103 L590 103 L590 128" marker-end="url(#arrow)"/>
+  <rect class="panel" x="40" y="200" width="340" height="46" rx="9"/>
+  <text class="l" x="54" y="220">Generated REST surface</text>
+  <text class="d" x="54" y="237">one route per operation, caller resolved</text>
+  <path class="conn" d="M210 176 L210 198" marker-end="url(#arrow)"/>
+  <rect class="band" x="20" y="270" width="760" height="96" rx="9"/>
+  <text class="a" x="36" y="290">One transaction on one connection (Prisma and Kysely)</text>
+  <rect class="panel" x="36" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="92" y="333" text-anchor="middle">Scope</text>
+  <path class="conn" d="M148 329 L158 329" marker-end="url(#arrow)"/>
+  <rect class="panel" x="160" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="216" y="333" text-anchor="middle">Input</text>
+  <path class="conn" d="M272 329 L282 329" marker-end="url(#arrow)"/>
+  <rect class="panel" x="284" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="340" y="333" text-anchor="middle">Access</text>
+  <path class="conn" d="M396 329 L406 329" marker-end="url(#arrow)"/>
+  <rect class="panel-a" x="408" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="464" y="333" text-anchor="middle">Handler</text>
+  <path class="conn" d="M520 329 L530 329" marker-end="url(#arrow)"/>
+  <rect class="panel" x="532" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="588" y="333" text-anchor="middle">Output</text>
+  <path class="conn" d="M644 329 L654 329" marker-end="url(#arrow)"/>
+  <rect class="panel" x="656" y="312" width="112" height="34" rx="9"/>
+  <text class="l" x="712" y="333" text-anchor="middle">Event</text>
+  <path class="conn" d="M210 246 L210 268" marker-end="url(#arrow)"/>
+  <rect class="panel-a" x="40" y="396" width="340" height="46" rx="9"/>
+  <text class="l" x="54" y="416">After the commit</text>
+  <text class="d" x="54" y="433">sockets · notifications · webhooks · audit</text>
+  <rect class="panel-o" x="420" y="396" width="340" height="46" rx="9"/>
+  <text class="l" x="434" y="416">On a refusal or an error</text>
+  <text class="d" x="434" y="433">rolled back: no event, no effect</text>
+  <path class="conn-a" d="M210 366 L210 394" marker-end="url(#arrow-a)"/>
+  <path class="conn-o" d="M590 366 L590 394" marker-end="url(#arrow)"/>
+</svg>

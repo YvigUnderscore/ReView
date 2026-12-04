@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { badRequest } from './errors';
+import { badRequest } from './errors.js';
 
 /**
  * The pattern of a hiding rule, and the only way to evaluate it.

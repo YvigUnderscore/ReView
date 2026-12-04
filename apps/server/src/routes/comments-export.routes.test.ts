@@ -14,34 +14,34 @@ const { exports_, rbac } = vi.hoisted(() => ({
   rbac: { assertProjectAccess: vi.fn() },
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, role: 'ADMIN' } as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   ...rbac,
   requireRole: () => (_r: Request, _s: Response, n: NextFunction) => n(),
 }));
-vi.mock('../middleware/rateLimit', () => ({
+vi.mock('../middleware/rateLimit.js', () => ({
   rateLimit: () => (_req: Request, _res: Response, next: NextFunction) => next(),
   identityRateKey: () => 'test',
 }));
-vi.mock('../services/CommentExportService', () => exports_);
-vi.mock('../services/CommentService', () => ({}));
-vi.mock('../services/TaskService', () => ({}));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../services/CommentExportService.js', () => exports_);
+vi.mock('../services/CommentService.js', () => ({}));
+vi.mock('../services/TaskService.js', () => ({}));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForMedia: vi.fn(),
   resolveProjectIdForComment: vi.fn(),
 }));
 
 import express from 'express';
 import request from 'supertest';
-import commentsRoutes from './comments.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden } from '../lib/errors';
+import commentsRoutes from './comments.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/comments', commentsRoutes).use(errorHandler);
 

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '../generated/prisma/client';
-import { forbidden } from './errors';
+import { MediaStatus } from '../generated/prisma/client.js';
+import { forbidden } from './errors.js';
 
 /**
  * Publication lock — what it freezes, and what it no longer freezes (Phase 50).

@@ -1,104 +1,106 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import './lib/bigintJson';
+import './lib/bigintJson.js';
+import type { RequestListener } from 'node:http';
 import express, { type Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { env } from './config/env';
-import { secretEquals } from './lib/crypto';
-import { enableRedisTransport } from './lib/redis';
-import { rateLimit, identityRateKey, identityMax, __rateLimitTesting } from './middleware/rateLimit';
-import { errorHandler } from './middleware/error';
-import { httpLogger } from './middleware/httpLogger';
-import { apiTokenSurface } from './middleware/scope';
+import { env } from './config/env.js';
+import { BODY_LIMIT_BYTES, SPLAT_BODY_LIMIT_BYTES } from './http/body-limits.js';
+import { registerRestSurface } from '@review/core-server';
+import { buildFastifyShell, shellRequestListener, type NativeRoutes } from './http/fastify-shell.js';
+import { prisma } from './lib/prisma.js';
+import { buildOperationRegistry, type RegistryExtras } from './operations/core-registry.js';
+import type { CoreOperation } from './operations/core-transaction.js';
+import { prismaOperationHost } from './operations/host.js';
+import { restAuthenticator } from './operations/rest-authenticator.js';
+import { corsOrigin, helmetOptions } from './http/security-config.js';
+import { secretEquals } from './lib/crypto.js';
+import { enableRedisTransport } from './lib/redis.js';
+import { rateLimit, __rateLimitTesting } from './middleware/rateLimit.js';
+import {
+  GLOBAL_LIMIT,
+  registerNativeMiddlewares,
+  V1_LIMIT,
+  type NativeMiddlewareOptions,
+} from './http/native-middlewares.js';
+import { errorHandler } from './middleware/error.js';
+import { httpLogger } from './middleware/httpLogger.js';
+import { apiTokenSurface } from './middleware/scope.js';
 
-import setupRoutes from './routes/setup.routes';
-import authRoutes from './routes/auth.routes';
-import authRefreshRoutes from './routes/auth-refresh.routes';
-import authSecurityRoutes from './routes/auth-security.routes';
-import webhooksRoutes from './routes/webhooks.routes';
-import auth2faRoutes from './routes/auth-2fa.routes';
-import jobsRoutes from './routes/jobs.routes';
-import { httpMetrics, registry, startQueueMetrics } from './lib/metrics';
-import authOidcRoutes from './routes/auth-oidc.routes';
-import usersRoutes from './routes/users.routes';
-import usersProfileRoutes from './routes/users-profile.routes';
-import pushRoutes from './routes/push.routes';
-import chatRoutes from './routes/chat.routes';
-import studioRoutes from './routes/studio.routes';
-import studioAppearanceRoutes from './routes/studio-appearance.routes';
-import overviewLayoutRoutes from './routes/overview-layout.routes';
-import studioSmtpRoutes from './routes/studio-smtp.routes';
-import projectsRoutes from './routes/projects.routes';
-import projectsExtraRoutes from './routes/projects-extra.routes';
-import mediaRoutes from './routes/media.routes';
-import mediaUploadRoutes from './routes/media-upload.routes';
-import mediaSplatRoutes from './routes/media-splat.routes';
-import mediaReferenceRoutes from './routes/media-reference.routes';
-import mediaMarkersRoutes from './routes/media-markers.routes';
-import mediaUsdRoutes from './routes/media-usd.routes';
-import episodesRoutes from './routes/episodes.routes';
-import sequencesRoutes from './routes/sequences.routes';
-import shotsRoutes from './routes/shots.routes';
-import assetsRoutes from './routes/assets.routes';
-import tasksRoutes from './routes/tasks.routes';
-import versionsRoutes from './routes/versions.routes';
-import reviewStatusesRoutes from './routes/review-statuses.routes';
-import pipelineStatusesRoutes from './routes/pipeline-statuses.routes';
-import departmentsRoutes from './routes/departments.routes';
-import entityThumbnailsRoutes from './routes/entity-thumbnails.routes';
-import assignmentsRoutes from './routes/assignments.routes';
-import entityExtrasRoutes from './routes/entity-extras.routes';
-import noteImagesRoutes from './routes/note-images.routes';
-import visibilityRoutes from './routes/visibility.routes';
-import unsubscribeRoutes from './routes/unsubscribe.routes';
-import commentsRoutes from './routes/comments.routes';
-import boardsRoutes from './routes/boards.routes';
-import shareRoutes from './routes/share.routes';
-import clientRoutes from './routes/client.routes';
-import adminRoutes from './routes/admin.routes';
-import adminExplorerRoutes from './routes/admin-explorer.routes';
-import notificationsRoutes from './routes/notifications.routes';
-import favoritesRoutes from './routes/favorites.routes';
-import contextRoutes from './routes/context.routes';
-import searchRoutes from './routes/search.routes';
-import dashboardRoutes from './routes/dashboard.routes';
-import bulkRoutes from './routes/bulk.routes';
-import hdriRoutes from './routes/hdri.routes';
-import ocioRoutes from './routes/ocio.routes';
-import announcementsRoutes from './routes/announcements.routes';
-import docsRoutes from './routes/docs.routes';
-import healthRoutes, { versionRouter } from './routes/health.routes';
-import watchRoutes from './routes/watch.routes';
-import visitsRoutes from './routes/visits.routes';
-import playlistsRoutes from './routes/playlists.routes';
-import timelinesRoutes from './routes/timelines.routes';
-import liveRoutes from './routes/live.routes';
-import productionRoutes from './routes/production.routes';
-import serviceTokensRoutes from './routes/service-tokens.routes';
-import adminOpsRoutes from './routes/admin-ops.routes';
-import adminOpsRunsRoutes from './routes/admin-ops-runs.routes';
-import v1Routes from './routes/v1';
-import shotgridConfigRoutes from './routes/shotgrid-config.routes';
-import shotgridSyncRoutes from './routes/shotgrid-sync.routes';
-import shotgridWebhookRoutes from './routes/shotgrid-webhook.routes';
-import shotgridEntityRoutes from './routes/shotgrid-entity.routes';
-import shotgridCrewRoutes from './routes/shotgrid-crew.routes';
-
-/**
- * Global rate limiter ceilings, per fifteen-minute window.
- *
- * The former single ceiling (5,000 per IP) was shared by a whole studio behind one NAT exit:
- * fifty people, about 5.5 requests per second to share, whereas merely opening a project costs
- * a dozen. This failure mode had already been observed: a simple test run saturated the counter.
- *
- * The authenticated account therefore has its own counter. The anonymous ceiling keeps its
- * original value: lowering it would silently tighten the public surfaces (client sharing,
- * login, documentation) this limiter really protects.
- */
-const GLOBAL_MAX_PER_USER = 6_000;
-const GLOBAL_MAX_PER_IP = 5_000;
+import setupRoutes from './routes/setup.routes.js';
+import authRoutes from './routes/auth.routes.js';
+import authRefreshRoutes from './routes/auth-refresh.routes.js';
+import authSecurityRoutes from './routes/auth-security.routes.js';
+import webhooksRoutes from './routes/webhooks.routes.js';
+import auth2faRoutes from './routes/auth-2fa.routes.js';
+import jobsRoutes from './routes/jobs.routes.js';
+import { httpMetrics, registry, startQueueMetrics } from './lib/metrics.js';
+import authOidcRoutes from './routes/auth-oidc.routes.js';
+import usersRoutes from './routes/users.routes.js';
+import usersProfileRoutes from './routes/users-profile.routes.js';
+import pushRoutes from './routes/push.routes.js';
+import chatRoutes from './routes/chat.routes.js';
+import studioRoutes from './routes/studio.routes.js';
+import studioAppearanceRoutes from './routes/studio-appearance.routes.js';
+import overviewLayoutRoutes from './routes/overview-layout.routes.js';
+import studioSmtpRoutes from './routes/studio-smtp.routes.js';
+import projectsRoutes from './routes/projects.routes.js';
+import projectsExtraRoutes from './routes/projects-extra.routes.js';
+import mediaRoutes from './routes/media.routes.js';
+import mediaUploadRoutes from './routes/media-upload.routes.js';
+import mediaSplatRoutes from './routes/media-splat.routes.js';
+import mediaReferenceRoutes from './routes/media-reference.routes.js';
+import mediaMarkersRoutes from './routes/media-markers.routes.js';
+import mediaUsdRoutes from './routes/media-usd.routes.js';
+import episodesRoutes from './routes/episodes.routes.js';
+import sequencesRoutes from './routes/sequences.routes.js';
+import shotsRoutes from './routes/shots.routes.js';
+import assetsRoutes from './routes/assets.routes.js';
+import tasksRoutes from './routes/tasks.routes.js';
+import versionsRoutes from './routes/versions.routes.js';
+import reviewStatusesRoutes from './routes/review-statuses.routes.js';
+import pipelineStatusesRoutes from './routes/pipeline-statuses.routes.js';
+import departmentsRoutes from './routes/departments.routes.js';
+import entityThumbnailsRoutes from './routes/entity-thumbnails.routes.js';
+import assignmentsRoutes from './routes/assignments.routes.js';
+import entityExtrasRoutes from './routes/entity-extras.routes.js';
+import noteImagesRoutes from './routes/note-images.routes.js';
+import visibilityRoutes from './routes/visibility.routes.js';
+import unsubscribeRoutes from './routes/unsubscribe.routes.js';
+import commentsRoutes from './routes/comments.routes.js';
+import boardsRoutes from './routes/boards.routes.js';
+import shareRoutes from './routes/share.routes.js';
+import clientRoutes from './routes/client.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import adminExplorerRoutes from './routes/admin-explorer.routes.js';
+import notificationsRoutes from './routes/notifications.routes.js';
+import favoritesRoutes from './routes/favorites.routes.js';
+import contextRoutes from './routes/context.routes.js';
+import searchRoutes from './routes/search.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
+import bulkRoutes from './routes/bulk.routes.js';
+import hdriRoutes from './routes/hdri.routes.js';
+import ocioRoutes from './routes/ocio.routes.js';
+import announcementsRoutes from './routes/announcements.routes.js';
+import docsRoutes from './routes/docs.routes.js';
+import healthRoutes, { versionRouter } from './routes/health.routes.js';
+import watchRoutes from './routes/watch.routes.js';
+import visitsRoutes from './routes/visits.routes.js';
+import playlistsRoutes from './routes/playlists.routes.js';
+import timelinesRoutes from './routes/timelines.routes.js';
+import liveRoutes from './routes/live.routes.js';
+import productionRoutes from './routes/production.routes.js';
+import serviceTokensRoutes from './routes/service-tokens.routes.js';
+import adminOpsRoutes from './routes/admin-ops.routes.js';
+import adminOpsRunsRoutes from './routes/admin-ops-runs.routes.js';
+import v1Routes from './routes/v1/index.js';
+import shotgridConfigRoutes from './routes/shotgrid-config.routes.js';
+import shotgridSyncRoutes from './routes/shotgrid-sync.routes.js';
+import shotgridWebhookRoutes from './routes/shotgrid-webhook.routes.js';
+import shotgridEntityRoutes from './routes/shotgrid-entity.routes.js';
+import shotgridCrewRoutes from './routes/shotgrid-crew.routes.js';
 
 export interface CreateAppOptions {
   /**
@@ -119,12 +121,53 @@ export interface CreateAppOptions {
    * limiter of a production instance would be a vulnerability, not a convenience.
    */
   rateLimit?: boolean;
+  /**
+   * Operations added to the core's own, served by the generated REST surface. For tests: a fake
+   * operation exercises the registry end to end before a real one moves there.
+   */
+  extraOperations?: readonly CoreOperation[];
+  /** Event types those test operations emit. */
+  extraEventTypes?: readonly string[];
 }
 
 /** A counter that does not count: every hit returns the first value, so the limit is never exceeded. */
 const unlimitedCounter = () => ({ hit: () => Promise.resolve(1) });
 
-export const createApp = (options: CreateAppOptions = {}): Express => {
+/**
+ * The HTTP app every caller uses (server, integration and unit tests): the Express app below,
+ * served through the Fastify shell. Async because the shell registers its plugins before it serves.
+ */
+export const createApp = async (options: CreateAppOptions = {}): Promise<RequestListener> =>
+  shellRequestListener(
+    await buildFastifyShell(buildExpressApp(options), {
+      native: operationRoutes(
+        {
+          ...(options.extraOperations === undefined ? {} : { operations: options.extraOperations }),
+          ...(options.extraEventTypes === undefined ? {} : { eventTypes: options.extraEventTypes }),
+        },
+        { rateLimit: options.rateLimit !== false },
+      ),
+    }),
+  );
+
+/**
+ * The routes generated from the operation registry, on the shell's native scope. Express never runs
+ * for them; they share V2's headers, CORS, request id, ETag and error format through the shell, and
+ * its access log, metrics and rate limits through `registerNativeMiddlewares`.
+ */
+const operationRoutes =
+  (extras: RegistryExtras, middlewares: NativeMiddlewareOptions): NativeRoutes =>
+  (scope) => {
+    registerNativeMiddlewares(scope, middlewares);
+    registerRestSurface(scope, buildOperationRegistry(extras), {
+      host: prismaOperationHost(prisma),
+      authenticate: restAuthenticator,
+    });
+    return Promise.resolve();
+  };
+
+/** The V2 Express app on its own, as mounted inside the shell (shell tests compare both). */
+export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   const limitersOff = options.rateLimit === false;
   if (limitersOff && env.NODE_ENV !== 'test') {
     throw new Error('createApp({ rateLimit: false }) is reserved for NODE_ENV=test');
@@ -150,12 +193,8 @@ export const createApp = (options: CreateAppOptions = {}): Express => {
   app.set('trust proxy', env.TRUST_PROXY);
   // Structured HTTP logging as early as possible (request-id on every response).
   app.use(httpLogger);
-  app.use(
-    helmet({
-      crossOriginResourcePolicy: { policy: 'cross-origin' },
-    }),
-  );
-  app.use(cors({ origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',') }));
+  app.use(helmet(helmetOptions));
+  app.use(cors({ origin: corsOrigin() }));
 
   // ShotGrid (48): mounted before the JSON parser. The HMAC signature covers the bytes received,
   // and a body already parsed then re-serialised does not reproduce them.
@@ -172,14 +211,14 @@ export const createApp = (options: CreateAppOptions = {}): Express => {
    *
    * Placed before the global parser: `express.json` parses only once, the first one wins.
    */
-  const splatBodyJson = express.json({ limit: '8mb' });
+  const splatBodyJson = express.json({ limit: SPLAT_BODY_LIMIT_BYTES });
   app.use((req, res, next) =>
     /^\/api\/media\/\d+\/splat-(mask|subset)$/.test(req.path) ? splatBodyJson(req, res, next) : next(),
   );
 
   // Everywhere else, files transit through MinIO via presigned URLs: no large body.
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use(express.json({ limit: BODY_LIMIT_BYTES }));
+  app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT_BYTES }));
 
   // Prometheus metrics (37.G): HTTP histogram + BullMQ gauges.
   app.use(httpMetrics);
@@ -201,15 +240,7 @@ export const createApp = (options: CreateAppOptions = {}): Express => {
   });
 
   // Global rate limit: keyed by authenticated account, falling back to IP for anonymous requests.
-  app.use(
-    '/api',
-    limiter({
-      name: 'global',
-      windowMs: 15 * 60 * 1000,
-      keyGenerator: identityRateKey,
-      max: identityMax(GLOBAL_MAX_PER_USER, GLOBAL_MAX_PER_IP),
-    }),
-  );
+  app.use('/api', limiter(GLOBAL_LIMIT));
 
   // API token surface: a `rvk_…` token only opens the integration API `/api/v1`.
   //
@@ -334,7 +365,7 @@ export const createApp = (options: CreateAppOptions = {}): Express => {
   // Integration API v1 (DCC, Prism, bots): stable contract, distinct from the internal API.
   // Its own ceiling: a daemon polling the event log in a loop must not consume the interface
   // users' quota.
-  app.use('/api/v1', limiter({ name: 'v1', windowMs: 15 * 60 * 1000, max: 10_000 }), v1Routes);
+  app.use('/api/v1', limiter(V1_LIMIT), v1Routes);
 
   // OpenAPI documentation (public): /api/openapi.json + /api/docs (Scalar)
   app.use('/api', docsRoutes);

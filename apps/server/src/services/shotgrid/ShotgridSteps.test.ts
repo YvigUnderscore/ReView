@@ -3,11 +3,11 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
-vi.mock('./ShotgridConfigService', () => ({ openConnection: vi.fn() }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
+vi.mock('./ShotgridConfigService.js', () => ({ openConnection: vi.fn() }));
 
-import { dedupeSteps, type PipelineStep } from './ShotgridSteps';
+import { dedupeSteps, type PipelineStep } from './ShotgridSteps.js';
 
 const step = (over: Partial<PipelineStep>): PipelineStep => ({
   sgId: 1,

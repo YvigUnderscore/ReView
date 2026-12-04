@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { prisma } from './prisma';
-import { encryptSecret, decryptSecret } from './crypto';
-import { storage } from './storage';
-import { imageTypeFromKey } from './uploadContentType';
-import { badRequest } from './errors';
+import { prisma } from './prisma.js';
+import { encryptSecret, decryptSecret } from './crypto.js';
+import { storage } from './storage.js';
+import { imageTypeFromKey } from './uploadContentType.js';
+import { badRequest } from './errors.js';
 
 /**
  * OIDC SSO (36.A) — studio configuration (Setting `oidc_config`). The client secret is encrypted (AES-GCM) and

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_SPLAT_EDIT_BLOB_BYTES, assertSplatEditBlobs, splatEditBlobKeys } from './commentSplatEdit';
+import { MAX_SPLAT_EDIT_BLOB_BYTES, assertSplatEditBlobs, splatEditBlobKeys } from './commentSplatEdit.js';
 
 /**
  * The two binaries of a cloud-edit proposal travel as attachments of the comment, and the part only

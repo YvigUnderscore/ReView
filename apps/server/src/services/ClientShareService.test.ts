@@ -3,17 +3,17 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
 
-import { ShareScope } from '../generated/prisma/client';
+import { ShareScope } from '../generated/prisma/client.js';
 import {
   dropSplatEditBlobs,
   publishedMediaWhere,
   shareMediaWhere,
   sharePlaylistWhere,
   type ShareScopeRef,
-} from './ClientShareService';
+} from './ClientShareService.js';
 
 describe('publishedMediaWhere: what a visitor to the public link sees', () => {
   const where = publishedMediaWhere(7);

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import registry from './locales.json';
+import registry from './locales.json' with { type: 'json' };
 
 /**
  * Server-side language registry: a strict copy of `apps/web/src/v2/i18n/locales.json`

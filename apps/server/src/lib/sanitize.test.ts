@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { sanitizeHtml, isValidDiscordWebhook, isValidSlackWebhook } from './sanitize';
+import { sanitizeHtml, isValidDiscordWebhook, isValidSlackWebhook } from './sanitize.js';
 
 describe('sanitizeHtml', () => {
   it('returns an empty string for null, undefined or empty input', () => {

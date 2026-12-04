@@ -3,10 +3,10 @@
 
 import { randomBytes } from 'node:crypto';
 import type { Request } from 'express';
-import { prisma } from './prisma';
-import { publishRedis } from './redis';
-import { env } from '../config/env';
-import { ignoreFailure } from './ignoreFailure';
+import { prisma } from './prisma.js';
+import { publishRedis } from './redis.js';
+import { env } from '../config/env.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * Revocable login sessions (36.B). One login = one `UserSession` row whose id (sid) is embedded in the access and refresh JWTs: revoking the session

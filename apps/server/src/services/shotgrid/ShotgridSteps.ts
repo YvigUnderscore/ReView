@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { badRequest, forbidden } from '../../lib/errors';
-import { openConnection } from './ShotgridConfigService';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
-import { writeAllowedOn } from './shotgridTemplateGuard';
-import { asEntityRef, asNumber, asString, sgStepToTaskType } from './shotgridMapper';
-import { upsertLink } from './shotgridLinks';
-import { can } from './shotgridSettings';
-import { resolveForTask } from '../DepartmentService';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { badRequest, forbidden } from '../../lib/errors.js';
+import { openConnection } from './ShotgridConfigService.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { writeAllowedOn } from './shotgridTemplateGuard.js';
+import { asEntityRef, asNumber, asString, sgStepToTaskType } from './shotgridMapper.js';
+import { upsertLink } from './shotgridLinks.js';
+import { can } from './shotgridSettings.js';
+import { resolveForTask } from '../DepartmentService.js';
 
 /**
  * Pipeline steps ("Pipeline Steps") of a ShotGrid site.

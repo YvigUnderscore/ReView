@@ -36,8 +36,8 @@ vi.mock('@aws-sdk/client-s3', () => {
 });
 vi.mock('@aws-sdk/s3-request-presigner', () => ({ getSignedUrl: signed }));
 vi.mock('node:fs', () => ({ createReadStream: vi.fn(), createWriteStream: vi.fn() }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env', () => ({
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -50,7 +50,7 @@ vi.mock('../config/env', () => ({
   },
 }));
 
-import { storage, DELETE_OBJECTS_BATCH } from './storage';
+import { storage, DELETE_OBJECTS_BATCH } from './storage.js';
 
 type DeleteInput = { Bucket: string; Delete: { Objects: { Key: string }[] } };
 const inputs = (): DeleteInput[] => send.mock.calls.map((call) => (call[0] as { input: DeleteInput }).input);

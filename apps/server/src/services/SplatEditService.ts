@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage, StorageService } from '../lib/storage';
-import { badRequest, notFound } from '../lib/errors';
-import { assertWritable } from '../lib/publishLock';
-import { assertMediaManage } from './MediaService';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { MediaKind, Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertWritable } from '../lib/publishLock.js';
+import { assertMediaManage } from './MediaService.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Non-destructive edits of a splat (10.G): TRS transform + SDF crop volumes (JSON `metadata.splatEdits`)
@@ -18,7 +18,7 @@ import { ignoreFailure } from '../lib/ignoreFailure';
  * expressed **in a comment** (part `splat-edit`), replayed when that comment is read and never written here.
  */
 
-type SessionUser = { id: number; role: import('../generated/prisma/client').Role };
+type SessionUser = { id: number; role: import('../generated/prisma/client.js').Role };
 
 export interface SplatTransformInput {
   position: [number, number, number];

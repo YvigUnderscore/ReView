@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   iterateObjects: vi.fn<() => AsyncIterable<{ key: string; size: number }>>(),
   findMany: vi.fn<() => Promise<{ id: number; slug: string; name: string; deletedAt: Date | null }[]>>(),
 }));
-vi.mock('../lib/prisma', () => ({ prisma: { project: { findMany: mocks.findMany } } }));
-vi.mock('../lib/storage', () => ({ storage: { iterateObjects: mocks.iterateObjects } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { project: { findMany: mocks.findMany } } }));
+vi.mock('../lib/storage.js', () => ({ storage: { iterateObjects: mocks.iterateObjects } }));
 
 import {
   classifyKey,
@@ -21,7 +21,7 @@ import {
   resetStorageReportCache,
   storageReport,
   STORAGE_REPORT_TTL_MS,
-} from './AdminStorageService';
+} from './AdminStorageService.js';
 
 describe('AdminStorageService — classifyKey', () => {
   it('classifies originals under their project slug', () => {

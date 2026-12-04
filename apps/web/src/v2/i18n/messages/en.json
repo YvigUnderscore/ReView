@@ -3283,6 +3283,7 @@
     "one": "This task still carries {count} version — delete it first.",
     "other": "This task still carries {count} versions — delete them first."
   },
+  "error.PAYLOAD_TOO_LARGE": "This request is too large.",
   "about.title": "About this instance",
   "about.version": "Version",
   "about.builtAt": "Built on",

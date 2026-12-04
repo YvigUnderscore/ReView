@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, conflict, forbidden, notFound } from '../lib/errors';
-import { storage } from '../lib/storage';
-import { effectiveThumbnailUrl } from '../lib/thumbnails';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, conflict, forbidden, notFound } from '../lib/errors.js';
+import { storage } from '../lib/storage.js';
+import { effectiveThumbnailUrl } from '../lib/thumbnails.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 type SessionUser = { id: number; role: Role };
 

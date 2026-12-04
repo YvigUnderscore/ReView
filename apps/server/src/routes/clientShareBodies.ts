@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { cameraStateSchema, guestAnnotationSchema } from '../lib/commentPayload';
+import { cameraStateSchema, guestAnnotationSchema } from '../lib/commentPayload.js';
 
 /**
  * What a guest is allowed to send on the public sharing surface.

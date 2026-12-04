@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { config } = vi.hoisted(() => ({
   config: { queue: undefined as string | undefined, state: undefined as string | undefined, stale: 90 },
 }));
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     get OPS_QUEUE_DIR() {
       return config.queue;
@@ -22,9 +22,9 @@ vi.mock('../config/env', () => ({
     },
   },
 }));
-vi.mock('../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { buildOrder } from '../lib/opsOrder';
+import { buildOrder } from '../lib/opsOrder.js';
 import {
   activeRun,
   cancel,
@@ -34,7 +34,7 @@ import {
   mechanism,
   readLog,
   readRun,
-} from './OpsSpoolService';
+} from './OpsSpoolService.js';
 
 const ID = '20260910-142233-a1b2c3';
 

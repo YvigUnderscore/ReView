@@ -25,12 +25,12 @@ const { db, share } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../services/ClientShareService', () => ({
+vi.mock('../services/ClientShareService.js', () => ({
   loadShare: vi.fn(() => Promise.resolve(share)),
   loadShareWithSession: vi.fn(() => Promise.resolve(share)),
   consumeView: vi.fn(),
@@ -50,22 +50,22 @@ vi.mock('../services/ClientShareService', () => ({
   createShareDecision: vi.fn(() => Promise.resolve({ id: 5 })),
   shareDecisionStatuses: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('../services/ClientMediaSourceService', () => ({ buildClientMediaSource: vi.fn() }));
-vi.mock('../lib/shareAccess', () => ({
+vi.mock('../services/ClientMediaSourceService.js', () => ({ buildClientMediaSource: vi.fn() }));
+vi.mock('../lib/shareAccess.js', () => ({
   signShareSession: vi.fn(() => 'share-auth'),
   verifyShareSession: vi.fn(() => true),
 }));
-vi.mock('../lib/watermarkConfig', () => ({
+vi.mock('../lib/watermarkConfig.js', () => ({
   getWatermarkConfig: vi.fn(() => Promise.resolve({ shares: false, opacity: 0.2 })),
 }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
-vi.mock('./clientShareLimits', () => ({ guestCommentRateLimit: [] }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('./clientShareLimits.js', () => ({ guestCommentRateLimit: [] }));
 
 import express from 'express';
 import request from 'supertest';
-import clientRoutes from './client.routes';
-import { errorHandler } from '../middleware/error';
+import clientRoutes from './client.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/client', clientRoutes).use(errorHandler);
 const token = 'a'.repeat(24);
@@ -85,7 +85,7 @@ describe("POST /:token/media/:id/decision — the guest's opinion", () => {
 
   it('passes the name and the status on to the service', async () => {
     await post({ guestName: 'Claire', statusId: 2 }).expect(201);
-    const { createShareDecision } = await import('../services/ClientShareService');
+    const { createShareDecision } = await import('../services/ClientShareService.js');
     expect(vi.mocked(createShareDecision).mock.calls[0]?.[2]).toMatchObject({
       guestName: 'Claire',
       statusId: 2,
@@ -97,7 +97,7 @@ describe("POST /:token/media/:id/decision — the guest's opinion", () => {
     await post({ guestName: 'Claire' }).expect(400);
     await post({ guestName: 'Claire', statusId: -1 }).expect(400);
     await post({ guestName: '   ', statusId: 2 }).expect(400);
-    const { createShareDecision } = await import('../services/ClientShareService');
+    const { createShareDecision } = await import('../services/ClientShareService.js');
     expect(createShareDecision).not.toHaveBeenCalled();
   });
 
@@ -113,7 +113,7 @@ describe("POST /:token/media/:id/decision — the guest's opinion", () => {
       status: 'ACTIVE',
       episodesEnabled: false,
     });
-    const { shareDecisionStatuses } = await import('../services/ClientShareService');
+    const { shareDecisionStatuses } = await import('../services/ClientShareService.js');
 
     let res = await request(app).get(`/api/client/${token}`).expect(200);
     expect(res.body.decisionStatuses).toBeNull();

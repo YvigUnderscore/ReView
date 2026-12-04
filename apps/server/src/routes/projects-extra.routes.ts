@@ -3,15 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, requireProjectAccess, requireProjectManage } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { projectSettingsPatchSchema, type ProjectSettingsPatch } from '../lib/projectSettings';
-import { CSV_FIELDS } from '../lib/projectCsvColumns';
-import * as ProjectService from '../services/ProjectService';
-import * as ProjectImportService from '../services/ProjectImportService';
-import * as DepartmentService from '../services/DepartmentService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, requireProjectAccess, requireProjectManage } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { projectSettingsPatchSchema, type ProjectSettingsPatch } from '../lib/projectSettings.js';
+import { CSV_FIELDS } from '../lib/projectCsvColumns.js';
+import * as ProjectService from '../services/ProjectService.js';
+import * as ProjectImportService from '../services/ProjectImportService.js';
+import * as DepartmentService from '../services/DepartmentService.js';
 
 /**
  * Additional project routes (Phase 38), mounted BEFORE projects.routes so that the specific paths

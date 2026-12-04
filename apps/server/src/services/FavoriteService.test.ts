@@ -13,11 +13,11 @@ const { db, pipeline, resolveFavorites } = vi.hoisted(() => ({
   resolveFavorites: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/pipeline', () => pipeline);
-vi.mock('../lib/favoriteEntities', () => ({ resolveFavorites }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/pipeline.js', () => pipeline);
+vi.mock('../lib/favoriteEntities.js', () => ({ resolveFavorites }));
 
-import { addFavorite, listFavorites, projectIdForEntity, removeFavorite } from './FavoriteService';
+import { addFavorite, listFavorites, projectIdForEntity, removeFavorite } from './FavoriteService.js';
 
 beforeEach(() => vi.clearAllMocks());
 

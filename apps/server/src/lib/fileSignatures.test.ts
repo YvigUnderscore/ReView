@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { MediaKind } from '../generated/prisma/client';
+import { MediaKind } from '../generated/prisma/client.js';
 import {
   detectVideo,
   detectImage,
@@ -14,7 +14,7 @@ import {
   SUPPORTED_EXTENSIONS,
   validateMediaHeader,
   getExtension,
-} from './fileSignatures';
+} from './fileSignatures.js';
 
 const buf = (...bytes: number[]) => Buffer.from(bytes);
 /** Pads a fabricated header up to the 32-byte window actually read in production. */

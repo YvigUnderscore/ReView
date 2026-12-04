@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi } from 'vitest';
-import { MediaKind } from '../generated/prisma/client';
+import { MediaKind } from '../generated/prisma/client.js';
 
 // The service pulls in the whole media pipeline (storage, queues): here we only test the type deduction, a
 // pure function, by neutralising the side-effecting modules.
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./MediaService', () => ({}));
-vi.mock('./PipelineEnsureService', () => ({}));
-vi.mock('./PipelineResolveService', () => ({}));
-vi.mock('./VersionService', () => ({}));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./MediaService.js', () => ({}));
+vi.mock('./PipelineEnsureService.js', () => ({}));
+vi.mock('./PipelineResolveService.js', () => ({}));
+vi.mock('./VersionService.js', () => ({}));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
 
-import { inferMediaKind } from './PublishFlowService';
+import { inferMediaKind } from './PublishFlowService.js';
 
 describe('inferMediaKind', () => {
   it('recognises production video containers', () => {

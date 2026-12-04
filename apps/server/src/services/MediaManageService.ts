@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { storage, StorageService } from '../lib/storage';
-import { detectImage } from '../lib/fileSignatures';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { softDeleteMedia, restoreMedia, purgeMedia } from '../lib/trash';
-import { logAudit } from './AuditService';
-import { emitToProject } from './SocketService';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { assertCanContribute, isProjectManager } from '../lib/projectRoles';
-import { ignoreFailure } from '../lib/ignoreFailure';
-import type { SessionUser } from './mediaShared';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { detectImage } from '../lib/fileSignatures.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { softDeleteMedia, restoreMedia, purgeMedia } from '../lib/trash.js';
+import { logAudit } from './AuditService.js';
+import { emitToProject } from './SocketService.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { assertCanContribute, isProjectManager } from '../lib/projectRoles.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
+import type { SessionUser } from './mediaShared.js';
 
 /** Media management by its managers: thumbnails, trash, restore, purge. */
 

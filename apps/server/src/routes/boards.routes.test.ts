@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 import type { Request, Response, NextFunction } from 'express';
 
 const { db, actor } = vi.hoisted(() => ({
@@ -20,17 +20,17 @@ const { db, actor } = vi.hoisted(() => ({
   actor: { current: { id: 7, role: 'ARTIST' } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../services/SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../services/SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/get/${key}`)),
     getPresignedPutUrl: vi.fn((key: string) => Promise.resolve(`https://minio/put/${key}`)),
     forgetPresignedUrl: vi.fn(),
   },
 }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = actor.current as Request['user'];
     next();
@@ -39,8 +39,8 @@ vi.mock('../middleware/auth', async () => ({
 
 import express from 'express';
 import request from 'supertest';
-import boardsRoutes from './boards.routes';
-import { errorHandler } from '../middleware/error';
+import boardsRoutes from './boards.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/boards', boardsRoutes).use(errorHandler);
 

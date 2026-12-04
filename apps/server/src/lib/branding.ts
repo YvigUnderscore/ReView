@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { storage } from './storage';
+import { storage } from './storage.js';
 
 /**
  * Studio branding images (logo, login background, SSO button logo).

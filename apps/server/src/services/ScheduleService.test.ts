@@ -3,16 +3,16 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: { task: { findMany: vi.fn() } } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { task: { findMany: vi.fn() } } }));
 
-import { prisma } from '../lib/prisma';
+import { prisma } from '../lib/prisma.js';
 import {
   getProjectSchedule,
   scheduleWindowFilter,
   toScheduleTask,
   SCHEDULE_MAX_TASKS,
   type ScheduleRow,
-} from './ScheduleService';
+} from './ScheduleService.js';
 
 const findMany = vi.mocked(prisma.task.findMany) as unknown as ReturnType<typeof vi.fn>;
 

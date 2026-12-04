@@ -3,8 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: { mediaObject: { findUnique: vi.fn() } } }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: { mediaObject: { findUnique: vi.fn() } } }));
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getObjectBuffer: vi.fn(),
     getObjectStream: vi.fn(),
@@ -12,24 +12,24 @@ vi.mock('../lib/storage', () => ({
   },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/settings', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForVersion: vi.fn(),
   resolveStorageContextForVersion: vi.fn(),
 }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
 
-import { getHlsFile, resetHlsPlaylistCache, __hlsCacheTesting } from './MediaService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { checkProjectAccess } from '../middleware/rbac';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { Role } from '../generated/prisma/client';
+import { getHlsFile, resetHlsPlaylistCache, __hlsCacheTesting } from './MediaService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { Role } from '../generated/prisma/client.js';
 
 const findUnique = vi.mocked(prisma.mediaObject.findUnique);
 const getObjectBuffer = vi.mocked(storage.getObjectBuffer);

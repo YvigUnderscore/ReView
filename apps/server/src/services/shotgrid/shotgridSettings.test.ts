@@ -10,7 +10,7 @@ import {
   sgCreateLink,
   sgDeepLink,
   SG_DOMAINS,
-} from './shotgridSettings';
+} from './shotgridSettings.js';
 
 describe('parseSettings', () => {
   it('fills an empty object with usable settings', () => {

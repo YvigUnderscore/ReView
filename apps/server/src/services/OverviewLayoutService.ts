@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
+import type { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
 import {
   OVERVIEW_DEFAULTS_SETTING_KEY as KEY,
   overviewDefaultsSchema,
   type OverviewLayout,
   type OverviewRoleDefaults,
-} from '../lib/overviewWidgets';
+} from '../lib/overviewWidgets.js';
 
 /**
  * Default layouts of the overview, **one per role**, decided in administration.

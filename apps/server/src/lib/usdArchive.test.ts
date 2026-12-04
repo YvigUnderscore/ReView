@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { pickUsdRootLayer, USD_ROOT_HINTS } from './usdArchive';
+import { pickUsdRootLayer, USD_ROOT_HINTS } from './usdArchive.js';
 
 describe('pickUsdRootLayer', () => {
   it('returns null when the archive contains no USD file', () => {

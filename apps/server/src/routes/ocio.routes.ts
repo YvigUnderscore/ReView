@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as OcioService from '../services/OcioService';
-import { logAudit } from '../services/AuditService';
-import { enqueueOcioBake } from '../workers/ocio/queue';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as OcioService from '../services/OcioService.js';
+import { logAudit } from '../services/AuditService.js';
+import { enqueueOcioBake } from '../workers/ocio/queue.js';
 
 /**
  * OCIO colour catalogue (39.B). Retrieves the ACES configs from the ASWF's GitHub releases, installs them

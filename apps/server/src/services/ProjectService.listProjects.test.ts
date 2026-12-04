@@ -3,21 +3,21 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { project: { findMany: vi.fn(), count: vi.fn() }, $queryRaw: vi.fn() },
 }));
 // The grouped query itself (`DISTINCT ON`) lives in `lib/thumbnails` and is tested there: this file checks
 // what the list does with it — one pass for the page, and the right fallback key attributed to the right
 // project.
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/thumbnails.js', () => ({
   effectiveThumbnailUrl: vi.fn().mockResolvedValue(null),
   firstMediaThumbKeysForProjects: vi.fn().mockResolvedValue(new Map()),
 }));
 
-import { listProjects } from './ProjectService';
-import { prisma } from '../lib/prisma';
-import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails';
-import { Role } from '../generated/prisma/client';
+import { listProjects } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
+import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
+import { Role } from '../generated/prisma/client.js';
 
 const findMany = vi.mocked(prisma.project.findMany);
 const count = vi.mocked(prisma.project.count);

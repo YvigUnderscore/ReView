@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import webpush from 'web-push';
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { badRequest } from '../lib/errors';
-import { assertPublicHttpTarget } from '../lib/ssrfGuard';
-import { env } from '../config/env';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { badRequest } from '../lib/errors.js';
+import { assertPublicHttpTarget } from '../lib/ssrfGuard.js';
+import { env } from '../config/env.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Web Push (42.B, issue #66): per-browser subscriptions and push notification delivery.

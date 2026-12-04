@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { notFound } from '../../lib/errors';
-import { shotSelect, assetSelect, toShot, toAsset } from '../../lib/v1Resources';
-import { idParam, requireShotProject, requireAssetProject } from './helpers';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { notFound } from '../../lib/errors.js';
+import { shotSelect, assetSelect, toShot, toAsset } from '../../lib/v1Resources.js';
+import { idParam, requireShotProject, requireAssetProject } from './helpers.js';
 
 /**
  * Pipeline entities addressed by identifier (API v1): shots and assets. These routes extend

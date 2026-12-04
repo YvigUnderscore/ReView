@@ -12,37 +12,37 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * the v1 API. These tests pin the four paths to the common guard: without it, they write to the database and
  * notify someone outside the project.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     task: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     setting: { findUnique: vi.fn().mockResolvedValue(null) },
     user: { findUnique: vi.fn().mockResolvedValue({ departments: [] }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ resolveByKey: vi.fn(() => Promise.resolve(null)) }));
-vi.mock('./PipelineStatusService', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ resolveByKey: vi.fn(() => Promise.resolve(null)) }));
+vi.mock('./PipelineStatusService.js', () => ({
   listForProject: vi.fn(() => Promise.resolve([])),
   resolveByLegacy: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertCanContribute: vi.fn(),
   assertProjectManage: vi.fn(),
   isProjectManager: vi.fn(() => Promise.resolve(true)),
 }));
 
 const { assertAssignable } = vi.hoisted(() => ({ assertAssignable: vi.fn() }));
-vi.mock('./EntityAssigneeService', () => ({ assertAssignable }));
+vi.mock('./EntityAssigneeService.js', () => ({ assertAssignable }));
 
-import { create, setAssignee, update, applyApiPatch } from './TaskService';
-import { prisma } from '../lib/prisma';
-import { notify } from './NotificationService';
-import { badRequest } from '../lib/errors';
-import { Role, TaskStatus, TaskType } from '../generated/prisma/client';
+import { create, setAssignee, update, applyApiPatch } from './TaskService.js';
+import { prisma } from '../lib/prisma.js';
+import { notify } from './NotificationService.js';
+import { badRequest } from '../lib/errors.js';
+import { Role, TaskStatus, TaskType } from '../generated/prisma/client.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 const PROJECT = 3;

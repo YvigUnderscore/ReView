@@ -3,12 +3,12 @@
 
 import { type Router, type Request } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { notFound } from '../lib/errors';
-import { logAudit } from '../services/AuditService';
-import { requireUser } from '../middleware/auth';
+import { Role } from '../generated/prisma/client.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { notFound } from '../lib/errors.js';
+import { logAudit } from '../services/AuditService.js';
+import { requireUser } from '../middleware/auth.js';
 
 /**
  * The trash triplet of a pipeline entity: move to trash, restore, purge.

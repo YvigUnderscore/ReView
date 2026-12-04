@@ -97,6 +97,8 @@ export const PAGE_ORDER = {
   ],
   development: [
     'code-structure.md',
+    'operations.md',
+    'event-log.md',
     'conventions.md',
     'validation-and-tests.md',
     'i18n.md',

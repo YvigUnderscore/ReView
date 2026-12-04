@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, type Prisma } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { logger } from './logger';
-import { storage } from './storage';
-import { ignoreFailure } from './ignoreFailure';
+import { MediaStatus, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { logger } from './logger.js';
+import { storage } from './storage.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /** What is needed to know about an upload in order to erase the bytes it left in MinIO. */
 export type AbandonedUpload = {

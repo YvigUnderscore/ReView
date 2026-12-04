@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router, type Request } from 'express';
-import { CommentState } from '../generated/prisma/client';
+import { CommentState } from '../generated/prisma/client.js';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForMedia, resolveProjectIdForComment } from '../lib/pipeline';
-import { notFound } from '../lib/errors';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import { annotationSchema, cameraStateSchema } from '../lib/commentPayload';
-import { attachmentsSchema } from '../lib/commentAttachments';
-import { commentTaskBody } from '../lib/taskPayload';
-import { rateLimit, identityRateKey } from '../middleware/rateLimit';
-import * as CommentService from '../services/CommentService';
-import * as CommentExportService from '../services/CommentExportService';
-import * as TaskService from '../services/TaskService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { resolveProjectIdForMedia, resolveProjectIdForComment } from '../lib/pipeline.js';
+import { notFound } from '../lib/errors.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import { annotationSchema, cameraStateSchema } from '../lib/commentPayload.js';
+import { attachmentsSchema } from '../lib/commentAttachments.js';
+import { commentTaskBody } from '../lib/taskPayload.js';
+import { rateLimit, identityRateKey } from '../middleware/rateLimit.js';
+import * as CommentService from '../services/CommentService.js';
+import * as CommentExportService from '../services/CommentExportService.js';
+import * as TaskService from '../services/TaskService.js';
 
 const router = Router();
 router.use(authenticate);

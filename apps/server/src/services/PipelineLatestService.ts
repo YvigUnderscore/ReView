@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { pickMostAdvanced, groupByDepartment, type DepartmentGroup } from '../lib/pipelineOrder';
-import { resolveProjectSettingsById, type Department } from '../lib/projectSettings';
-import { ASSIGNEE_SELECT, toAssigneeView, type AssigneeView } from './EntityAssigneeService';
-import { storage } from '../lib/storage';
+import { MediaKind, MediaStatus, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { pickMostAdvanced, groupByDepartment, type DepartmentGroup } from '../lib/pipelineOrder.js';
+import { resolveProjectSettingsById, type Department } from '../lib/projectSettings.js';
+import { ASSIGNEE_SELECT, toAssigneeView, type AssigneeView } from './EntityAssigneeService.js';
+import { storage } from '../lib/storage.js';
 
 /**
  * "What is the latest version?" — the question asked at each opening of an asset and at each edit computation

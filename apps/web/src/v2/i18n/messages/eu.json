@@ -3286,6 +3286,7 @@
     "one": "Zeregin honek {count} version du oraindik — ezabatu lehenago.",
     "other": "Zeregin honek {count} versions ditu oraindik — ezabatu lehenago."
   },
+  "error.PAYLOAD_TOO_LARGE": "Eskaera hau handiegia da.",
   "about.title": "Instantzia honi buruz",
   "about.version": "Version",
   "about.builtAt": "Eraikitze-data",

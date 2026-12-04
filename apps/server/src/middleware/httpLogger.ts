@@ -5,7 +5,7 @@ import { pinoHttp, type Options } from 'pino-http';
 import { stdSerializers } from 'pino';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
-import { logger } from '../lib/logger';
+import { logger } from '../lib/logger.js';
 
 /** Marker placed in place of a secret, same form as pino's native redaction. */
 const REDACTED = '[Redacted]';

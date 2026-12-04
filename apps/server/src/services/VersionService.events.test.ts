@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * the interface, through a batch patch or through "publish all" woke no subscriber. These tests pin the emission from the
  * service, and the fact that it follows a transition: setting a published version to published again is not a publication.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     version: {
       create: vi.fn(),
@@ -24,27 +24,27 @@ vi.mock('../lib/prisma', () => ({
     asset: { findUnique: vi.fn() },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('../lib/storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
-vi.mock('./MediaService', () => ({ publish: vi.fn(), syncVersionPublication: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('./MediaService.js', () => ({ publish: vi.fn(), syncVersionPublication: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteVersion: vi.fn(),
   restoreVersion: vi.fn(),
   purgeVersion: vi.fn(),
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertCanContribute: vi.fn(),
   assertProjectManage: vi.fn(),
   isProjectManager: vi.fn(() => Promise.resolve(true)),
 }));
 
-import { create, publishAll, update } from './VersionService';
-import { prisma } from '../lib/prisma';
-import { publish } from './ApiEventService';
-import { Role, VersionStatus } from '../generated/prisma/client';
+import { create, publishAll, update } from './VersionService.js';
+import { prisma } from '../lib/prisma.js';
+import { publish } from './ApiEventService.js';
+import { Role, VersionStatus } from '../generated/prisma/client.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 

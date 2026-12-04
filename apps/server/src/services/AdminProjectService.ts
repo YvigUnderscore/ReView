@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { getProjectStorageUsage } from '../lib/projectQuota';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { getProjectStorageUsage } from '../lib/projectQuota.js';
 import {
   resolveProjectSettings,
   resolveEntitySettings,
   type ProjectSettings,
   type PipelineSettings,
-} from '../lib/projectSettings';
-import { toPublicUser } from '../lib/userView';
-import { versionWhere, commentWhere } from './AdminContentService';
+} from '../lib/projectSettings.js';
+import { toPublicUser } from '../lib/userView.js';
+import { versionWhere, commentWhere } from './AdminContentService.js';
 
 /**
  * Administration view of projects: enriched list (counters + storage/quota) and detailed record

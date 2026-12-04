@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { resolveEntitySettings, resolveProjectSettingsById, type Resolution } from './projectSettings';
+import { prisma } from './prisma.js';
+import { resolveEntitySettings, resolveProjectSettingsById, type Resolution } from './projectSettings.js';
 
 /**
  * Delivery frame ratio of a media, inherited from the pipeline settings.

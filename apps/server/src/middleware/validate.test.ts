@@ -5,8 +5,8 @@ import express from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { validate } from './validate';
-import { errorHandler } from './error';
+import { validate } from './validate.js';
+import { errorHandler } from './error.js';
 
 /** A route that echoes what it reads after validation, with the runtime types. */
 function appWith(schemas: Parameters<typeof validate>[0]) {

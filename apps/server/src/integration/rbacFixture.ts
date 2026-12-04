@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import request from 'supertest';
-import type { Express } from 'express';
+import type { RequestListener } from 'node:http';
 
 /**
  * Scenery of the authorization matrix: four roles, two disjoint projects.
@@ -46,7 +46,7 @@ export interface RbacFixture {
 const ADMIN_PASSWORD = 'admin1234';
 const PASSWORD = 'matrix1234';
 
-async function loginAdmin(app: Express): Promise<string> {
+async function loginAdmin(app: RequestListener): Promise<string> {
   const status = await request(app).get('/api/setup/status');
   if (status.body.needsSetup) {
     const created = await request(app).post('/api/setup').send({
@@ -66,7 +66,7 @@ async function loginAdmin(app: Express): Promise<string> {
 
 /** Creates an account with the requested role and returns its id and token. */
 async function makeUser(
-  app: Express,
+  app: RequestListener,
   adminToken: string,
   role: 'SUPERVISOR' | 'ARTIST' | 'CLIENT',
   label: string,
@@ -85,7 +85,7 @@ async function makeUser(
   return { id: created.body.user.id as number, token: login.body.token as string };
 }
 
-export async function buildRbacFixture(app: Express): Promise<RbacFixture> {
+export async function buildRbacFixture(app: RequestListener): Promise<RbacFixture> {
   const suffix = String(Date.now());
   const adminToken = await loginAdmin(app);
   const auth = { Authorization: `Bearer ${adminToken}` };

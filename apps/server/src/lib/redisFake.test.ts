@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createFakeRedis, type FakeRedis } from './redisFake';
+import { createFakeRedis, type FakeRedis } from './redisFake.js';
 
 /**
  * The double is the bedrock of all the volatile-state suites: if it lies about a return value or about expiry, it "validates" wrong code.

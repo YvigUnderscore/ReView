@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { badRequest } from './errors';
+import { badRequest } from './errors.js';
 
 /**
  * Pipeline paths (API v1) — PURE analysis, tested.

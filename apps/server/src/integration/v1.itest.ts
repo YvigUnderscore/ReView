@@ -3,8 +3,8 @@
 
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { prisma } from '../lib/prisma';
+import { createApp } from '../app.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * Integration tests for the v1 API (require Postgres/Redis/MinIO).
@@ -13,7 +13,7 @@ import { prisma } from '../lib/prisma';
  * a project, and two-call publishing. No bytes are uploaded to storage: publishing stops at the
  * presigned URL, which is enough to validate the server-side chain.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 let adminToken = '';
 let projectCode = '';

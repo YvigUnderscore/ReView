@@ -3,18 +3,18 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { user: { findFirst: vi.fn(), update: vi.fn() } },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: class {},
 }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: () => [] }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
 
-import { setAvatar } from './UserService';
-import { prisma } from '../lib/prisma';
+import { setAvatar } from './UserService.js';
+import { prisma } from '../lib/prisma.js';
 
 const update = vi.mocked(prisma.user.update);
 

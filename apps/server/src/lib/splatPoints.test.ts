@@ -15,7 +15,7 @@ import {
   readSplatCloud,
   samplingStep,
   splatLayout,
-} from './splatPoints';
+} from './splatPoints.js';
 
 /**
  * Fixtures are hand-built: a minimal Gaussian PLY (positions + `f_dc_*` +

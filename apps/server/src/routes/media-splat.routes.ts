@@ -3,9 +3,9 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import * as SplatEditService from '../services/SplatEditService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import * as SplatEditService from '../services/SplatEditService.js';
 
 /**
  * Non-destructive edits of a splat (10.G), a sub-router mounted under /api/media.
@@ -16,7 +16,7 @@ const router = Router();
 router.use(authenticate);
 
 const idParam = z.object({ id: z.coerce.number().int() });
-import { cameraAnimShape, channelSchema, curveKeySchema } from '../lib/cameraAnimSchema';
+import { cameraAnimShape, channelSchema, curveKeySchema } from '../lib/cameraAnimSchema.js';
 
 const finite = z.number().finite();
 const vec3 = z.tuple([finite, finite, finite]);

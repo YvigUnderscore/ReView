@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { AnnouncementFrequency } from '../generated/prisma/client';
-import { shouldShow } from './AnnouncementService';
+import { AnnouncementFrequency } from '../generated/prisma/client.js';
+import { shouldShow } from './AnnouncementService.js';
 
 const now = new Date('2026-07-14T10:00:00Z');
 

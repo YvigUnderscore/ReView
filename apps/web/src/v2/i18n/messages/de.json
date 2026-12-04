@@ -3286,6 +3286,7 @@
     "one": "Diese Aufgabe trägt noch {count} version — die zuerst löschen.",
     "other": "Diese Aufgabe trägt noch {count} versions — die zuerst löschen."
   },
+  "error.PAYLOAD_TOO_LARGE": "Diese Anfrage ist zu groß.",
   "about.title": "Über diese Instanz",
   "about.version": "Version",
   "about.builtAt": "Erstellt am",

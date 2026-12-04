@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, TaskStatus, TaskType } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { familyOf, type FamilyOrInactive } from '../lib/statusFamily';
+import { Prisma, TaskStatus, TaskType } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { familyOf, type FamilyOrInactive } from '../lib/statusFamily.js';
 
 /**
  * Project schedule (43.C, issues #125/#128): dated tasks (due and/or start date) for the calendar

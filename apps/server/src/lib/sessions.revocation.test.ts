@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     userSession: { findMany: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
     apiToken: { updateMany: vi.fn() },
   },
 }));
-vi.mock('./redis', () => ({ publishRedis: vi.fn() }));
+vi.mock('./redis.js', () => ({ publishRedis: vi.fn() }));
 
 import {
   revokeSession,
@@ -20,9 +20,9 @@ import {
   encodeSessionRevocation,
   isSessionActive,
   SESSION_REVOCATION_CHANNEL,
-} from './sessions';
-import { prisma } from './prisma';
-import { publishRedis } from './redis';
+} from './sessions.js';
+import { prisma } from './prisma.js';
+import { publishRedis } from './redis.js';
 
 /** The `sid`s published during the last call, decoded with the production decoder. */
 const published = (): string[][] =>

@@ -5,20 +5,20 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { prisma } from '../../lib/prisma';
-import { annotationToSvg } from '../../lib/annotationSvg';
-import { escapeHtml } from '../../lib/html';
-import { mediaSourceKey } from '../MediaService';
-import { logger } from '../../lib/logger';
-import { env } from '../../config/env';
-import { storage } from '../../lib/storage';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
-import { asDate, asEntityRef, asString, type SgRecord } from './shotgridMapper';
-import { findByLocal, mapSgToLocal, upsertLink } from './shotgridLinks';
-import { can } from './shotgridSettings';
-import { importNoteAttachments } from './ShotgridNoteAttachments';
-import { confirmGone, touch, type PullContext } from './ShotgridPullService';
-import type { ShotgridWriter } from './ShotgridWriter';
+import { prisma } from '../../lib/prisma.js';
+import { annotationToSvg } from '../../lib/annotationSvg.js';
+import { escapeHtml } from '../../lib/html.js';
+import { mediaSourceKey } from '../MediaService.js';
+import { logger } from '../../lib/logger.js';
+import { env } from '../../config/env.js';
+import { storage } from '../../lib/storage.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { asDate, asEntityRef, asString, type SgRecord } from './shotgridMapper.js';
+import { findByLocal, mapSgToLocal, upsertLink } from './shotgridLinks.js';
+import { can } from './shotgridSettings.js';
+import { importNoteAttachments } from './ShotgridNoteAttachments.js';
+import { confirmGone, touch, type PullContext } from './ShotgridPullService.js';
+import type { ShotgridWriter } from './ShotgridWriter.js';
 
 /**
  * ShotGrid notes <-> ReView comments.

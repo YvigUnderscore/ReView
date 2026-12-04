@@ -10,7 +10,7 @@
  *
  * Run: `tsx scripts/storage-smoke.ts` (with MinIO started + .env configured).
  */
-import { storage } from '../src/lib/storage';
+import { storage } from '../src/lib/storage.js';
 
 async function main(): Promise<void> {
   const key = `__smoke__/${Date.now()}.txt`;

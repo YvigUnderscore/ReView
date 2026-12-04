@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { storage, StorageService } from '../../lib/storage';
-import * as EntityThumbnailService from '../EntityThumbnailService';
-import type { ThumbnailHolder } from '../EntityThumbnailService';
-import { asString } from './shotgridMapper';
-import type { PullContext } from './ShotgridPullService';
-import { ignoreFailure } from '../../lib/ignoreFailure';
+import { storage, StorageService } from '../../lib/storage.js';
+import * as EntityThumbnailService from '../EntityThumbnailService.js';
+import type { ThumbnailHolder } from '../EntityThumbnailService.js';
+import { asString } from './shotgridMapper.js';
+import type { PullContext } from './ShotgridPullService.js';
+import { ignoreFailure } from '../../lib/ignoreFailure.js';
 
 /**
  * ShotGrid thumbnails of sequences, shots and assets.

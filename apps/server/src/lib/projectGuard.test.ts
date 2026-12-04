@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: { project: { findFirst: vi.fn() } },
 }));
 
-import { assertProjectWritable } from './projectGuard';
-import { prisma } from './prisma';
-import { AppError } from './errors';
+import { assertProjectWritable } from './projectGuard.js';
+import { prisma } from './prisma.js';
+import { AppError } from './errors.js';
 
 const findFirst = vi.mocked(prisma.project.findFirst);
 

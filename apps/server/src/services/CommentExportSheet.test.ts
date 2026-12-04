@@ -9,11 +9,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  */
 
 const { store } = vi.hoisted(() => ({ store: { getObjectBuffer: vi.fn() } }));
-vi.mock('../lib/storage', () => ({ storage: store }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/storage.js', () => ({ storage: store }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { createSheetImages, spriteTile } from './CommentExportSheet';
-import type { ClipContext } from './CommentExportScope';
+import { createSheetImages, spriteTile } from './CommentExportSheet.js';
+import type { ClipContext } from './CommentExportScope.js';
 
 const clip = (over: Partial<ClipContext> = {}): ClipContext => ({
   mediaId: 7,

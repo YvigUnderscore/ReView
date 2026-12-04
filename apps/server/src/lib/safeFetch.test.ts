@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
 import { lookup } from 'node:dns/promises';
-import { safeFetch, OutboundBlockedError, OutboundTimeoutError, OutboundTooLargeError } from './safeFetch';
+import { safeFetch, OutboundBlockedError, OutboundTimeoutError, OutboundTooLargeError } from './safeFetch.js';
 
 /**
  * `safeFetch` is the backend's only egress point: these tests describe what it refuses (internal address, link-local, name resolving to a private

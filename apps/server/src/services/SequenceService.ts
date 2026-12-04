@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import * as PipelineStatusService from './PipelineStatusService';
-import { assertDescriptionWritable } from './shotgrid/ShotgridGuardService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { emitToProject } from './SocketService';
+import type { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { assertDescriptionWritable } from './shotgrid/ShotgridGuardService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { emitToProject } from './SocketService.js';
 import {
   effectiveThumbnailUrl,
   firstMediaThumbKeyForSequence,
   firstMediaThumbKeysForAssets,
   firstMediaThumbKeysForSequences,
   firstMediaThumbKeysForShots,
-} from '../lib/thumbnails';
-import { CARD_ASSIGNEE_SELECT, awaitingReviewByShot, signAssignees } from '../lib/entityCardData';
-import { unseenByShot } from './EntityVisitService';
+} from '../lib/thumbnails.js';
+import { CARD_ASSIGNEE_SELECT, awaitingReviewByShot, signAssignees } from '../lib/entityCardData.js';
+import { unseenByShot } from './EntityVisitService.js';
 
 /**
  * Business logic for sequences (C3).

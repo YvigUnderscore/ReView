@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
-import { asDate, asEntityRefs, asString, type SgEntityRef, type SgRecord } from './shotgridMapper';
-import { findByLocal, mapLocalToSg, mapSgToLocal, upsertLink } from './shotgridLinks';
-import { can } from './shotgridSettings';
-import { touch, type PullContext } from './ShotgridPullService';
-import type { ShotgridWriter } from './ShotgridWriter';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { asDate, asEntityRefs, asString, type SgEntityRef, type SgRecord } from './shotgridMapper.js';
+import { findByLocal, mapLocalToSg, mapSgToLocal, upsertLink } from './shotgridLinks.js';
+import { can } from './shotgridSettings.js';
+import { touch, type PullContext } from './ShotgridPullService.js';
+import type { ShotgridWriter } from './ShotgridWriter.js';
 
 /**
  * ShotGrid playlists <-> dailies playlists.

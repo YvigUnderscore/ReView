@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma, ShotgridLink } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { conflict } from '../../lib/errors';
-import { ignoreFailure } from '../../lib/ignoreFailure';
+import type { Prisma, ShotgridLink } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { conflict } from '../../lib/errors.js';
+import { ignoreFailure } from '../../lib/ignoreFailure.js';
 
 /**
  * Local <-> ShotGrid correspondence table.

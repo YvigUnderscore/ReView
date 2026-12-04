@@ -21,7 +21,7 @@ const { store, createTransport, transport } = vi.hoisted(() => ({
   transport: { sendMail: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     setting: {
       findUnique: vi.fn(() =>
@@ -34,7 +34,7 @@ vi.mock('../lib/prisma', () => ({
     },
   },
 }));
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     SMTP_HOST: undefined,
     SMTP_PASS: undefined,
@@ -47,27 +47,27 @@ vi.mock('../config/env', () => ({
   },
 }));
 vi.mock('nodemailer', () => ({ default: { createTransport } }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, email: 'admin@studio.com', role: 'ADMIN' };
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   requireRole: () => (_r: Request, _s: Response, n: NextFunction) => n(),
 }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../services/UserService', () => ({ getPreferences: vi.fn(() => Promise.resolve({})) }));
-vi.mock('../lib/settings', () => ({ resolveUserLocale: vi.fn(() => Promise.resolve('en')) }));
-vi.mock('../lib/mailTemplate', () => ({ mailLayout: (_l: string, _t: string, b: string) => b }));
-vi.mock('../i18n', () => ({ t: (_locale: string, key: string) => key }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../services/UserService.js', () => ({ getPreferences: vi.fn(() => Promise.resolve({})) }));
+vi.mock('../lib/settings.js', () => ({ resolveUserLocale: vi.fn(() => Promise.resolve('en')) }));
+vi.mock('../lib/mailTemplate.js', () => ({ mailLayout: (_l: string, _t: string, b: string) => b }));
+vi.mock('../i18n/index.js', () => ({ t: (_locale: string, key: string) => key }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 import express from 'express';
 import request from 'supertest';
-import smtpRoutes from './studio-smtp.routes';
-import { errorHandler } from '../middleware/error';
+import smtpRoutes from './studio-smtp.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/studio', smtpRoutes).use(errorHandler);
 

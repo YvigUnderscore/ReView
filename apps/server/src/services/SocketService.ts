@@ -4,22 +4,22 @@
 import { Server as SocketServer } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Server as HttpServer } from 'node:http';
-import type { Role } from '../generated/prisma/client';
-import { createRedisClient, enableRedisTransport, subscribeRedis } from '../lib/redis';
-import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown';
-import { logger } from '../lib/logger';
-import { prisma } from '../lib/prisma';
-import { authenticateSocket, type AuthedSocket } from './socketAuth';
-import { getAuthUser } from '../lib/userCache';
+import type { Role } from '../generated/prisma/client.js';
+import { createRedisClient, enableRedisTransport, subscribeRedis } from '../lib/redis.js';
+import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
+import { logger } from '../lib/logger.js';
+import { prisma } from '../lib/prisma.js';
+import { authenticateSocket, type AuthedSocket } from './socketAuth.js';
+import { getAuthUser } from '../lib/userCache.js';
 import {
   isSessionActive,
   decodeSessionRevocation,
   markSessionsRevoked,
   SESSION_REVOCATION_CHANNEL,
-} from '../lib/sessions';
-import { attachSocketRateLimit } from '../lib/socketRateLimit';
-import { checkProjectAccess } from '../middleware/rbac';
-import { env } from '../config/env';
+} from '../lib/sessions.js';
+import { attachSocketRateLimit } from '../lib/socketRateLimit.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { corsOrigin } from '../http/security-config.js';
 import {
   markOnline,
   markOffline,
@@ -29,9 +29,9 @@ import {
   leaveReview,
   getReviewViewers,
   startPresenceSync,
-} from './PresenceService';
-import { resolveProjectIdForMedia } from '../lib/pipeline';
-import { toPublicUser } from '../lib/userView';
+} from './PresenceService.js';
+import { resolveProjectIdForMedia } from '../lib/pipeline.js';
+import { toPublicUser } from '../lib/userView.js';
 import {
   parseLiveKey,
   joinLive,
@@ -49,9 +49,9 @@ import {
   type LiveParticipant,
   type LiveSessionMeta,
   type LiveState,
-} from './LiveSessionService';
-import { notifyPlaylistLiveStarted } from './NotificationService';
-import { subscribeWorkerEvents } from '../lib/workerEvents';
+} from './LiveSessionService.js';
+import { notifyPlaylistLiveStarted } from './NotificationService.js';
+import { subscribeWorkerEvents } from '../lib/workerEvents.js';
 
 let io: SocketServer | undefined;
 
@@ -140,10 +140,10 @@ export function disconnectRevokedSockets(server: SocketServer, sids: readonly st
  */
 export const initSocket = (server: HttpServer): SocketServer => {
   const socketServer = new SocketServer(server, {
-    // Same resolution as over HTTP (see app.ts): a comma-separated list must yield N origins,
+    // Same resolution as over HTTP (http/security-config.ts): a comma-separated list must yield N origins,
     // not a single string that would never match.
     cors: {
-      origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(','),
+      origin: corsOrigin(),
       methods: ['GET', 'POST'],
     },
   });

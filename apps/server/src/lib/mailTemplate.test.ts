@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { mailLayout, mailButton, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from './mailTemplate';
+import { mailLayout, mailButton, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from './mailTemplate.js';
 
 describe('mailTemplate — brand wrapper (Phase 22)', () => {
   it('wraps the title and the content', () => {

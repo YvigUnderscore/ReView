@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { getExtension } from './fileSignatures';
+import { getExtension } from './fileSignatures.js';
 
 /**
  * Name of a media imported from ShotGrid.

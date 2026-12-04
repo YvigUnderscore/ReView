@@ -22,24 +22,24 @@ const { db, secretOf, enqueue } = vi.hoisted(() => ({
   enqueue: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/logger', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock('../lib/settings', () => ({ getSourceUrl: vi.fn(async () => 'https://example.invalid/src') }));
-vi.mock('../middleware/rateLimit', () => ({
+vi.mock('../lib/settings.js', () => ({ getSourceUrl: vi.fn(async () => 'https://example.invalid/src') }));
+vi.mock('../middleware/rateLimit.js', () => ({
   rateLimit: () => (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
-vi.mock('../services/shotgrid/ShotgridConfigService', () => ({
+vi.mock('../services/shotgrid/ShotgridConfigService.js', () => ({
   webhookSecretOf: (...a: unknown[]) => secretOf(...a),
 }));
-vi.mock('../services/shotgrid/ShotgridEventService', () => ({
+vi.mock('../services/shotgrid/ShotgridEventService.js', () => ({
   enqueueShotgridEvent: (...a: unknown[]) => enqueue(...a),
 }));
 
 import express from 'express';
 import request from 'supertest';
-import webhookRoutes from './shotgrid-webhook.routes';
+import webhookRoutes from './shotgrid-webhook.routes.js';
 
 const app = express().use('/api/shotgrid/webhook', webhookRoutes);
 

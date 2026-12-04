@@ -150,7 +150,7 @@ export function readPackageVersion(startDir: string, depth = 5): string | null {
 }
 
 /** Version of this process, resolved once at load time. */
-export const appVersion: VersionInfo = resolveVersion(process.env, readPackageVersion(__dirname));
+export const appVersion: VersionInfo = resolveVersion(process.env, readPackageVersion(import.meta.dirname));
 
 /** Compact string for logs and the `X-ReView-Version` header. */
 export function versionLabel(info: VersionInfo = appVersion): string {

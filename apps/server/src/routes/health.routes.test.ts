@@ -9,18 +9,18 @@ const { db, redisCall, storagePing } = vi.hoisted(() => ({
   storagePing: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/redis', () => ({ getRedis: () => ({ call: redisCall }) }));
-vi.mock('../lib/storage', () => ({ storage: { ping: storagePing } }));
-vi.mock('../lib/gracefulShutdown', () => ({ isShuttingDown: vi.fn(() => false) }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/redis.js', () => ({ getRedis: () => ({ call: redisCall }) }));
+vi.mock('../lib/storage.js', () => ({ storage: { ping: storagePing } }));
+vi.mock('../lib/gracefulShutdown.js', () => ({ isShuttingDown: vi.fn(() => false) }));
+vi.mock('../lib/settings.js', () => ({
   getSourceUrl: vi.fn().mockResolvedValue('https://git.studio.tld/review'),
 }));
 
 import express from 'express';
 import request from 'supertest';
-import { isShuttingDown } from '../lib/gracefulShutdown';
-import healthRoutes, { buildHealthRouter, versionRouter } from './health.routes';
+import { isShuttingDown } from '../lib/gracefulShutdown.js';
+import healthRoutes, { buildHealthRouter, versionRouter } from './health.routes.js';
 
 const app = express().use('/health', healthRoutes).use('/api/version', versionRouter);
 

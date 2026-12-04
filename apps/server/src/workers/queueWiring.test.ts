@@ -15,7 +15,7 @@ import path from 'node:path';
  * - every queue in `QUEUE_NAMES` is consumed by exactly one worker file, and no worker reads an unknown queue.
  */
 
-const SRC_DIR = path.join(__dirname, '..');
+const SRC_DIR = path.join(import.meta.dirname, '..');
 
 function sources(dir: string): string[] {
   const out: string[] = [];

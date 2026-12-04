@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CommentState, Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { sanitizeHtml } from '../lib/sanitize';
-import { emitToProject } from './SocketService';
-import { notify, sendDiscord } from './NotificationService';
-import { toPublicUser, toPublicUserOrDeleted } from '../lib/userView';
-import { storage } from '../lib/storage';
-import * as ReviewReferenceService from './ReviewReferenceService';
-import { notifyWatchers } from './WatchService';
-import { publish as publishApiEvent } from './ApiEventService';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { badRequest, forbidden } from '../lib/errors';
-import { parseAnnotation, parseCameraState, parseGuestAnnotation } from '../lib/commentPayload';
-import { assertSplatEditBlobs } from '../lib/commentSplatEdit';
+import { CommentState, Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { sanitizeHtml } from '../lib/sanitize.js';
+import { emitToProject } from './SocketService.js';
+import { notify, sendDiscord } from './NotificationService.js';
+import { toPublicUser, toPublicUserOrDeleted } from '../lib/userView.js';
+import { storage } from '../lib/storage.js';
+import * as ReviewReferenceService from './ReviewReferenceService.js';
+import { notifyWatchers } from './WatchService.js';
+import { publish as publishApiEvent } from './ApiEventService.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { badRequest, forbidden } from '../lib/errors.js';
+import { parseAnnotation, parseCameraState, parseGuestAnnotation } from '../lib/commentPayload.js';
+import { assertSplatEditBlobs } from '../lib/commentSplatEdit.js';
 import {
   attachmentKeys,
   filterAttachments,
@@ -22,11 +22,11 @@ import {
   ownAttachmentPrefix,
   shotgridAttachmentPrefix,
   type AttachmentRef,
-} from '../lib/commentAttachments';
-import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { assertAssignable } from './EntityAssigneeService';
-import { ignoreFailure } from '../lib/ignoreFailure';
+} from '../lib/commentAttachments.js';
+import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { assertAssignable } from './EntityAssigneeService.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Business logic for review comments (thread, author/attachment enrichment, reactions, notifications).

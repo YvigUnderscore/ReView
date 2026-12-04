@@ -3,8 +3,8 @@
 
 import type { Request } from 'express';
 import { z } from 'zod';
-import { assertProjectAccess } from '../../middleware/rbac';
-import { assertTokenProject } from '../../middleware/scope';
+import { assertProjectAccess } from '../../middleware/rbac.js';
+import { assertTokenProject } from '../../middleware/scope.js';
 import {
   resolveProjectIdForTask,
   resolveProjectIdForVersion,
@@ -13,10 +13,10 @@ import {
   resolveProjectIdForAsset,
   resolveProjectIdForEpisode,
   resolveProjectIdForSequence,
-} from '../../lib/pipeline';
-import { notFound } from '../../lib/errors';
-import * as Resolve from '../../services/PipelineResolveService';
-import { requireUser } from '../../middleware/auth';
+} from '../../lib/pipeline.js';
+import { notFound } from '../../lib/errors.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Access guard shared by the v1 routes.

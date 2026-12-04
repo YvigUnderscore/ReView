@@ -1,9 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { getRedis, onHeartbeat, parseJson, publishRedis, redisStrings, subscribeRedis } from '../lib/redis';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import {
+  getRedis,
+  onHeartbeat,
+  parseJson,
+  publishRedis,
+  redisStrings,
+  subscribeRedis,
+} from '../lib/redis.js';
 
 /**
  * Presence online — **shared** state (Redis) + persistence of the last activity.

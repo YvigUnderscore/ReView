@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { requireProjectManage } from '../middleware/rbac';
-import * as StatsService from '../services/StatsService';
-import * as ScheduleService from '../services/ScheduleService';
-import * as ProductionService from '../services/ProductionService';
-import * as GridService from '../services/GridService';
+import { authenticate } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { requireProjectManage } from '../middleware/rbac.js';
+import * as StatsService from '../services/StatsService.js';
+import * as ScheduleService from '../services/ScheduleService.js';
+import * as ProductionService from '../services/ProductionService.js';
+import * as GridService from '../services/GridService.js';
 
 /**
  * Production and reporting (Phase 43, extended in Phase 50): production tracking per project.

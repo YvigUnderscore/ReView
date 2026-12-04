@@ -33,27 +33,27 @@ vi.mock('openid-client', () => ({
   buildAuthorizationUrl: buildUrlMock,
   authorizationCodeGrant: vi.fn(),
 }));
-vi.mock('../lib/oidcConfig', () => ({
+vi.mock('../lib/oidcConfig.js', () => ({
   getOidcConfig: vi.fn(async () => oidcCfg.current),
   getOidcLogoUrl: vi.fn(async () => null),
   isOidcReady: vi.fn(() => true),
 }));
-vi.mock('../lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn(), create: vi.fn() } } }));
-vi.mock('../lib/sessions', () => ({ createSession: vi.fn(async () => 'sid') }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { user: { findUnique: vi.fn(), create: vi.fn() } } }));
+vi.mock('../lib/sessions.js', () => ({ createSession: vi.fn(async () => 'sid') }));
 vi.mock('bcryptjs', () => ({ default: { hash: vi.fn(async () => 'hash') } }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
 
 import express from 'express';
 import request from 'supertest';
 import { lookup } from 'node:dns/promises';
 import jwt from 'jsonwebtoken';
 import * as oidc from 'openid-client';
-import oidcRoutes from './auth-oidc.routes';
-import { errorHandler } from '../middleware/error';
-import { prisma } from '../lib/prisma';
-import { createSession } from '../lib/sessions';
-import { env } from '../config/env';
+import oidcRoutes from './auth-oidc.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { prisma } from '../lib/prisma.js';
+import { createSession } from '../lib/sessions.js';
+import { env } from '../config/env.js';
 
 const app = express().use(express.json()).use('/api/auth/oidc', oidcRoutes).use(errorHandler);
 

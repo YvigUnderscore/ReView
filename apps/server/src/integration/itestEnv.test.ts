@@ -8,7 +8,7 @@ import {
   ITEST_DATABASE_NAME,
   resolveItestDatabaseUrl,
   withDatabaseName,
-} from './itestEnv';
+} from './itestEnv.js';
 
 const DEV = 'postgresql://review:review_dev@localhost:5432/review?schema=public';
 

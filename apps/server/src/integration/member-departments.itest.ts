@@ -3,8 +3,8 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { prisma } from '../lib/prisma';
+import { createApp } from '../app.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * A member's departments, against a real database (batch 10).
@@ -15,7 +15,7 @@ import { prisma } from '../lib/prisma';
  * that cannot be recovered: it would only show a week later, when someone's work disappears from the
  * filters.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 let token = '';
 let artistToken = '';

@@ -3,14 +3,14 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { MediaKind } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import * as MediaUploadService from '../services/MediaUploadService';
-import * as MediaService from '../services/MediaService';
-import * as ImageSequenceService from '../services/ImageSequenceService';
-import { FRAME_NAME_MAX_LENGTH, MAX_SEQUENCE_FRAMES, MIN_SEQUENCE_FRAMES } from '../lib/imageSequence';
-import { reviewNoteSchema } from '../lib/projectSettings';
+import { MediaKind } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import * as MediaUploadService from '../services/MediaUploadService.js';
+import * as MediaService from '../services/MediaService.js';
+import * as ImageSequenceService from '../services/ImageSequenceService.js';
+import { FRAME_NAME_MAX_LENGTH, MAX_SEQUENCE_FRAMES, MIN_SEQUENCE_FRAMES } from '../lib/imageSequence.js';
+import { reviewNoteSchema } from '../lib/projectSettings.js';
 
 /**
  * Resumable multipart upload (37.A/37.B) and image sequence uploads (wave 5), mounted under /api/media

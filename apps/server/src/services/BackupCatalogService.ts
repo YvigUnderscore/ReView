@@ -3,8 +3,8 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Catalogue of backups taken by `scripts/backup.sh`.

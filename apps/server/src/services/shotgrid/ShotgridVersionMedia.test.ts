@@ -3,9 +3,9 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
-import { shouldImportMedia } from './shotgridLinks';
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
+import { shouldImportMedia } from './shotgridLinks.js';
 
 const base = { withMedia: true, autoImport: true };
 

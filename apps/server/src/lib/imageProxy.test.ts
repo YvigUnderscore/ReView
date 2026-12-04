@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { MediaKind } from '../generated/prisma/client';
-import { SUPPORTED_EXTENSIONS } from './fileSignatures';
+import { MediaKind } from '../generated/prisma/client.js';
+import { SUPPORTED_EXTENSIONS } from './fileSignatures.js';
 import {
   BROWSER_IMAGE_EXTENSIONS,
   imageDecodeInputOptions,
@@ -12,7 +12,7 @@ import {
   webProxyOutputOptions,
   webProxyScaleFilter,
   WEB_PROXY_MAX_SIDE,
-} from './imageProxy';
+} from './imageProxy.js';
 
 describe('needsWebProxy', () => {
   it('claims a derivative for images the browser cannot decode', () => {

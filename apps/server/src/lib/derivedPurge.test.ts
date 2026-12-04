@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { selectObsoleteVersionIds, __testing } from './derivedPurge';
+import { selectObsoleteVersionIds, __testing } from './derivedPurge.js';
 
 describe('selectObsoleteVersionIds', () => {
   it('keeps the N latest versions per task (descending id = most recent)', () => {

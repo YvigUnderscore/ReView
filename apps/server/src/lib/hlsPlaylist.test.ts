@@ -10,7 +10,7 @@ import {
   signingWindowStart,
   withPlaybackToken,
   withPresignedSegments,
-} from './hlsPlaylist';
+} from './hlsPlaylist.js';
 
 const MASTER = [
   '#EXTM3U',

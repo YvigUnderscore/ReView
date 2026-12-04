@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import type { Schemas } from '../lib/requestSchemas';
+import type { Schemas } from '../lib/requestSchemas.js';
 
 export type { Schemas };
 

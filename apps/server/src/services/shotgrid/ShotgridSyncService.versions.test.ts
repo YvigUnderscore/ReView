@@ -6,12 +6,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // `vi.mock` is hoisted to the top of the file: the doubles must be too.
 const { findBySg } = vi.hoisted(() => ({ findBySg: vi.fn() }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./shotgridLinks', () => ({ findBySg: (...args: unknown[]) => findBySg(...args) }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./shotgridLinks.js', () => ({ findBySg: (...args: unknown[]) => findBySg(...args) }));
 
-import { importableVersionIds } from './ShotgridSyncService';
-import type { PullContext } from './ShotgridPullService';
+import { importableVersionIds } from './ShotgridSyncService.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 function contextWith(statusFilter: string[], records: Record<number, unknown>) {
   const journal = { count: vi.fn(), log: vi.fn(async () => undefined) };

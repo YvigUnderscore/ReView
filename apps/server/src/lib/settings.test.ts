@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { db } = vi.hoisted(() => ({ db: { setting: { findUnique: vi.fn() } } }));
-vi.mock('./prisma', () => ({ prisma: db }));
+vi.mock('./prisma.js', () => ({ prisma: db }));
 
 import {
   BOOLEAN_SETTING_KEYS,
@@ -14,7 +14,7 @@ import {
   SETTING_KEYS,
   UPSTREAM_SOURCE_URL,
   safeSourceUrl,
-} from './settings';
+} from './settings.js';
 
 describe('safeSourceUrl', () => {
   it('accepts http and https', () => {

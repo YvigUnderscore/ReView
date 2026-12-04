@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../../lib/redis';
-import { logger } from '../../lib/logger';
-import { registerWorkerShutdown } from '../shutdown';
-import { runBake, type BakeRequest } from './bakeJob';
-import { QUEUE_NAMES } from '../../lib/queues';
+import { redisConnectionOptions } from '../../lib/redis.js';
+import { logger } from '../../lib/logger.js';
+import { registerWorkerShutdown } from '../shutdown.js';
+import { runBake, type BakeRequest } from './bakeJob.js';
+import { QUEUE_NAMES } from '../../lib/queues.js';
 
 /**
  * OCIO display LUT baking worker. It runs in the worker process, the only place where

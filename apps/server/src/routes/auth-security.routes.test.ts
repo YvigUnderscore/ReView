@@ -20,11 +20,11 @@ const { actor, tokens, sessions, logAudit } = vi.hoisted(() => ({
   logAudit: vi.fn(),
 }));
 
-vi.mock('../services/ApiTokenService', () => tokens);
-vi.mock('../services/AuditService', () => ({ logAudit }));
-vi.mock('../lib/sessions', () => sessions);
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../services/ApiTokenService.js', () => tokens);
+vi.mock('../services/AuditService.js', () => ({ logAudit }));
+vi.mock('../lib/sessions.js', () => sessions);
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = actor.current as Request['user'];
     req.apiToken = actor.apiToken as Request['apiToken'];
@@ -35,9 +35,9 @@ vi.mock('../middleware/auth', async () => ({
 
 import express from 'express';
 import request from 'supertest';
-import authSecurityRoutes from './auth-security.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden, notFound } from '../lib/errors';
+import authSecurityRoutes from './auth-security.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden, notFound } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/auth', authSecurityRoutes).use(errorHandler);
 

@@ -23,9 +23,9 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createWriteStream, createReadStream } from 'node:fs';
-import { env } from '../config/env';
-import { logger } from './logger';
-import { OPAQUE_CONTENT_TYPE, safeUploadContentType } from './uploadContentType';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
+import { OPAQUE_CONTENT_TYPE, safeUploadContentType } from './uploadContentType.js';
 
 /**
  * Width of the slice during which a presigned read URL does not change.

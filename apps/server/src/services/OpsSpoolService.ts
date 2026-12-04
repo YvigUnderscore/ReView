@@ -3,8 +3,8 @@
 
 import { open, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
 import {
   agentSchema,
   CANCELLABLE_PHASES,
@@ -14,8 +14,8 @@ import {
   statusSchema,
   type OpsOrder,
   type RunState,
-} from '../lib/opsOrder';
-import { redactSecrets } from '../lib/opsRedact';
+} from '../lib/opsOrder.js';
+import { redactSecrets } from '../lib/opsRedact.js';
 
 /**
  * The only module of the application that touches the operations agent's spool.

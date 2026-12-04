@@ -9,7 +9,7 @@ import {
   hlsGopSize,
   HLS_SEGMENT_SEC,
   type HlsRendition,
-} from './hls';
+} from './hls.js';
 
 describe('hls (Phase 23)', () => {
   it('renditionName', () => {

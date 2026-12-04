@@ -16,7 +16,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * `20260916091000_trigrammes_pipe`.
  */
 
-vi.mock('./prisma', () => {
+vi.mock('./prisma.js', () => {
   const delegate = () => ({ findMany: vi.fn().mockResolvedValue([]) });
   return {
     prisma: {
@@ -38,14 +38,14 @@ vi.mock('./prisma', () => {
     },
   };
 });
-vi.mock('./searchComments', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./searchComments')>()),
+vi.mock('./searchComments.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./searchComments.js')>()),
   searchComments: vi.fn().mockResolvedValue([]),
 }));
 
-import { Role } from '../generated/prisma/client';
-import { searchEntities } from './search';
-import { prisma } from './prisma';
+import { Role } from '../generated/prisma/client.js';
+import { searchEntities } from './search.js';
+import { prisma } from './prisma.js';
 
 const ARTIST_ID = 7;
 

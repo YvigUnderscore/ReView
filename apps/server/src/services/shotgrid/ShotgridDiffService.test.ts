@@ -17,14 +17,14 @@ const { db, openConnection, mapSgToLocal, search, findById } = vi.hoisted(() => 
   findById: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('./ShotgridConfigService', () => ({ openConnection }));
-vi.mock('./shotgridLinks', () => ({ mapSgToLocal }));
-vi.mock('./shotgridSettings', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./ShotgridConfigService.js', () => ({ openConnection }));
+vi.mock('./shotgridLinks.js', () => ({ mapSgToLocal }));
+vi.mock('./shotgridSettings.js', () => ({
   sgDeepLink: (base: string, type: string, id: number) => `${base}/detail/${type}/${id}`,
 }));
 
-import { buildDiff } from './ShotgridDiffService';
+import { buildDiff } from './ShotgridDiffService.js';
 
 const PROJECT = { type: 'Project', id: 50 };
 type Remote = { type: string; id: number; project: unknown; [field: string]: unknown };

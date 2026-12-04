@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { BASE_LOCALE, LOCALE_CODES, isLocale, pluralTag, type Locale } from './locales';
-import en from './messages/en.json';
-import fr from './messages/fr.json';
-import es from './messages/es.json';
-import de from './messages/de.json';
-import pt from './messages/pt.json';
-import zhHans from './messages/zh-Hans.json';
-import ko from './messages/ko.json';
-import ja from './messages/ja.json';
-import hi from './messages/hi.json';
-import br from './messages/br.json';
-import eu from './messages/eu.json';
-import co from './messages/co.json';
-import gswFR from './messages/gsw-FR.json';
-import oc from './messages/oc.json';
+import { BASE_LOCALE, LOCALE_CODES, isLocale, pluralTag, type Locale } from './locales.js';
+import en from './messages/en.json' with { type: 'json' };
+import fr from './messages/fr.json' with { type: 'json' };
+import es from './messages/es.json' with { type: 'json' };
+import de from './messages/de.json' with { type: 'json' };
+import pt from './messages/pt.json' with { type: 'json' };
+import zhHans from './messages/zh-Hans.json' with { type: 'json' };
+import ko from './messages/ko.json' with { type: 'json' };
+import ja from './messages/ja.json' with { type: 'json' };
+import hi from './messages/hi.json' with { type: 'json' };
+import br from './messages/br.json' with { type: 'json' };
+import eu from './messages/eu.json' with { type: 'json' };
+import co from './messages/co.json' with { type: 'json' };
+import gswFR from './messages/gsw-FR.json' with { type: 'json' };
+import oc from './messages/oc.json' with { type: 'json' };
 
-export * from './locales';
+export * from './locales.js';
 
 /**
  * Server-side translation: emails, notifications, messages meant for users.

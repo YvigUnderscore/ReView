@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { buildShareBrowse, type ShareTreeRow } from './shareBrowse';
+import { buildShareBrowse, type ShareTreeRow } from './shareBrowse.js';
 
 /**
  * Tidying can only name what the scope let through: these tests give it exactly the rows a link would render, and check

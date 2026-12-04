@@ -8,7 +8,7 @@ const { config, safeFetch } = vi.hoisted(() => ({
   safeFetch: vi.fn(),
 }));
 
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     get RELEASE_CHECK_ENABLED() {
       return config.enabled;
@@ -21,10 +21,10 @@ vi.mock('../config/env', () => ({
     },
   },
 }));
-vi.mock('../lib/safeFetch', () => ({ safeFetch }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/safeFetch.js', () => ({ safeFetch }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { catalog, invalidate, isPublishedTag, latestOf, newerThan } from './ReleaseService';
+import { catalog, invalidate, isPublishedTag, latestOf, newerThan } from './ReleaseService.js';
 
 /** A release as returned by the GitHub API. */
 const release = (tag: string, extra: Record<string, unknown> = {}) => ({

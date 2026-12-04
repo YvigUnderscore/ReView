@@ -5,7 +5,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { pinoHttp } from 'pino-http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { httpLoggerOptions, isProbeRequest } from './httpLogger';
+import { httpLoggerOptions, isProbeRequest } from './httpLogger.js';
 
 /**
  * INFRA-11: the cost is measured in NUMBER OF LINES, not in seconds.

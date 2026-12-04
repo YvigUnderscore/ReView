@@ -3,19 +3,19 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { MediaKind } from '../../generated/prisma/client';
-import { validate } from '../../middleware/validate';
-import { requireScope, assertTokenProject } from '../../middleware/scope';
-import { assertProjectAccess } from '../../middleware/rbac';
-import { idempotency } from '../../lib/idempotency';
-import { usdRequestSchema } from '../../lib/usdRequest';
-import { reviewNoteSchema } from '../../lib/projectSettings';
-import { reviewersSchema } from '../../services/ReviewAssignmentService';
-import * as PublishFlowService from '../../services/PublishFlowService';
-import * as Resolve from '../../services/PipelineResolveService';
-import { parsePipelinePath } from '../../lib/pipelinePath';
-import { idParam, requireMediaProject } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import { MediaKind } from '../../generated/prisma/client.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope, assertTokenProject } from '../../middleware/scope.js';
+import { assertProjectAccess } from '../../middleware/rbac.js';
+import { idempotency } from '../../lib/idempotency.js';
+import { usdRequestSchema } from '../../lib/usdRequest.js';
+import { reviewNoteSchema } from '../../lib/projectSettings.js';
+import { reviewersSchema } from '../../services/ReviewAssignmentService.js';
+import * as PublishFlowService from '../../services/PublishFlowService.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { parsePipelinePath } from '../../lib/pipelinePath.js';
+import { idParam, requireMediaProject } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Publishing from a DCC (API v1): two calls, described in `PublishFlowService`.

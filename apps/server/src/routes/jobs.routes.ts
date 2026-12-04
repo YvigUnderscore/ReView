@@ -4,13 +4,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Queue } from 'bullmq';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { mediaQueue, storageCleanupQueue, webhookQueue } from '../lib/queues';
-import { logAudit } from '../services/AuditService';
-import { badRequest, notFound } from '../lib/errors';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { mediaQueue, storageCleanupQueue, webhookQueue } from '../lib/queues.js';
+import { logAudit } from '../services/AuditService.js';
+import { badRequest, notFound } from '../lib/errors.js';
 
 /** BullMQ dashboard (37.C), mounted under /api/admin/jobs (admin). */
 const router = Router();

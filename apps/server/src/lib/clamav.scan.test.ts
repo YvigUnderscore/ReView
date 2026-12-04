@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const config = { host: '127.0.0.1', port: 0 };
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     get CLAMAV_HOST() {
       return config.host;
@@ -18,7 +18,7 @@ vi.mock('../config/env', () => ({
     },
   },
 }));
-vi.mock('./logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
 /**
  * Descriptors opened by `scanFile`, and bytes actually read from disk.
@@ -46,8 +46,8 @@ vi.mock('node:fs', async (importOriginal) => {
   };
 });
 
-import { scanFile } from './clamav';
-import { logger } from './logger';
+import { scanFile } from './clamav.js';
+import { logger } from './logger.js';
 
 /** Fake clamd: answers as soon as the `zINSTREAM` command arrives, like the real one does when refusing. */
 type Mode = 'refuse-size' | 'ok' | 'reset-silently' | 'ok-after-eof';

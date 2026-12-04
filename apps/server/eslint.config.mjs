@@ -130,7 +130,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['**/lib/prisma'],
+              group: ['**/lib/prisma', '**/lib/prisma.js'],
               message: 'Routes do not query the database: move the data access into a service.',
             },
           ],

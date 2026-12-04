@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { isLoopbackEndpoint } from './publicEndpoint';
+import { isLoopbackEndpoint } from './publicEndpoint.js';
 
 describe('isLoopbackEndpoint', () => {
   /**

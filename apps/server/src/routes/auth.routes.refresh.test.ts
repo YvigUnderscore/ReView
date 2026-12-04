@@ -8,17 +8,17 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn(), create: vi.fn() }, auditLog: { create: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/sessions', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/sessions.js', () => ({
   createSession: vi.fn().mockResolvedValue('sid-1'),
   isSessionActive: vi.fn().mockResolvedValue(true),
   touchSession: vi.fn(),
   revokeSession: vi.fn().mockResolvedValue(true),
 }));
-vi.mock('../lib/oidcConfig', () => ({ isPasswordLoginBlocked: vi.fn().mockResolvedValue(false) }));
-vi.mock('../lib/userView', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/oidcConfig.js', () => ({ isPasswordLoginBlocked: vi.fn().mockResolvedValue(false) }));
+vi.mock('../lib/userView.js', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 7, role: 'ARTIST' } as Request['user'];
     next();
@@ -29,13 +29,13 @@ import express from 'express';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import authRoutes from './auth.routes';
-import authRefreshRoutes from './auth-refresh.routes';
-import { errorHandler } from '../middleware/error';
-import { signAccessToken, signRefreshToken } from '../lib/jwt';
-import { createSession, isSessionActive, revokeSession, touchSession } from '../lib/sessions';
-import { REFRESH_COOKIE } from '../lib/refreshCookie';
-import { env } from '../config/env';
+import authRoutes from './auth.routes.js';
+import authRefreshRoutes from './auth-refresh.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { signAccessToken, signRefreshToken } from '../lib/jwt.js';
+import { createSession, isSessionActive, revokeSession, touchSession } from '../lib/sessions.js';
+import { REFRESH_COOKIE } from '../lib/refreshCookie.js';
+import { env } from '../config/env.js';
 
 const app = express()
   .use(express.json())

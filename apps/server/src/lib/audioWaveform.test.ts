@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { encodePeaks, PeakAccumulator, planWaveformBins, waveformFromPcmFile } from './audioWaveform';
+import { encodePeaks, PeakAccumulator, planWaveformBins, waveformFromPcmFile } from './audioWaveform.js';
 
 /** Builds mono s16le PCM from integer amplitudes. */
 const pcm = (samples: number[]): Buffer => {

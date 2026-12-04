@@ -39,8 +39,8 @@ vi.mock('node:fs', () => ({
   createReadStream: vi.fn(() => 'flux-local'),
   createWriteStream: vi.fn(),
 }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env', () => ({
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -53,7 +53,7 @@ vi.mock('../config/env', () => ({
   },
 }));
 
-import { storage } from './storage';
+import { storage } from './storage.js';
 
 const lastInput = () => (send.mock.calls.at(-1)![0] as { input: Record<string, unknown> }).input;
 

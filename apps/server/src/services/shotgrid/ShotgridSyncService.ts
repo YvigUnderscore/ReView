@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { openConnection, markStatus, type ConnectionContext } from './ShotgridConfigService';
-import { ShotgridApiError } from './ShotgridClient';
-import { SyncJournal, type SyncKind } from './ShotgridSyncJournal';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { openConnection, markStatus, type ConnectionContext } from './ShotgridConfigService.js';
+import { ShotgridApiError } from './ShotgridClient.js';
+import { SyncJournal, type SyncKind } from './ShotgridSyncJournal.js';
 import {
   buildUserMap,
   pullAssets,
@@ -14,18 +14,18 @@ import {
   pullTasks,
   type PullContext,
   type PullOptions,
-} from './ShotgridPullService';
-import { pullEpisodes, pullSequenceEpisodes } from './ShotgridEpisodes';
-import { findBySg } from './shotgridLinks';
-import { pullVersions, pullPublishedFiles } from './ShotgridVersionSync';
-import { pullNotes } from './ShotgridNoteSync';
-import { pullPlaylists } from './ShotgridPlaylistSync';
-import { fetchSiteStatuses, syncPipelineStatuses, syncVersionStatuses } from './ShotgridStatusSync';
-import { can, parseSettings } from './shotgridSettings';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
-import { asString } from './shotgridMapper';
-import { mergePasses, resolvePasses, sgIdsOfType, type SyncPass } from './ShotgridSyncPasses';
-import { flushTouched, TouchedEntities } from './ShotgridTouched';
+} from './ShotgridPullService.js';
+import { pullEpisodes, pullSequenceEpisodes } from './ShotgridEpisodes.js';
+import { findBySg } from './shotgridLinks.js';
+import { pullVersions, pullPublishedFiles } from './ShotgridVersionSync.js';
+import { pullNotes } from './ShotgridNoteSync.js';
+import { pullPlaylists } from './ShotgridPlaylistSync.js';
+import { fetchSiteStatuses, syncPipelineStatuses, syncVersionStatuses } from './ShotgridStatusSync.js';
+import { can, parseSettings } from './shotgridSettings.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { asString } from './shotgridMapper.js';
+import { mergePasses, resolvePasses, sgIdsOfType, type SyncPass } from './ShotgridSyncPasses.js';
+import { flushTouched, TouchedEntities } from './ShotgridTouched.js';
 
 /**
  * Orchestration of ShotGrid synchronizations.
@@ -217,10 +217,10 @@ export async function runSync(projectId: number, options: SyncOptions = {}): Pro
     });
 
     // 1. Status references — everything else refers to them.
-    let taskStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
-    let shotStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
-    let sequenceStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
-    let assetStatuses = new Map<string, import('../../generated/prisma/client').PipelineStatus>();
+    let taskStatuses = new Map<string, import('../../generated/prisma/client.js').PipelineStatus>();
+    let shotStatuses = new Map<string, import('../../generated/prisma/client.js').PipelineStatus>();
+    let sequenceStatuses = new Map<string, import('../../generated/prisma/client.js').PipelineStatus>();
+    let assetStatuses = new Map<string, import('../../generated/prisma/client.js').PipelineStatus>();
     // A pass that reads no `sg_status_list` (notes, playlists, versions) does without the reference: neither remote read nor database fallback.
     const readStatuses = wants('statuses');
     if (readStatuses && can(ctx.settings, 'statuses', 'read')) {

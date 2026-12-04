@@ -6,16 +6,16 @@ import { randomBytes } from 'node:crypto';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import * as oidc from 'openid-client';
-import { prisma } from '../lib/prisma';
-import { env } from '../config/env';
-import { readCookie, setRefreshCookie } from '../lib/refreshCookie';
-import { getOidcConfig, getOidcLogoUrl, isOidcReady, type OidcConfig } from '../lib/oidcConfig';
-import { JWT_ALGORITHM, JWT_VERIFY_OPTIONS, signRefreshToken, signTwoFaToken } from '../lib/jwt';
-import { createSession } from '../lib/sessions';
-import { logAudit } from '../services/AuditService';
-import { logger } from '../lib/logger';
-import { notFound } from '../lib/errors';
-import { safeFetch } from '../lib/safeFetch';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { readCookie, setRefreshCookie } from '../lib/refreshCookie.js';
+import { getOidcConfig, getOidcLogoUrl, isOidcReady, type OidcConfig } from '../lib/oidcConfig.js';
+import { JWT_ALGORITHM, JWT_VERIFY_OPTIONS, signRefreshToken, signTwoFaToken } from '../lib/jwt.js';
+import { createSession } from '../lib/sessions.js';
+import { logAudit } from '../services/AuditService.js';
+import { logger } from '../lib/logger.js';
+import { notFound } from '../lib/errors.js';
+import { safeFetch } from '../lib/safeFetch.js';
 
 /**
  * OIDC SSO (36.A): authorization code flow (Google by default). The state and nonce are carried by a

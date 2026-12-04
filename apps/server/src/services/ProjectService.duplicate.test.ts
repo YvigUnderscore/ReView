@@ -3,23 +3,23 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     project: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteProject: vi.fn(),
   restoreProject: vi.fn(),
   purgeProject: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({ effectiveThumbnailUrl: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => ({ effectiveThumbnailUrl: vi.fn() }));
 
-import { duplicateProject } from './ProjectService';
-import { prisma } from '../lib/prisma';
-import { TaskType } from '../generated/prisma/client';
+import { duplicateProject } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
+import { TaskType } from '../generated/prisma/client.js';
 
 const findFirst = vi.mocked(prisma.project.findFirst);
 const findUnique = vi.mocked(prisma.project.findUnique);
