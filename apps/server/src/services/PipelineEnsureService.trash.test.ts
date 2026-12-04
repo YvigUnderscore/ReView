@@ -7,15 +7,20 @@ import { Prisma, Role } from '../generated/prisma/client.js';
 // Ensures must remain replayable even when the SQL constraint sees an entity that the prior lookup ignores
 // (trash) or that a concurrent request has just created. The database is mocked: only the recovery from P2002
 // is under test.
-vi.mock('../lib/prisma.js', () => ({
-  prisma: {
+vi.mock('../lib/prisma.js', () => {
+  const prisma = {
     sequence: { findFirst: vi.fn(), create: vi.fn() },
     shot: { findFirst: vi.fn(), create: vi.fn() },
     asset: { findFirst: vi.fn(), create: vi.fn() },
     task: { findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
     version: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
-  },
-}));
+    // A version write runs in a transaction (stack lookup + insert): the mock hands itself as `tx`.
+    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+  };
+  return { prisma };
+});
+// The stack lookup is SQL (covered by version-stack-writes.itest.ts).
+vi.mock('../lib/versionStack.js', () => ({ resolveVersionStack: vi.fn(() => Promise.resolve(1)) }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
 vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
 vi.mock('../lib/projectRoles.js', () => ({

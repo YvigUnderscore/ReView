@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { versionParentIds } from '../../lib/versionParent.js';
+import { resolveVersionStack, type VersionParentInput } from '../../lib/versionStack.js';
 import { logger } from '../../lib/logger.js';
 import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
 import { storage, StorageService } from '../../lib/storage.js';
@@ -309,9 +310,20 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
     deletedAt: null,
   };
 
-  const version = existing
-    ? await prisma.version.update({ where: { id: existing.id }, data })
-    : await prisma.version.create({ data });
+  const stackParent: VersionParentInput | null =
+    parent.taskId !== null
+      ? { taskId: parent.taskId }
+      : parent.assetId !== null
+        ? { assetId: parent.assetId, departmentId: existing?.departmentId ?? null }
+        : null;
+  const version = await prisma.$transaction(async (tx) => {
+    const mediaId = stackParent
+      ? await resolveVersionStack(tx, stackParent, existing?.mediaId ?? null)
+      : (existing?.mediaId ?? null);
+    return existing
+      ? tx.version.update({ where: { id: existing.id }, data: { ...data, mediaId } })
+      : tx.version.create({ data: { ...data, mediaId } });
+  });
   ctx.journal.count('versions', existing ? 'updated' : 'created');
   // Same reason as for the hierarchy: the open review must see the version and its decision arrive without being asked to reload.
   // Re-alignment of media imported before the names were aligned: idempotent, and without

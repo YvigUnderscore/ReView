@@ -4,12 +4,13 @@
 import { MediaStatus, Role, VersionStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { nextVersionName } from '../lib/versionNaming.js';
+import { resolveVersionStack, type VersionParentInput } from '../lib/versionStack.js';
 import { storage } from '../lib/storage.js';
 import * as MediaService from './MediaService.js';
 import { softDeleteVersion, restoreVersion, purgeVersion } from '../lib/trash.js';
 import { logAudit } from './AuditService.js';
 import { emitToProject } from './SocketService.js';
-import { forbidden, notFound } from '../lib/errors.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { assertWritable } from '../lib/publishLock.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles.js';
@@ -151,14 +152,26 @@ export async function create(user: SessionUser, projectId: number, body: CreateV
   await assertCanContribute(user.id, user.role, projectId); // 38.E: CLIENT = no version
   await assertProjectWritable(projectId); // 38.B
   const name = body.name ?? (await autoName(projectId, body));
-  const version = await prisma.version.create({
-    data: {
-      taskId: body.taskId ?? null,
-      assetId: body.assetId ?? null,
-      name,
-      authorId: user.id,
-      status: VersionStatus.DRAFT,
-    },
+  // The route's schema already demands exactly one parent; this narrows the type for the stack lookup.
+  const parent: VersionParentInput | null =
+    body.taskId !== undefined
+      ? { taskId: body.taskId }
+      : body.assetId !== undefined
+        ? { assetId: body.assetId }
+        : null;
+  if (!parent) throw badRequest('Provide exactly one parent: a task or an asset');
+  const version = await prisma.$transaction(async (tx) => {
+    const mediaId = await resolveVersionStack(tx, parent);
+    return tx.version.create({
+      data: {
+        taskId: body.taskId ?? null,
+        assetId: body.assetId ?? null,
+        mediaId,
+        name,
+        authorId: user.id,
+        status: VersionStatus.DRAFT,
+      },
+    });
   });
   emitVersionUpdate(projectId, version.id, await versionParentIds(version.id));
   await publishVersionEvent('version.created', projectId, version.id, user.id);

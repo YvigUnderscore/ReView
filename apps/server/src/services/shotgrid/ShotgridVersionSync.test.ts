@@ -21,7 +21,12 @@ const h = vi.hoisted(() => ({
   enqueueMediaJob: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma.js', () => ({ prisma: h.db }));
+// A version write runs in a transaction (stack lookup + write): the mock hands itself as `tx`.
+vi.mock('../../lib/prisma.js', () => ({
+  prisma: { ...h.db, $transaction: (fn: (tx: unknown) => unknown) => fn(h.db) },
+}));
+// The stack lookup is SQL (covered by version-stack-writes.itest.ts).
+vi.mock('../../lib/versionStack.js', () => ({ resolveVersionStack: vi.fn(() => Promise.resolve(1)) }));
 vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));

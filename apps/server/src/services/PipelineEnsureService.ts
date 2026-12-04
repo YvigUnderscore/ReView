@@ -11,6 +11,7 @@ import { parsePipelinePath } from '../lib/pipelinePath.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 import { sequenceSelect, shotSelect, assetSelect, taskSelect, versionSelect } from '../lib/v1Resources.js';
 import * as DepartmentService from './DepartmentService.js';
+import { resolveVersionStack, type VersionParentInput } from '../lib/versionStack.js';
 import { emitToProject } from './SocketService.js';
 
 /**
@@ -346,11 +347,23 @@ export async function ensureVersion(
   }
 
   await assertCanCreateWork(actor, projectId);
+  const stackParent: VersionParentInput =
+    parent.taskId !== undefined ? { taskId: parent.taskId } : { assetId: parent.assetId as number };
+  // One transaction per attempt: the stack lookup takes the project's tree lock, and a name clash
+  // (unique violation) rolls back with it before the retry.
   const create = (name: string) =>
-    prisma.version.create({
-      data: { ...parentWhere, name, authorId: actor.id, status: VersionStatus.DRAFT },
-      select: versionSelect,
-    });
+    prisma.$transaction(async (tx) =>
+      tx.version.create({
+        data: {
+          ...parentWhere,
+          mediaId: await resolveVersionStack(tx, stackParent),
+          name,
+          authorId: actor.id,
+          status: VersionStatus.DRAFT,
+        },
+        select: versionSelect,
+      }),
+    );
 
   let entity;
   if (input.name) {

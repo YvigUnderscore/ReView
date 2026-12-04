@@ -8,8 +8,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * the interface, through a batch patch or through "publish all" woke no subscriber. These tests pin the emission from the
  * service, and the fact that it follows a transition: setting a published version to published again is not a publication.
  */
-vi.mock('../lib/prisma.js', () => ({
-  prisma: {
+vi.mock('../lib/prisma.js', () => {
+  const prisma = {
     version: {
       create: vi.fn(),
       findUnique: vi.fn(),
@@ -22,8 +22,13 @@ vi.mock('../lib/prisma.js', () => ({
     shotgridConnection: { findUnique: vi.fn() },
     task: { findUnique: vi.fn() },
     asset: { findUnique: vi.fn() },
-  },
-}));
+    // A version write runs in a transaction (stack lookup + insert): the mock hands itself as `tx`.
+    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+  };
+  return { prisma };
+});
+// The stack lookup is SQL (covered by version-stack-writes.itest.ts).
+vi.mock('../lib/versionStack.js', () => ({ resolveVersionStack: vi.fn(() => Promise.resolve(1)) }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
 // The parent the socket event names is read back through the version's media (phase 2b).
 vi.mock('../lib/versionParent.js', async (importOriginal) => ({
