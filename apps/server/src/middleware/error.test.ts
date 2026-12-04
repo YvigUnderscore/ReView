@@ -125,4 +125,26 @@ describe('errorHandler', () => {
     expect(req.log.error).toHaveBeenCalledTimes(1);
     expect(prismaErrorResponse(new Error('x'))).toBeNull();
   });
+
+  it('something thrown that is not an Error, on a request without its logger: a 500 all the same', () => {
+    const { res, sent } = responseSpy();
+    errorHandler('boom', {} as Request, res, next);
+    expect(sent.status).toBe(500);
+    expect(sent.body).toEqual({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
+  });
+
+  it('body over the limit (Express or Fastify): 413 with a translatable code, not logged as a fault', () => {
+    const tooLarge = [
+      Object.assign(new Error('request entity too large'), { type: 'entity.too.large', status: 413 }),
+      Object.assign(new Error('Request body is too large'), { code: 'FST_ERR_CTP_BODY_TOO_LARGE' }),
+    ];
+    for (const err of tooLarge) {
+      const { res, sent } = responseSpy();
+      const req = request();
+      errorHandler(err, req, res, next);
+      expect(sent.status).toBe(413);
+      expect(sent.body).toEqual({ error: 'Request body too large', code: 'PAYLOAD_TOO_LARGE' });
+      expect(req.log.error).not.toHaveBeenCalled();
+    }
+  });
 });

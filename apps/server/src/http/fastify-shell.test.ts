@@ -13,13 +13,34 @@ vi.mock('../lib/redis.js', async (importOriginal) => ({
 import express, { type Express } from 'express';
 import request from 'supertest';
 import { buildExpressApp } from '../app.js';
-import { buildFastifyShell, shellRequestListener } from './fastify-shell.js';
+import { AppError } from '../lib/errors.js';
+import { buildFastifyShell, shellRequestListener, type NativeRoutes } from './fastify-shell.js';
 
 const STREAM_BYTES = 20 * 1024 * 1024;
 const STREAM_CHUNK_BYTES = 64 * 1024;
 const BODY_LIMIT = '2mb';
+const LAST_MODIFIED = 'Wed, 02 Dec 2026 10:00:00 GMT';
 
-const shelled = async (app: Express) => shellRequestListener(await buildFastifyShell(app));
+const shelled = async (app: Express, native?: NativeRoutes) =>
+  shellRequestListener(await buildFastifyShell(app, native ? { native } : {}));
+
+/** Helmet's headers and CORS's, as V2's Express app sends them. */
+const SECURITY_HEADERS = [
+  'content-security-policy',
+  'cross-origin-opener-policy',
+  'cross-origin-resource-policy',
+  'origin-agent-cluster',
+  'referrer-policy',
+  'strict-transport-security',
+  'x-content-type-options',
+  'x-dns-prefetch-control',
+  'x-download-options',
+  'x-frame-options',
+  'x-permitted-cross-domain-policies',
+  'x-xss-protection',
+  'access-control-allow-origin',
+  'vary',
+];
 
 const v2Alone = buildExpressApp({ rateLimit: false });
 const v2Shelled = await shelled(buildExpressApp({ rateLimit: false }));
@@ -66,8 +87,8 @@ describe('Fastify shell around the V2 Express app', () => {
     expect(res.status).toBe(404);
   });
 
-  it('answers an unknown path with a JSON 404 where Express alone sent an HTML page', async () => {
-    // V2 has no 404 handler of its own. The status is unchanged; the body is Fastify's.
+  it('answers an unknown path with a JSON 404 in the V2 error format, where Express alone sent HTML', async () => {
+    // V2 had no 404 handler of its own: Express answered its HTML "Cannot GET" page.
     const [direct, shell] = await Promise.all([
       request(v2Alone).get('/api/does-not-exist'),
       request(v2Shelled).get('/api/does-not-exist'),
@@ -75,21 +96,51 @@ describe('Fastify shell around the V2 Express app', () => {
     expect(direct.status).toBe(404);
     expect(direct.headers['content-type']).toMatch(/text\/html/);
     expect(shell.status).toBe(404);
-    expect(shell.body).toMatchObject({ statusCode: 404, error: 'Not Found' });
+    expect(shell.body).toEqual({ error: 'Not found', code: 'NOT_FOUND' });
   });
 
-  it('records what Express routes lose through the shell until step 3: ETag/304 and the request id', async () => {
-    // Probe finding 3: the plugin swaps Express's res.send for Fastify's, skipping Express's ETag and
-    // freshness check, and sets req.id first, so V2's logger neither generates nor echoes
-    // x-request-id. Step 3 of the phase 2a plan restores both on the Fastify side and flips this test.
+  it('keeps the Express ETag, byte for byte, and answers 304 to a fresh conditional GET (probe finding 3)', async () => {
     const [direct, shell] = await Promise.all([
       request(v2Alone).get('/api/openapi.json'),
       request(v2Shelled).get('/api/openapi.json'),
     ]);
-    expect(direct.headers.etag).toBeDefined();
-    expect(direct.headers['x-request-id']).toBeDefined();
-    expect(shell.headers.etag).toBeUndefined();
-    expect(shell.headers['x-request-id']).toBeUndefined();
+    expect(direct.headers.etag).toMatch(/^W\//);
+    expect(shell.headers.etag).toBe(direct.headers.etag);
+    const tag = String(shell.headers.etag);
+    const [directAgain, shellAgain] = await Promise.all([
+      request(v2Alone).get('/api/openapi.json').set('If-None-Match', tag),
+      request(v2Shelled).get('/api/openapi.json').set('If-None-Match', tag),
+    ]);
+    expect(directAgain.status).toBe(304);
+    expect(shellAgain.status).toBe(304);
+    expect(shellAgain.text).toBe('');
+    expect(shellAgain.headers['content-type']).toBeUndefined();
+  });
+
+  it('never answers 304 to an error, even with a matching tag', async () => {
+    const refused = await request(v2Shelled).get('/api/projects');
+    const again = await request(v2Shelled)
+      .get('/api/projects')
+      .set('If-None-Match', String(refused.headers.etag));
+    expect(again.status).toBe(401);
+  });
+
+  it('echoes the x-request-id nginx sent, or a new UUID (probe finding 3)', async () => {
+    const given = await request(v2Shelled).get('/api/openapi.json').set('x-request-id', 'nginx-abc-123');
+    expect(given.headers['x-request-id']).toBe('nginx-abc-123');
+    const fresh = await request(v2Shelled).get('/api/openapi.json');
+    expect(fresh.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('answers 413 in the V2 error format to a body over the limit (V2 answered 500)', async () => {
+    const big = { blob: 'x'.repeat(2 * 1024 * 1024 + 10) };
+    const [direct, shell] = await Promise.all([
+      request(v2Alone).post('/api/auth/login').send(big).timeout(10_000),
+      request(v2Shelled).post('/api/auth/login').send(big).timeout(10_000),
+    ]);
+    expect(direct.status).toBe(413);
+    expect(shell.status).toBe(413);
+    expect(shell.body).toEqual({ error: 'Request body too large', code: 'PAYLOAD_TOO_LARGE' });
   });
 });
 
@@ -177,5 +228,87 @@ describe('Fastify shell mechanics (minimal Express apps)', () => {
     expect((full.body as Buffer).length).toBe(file.length);
     expect(part.status).toBe(206);
     expect(part.headers['content-range']).toBe(`bytes 0-1023/${file.length}`);
+  });
+});
+
+// The V2 app plus two routes served by Fastify itself, as moved routes will be.
+const native = await shelled(buildExpressApp({ rateLimit: false }), async (scope) => {
+  scope.get('/api/native-sample', () => ({ served: 'fastify' }));
+  scope.get('/api/native-sample/fails', () => {
+    throw new AppError('Project is archived', 403, 'PROJECT_ARCHIVED');
+  });
+  scope.get('/api/native-sample/crashes', () => {
+    throw new Error('database exploded with secrets');
+  });
+  scope.get('/api/native-sample/refused', () => {
+    throw Object.assign(new Error('Unsupported Media Type'), { statusCode: 415 });
+  });
+  scope.get('/api/native-sample/teapot', () => {
+    throw Object.assign(new Error('Range not satisfiable'), { statusCode: 416 });
+  });
+  scope.get(
+    '/api/native-sample/validated',
+    {
+      schema: {
+        querystring: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
+      },
+    },
+    () => ({ ok: true }),
+  );
+  scope.get('/api/native-sample/dated', (_request, reply) => {
+    void reply.header('last-modified', LAST_MODIFIED);
+    return { dated: true };
+  });
+  scope.post('/api/native-sample', () => ({ created: true }));
+});
+
+describe('native routes scope (probe finding 4)', () => {
+  it('hides an unhandled error behind the V2 500', async () => {
+    const res = await request(native).get('/api/native-sample/crashes');
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
+  });
+
+  it('keeps the status and message of Fastify refusals, with a translatable code where one exists', async () => {
+    const media = await request(native).get('/api/native-sample/refused');
+    expect(media.status).toBe(415);
+    expect(media.body).toEqual({ error: 'Unsupported Media Type', code: 'BAD_CONTENT_TYPE' });
+    const range = await request(native).get('/api/native-sample/teapot');
+    expect(range.status).toBe(416);
+    expect(range.body).toEqual({ error: 'Range not satisfiable' });
+    const invalid = await request(native).get('/api/native-sample/validated');
+    expect(invalid.status).toBe(400);
+    expect(invalid.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+  });
+
+  it('answers 304 on Last-Modified as Express does, and never to a write', async () => {
+    const dated = await request(native)
+      .get('/api/native-sample/dated')
+      .set('If-Modified-Since', LAST_MODIFIED);
+    expect(dated.status).toBe(304);
+    const first = await request(native).post('/api/native-sample');
+    const again = await request(native)
+      .post('/api/native-sample')
+      .set('If-None-Match', String(first.headers.etag));
+    expect(again.status).toBe(200);
+  });
+
+  it('carries the same security headers and CORS as an Express route', async () => {
+    const origin = 'http://localhost:5173';
+    const [expressRoute, nativeRoute] = await Promise.all([
+      request(native).get('/api/openapi.json').set('Origin', origin),
+      request(native).get('/api/native-sample').set('Origin', origin),
+    ]);
+    expect(nativeRoute.body).toEqual({ served: 'fastify' });
+    for (const name of SECURITY_HEADERS)
+      expect(nativeRoute.headers[name], name).toBe(expressRoute.headers[name]);
+    expect(nativeRoute.headers['x-request-id']).toBeDefined();
+    expect(nativeRoute.headers.etag).toMatch(/^W\//);
+  });
+
+  it('answers a thrown AppError in the V2 error format', async () => {
+    const res = await request(native).get('/api/native-sample/fails');
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: 'Project is archived', code: 'PROJECT_ARCHIVED' });
   });
 });

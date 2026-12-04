@@ -3283,6 +3283,7 @@
     "one": "Die Ufgab hät noch {count} version — die zerscht lösche.",
     "other": "Die Ufgab hät noch {count} versions — die zerscht lösche."
   },
+  "error.PAYLOAD_TOO_LARGE": "Die Anfrog isch z groß.",
   "about.title": "Iwer die Instanz do",
   "about.version": "Version",
   "about.builtAt": "Gebaut am",

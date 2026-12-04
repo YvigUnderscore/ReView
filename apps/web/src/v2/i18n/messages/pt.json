@@ -3287,6 +3287,7 @@
     "one": "Esta tarefa ainda tem {count} version — exclua-a primeiro.",
     "other": "Esta tarefa ainda tem {count} versions — exclua-as primeiro."
   },
+  "error.PAYLOAD_TOO_LARGE": "Este pedido é demasiado grande.",
   "about.title": "Acerca desta instância",
   "about.version": "Version",
   "about.builtAt": "Compilada em",

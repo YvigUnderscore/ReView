@@ -48,27 +48,49 @@ export function prismaErrorResponse(
   return null;
 }
 
-export const errorHandler = (err: unknown, req: Request, res: Response, _next: NextFunction): void => {
+/** A request body over its route's limit, refused by Express (body-parser) or Fastify. */
+function isPayloadTooLarge(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+  const { type, code } = err as { type?: unknown; code?: unknown };
+  return type === 'entity.too.large' || code === 'FST_ERR_CTP_BODY_TOO_LARGE';
+}
+
+/** What the API answers for an error, and how loudly it is logged. Shared by Express and Fastify. */
+export interface ErrorResponse {
+  status: number;
+  body: { error: string; code?: string | undefined; [extra: string]: unknown };
+  /** `warn`: a client mistake worth a trace; `error`: a server fault; absent: nothing to log. */
+  log?: 'warn' | 'error';
+}
+
+export function errorResponse(err: unknown): ErrorResponse {
   if (err instanceof ZodError) {
-    res
-      .status(400)
-      .json({ error: 'Validation failed', code: 'VALIDATION_FAILED', details: err.flatten().fieldErrors });
-    return;
+    return {
+      status: 400,
+      body: { error: 'Validation failed', code: 'VALIDATION_FAILED', details: err.flatten().fieldErrors },
+    };
   }
 
   if (err instanceof AppError) {
-    res.status(err.statusCode).json({ error: err.message, code: err.code, ...(err.details ?? {}) });
-    return;
+    return { status: err.statusCode, body: { error: err.message, code: err.code, ...(err.details ?? {}) } };
   }
 
   const prismaMapped = prismaErrorResponse(err);
-  if (prismaMapped) {
-    (req.log ?? logger).warn({ err }, 'Prisma error mapped to a client error');
-    res.status(prismaMapped.status).json(prismaMapped.body);
-    return;
+  if (prismaMapped) return { ...prismaMapped, log: 'warn' };
+
+  // V2 answered 500 to an oversized body: the limit is the client's to respect, not a server fault.
+  if (isPayloadTooLarge(err)) {
+    return { status: 413, body: { error: 'Request body too large', code: 'PAYLOAD_TOO_LARGE' } };
   }
 
+  return { status: 500, body: { error: 'Internal server error', code: 'INTERNAL_ERROR' }, log: 'error' };
+}
+
+const LOG_MESSAGE = { warn: 'Prisma error mapped to a client error', error: 'Unhandled error' } as const;
+
+export const errorHandler = (err: unknown, req: Request, res: Response, _next: NextFunction): void => {
+  const { status, body, log } = errorResponse(err);
   // Child logger correlated with the request id (pino-http) if available, otherwise the global logger.
-  (req.log ?? logger).error({ err }, 'Unhandled error');
-  res.status(500).json({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
+  if (log) (req.log ?? logger)[log]({ err }, LOG_MESSAGE[log]);
+  res.status(status).json(body);
 };
