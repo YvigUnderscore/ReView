@@ -13,12 +13,18 @@
  *  - finding 3, ETag/304 and `x-request-id` were lost on Express routes: both live here now;
  *  - finding 4, a moved route loses Express's global middlewares: native routes get the same
  *    security headers, CORS, request id, ETag and error format from this file.
+ *
+ * Layout (phase 2a step 4): Express lives in its own scope, behind a catch-all route, and native
+ * routes in a sibling scope. Fastify's router picks one of them per request (a static or parametric
+ * path beats the wildcard), so Express never runs for a native route, and each side reads bodies
+ * its own way: Express with its parsers, native routes with Fastify's JSON parser.
  */
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
-import fastifyCors from '@fastify/cors';
+import { finished } from 'node:stream/promises';
 import fastifyExpress from '@fastify/express';
 import fastifyHelmet from '@fastify/helmet';
+import cors from 'cors';
 import etag from 'etag';
 import type { Express } from 'express';
 import Fastify, {
@@ -29,13 +35,18 @@ import Fastify, {
 } from 'fastify';
 import fresh from 'fresh';
 import { logger } from '../lib/logger.js';
+import { BODY_LIMIT_BYTES } from './body-limits.js';
 import { errorResponse, type ErrorResponse } from '../middleware/error.js';
 import { corsOrigin, helmetOptions } from './security-config.js';
 
 /** Express's compiled `trust proxy` setting: `(address, hop) => trusted`. */
 type TrustProxyFn = (address: string, hop: number) => boolean;
 
-/** Routes served by Fastify itself, registered inside the scope that carries V2's headers. */
+/**
+ * Routes served by Fastify itself, registered inside the scope that carries V2's headers. Bodies are
+ * JSON only, up to `BODY_LIMIT_BYTES`; a route that needs more sets its own `bodyLimit`
+ * (`SPLAT_BODY_LIMIT_BYTES` for splat edits).
+ */
 export type NativeRoutes = (scope: FastifyInstance) => Promise<void>;
 
 export interface ShellOptions {
@@ -43,6 +54,8 @@ export interface ShellOptions {
 }
 
 const REQUEST_ID_HEADER = 'x-request-id';
+
+const NOT_FOUND_BODY = { error: 'Not found', code: 'NOT_FOUND' } as const;
 
 export async function buildFastifyShell(
   expressApp: Express,
@@ -64,6 +77,8 @@ export async function buildFastifyShell(
     // Express as `req.id`, which pino-http then logs.
     requestIdHeader: REQUEST_ID_HEADER,
     genReqId: () => randomUUID(),
+    // Read by native routes only: the Express scope never lets Fastify read a body.
+    bodyLimit: BODY_LIMIT_BYTES,
   });
 
   // Echoed on the raw response, so streamed and piped answers carry it too.
@@ -79,39 +94,61 @@ export async function buildFastifyShell(
     done(null, withEtag(request, reply, payload));
   });
 
-  // Finding 1 (hang): Express parses bodies itself. When it finds no route it hands the request back
-  // to Fastify, whose own parser would then wait for a body already consumed, and the request never
-  // answers. While Express owns parsing, Fastify accepts every content type without reading it.
-  // Settled for native routes in step 4 of the phase 2a plan.
-  shell.removeAllContentTypeParsers();
-  shell.addContentTypeParser('*', (_request, _payload, done) => {
-    done(null, undefined);
-  });
-
   // V2's error format, `{ error, code }`, for what Fastify answers itself: native routes, its own
   // refusals, and paths no one serves (Express alone answered those with an HTML page).
-  shell.setErrorHandler((error: FastifyError, request, reply) => {
+  shell.setErrorHandler(async (error: FastifyError, request, reply) => {
     const { status, body, log } = fastifyErrorResponse(error);
     if (log) logger[log]({ err: error, reqId: request.id }, 'Error answered by the HTTP shell');
+    if (status === 413) await drainRefusedBody(request, reply);
     return reply.code(status).send(body);
   });
-  shell.setNotFoundHandler((_request, reply) =>
-    reply.code(404).send({ error: 'Not found', code: 'NOT_FOUND' }),
-  );
+  shell.setNotFoundHandler((_request, reply) => reply.code(404).send(NOT_FOUND_BODY));
 
   if (options.native) {
     const routes = options.native;
     // Finding 4: Express's global middlewares never see a route that left Express, so its scope
     // carries the same security headers and CORS, from the same settings.
     await shell.register(async (scope) => {
+      // JSON only: anything else gets a 415. Fastify's own JSON parser (prototype-poisoning guard,
+      // `bodyLimit`), except that an empty body is `{}` as with Express: the web client sends
+      // `Content-Type: application/json` on every call, bodiless actions included.
+      const parseJson = scope.getDefaultJsonParser('error', 'error');
+      scope.removeAllContentTypeParsers();
+      scope.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
+        // `parseAs: 'string'` hands a string; the type also allows a Buffer.
+        const text = body.toString();
+        if (text === '') done(null, {});
+        // Synchronous: it calls `done` itself; its type also allows a promise.
+        else void parseJson(request, text, done);
+      });
       await scope.register(fastifyHelmet, helmetOptions);
-      await scope.register(fastifyCors, { origin: corsOrigin() });
+      // Express's own CORS middleware, same settings, on the raw request: identical headers. Its
+      // preflight answer stays Express's: a native path has no OPTIONS route, so the preflight falls
+      // to the Express scope, whose global CORS middleware answers every OPTIONS as V2 did.
+      // (`@fastify/cors` would claim OPTIONS on every path for itself, Express's included.)
+      const allowCors = cors({ origin: corsOrigin() });
+      scope.addHook('onRequest', (request, reply, done) => {
+        allowCors(request.raw, reply.raw, done);
+      });
       await routes(scope);
     });
   }
 
-  await shell.register(fastifyExpress);
-  shell.use(expressApp);
+  await shell.register(async (scope) => {
+    // Finding 1 (hang): Express parses bodies itself, so Fastify must not read them in this scope:
+    // when Express finds no route it hands the request back, and a Fastify parser would wait for a
+    // body already consumed. Every content type is accepted here without being read.
+    scope.removeAllContentTypeParsers();
+    scope.addContentTypeParser('*', (_request, _payload, done) => {
+      done(null, undefined);
+    });
+    // `@fastify/express` hooks Express into this scope only: native routes never run its middlewares.
+    await scope.register(fastifyExpress);
+    scope.use(expressApp);
+    // Every path no native route claims comes here; Express answers it, or falls through to this
+    // handler, which keeps the JSON 404 that an Express-only path used to get from the shell.
+    scope.all('/*', (_request, reply) => reply.code(404).send(NOT_FOUND_BODY));
+  });
   await shell.ready();
   return shell;
 }
@@ -148,6 +185,23 @@ function withEtag(request: FastifyRequest, reply: FastifyReply, payload: unknown
     reply.raw.removeHeader(name);
   }
   return '';
+}
+
+/**
+ * Fastify refuses an oversized body unread, answers at once and closes the connection: a client still
+ * sending sees a reset instead of the 413. Express reads the rest of the body, discarding it, and
+ * answers once it has arrived; so does this. nginx's own body ceiling bounds what is read.
+ */
+async function drainRefusedBody(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  reply.removeHeader('connection');
+  const body = request.raw;
+  if (body.readableEnded) return;
+  body.resume();
+  try {
+    await finished(body);
+  } catch {
+    // The client went away: the answer below goes nowhere, harmlessly.
+  }
 }
 
 /** V2's mapping first; Fastify's own 4xx refusals keep their status and message. */

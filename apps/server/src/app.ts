@@ -7,6 +7,7 @@ import express, { type Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { BODY_LIMIT_BYTES, SPLAT_BODY_LIMIT_BYTES } from './http/body-limits.js';
 import { buildFastifyShell, shellRequestListener } from './http/fastify-shell.js';
 import { corsOrigin, helmetOptions } from './http/security-config.js';
 import { secretEquals } from './lib/crypto.js';
@@ -179,14 +180,14 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
    *
    * Placed before the global parser: `express.json` parses only once, the first one wins.
    */
-  const splatBodyJson = express.json({ limit: '8mb' });
+  const splatBodyJson = express.json({ limit: SPLAT_BODY_LIMIT_BYTES });
   app.use((req, res, next) =>
     /^\/api\/media\/\d+\/splat-(mask|subset)$/.test(req.path) ? splatBodyJson(req, res, next) : next(),
   );
 
   // Everywhere else, files transit through MinIO via presigned URLs: no large body.
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use(express.json({ limit: BODY_LIMIT_BYTES }));
+  app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT_BYTES }));
 
   // Prometheus metrics (37.G): HTTP histogram + BullMQ gauges.
   app.use(httpMetrics);

@@ -3,7 +3,8 @@
 
 /**
  * Security headers and CORS, declared once for both HTTP stacks: Express (helmet, cors) while it
- * serves V2's routes, and the Fastify scope of native routes (@fastify/helmet, @fastify/cors).
+ * serves V2's routes, and the Fastify scope of native routes (@fastify/helmet, and Express's `cors`
+ * middleware on the raw request).
  * A route that leaves Express must answer the same headers, so neither stack keeps its own copy.
  */
 import type { HelmetOptions } from 'helmet';
