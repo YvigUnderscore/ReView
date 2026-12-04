@@ -104,8 +104,7 @@ const BEARER_SCHEME = /^Bearer[ ]+(.+)$/i;
  * the mount point), remove the query, and tolerate the absolute form (`GET http://host/api/…`, legal in
  * HTTP/1.1). Any unrecognized form falls back to refusal: the guard is closed by default.
  */
-function requestPathname(req: Request): string {
-  const target = (req.originalUrl || req.url) ?? '';
+function requestPathname(target: string): string {
   const withoutQuery = target.split('?')[0] ?? '';
   const absolute = /^[a-z][a-z0-9+.-]*:\/\//i.exec(withoutQuery);
   const pathname = absolute ? withoutQuery.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '') : withoutQuery;
@@ -128,21 +127,31 @@ function targetsV1(pathname: string): boolean {
 
 /** Refuses an API token everywhere other than `/api/v1`. To be mounted on `/api`. */
 export const apiTokenSurface = (req: Request, _res: Response, next: NextFunction): void => {
-  const bearer = BEARER_SCHEME.exec(req.headers['authorization'] ?? '')?.[1]?.trim();
-  const carriesApiToken = req.apiToken !== undefined || (bearer !== undefined && isApiTokenFormat(bearer));
-  if (!carriesApiToken) {
-    next();
-    return;
-  }
-  const pathname = requestPathname(req);
-  if (targetsV1(pathname) || PUBLIC_SURFACE.has(pathname)) {
-    next();
-    return;
-  }
-  next(
-    forbidden(
-      'API tokens only open the /api/v1 integration API — use a session token for /api',
-      'API_TOKEN_V1_ONLY',
-    ),
-  );
+  const outside =
+    req.apiToken !== undefined
+      ? !opensToApiTokens(req.originalUrl || req.url)
+      : apiTokenOutsideItsSurface(req.headers['authorization'], req.originalUrl || req.url);
+  next(outside ? apiTokenSurfaceRefusal() : undefined);
 };
+
+/** Does the target (path and query, as the request line gives it) belong to an API token's surface? */
+function opensToApiTokens(target: string): boolean {
+  const pathname = requestPathname(target);
+  return targetsV1(pathname) || PUBLIC_SURFACE.has(pathname);
+}
+
+/**
+ * The surface rule, framework-free: does this `Authorization` header carry an API token aimed outside
+ * `/api/v1`? The operation registry's Fastify routes apply it too, before authenticating.
+ */
+export function apiTokenOutsideItsSurface(authorization: string | undefined, target: string): boolean {
+  const bearer = BEARER_SCHEME.exec(authorization ?? '')?.[1]?.trim();
+  if (bearer === undefined || !isApiTokenFormat(bearer)) return false;
+  return !opensToApiTokens(target);
+}
+
+export const apiTokenSurfaceRefusal = () =>
+  forbidden(
+    'API tokens only open the /api/v1 integration API — use a session token for /api',
+    'API_TOKEN_V1_ONLY',
+  );
