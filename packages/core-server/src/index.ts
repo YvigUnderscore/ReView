@@ -16,6 +16,7 @@ export {
   type EventDeclaration,
   type Operation,
   type OperationAccess,
+  type AfterCommitEffect,
   type OperationContext,
   type OperationDeclaration,
 } from './operations/define-operation.js';

@@ -8,6 +8,7 @@ import {
   type OperationHost,
 } from '@review/core-server';
 import type { PrismaClient, Role } from '../generated/prisma/client.js';
+import { logger } from '../lib/logger.js';
 import { hasScope, type Scope } from '../lib/apiScopes.js';
 import { projectAccessError, resolveProjectAccess } from '../middleware/rbac.js';
 import type { CoreDatabase, CoreTx } from './core-transaction.js';
@@ -32,6 +33,11 @@ export function prismaOperationHost(prisma: PrismaClient): OperationHost<CoreTx>
     },
     appendEvent: async (tx, event) => {
       await appendEvent(tx.db, event);
+    },
+    // The change is committed: a failed notification or socket push is logged, never answered as a
+    // failure of the action itself (V2's routes answered 500 for a decision already recorded).
+    afterCommitFailed: (error, operationId) => {
+      logger.error({ err: error, operationId }, 'An effect queued after commit failed');
     },
   };
 }

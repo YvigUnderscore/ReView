@@ -18,7 +18,13 @@ import { restAuthenticator } from './operations/rest-authenticator.js';
 import { corsOrigin, helmetOptions } from './http/security-config.js';
 import { secretEquals } from './lib/crypto.js';
 import { enableRedisTransport } from './lib/redis.js';
-import { rateLimit, identityRateKey, identityMax, __rateLimitTesting } from './middleware/rateLimit.js';
+import { rateLimit, __rateLimitTesting } from './middleware/rateLimit.js';
+import {
+  GLOBAL_LIMIT,
+  registerNativeMiddlewares,
+  V1_LIMIT,
+  type NativeMiddlewareOptions,
+} from './http/native-middlewares.js';
 import { errorHandler } from './middleware/error.js';
 import { httpLogger } from './middleware/httpLogger.js';
 import { apiTokenSurface } from './middleware/scope.js';
@@ -96,20 +102,6 @@ import shotgridWebhookRoutes from './routes/shotgrid-webhook.routes.js';
 import shotgridEntityRoutes from './routes/shotgrid-entity.routes.js';
 import shotgridCrewRoutes from './routes/shotgrid-crew.routes.js';
 
-/**
- * Global rate limiter ceilings, per fifteen-minute window.
- *
- * The former single ceiling (5,000 per IP) was shared by a whole studio behind one NAT exit:
- * fifty people, about 5.5 requests per second to share, whereas merely opening a project costs
- * a dozen. This failure mode had already been observed: a simple test run saturated the counter.
- *
- * The authenticated account therefore has its own counter. The anonymous ceiling keeps its
- * original value: lowering it would silently tighten the public surfaces (client sharing,
- * login, documentation) this limiter really protects.
- */
-const GLOBAL_MAX_PER_USER = 6_000;
-const GLOBAL_MAX_PER_IP = 5_000;
-
 export interface CreateAppOptions {
   /**
    * Rate limiters. `false` disables them — **reserved for integration tests**.
@@ -148,20 +140,25 @@ const unlimitedCounter = () => ({ hit: () => Promise.resolve(1) });
 export const createApp = async (options: CreateAppOptions = {}): Promise<RequestListener> =>
   shellRequestListener(
     await buildFastifyShell(buildExpressApp(options), {
-      native: operationRoutes({
-        ...(options.extraOperations === undefined ? {} : { operations: options.extraOperations }),
-        ...(options.extraEventTypes === undefined ? {} : { eventTypes: options.extraEventTypes }),
-      }),
+      native: operationRoutes(
+        {
+          ...(options.extraOperations === undefined ? {} : { operations: options.extraOperations }),
+          ...(options.extraEventTypes === undefined ? {} : { eventTypes: options.extraEventTypes }),
+        },
+        { rateLimit: options.rateLimit !== false },
+      ),
     }),
   );
 
 /**
  * The routes generated from the operation registry, on the shell's native scope. Express never runs
- * for them; they share V2's headers, CORS, request id, ETag and error format through the shell.
+ * for them; they share V2's headers, CORS, request id, ETag and error format through the shell, and
+ * its access log, metrics and rate limits through `registerNativeMiddlewares`.
  */
 const operationRoutes =
-  (extras: RegistryExtras): NativeRoutes =>
+  (extras: RegistryExtras, middlewares: NativeMiddlewareOptions): NativeRoutes =>
   (scope) => {
+    registerNativeMiddlewares(scope, middlewares);
     registerRestSurface(scope, buildOperationRegistry(extras), {
       host: prismaOperationHost(prisma),
       authenticate: restAuthenticator,
@@ -243,15 +240,7 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   });
 
   // Global rate limit: keyed by authenticated account, falling back to IP for anonymous requests.
-  app.use(
-    '/api',
-    limiter({
-      name: 'global',
-      windowMs: 15 * 60 * 1000,
-      keyGenerator: identityRateKey,
-      max: identityMax(GLOBAL_MAX_PER_USER, GLOBAL_MAX_PER_IP),
-    }),
-  );
+  app.use('/api', limiter(GLOBAL_LIMIT));
 
   // API token surface: a `rvk_…` token only opens the integration API `/api/v1`.
   //
@@ -376,7 +365,7 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   // Integration API v1 (DCC, Prism, bots): stable contract, distinct from the internal API.
   // Its own ceiling: a daemon polling the event log in a loop must not consume the interface
   // users' quota.
-  app.use('/api/v1', limiter({ name: 'v1', windowMs: 15 * 60 * 1000, max: 10_000 }), v1Routes);
+  app.use('/api/v1', limiter(V1_LIMIT), v1Routes);
 
   // OpenAPI documentation (public): /api/openapi.json + /api/docs (Scalar)
   app.use('/api', docsRoutes);

@@ -97,14 +97,18 @@ const ROLES: Readonly<Record<string, 'read' | 'write'>> = { '7:11': 'write', '7:
 export interface FakeHost extends OperationHost<FakeTx> {
   readonly transactions: FakeTx[];
   readonly events: EmittedEvent[];
+  /** Effects that threw after the commit, with the operation that queued them. */
+  readonly failedEffects: { error: unknown; operationId: string }[];
 }
 
 export function fakeHost(): FakeHost {
   const transactions: FakeTx[] = [];
   const events: EmittedEvent[] = [];
+  const failedEffects: { error: unknown; operationId: string }[] = [];
   return {
     transactions,
     events,
+    failedEffects,
     async transaction(work) {
       const tx: FakeTx = { writes: [], state: 'open' };
       transactions.push(tx);
@@ -131,6 +135,9 @@ export function fakeHost(): FakeHost {
       tx.writes.push(`event ${event.type}`);
       events.push(event);
       return Promise.resolve();
+    },
+    afterCommitFailed: (error, operationId) => {
+      failedEffects.push({ error, operationId });
     },
   };
 }
