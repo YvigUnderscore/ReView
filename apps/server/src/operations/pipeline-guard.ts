@@ -31,7 +31,13 @@ const touchedFolders = (folderId: number) => sql`(
      and (f.path <@ target.path or (f.path @> target.path and f.deleted_at is not null))
 )`;
 
-/** Do any of the folders, or media inside them, come from the V2 pipeline? */
+/**
+ * Do any of the folders, or media inside them, come from the V2 pipeline?
+ *
+ * The version checks read the V2 `taskId` / `assetId` columns on purpose, not `version_parent`:
+ * while V2 still writes those columns (phase 2b, until step 6), they are what V2 owns. A task
+ * version moved into a plain media has no parent in the tree, yet V2 still manages it.
+ */
 const managedFolders = (folders: ReturnType<typeof touchedFolders>) => sql<{ managed: boolean }>`
   select (
     exists (select 1 from pipeline_folder_label where folder_id in ${folders})
@@ -43,9 +49,8 @@ const managedFolders = (folders: ReturnType<typeof touchedFolders>) => sql<{ man
       select 1 from media m
        where m.folder_id in ${folders}
          and (exists (select 1 from "Task" t where t.media_id = m.id)
-              or exists (select 1 from version_parent p
-                          join "Version" v on v.id = p.version_id
-                          where v.media_id = m.id and (p.task_id is not null or p.asset_id is not null)))
+              or exists (select 1 from "Version" v
+                          where v.media_id = m.id and (v."taskId" is not null or v."assetId" is not null)))
     )
   ) as managed`;
 
@@ -60,9 +65,8 @@ export async function assertMediaNotPipeline(tx: CoreTx, mediaId: number): Promi
   const { rows } = await sql<{ managed: boolean }>`
     select (
       exists (select 1 from "Task" where media_id = ${mediaId})
-      or exists (select 1 from version_parent p
-                  join "Version" v on v.id = p.version_id
-                  where v.media_id = ${mediaId} and (p.task_id is not null or p.asset_id is not null))
+      or exists (select 1 from "Version"
+                  where media_id = ${mediaId} and ("taskId" is not null or "assetId" is not null))
     ) as managed`.execute(tx.db);
   if (rows[0]?.managed === true) throw pipelineManaged();
   // The folder itself and its trashed ancestors: what restoring this media brings back.
