@@ -71,6 +71,46 @@ const mediaIn = (folderId: number) =>
     select: { id: true, name: true, deletedAt: true },
   });
 
+/**
+ * The tree of some projects as sorted lines a person can read: each folder and media by its path of
+ * names (`[t]` when trashed), and each version by the media it sits in. Ids and order left out, so
+ * two builds of the same data compare equal.
+ */
+const treeOf = async (projectIds: number[]): Promise<string[]> => {
+  const rows = await prisma.$queryRaw<{ line: string }[]>`
+    with recursive named as (
+      select f.id, f.name::text as names, f.deleted_at from folder f
+       where f.parent_id is null and f.project_id = any(${projectIds}::int[])
+      union all
+      select c.id, n.names || '/' || c.name, c.deleted_at from folder c join named n on n.id = c.parent_id
+    )
+    select 'folder ' || n.names || case when n.deleted_at is null then '' else ' [t]' end as line from named n
+    union all
+    select 'media ' || n.names || '/' || m.name || case when m.deleted_at is null then '' else ' [t]' end
+      from media m join named n on n.id = m.folder_id
+    union all
+    select 'version ' || v.id || ' in ' || n.names || '/' || m.name
+      from "Version" v join media m on m.id = v.media_id join named n on n.id = m.folder_id`;
+  return rows.map((r) => r.line).sort();
+};
+
+/** Takes a project's folders and media away and clears the links to them, as before the backfill. */
+const forgetTree = async (projectIds: number[]) => {
+  // `media_id` and `folder_id` are not among the columns the mirror's triggers watch.
+  await prisma.$executeRaw`
+    update "Version" set media_id = null
+     where media_id in (select id from media where project_id = any(${projectIds}::int[]))`;
+  await prisma.$executeRaw`
+    update "Task" set media_id = null
+     where media_id in (select id from media where project_id = any(${projectIds}::int[]))`;
+  await prisma.$executeRaw`update "Episode" set folder_id = null where "projectId" = any(${projectIds}::int[])`;
+  await prisma.$executeRaw`update "Sequence" set folder_id = null where "projectId" = any(${projectIds}::int[])`;
+  await prisma.$executeRaw`update "Shot" set folder_id = null where "projectId" = any(${projectIds}::int[])`;
+  await prisma.$executeRaw`update "Asset" set folder_id = null where "projectId" = any(${projectIds}::int[])`;
+  await prisma.$executeRaw`delete from folder where project_id = any(${projectIds}::int[])`;
+};
+
+let mirrorTree: string[] = [];
 let studioId = 0;
 let projectId = 0;
 let noEpisodesProjectId = 0;
@@ -190,6 +230,10 @@ beforeAll(async () => {
     data: { projectId: flat.id, episodeId: hiddenEp.id, code: 'SQ900', name: 'q' },
   });
 
+  // The mirror (migration core_pipeline_tree_mirror) already placed all of it while it was
+  // written. Its tree is kept to compare, then taken off so the backfill builds its own.
+  mirrorTree = await treeOf([projectId, noEpisodesProjectId]);
+  await forgetTree([projectId, noEpisodesProjectId]);
   runBackfill();
 });
 
@@ -298,6 +342,13 @@ describe('tree backfill — §8 invariants', () => {
         select 1 from folder where deleted_at is null group by project_id, coalesce(parent_id, 0), lower(name) having count(*) > 1
       ) d`;
     expect(dupes?.n).toBe(0n);
+  });
+});
+
+describe('tree backfill — the mirror agrees', () => {
+  it('builds the same tree as the mirror did while the data was written', async () => {
+    expect(mirrorTree.length).toBeGreaterThan(30);
+    expect(await treeOf([projectId, noEpisodesProjectId])).toEqual(mirrorTree);
   });
 });
 

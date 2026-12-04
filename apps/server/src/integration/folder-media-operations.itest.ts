@@ -358,13 +358,16 @@ describe('media operations — /api/stacks', () => {
     const top = await createFolder(unique('Versions'));
     const media = await createMedia(top.id, 'stack');
     // Versions still need a task or an asset in 2b (`Version_parent_xor`, dropped in step 6), which
-    // makes the media the pipeline's: the tree functions are called here without the guard.
-    const live = await prisma.version.create({
-      data: { taskId: fixture.taskB, name: unique('v'), mediaId: media.id },
-    });
-    const gone = await prisma.version.create({
-      data: { taskId: fixture.taskB, name: unique('v'), mediaId: media.id, deletedAt: new Date() },
-    });
+    // makes the media the pipeline's: the tree functions are called here without the guard. The
+    // mirror puts a new version in its task's media; it is moved into this one afterwards.
+    const inMedia = async (data: { deletedAt?: Date }) => {
+      const version = await prisma.version.create({
+        data: { taskId: fixture.taskB, name: unique('v'), ...data },
+      });
+      return prisma.version.update({ where: { id: version.id }, data: { mediaId: media.id } });
+    };
+    const live = await inMedia({});
+    const gone = await inMedia({ deletedAt: new Date() });
     const inTx = <T>(work: (db: ReturnType<typeof kyselyOnTransaction<CoreDatabase>>) => Promise<T>) =>
       prisma.$transaction((tx) => work(kyselyOnTransaction<CoreDatabase>(tx)));
 
