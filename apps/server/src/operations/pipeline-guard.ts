@@ -8,8 +8,9 @@ import type { CoreTx } from './core-transaction.js';
 /**
  * Until `tracking` leaves the core (phase 4a), the folders and media built from the V2 pipeline
  * (episodes, sequences, shots, assets, their department and root folders, task media, and media
- * holding task or asset versions) are written by the V2 code, which keeps both copies in one
- * transaction. The generic folder and media operations refuse them: renaming a shot's folder here
+ * holding task or asset versions) follow the V2 rows: the mirror triggers (migration
+ * core_pipeline_tree_mirror) write them in the same transaction as each V2 write. The generic
+ * folder and media operations refuse them: renaming a shot's folder here
  * would leave `Shot.code` behind. In 4a the refusal becomes `tracking`'s EP13 hooks.
  *
  * Every check covers the whole subtree, trashed rows included, and the trashed folders above the

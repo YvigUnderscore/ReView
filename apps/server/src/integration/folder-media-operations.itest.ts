@@ -358,13 +358,16 @@ describe('media operations — /api/stacks', () => {
     const top = await createFolder(unique('Versions'));
     const media = await createMedia(top.id, 'stack');
     // Versions still need a task or an asset in 2b (`Version_parent_xor`, dropped in step 6), which
-    // makes the media the pipeline's: the tree functions are called here without the guard.
-    const live = await prisma.version.create({
-      data: { taskId: fixture.taskB, name: unique('v'), mediaId: media.id },
-    });
-    const gone = await prisma.version.create({
-      data: { taskId: fixture.taskB, name: unique('v'), mediaId: media.id, deletedAt: new Date() },
-    });
+    // makes the media the pipeline's: the tree functions are called here without the guard. The
+    // mirror puts a new version in its task's media; it is moved into this one afterwards.
+    const inMedia = async (data: { deletedAt?: Date }) => {
+      const version = await prisma.version.create({
+        data: { taskId: fixture.taskB, name: unique('v'), ...data },
+      });
+      return prisma.version.update({ where: { id: version.id }, data: { mediaId: media.id } });
+    };
+    const live = await inMedia({});
+    const gone = await inMedia({ deletedAt: new Date() });
     const inTx = <T>(work: (db: ReturnType<typeof kyselyOnTransaction<CoreDatabase>>) => Promise<T>) =>
       prisma.$transaction((tx) => work(kyselyOnTransaction<CoreDatabase>(tx)));
 
@@ -373,12 +376,15 @@ describe('media operations — /api/stacks', () => {
     const restored = await inTx((db) => restoreMedia(db, media.id));
     expect(restored.versionIds).toEqual([live.id]);
     expect((await prisma.version.findUniqueOrThrow({ where: { id: gone.id } })).deletedAt).not.toBeNull();
+    // Task versions belong in their task's media: these two go, so the mirror's drift probe stays clean.
+    await prisma.version.deleteMany({ where: { id: { in: [live.id, gone.id] } } });
   });
 });
 
 describe('the V2 pipeline keeps its folders and media', () => {
   it('refuses to rename, move or trash a shot folder, or anything holding one', async () => {
     const shotFolder = await createFolder(unique('SH'));
+    const { folderId: ownFolder } = await prisma.shot.findUniqueOrThrow({ where: { id: fixture.shotA } });
     await prisma.shot.update({ where: { id: fixture.shotA }, data: { folderId: shotFolder.id } });
     const holder = await createFolder(unique('Holder'));
     const inner = await createFolder('inner', holder.id);
@@ -396,16 +402,18 @@ describe('the V2 pipeline keeps its folders and media', () => {
     // A folder of its own inside the shot folder is free.
     const free = await createFolder('notes', shotFolder.id);
     expect((await patch('admin', `/api/folders/${String(free.id)}`, { name: 'Notes' })).status).toBe(200);
-    await prisma.shot.update({ where: { id: fixture.shotA }, data: { folderId: null } });
+    // Back in the folder the mirror gave it.
+    await prisma.shot.update({ where: { id: fixture.shotA }, data: { folderId: ownFolder } });
   });
 
   it('refuses a media that holds task versions', async () => {
     const top = await createFolder(unique('TaskMedia'));
     const media = await createMedia(top.id, 'task');
+    const { mediaId: ownMedia } = await prisma.version.findUniqueOrThrow({ where: { id: fixture.versionB } });
     await prisma.version.update({ where: { id: fixture.versionB }, data: { mediaId: media.id } });
     const refused = await patch('admin', `/api/stacks/${String(media.id)}`, { name: 'other' });
     expect(refused.status).toBe(409);
     expect(refused.body.code).toBe('PIPELINE_MANAGED');
-    await prisma.version.update({ where: { id: fixture.versionB }, data: { mediaId: null } });
+    await prisma.version.update({ where: { id: fixture.versionB }, data: { mediaId: ownMedia } });
   });
 });

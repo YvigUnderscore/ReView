@@ -72,7 +72,40 @@ async function recreateDatabase(url: string, name: string): Promise<void> {
   }
 }
 
-export default async function setup(): Promise<void> {
+/**
+ * The folder tree must still agree with the V2 pipeline once every test file has written to the
+ * database (phase 2b step 4: the mirror triggers keep it in step). The statement raises, and the
+ * suite fails, when `pipeline_tree_drift()` lists anything; the message names the first rows.
+ */
+const DRIFT_CHECK = `DO $$
+DECLARE
+  found text;
+BEGIN
+  SELECT string_agg(entity || ' ' || entity_id || ': ' || problem, '; ') INTO found
+    FROM (SELECT * FROM pipeline_tree_drift() LIMIT 20) d;
+  IF found IS NOT NULL THEN
+    RAISE EXCEPTION 'folder tree drift after the integration suite: %', found;
+  END IF;
+END
+$$;`;
+
+async function checkTreeDrift(url: string): Promise<void> {
+  const dir = await mkdtemp(join(tmpdir(), 'review-itest-'));
+  const file = join(dir, 'drift.sql');
+  try {
+    await writeFile(file, DRIFT_CHECK, 'utf8');
+    await prisma(['db', 'execute', '--file', file], { DATABASE_URL: url });
+    say('  folder tree: no drift');
+  } catch (error) {
+    // Vitest reports a teardown error but still exits 0: the exit code is set here.
+    say(`\x1b[1;31m  ${error instanceof Error ? error.message : String(error)}\x1b[0m`);
+    process.exitCode = 1;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+export default async function setup(): Promise<() => Promise<void>> {
   const url = loadItestDatabaseUrl();
   const name = databaseNameOf(url);
   say(`\x1b[1;36m▶ Intégration — base jetable « ${name} »\x1b[0m`);
@@ -83,4 +116,5 @@ export default async function setup(): Promise<void> {
     DATABASE_URL: url,
   });
   say('  migrations appliquées, base vide\n');
+  return () => checkTreeDrift(url);
 }
