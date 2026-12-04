@@ -200,7 +200,7 @@ describe('identityRateKey', () => {
   });
 
   it('falls back to the IP without a token, or with an unreadable token', () => {
-    expect(identityRateKey({ headers: {}, ip: '5.5.5.5' } as unknown as Request)).toBe('ip:5.5.5.5');
+    expect(identityRateKey({ headers: {}, ip: '5.5.5.5' })).toBe('ip:5.5.5.5');
     expect(identityRateKey(bearer('nimportequoi') as unknown as Request)).toBe('ip:5.5.5.5');
   });
 
@@ -226,7 +226,7 @@ describe('identityRateKey', () => {
     const max = identityMax(6_000, 5_000);
     const token = signAccessToken({ id: 3, email: 'a@b.c', role: Role.ARTIST, sid: 'sid-test' });
     expect(max(bearer(token) as unknown as Request)).toBe(6_000);
-    expect(max({ headers: {}, ip: '5.5.5.5' } as unknown as Request)).toBe(5_000);
+    expect(max({ headers: {}, ip: '5.5.5.5' })).toBe(5_000);
   });
 
   it('two accounts behind the same IP no longer share a counter', async () => {

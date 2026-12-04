@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type { ServerResponse } from 'node:http';
 import type { Request, Response, NextFunction } from 'express';
 import { Registry, collectDefaultMetrics, Histogram, Gauge } from 'prom-client';
 import { ALL_QUEUES } from './queues.js';
@@ -67,16 +68,20 @@ export function routeLabel(originalUrl: string, statusCode: number): string {
   return route;
 }
 
-/** Express middleware: latency histogram by method/route/status. */
-export function httpMetrics(req: Request, res: Response, next: NextFunction): void {
+/**
+ * Times one request into the latency histogram, by method/route/status, once its response is sent.
+ * Framework-free: Express routes and the routes that left Express record the same series.
+ */
+export function observeHttpRequest(method: string, originalUrl: string, res: ServerResponse): void {
   const end = httpDuration.startTimer();
   res.on('finish', () => {
-    end({
-      method: req.method,
-      route: routeLabel(req.originalUrl, res.statusCode),
-      status: String(res.statusCode),
-    });
+    end({ method, route: routeLabel(originalUrl, res.statusCode), status: String(res.statusCode) });
   });
+}
+
+/** Express middleware: latency histogram by method/route/status. */
+export function httpMetrics(req: Request, res: Response, next: NextFunction): void {
+  observeHttpRequest(req.method, req.originalUrl, res);
   next();
 }
 
