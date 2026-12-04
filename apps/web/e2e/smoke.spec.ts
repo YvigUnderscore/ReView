@@ -92,9 +92,12 @@ test('critical path: auth → project → shot → task → version → upload �
   await expect(page).toHaveURL(/\/tasks\/\d+/);
 
   // ── 5) Drop a GLB (creates the next version and fills it) ───────────────
-  await page
-    .locator('.border-dashed input[type="file"]')
-    .first()
+  // Target the task page's own drop zone by its name, once it is shown: the URL changes before the
+  // task page renders, and the previous page's dashed drop zone would take the file and then unmount.
+  const dropZone = page.getByRole('button', { name: 'Drop files here to create the next version' });
+  await expect(dropZone).toBeVisible();
+  await dropZone
+    .locator('input[type="file"]')
     .setInputFiles({ name: MEDIA_NAME, mimeType: 'model/gltf-binary', buffer: GLB_FIXTURE });
   const mediaLink = page.getByRole('link', { name: new RegExp(MEDIA_NAME) });
   await expect(mediaLink.first()).toBeVisible({ timeout: 30_000 });
