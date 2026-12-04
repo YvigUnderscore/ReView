@@ -14,6 +14,7 @@ import express, { type Express } from 'express';
 import request from 'supertest';
 import { buildExpressApp } from '../app.js';
 import { AppError } from '../lib/errors.js';
+import { BODY_LIMIT_BYTES, SPLAT_BODY_LIMIT_BYTES } from './body-limits.js';
 import { buildFastifyShell, shellRequestListener, type NativeRoutes } from './fastify-shell.js';
 
 const STREAM_BYTES = 20 * 1024 * 1024;
@@ -310,5 +311,119 @@ describe('native routes scope (probe finding 4)', () => {
     const res = await request(native).get('/api/native-sample/fails');
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: 'Project is archived', code: 'PROJECT_ARCHIVED' });
+  });
+});
+
+/** An Express app that marks every request it sees, with one route that echoes its parsed body. */
+const markingApp = () => {
+  const app = express();
+  app.use((_req, res, next) => {
+    res.setHeader('x-express-ran', 'yes');
+    next();
+  });
+  app.use(express.json({ limit: BODY_LIMIT_BYTES }));
+  app.post('/api/items/:id/notes', (req, res) => {
+    res.json({ express: req.body as unknown });
+  });
+  return app;
+};
+
+const split = await shelled(markingApp(), async (scope) => {
+  scope.post('/api/items/:id', (req) => ({ native: req.body }));
+  scope.get('/api/items/:id/notes', () => ({ native: 'list' }));
+  scope.post('/api/splat', { bodyLimit: SPLAT_BODY_LIMIT_BYTES }, (req) => ({
+    size: JSON.stringify(req.body).length,
+  }));
+});
+
+const sized = (bytes: number) => ({ blob: 'x'.repeat(bytes) });
+
+describe('native routes read their own bodies, Express never runs for them (plan 2a step 4)', () => {
+  it('gives a native route its JSON body, without Express', async () => {
+    const res = await request(split).post('/api/items/7').send({ status: 'approved' }).timeout(5_000);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ native: { status: 'approved' } });
+    expect(res.headers['x-express-ran']).toBeUndefined();
+  });
+
+  it('reads an empty JSON body as {}, as Express does (the web client always sends the header)', async () => {
+    const res = await request(split)
+      .post('/api/items/7')
+      .set('Content-Type', 'application/json')
+      .timeout(5_000);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ native: {} });
+  });
+
+  it('refuses a body over the V2 limit with a 413 in the V2 format; a route may raise its own', async () => {
+    const tooBig = await request(split)
+      .post('/api/items/7')
+      .send(sized(BODY_LIMIT_BYTES + 10))
+      .timeout(10_000);
+    expect(tooBig.status).toBe(413);
+    expect(tooBig.body).toEqual({ error: 'Request body too large', code: 'PAYLOAD_TOO_LARGE' });
+    const splat = await request(split)
+      .post('/api/splat')
+      .send(sized(BODY_LIMIT_BYTES + 10))
+      .timeout(10_000);
+    expect(splat.status).toBe(200);
+    const splatTooBig = await request(split)
+      .post('/api/splat')
+      .send(sized(SPLAT_BODY_LIMIT_BYTES + 10))
+      .timeout(10_000);
+    expect(splatTooBig.status).toBe(413);
+  });
+
+  it('accepts JSON only: a form or plain text gets a 415 with a translatable code', async () => {
+    for (const type of ['form', 'text']) {
+      const res = await request(split).post('/api/items/7').type(type).send('status=approved').timeout(5_000);
+      expect(res.status, type).toBe(415);
+      expect(res.body, type).toMatchObject({ code: 'BAD_CONTENT_TYPE' });
+    }
+  });
+
+  it('answers malformed JSON with a 400, never a 500', async () => {
+    const res = await request(split)
+      .post('/api/items/7')
+      .set('Content-Type', 'application/json')
+      .send('{"status":')
+      .timeout(5_000);
+    expect(res.status).toBe(400);
+  });
+
+  it('leaves every other path and method to Express, which parses its own bodies', async () => {
+    // Same path as a native GET, other method; and a path under a native parametric route.
+    const res = await request(split).post('/api/items/7/notes').send({ text: 'retake' }).timeout(5_000);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ express: { text: 'retake' } });
+    expect(res.headers['x-express-ran']).toBe('yes');
+    const list = await request(split).get('/api/items/7/notes');
+    expect(list.body).toEqual({ native: 'list' });
+    expect(list.headers['x-express-ran']).toBeUndefined();
+  });
+
+  it('still answers an unknown path, body included, with the JSON 404 after Express had its turn', async () => {
+    for (const path of ['/nowhere', '/']) {
+      const res = await request(split).post(path).send({ any: 'thing' }).timeout(5_000);
+      expect(res.status, path).toBe(404);
+      expect(res.body, path).toEqual({ error: 'Not found', code: 'NOT_FOUND' });
+      expect(res.headers['x-express-ran'], path).toBe('yes');
+    }
+  });
+
+  it("answers a CORS preflight on a native path with Express's answer, as on an Express path", async () => {
+    const preflight = (path: string) =>
+      request(native)
+        .options(path)
+        .set('Origin', 'http://localhost:5173')
+        .set('Access-Control-Request-Method', 'POST');
+    const [onNative, onExpress] = await Promise.all([
+      preflight('/api/native-sample'),
+      preflight('/api/openapi.json'),
+    ]);
+    expect(onNative.status).toBe(204);
+    expect(onNative.status).toBe(onExpress.status);
+    for (const name of ['access-control-allow-origin', 'access-control-allow-methods'])
+      expect(onNative.headers[name], name).toBe(onExpress.headers[name]);
   });
 });
