@@ -19,7 +19,7 @@ import {
 } from '../lib/sessions.js';
 import { attachSocketRateLimit } from '../lib/socketRateLimit.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
-import { env } from '../config/env.js';
+import { corsOrigin } from '../http/security-config.js';
 import {
   markOnline,
   markOffline,
@@ -140,10 +140,10 @@ export function disconnectRevokedSockets(server: SocketServer, sids: readonly st
  */
 export const initSocket = (server: HttpServer): SocketServer => {
   const socketServer = new SocketServer(server, {
-    // Same resolution as over HTTP (see app.ts): a comma-separated list must yield N origins,
+    // Same resolution as over HTTP (http/security-config.ts): a comma-separated list must yield N origins,
     // not a single string that would never match.
     cors: {
-      origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(','),
+      origin: corsOrigin(),
       methods: ['GET', 'POST'],
     },
   });

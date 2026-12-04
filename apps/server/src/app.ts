@@ -8,6 +8,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { buildFastifyShell, shellRequestListener } from './http/fastify-shell.js';
+import { corsOrigin, helmetOptions } from './http/security-config.js';
 import { secretEquals } from './lib/crypto.js';
 import { enableRedisTransport } from './lib/redis.js';
 import { rateLimit, identityRateKey, identityMax, __rateLimitTesting } from './middleware/rateLimit.js';
@@ -160,12 +161,8 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   app.set('trust proxy', env.TRUST_PROXY);
   // Structured HTTP logging as early as possible (request-id on every response).
   app.use(httpLogger);
-  app.use(
-    helmet({
-      crossOriginResourcePolicy: { policy: 'cross-origin' },
-    }),
-  );
-  app.use(cors({ origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',') }));
+  app.use(helmet(helmetOptions));
+  app.use(cors({ origin: corsOrigin() }));
 
   // ShotGrid (48): mounted before the JSON parser. The HMAC signature covers the bytes received,
   // and a body already parsed then re-serialised does not reproduce them.
