@@ -18,6 +18,7 @@ import { planWaveformBins, waveformFromPcmFile } from '../../lib/audioWaveform.j
 import { sceneFrames } from '../../lib/sceneDetect.js';
 import { publishWorkerEvent } from '../../lib/workerEvents.js';
 import { resolveProjectIdForVersion } from '../../lib/pipeline.js';
+import { versionParent, versionParentSelect } from '../../lib/versionParent.js';
 import {
   buildSlateLines,
   resolveBurninConfig,
@@ -127,20 +128,21 @@ async function loadBurninSetup(
     select: {
       name: true,
       author: { select: { name: true } },
-      task: {
-        select: {
+      ...versionParentSelect(
+        {
           shot: {
             select: { code: true, sequence: { select: { code: true } }, project: projSel },
           },
           asset: { select: { name: true, project: projSel } },
         },
-      },
-      asset: { select: { name: true, project: projSel } },
+        { name: true, project: projSel },
+      ),
     },
   });
   if (!version) return null;
-  const shot = version.task?.shot ?? null;
-  const asset = version.task?.asset ?? version.asset ?? null;
+  const parent = versionParent(version);
+  const shot = parent.task?.shot ?? null;
+  const asset = parent.task?.asset ?? parent.asset ?? null;
   const project = shot?.project ?? asset?.project ?? null;
   const cfg = await resolveBurninConfig(project?.settings ?? null);
   if (!cfg.enabled && !cfg.slate) return null;

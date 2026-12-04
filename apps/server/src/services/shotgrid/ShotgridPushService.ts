@@ -3,6 +3,7 @@
 
 import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { versionParent, versionParentSelect } from '../../lib/versionParent.js';
 import { logger } from '../../lib/logger.js';
 import { env } from '../../config/env.js';
 import { shotgridQueue } from '../../lib/queues.js';
@@ -457,12 +458,13 @@ async function pushVersionPublish(ctx: PushContext, job: Extract<PushJob, { type
   const version = await prisma.version.findUnique({
     where: { id: job.versionId },
     include: {
-      task: { include: { shot: true, asset: true } },
-      asset: true,
+      // The task, or the asset the version was made on, read through its media (phase 2b).
+      ...versionParentSelect({ id: true, name: true, shotId: true, assetId: true }, { id: true }),
       media: { where: { deletedAt: null }, orderBy: { id: 'asc' }, take: 1 },
     },
   });
   if (!version) return;
+  const parent = versionParent(version);
 
   const already = await findByLocal(ctx.connectionId, 'version', version.id);
   if (already) {
@@ -511,15 +513,15 @@ async function pushVersionPublish(ctx: PushContext, job: Extract<PushJob, { type
   const payload: Record<string, unknown> = {
     project: { type: 'Project', id: ctx.sgProjectId },
     code: version.name,
-    description: [version.task?.name, 'Publié depuis ReView'].filter(Boolean).join(' — '),
+    description: [parent.task?.name, 'Publié depuis ReView'].filter(Boolean).join(' — '),
   };
 
-  if (version.taskId) {
-    const taskLink = await findByLocal(ctx.connectionId, 'task', version.taskId);
+  if (parent.task) {
+    const taskLink = await findByLocal(ctx.connectionId, 'task', parent.task.id);
     if (taskLink) payload.sg_task = { type: 'Task', id: taskLink.sgId };
   }
-  const shotId = version.task?.shotId ?? null;
-  const assetId = version.assetId ?? version.task?.assetId ?? null;
+  const shotId = parent.task?.shotId ?? null;
+  const assetId = parent.asset?.id ?? parent.task?.assetId ?? null;
   if (shotId) {
     const link = await findByLocal(ctx.connectionId, 'shot', shotId);
     if (link) payload.entity = { type: 'Shot', id: link.sgId };

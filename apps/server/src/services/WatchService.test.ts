@@ -15,6 +15,7 @@ vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
 import { setWatch, notifyWatchers } from './WatchService.js';
 import { prisma } from '../lib/prisma.js';
 import { notify } from './NotificationService.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -41,7 +42,7 @@ describe('notifyWatchers (32.G)', () => {
   it('notifies the followers of the media chain, exclusions deducted', async () => {
     vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue({
       versionId: 42,
-      version: { assetId: null, task: { shotId: 7, assetId: null } },
+      version: withStack({ task: { shotId: 7, assetId: null }, asset: null }),
     } as never);
     vi.mocked(prisma.watch.findMany).mockResolvedValue([
       { userId: 3 },

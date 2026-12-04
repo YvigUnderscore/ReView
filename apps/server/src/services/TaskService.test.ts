@@ -36,6 +36,7 @@ import * as DepartmentService from './DepartmentService.js';
 import * as PipelineStatusService from './PipelineStatusService.js';
 import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 import { Prisma, Role, TaskStatus } from '../generated/prisma/client.js';
+import { stackOf } from '../lib/versionParentFixture.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 
@@ -71,7 +72,7 @@ describe('createFromComment (32.D)', () => {
       id: 9,
       content: 'corriger le reflet',
       assigneeId: 4,
-      media: { version: { assetId: null, task: { shotId: 7, assetId: null } } },
+      media: { version: { stack: stackOf({ task: { shotId: 7, assetId: null } }) } },
     } as never);
     await createFromComment(supervisor, 3, 9);
     expect(prisma.task.create).toHaveBeenCalledWith(
@@ -93,7 +94,7 @@ describe('createFromComment (32.D)', () => {
       id: 9,
       content: 'ok',
       assigneeId: null,
-      media: { version: { assetId: 12, task: null } },
+      media: { version: { stack: stackOf({ asset: { id: 12 } }) } },
     } as never);
     await createFromComment(supervisor, 3, 9);
     expect(prisma.task.create).toHaveBeenCalledWith(
@@ -107,7 +108,7 @@ describe('createFromComment (32.D)', () => {
       id: 9,
       content: 'x',
       assigneeId: null,
-      media: { version: { assetId: null, task: null } },
+      media: { version: { stack: stackOf({}) } },
     } as never);
     await expect(createFromComment(supervisor, 3, 9)).rejects.toMatchObject({ statusCode: 400 });
     vi.mocked(prisma.comment.findUnique).mockResolvedValue(null);
@@ -127,7 +128,7 @@ describe('createFromComment: guards and completeness (Phase 50)', () => {
     content: 'corriger le reflet',
     assigneeId: null,
     media: {
-      version: { assetId: null, task: { shotId: 7, assetId: null, type: 'COMP', department: 'comp' } },
+      version: { stack: stackOf({ task: { shotId: 7, assetId: null, type: 'COMP', department: 'comp' } }) },
     },
   };
 

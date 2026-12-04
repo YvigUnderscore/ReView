@@ -16,6 +16,7 @@ import {
   type SessionUser,
 } from '../lib/homeScope.js';
 import { storage } from '../lib/storage.js';
+import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
 
 /**
@@ -55,20 +56,18 @@ function loc(
   return '';
 }
 
-const versionSelect = {
-  select: {
+/** A version's name and parent, read through its media (phase 2b). */
+const parentSelect = versionParentSelect(
+  {
+    id: true,
     name: true,
-    task: {
-      select: {
-        id: true,
-        name: true,
-        shot: { select: { code: true, sequence: { select: { code: true } } } },
-        asset: { select: { name: true } },
-      },
-    },
+    shot: { select: { code: true, sequence: { select: { code: true } } } },
     asset: { select: { name: true } },
   },
-} as const;
+  { name: true },
+);
+
+const versionSelect = { select: { name: true, ...parentSelect } } as const;
 
 /** Number of media shown in "Latest reviews". */
 const LATEST_REVIEWS = 6;
@@ -214,8 +213,7 @@ export async function getDashboard(user: SessionUser) {
       take: 10,
       include: {
         author: { select: { id: true, name: true } },
-        task: versionSelect.select.task,
-        asset: { select: { name: true } },
+        ...parentSelect,
       },
     }),
     prisma.mediaFile.findMany({
@@ -300,7 +298,8 @@ export async function getDashboard(user: SessionUser) {
       kind: c.media.kind,
       name: c.media.originalName,
       thumbnailUrl: c.media.thumbnailKey ? await storage.getPresignedGetUrl(c.media.thumbnailKey) : null,
-      location: loc(c.media.version?.task ?? null) || (c.media.version?.asset?.name ?? ''),
+      location:
+        loc(versionParent(c.media.version).task) || (versionParent(c.media.version).asset?.name ?? ''),
       versionName: c.media.version?.name ?? '',
       commentCount: countByMedia.get(c.media.id) ?? 0,
       lastComment: {
@@ -313,24 +312,30 @@ export async function getDashboard(user: SessionUser) {
   );
 
   const activity = [
-    ...versions.map((v) => ({
-      type: 'version' as const,
-      at: v.createdAt,
-      label: `${v.name}${v.task ? ' — ' + v.task.name : ''}`,
-      location: loc(v.task) || (v.asset?.name ?? ''),
-      author: v.author?.name ?? null,
-      taskId: v.task?.id ?? null,
-      mediaId: null as number | null,
-    })),
-    ...media.map((m) => ({
-      type: 'media' as const,
-      at: m.createdAt,
-      label: m.originalName,
-      location: loc(m.version?.task ?? null) || (m.version?.asset?.name ?? ''),
-      author: m.uploader?.name ?? null,
-      taskId: m.version?.task?.id ?? null,
-      mediaId: m.id,
-    })),
+    ...versions.map((v) => {
+      const { task, asset } = versionParent(v);
+      return {
+        type: 'version' as const,
+        at: v.createdAt,
+        label: `${v.name}${task ? ' — ' + task.name : ''}`,
+        location: loc(task) || (asset?.name ?? ''),
+        author: v.author?.name ?? null,
+        taskId: task?.id ?? null,
+        mediaId: null as number | null,
+      };
+    }),
+    ...media.map((m) => {
+      const { task, asset } = versionParent(m.version);
+      return {
+        type: 'media' as const,
+        at: m.createdAt,
+        label: m.originalName,
+        location: loc(task) || (asset?.name ?? ''),
+        author: m.uploader?.name ?? null,
+        taskId: task?.id ?? null,
+        mediaId: m.id,
+      };
+    }),
   ]
     .sort((a, b) => b.at.getTime() - a.at.getTime())
     .slice(0, 15);

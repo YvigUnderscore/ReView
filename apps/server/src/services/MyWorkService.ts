@@ -3,6 +3,7 @@
 
 import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 import { paginate, pageArgs, type Paginated, type PaginationParams } from '../lib/pagination.js';
 import {
   commentFeedWhere,
@@ -148,13 +149,13 @@ export async function listMyComments(
             version: {
               select: {
                 name: true,
-                task: {
-                  select: {
+                ...versionParentSelect(
+                  {
                     shot: { select: { code: true, sequence: { select: { code: true } } } },
                     asset: { select: { name: true } },
                   },
-                },
-                asset: { select: { name: true } },
+                  { name: true },
+                ),
               },
             },
           },
@@ -168,7 +169,8 @@ export async function listMyComments(
     mediaId: c.media.id,
     mediaKind: c.media.kind,
     mediaName: c.media.originalName,
-    location: place(c.media.version?.task ?? null) || (c.media.version?.asset?.name ?? ''),
+    location:
+      place(versionParent(c.media.version).task) || (versionParent(c.media.version).asset?.name ?? ''),
     versionName: c.media.version?.name ?? '',
     content: c.content,
     timestamp: c.timestamp,

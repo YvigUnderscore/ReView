@@ -246,15 +246,20 @@ export async function collectClips(
       select: {
         code: true,
         sequence: { select: { code: true } },
+        // A task's versions are those of its media (phase 2b).
         tasks: {
           select: {
-            versions: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true } },
+            media: {
+              select: {
+                versions: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' }, select: { id: true } },
+              },
+            },
           },
         },
       },
     });
     if (!shot) throw notFound('Shot not found');
-    const versionIds = shot.tasks.flatMap((task) => task.versions.map((v) => v.id));
+    const versionIds = shot.tasks.flatMap((task) => (task.media?.versions ?? []).map((v) => v.id));
     const label = [shot.sequence?.code, shot.code].filter(Boolean).join(' · ');
     return { label, clips: await mediaOfVersions(versionIds, viewerId, fps) };
   }

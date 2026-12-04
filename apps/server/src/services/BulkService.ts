@@ -72,21 +72,12 @@ type PipelineDomain = Exclude<DeleteDomain, 'media'>;
  * Version -> project chain, as walked by `resolveProjectIdForVersion` (lib/pipeline), reproduced here to read
  * it in a single query over a whole batch.
  */
-const VERSION_PROJECT_SELECT = {
-  asset: { select: { projectId: true } },
-  task: {
-    select: { shot: { select: { projectId: true } }, asset: { select: { projectId: true } } },
-  },
-} as const;
+const VERSION_PROJECT_SELECT = { stack: { select: { projectId: true } } } as const;
 
-type VersionProjectChain = {
-  asset: { projectId: number } | null;
-  task: { shot: { projectId: number } | null; asset: { projectId: number } | null } | null;
-};
+type VersionProjectChain = { stack: { projectId: number } | null };
 
-/** Same precedence as `resolveProjectIdForVersion`: direct asset, then task->shot, then task->asset. */
-const projectIdOfVersion = (version: VersionProjectChain): number | null =>
-  version.asset?.projectId ?? version.task?.shot?.projectId ?? version.task?.asset?.projectId ?? null;
+/** Same rule as `resolveProjectIdForVersion`: a version's project is its media's (phase 2b). */
+const projectIdOfVersion = (version: VersionProjectChain): number | null => version.stack?.projectId ?? null;
 
 /** What the access check needs to know about an entity: its project, and its owner. */
 interface BulkEntity {

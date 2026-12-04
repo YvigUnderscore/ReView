@@ -52,6 +52,7 @@ import express from 'express';
 import request from 'supertest';
 import latestRoutes from './latest.routes.js';
 import { errorHandler } from '../../middleware/error.js';
+import { versionTaskIs } from '../../lib/versionParent.js';
 
 const app = express()
   .use((req: Request, _res: Response, next: NextFunction) => {
@@ -107,8 +108,8 @@ const versionRow = {
 
 /** Two candidates on the same shot: the animation published after comp must not win. */
 const candidates = [
-  { id: 513, createdAt: at('2026-08-21T10:00:00.000Z'), task: { department: 'anim' } },
-  { id: 514, createdAt: at('2026-08-20T10:00:00.000Z'), task: { department: 'comp' } },
+  { id: 513, createdAt: at('2026-08-21T10:00:00.000Z'), stack: { task: { department: 'anim' } } },
+  { id: 514, createdAt: at('2026-08-20T10:00:00.000Z'), stack: { task: { department: 'comp' } } },
 ];
 
 beforeEach(() => {
@@ -144,7 +145,8 @@ describe('GET /api/v1/tasks/:id/versions/latest', () => {
   // invisible to a DCC tool.
   it('only looks at published versions by default, drafts on request', async () => {
     await request(app).get('/api/v1/tasks/87/versions/latest');
-    expect(db.version.findMany.mock.calls[0]?.[0].where).toMatchObject({ published: true, taskId: 87 });
+    const where = { published: true, ...versionTaskIs({ id: 87 }) };
+    expect(db.version.findMany.mock.calls[0]?.[0].where).toMatchObject(where);
     await request(app).get('/api/v1/tasks/87/versions/latest?published=false');
     expect(db.version.findMany.mock.calls[1]?.[0].where.published).toBeUndefined();
   });
@@ -177,7 +179,7 @@ describe('GET /api/v1/latest?path=', () => {
   it('elects the most advanced pipe step, not the most recent', async () => {
     const res = await request(app).get('/api/v1/latest?path=PROJ/SQ010/SH0100');
     expect(res.status).toBe(200);
-    expect(db.version.findMany.mock.calls[0]?.[0].where).toMatchObject({ task: { shotId: 42 } });
+    expect(db.version.findMany.mock.calls[0]?.[0].where).toMatchObject(versionTaskIs({ shotId: 42 }));
     expect(db.version.findUnique.mock.calls[0]?.[0].where).toEqual({ id: 514 });
   });
 

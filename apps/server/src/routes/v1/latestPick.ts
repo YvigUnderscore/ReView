@@ -11,6 +11,7 @@ import { resolveProjectSettingsById } from '../../lib/projectSettings.js';
 import { versionSelect, mediaSelect, toVersion, toMedia } from '../../lib/v1Resources.js';
 import { DEFAULT_URL_TTL, toMediaWithUrl } from './mediaAccess.js';
 import { requireUser } from '../../middleware/auth.js';
+import { versionTaskIs, versionUnderAssetIs } from '../../lib/versionParent.js';
 
 /**
  * "What is the latest version?": the question every DCC script asks before opening a shot, which
@@ -58,11 +59,12 @@ const mediaFilter = (opts: { published: boolean; viewerId: number }): Prisma.Med
     ? { deletedAt: null, published: true, status: MediaStatus.READY }
     : { deletedAt: null, OR: [{ published: true }, { uploaderId: opts.viewerId }] };
 
+/** The parent is read through the version's media (phase 2b). */
 const parentFilter = (target: LatestTarget): Prisma.VersionWhereInput => {
-  if ('taskId' in target) return { taskId: target.taskId };
-  if ('shotId' in target) return { task: { shotId: target.shotId } };
+  if ('taskId' in target) return versionTaskIs({ id: target.taskId });
+  if ('shotId' in target) return versionTaskIs({ shotId: target.shotId });
   // An asset carries versions through its tasks, and sometimes directly (legacy).
-  return { OR: [{ task: { assetId: target.assetId } }, { assetId: target.assetId }] };
+  return versionUnderAssetIs({ id: target.assetId });
 };
 
 /**
@@ -78,16 +80,17 @@ async function electVersionId(target: LatestTarget, opts: LatestOptions): Promis
       ...(opts.published ? { published: true } : {}),
       media: { some: mediaFilter(opts) },
     },
-    select: { id: true, createdAt: true, task: { select: { department: true } } },
+    select: { id: true, createdAt: true, stack: { select: { task: { select: { department: true } } } } },
   });
+  const departmentOf = (r: (typeof rows)[number]) => r.stack?.task?.department ?? null;
   const scoped = opts.department
-    ? rows.filter((r) => (r.task?.department ?? '').toLowerCase() === opts.department?.toLowerCase())
+    ? rows.filter((r) => (departmentOf(r) ?? '').toLowerCase() === opts.department?.toLowerCase())
     : rows;
   if (scoped.length === 0) return null;
 
   const { departments } = await resolveProjectSettingsById(opts.projectId);
   const winner = pickMostAdvanced(
-    scoped.map((r) => ({ id: r.id, at: r.createdAt, department: r.task?.department ?? null })),
+    scoped.map((r) => ({ id: r.id, at: r.createdAt, department: departmentOf(r) })),
     departments,
   );
   return winner?.id ?? null;

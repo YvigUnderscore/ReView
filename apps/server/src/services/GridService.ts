@@ -179,6 +179,8 @@ const shotSelect = {
 const taskSelect = {
   id: true,
   shotId: true,
+  // The task's media carries its versions (phase 2b): read here so the counts need no extra query.
+  mediaId: true,
   status: true,
   dueDate: true,
   department: true,
@@ -356,19 +358,22 @@ export async function getProjectGrid(projectId: number, filters: GridFilters = {
           select: taskSelect,
         });
 
-  const taskIds = tasks.map((t) => t.id);
+  // A task's versions are those of its media (phase 2b): group by media, then name the task back.
+  const taskOfMedia = new Map<number, number>();
+  for (const t of tasks) if (t.mediaId !== null) taskOfMedia.set(t.mediaId, t.id);
   const grouped =
-    taskIds.length === 0
+    taskOfMedia.size === 0
       ? []
       : await prisma.version.groupBy({
-          by: ['taskId'],
-          where: { taskId: { in: taskIds }, deletedAt: null },
+          by: ['mediaId'],
+          where: { mediaId: { in: [...taskOfMedia.keys()] }, deletedAt: null },
           _count: { _all: true },
           _max: { createdAt: true },
         });
-  const versions: GridVersionAggregate[] = grouped.flatMap((g) =>
-    g.taskId === null ? [] : [{ taskId: g.taskId, count: g._count._all, lastAt: g._max.createdAt }],
-  );
+  const versions: GridVersionAggregate[] = grouped.flatMap((g) => {
+    const taskId = g.mediaId === null ? undefined : taskOfMedia.get(g.mediaId);
+    return taskId === undefined ? [] : [{ taskId, count: g._count._all, lastAt: g._max.createdAt }];
+  });
 
   const last = shots.at(-1);
   return {

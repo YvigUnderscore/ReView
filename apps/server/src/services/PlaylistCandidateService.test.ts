@@ -10,23 +10,29 @@ vi.mock('../lib/storage.js', () => ({
 
 import { list } from './PlaylistCandidateService.js';
 import { prisma } from '../lib/prisma.js';
+import { versionTaskIs } from '../lib/versionParent.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
-const version = (over: Record<string, unknown> = {}) => ({
-  id: 1,
-  name: 'SH010_comp_v003',
-  createdAt: new Date('2026-08-01T10:00:00Z'),
-  taskId: 50,
-  reviewStatus: null,
-  task: {
-    name: 'comp',
-    department: 'compositing',
-    shot: { code: 'SH010', sequenceId: 3, sequence: { code: 'SQ010' } },
+/** A candidate row given the V2 way (`taskId`, `task`, `asset`), returned as the tree reads it. */
+const version = (over: Record<string, unknown> = {}) => {
+  const { taskId, task, ...row } = {
+    id: 1,
+    name: 'SH010_comp_v003',
+    createdAt: new Date('2026-08-01T10:00:00Z'),
+    taskId: 50,
+    reviewStatus: null,
+    task: {
+      name: 'comp',
+      department: 'compositing',
+      shot: { code: 'SH010', sequenceId: 3, sequence: { code: 'SQ010' } },
+      asset: null,
+    } as Record<string, unknown> | null,
     asset: null,
-  },
-  asset: null,
-  media: [],
-  ...over,
-});
+    media: [],
+    ...over,
+  };
+  return withStack({ ...row, task: task ? { ...task, id: taskId } : null });
+};
 
 const whereOf = () => vi.mocked(prisma.version.findMany).mock.calls[0]![0]!.where as Record<string, unknown>;
 
@@ -85,11 +91,11 @@ describe('list', () => {
   it('distinguishes "outside any sequence" from a specific sequence', async () => {
     vi.mocked(prisma.version.findMany).mockResolvedValue([] as never);
     await list(1, 9, { sequenceId: 'none' });
-    expect((whereOf().AND as unknown[])[1]).toEqual({ task: { shot: { sequenceId: null } } });
+    expect((whereOf().AND as unknown[])[1]).toEqual(versionTaskIs({ shot: { is: { sequenceId: null } } }));
     vi.clearAllMocks();
     vi.mocked(prisma.version.findMany).mockResolvedValue([] as never);
     await list(1, 9, { sequenceId: 7 });
-    expect((whereOf().AND as unknown[])[1]).toEqual({ task: { shot: { sequenceId: 7 } } });
+    expect((whereOf().AND as unknown[])[1]).toEqual(versionTaskIs({ shot: { is: { sequenceId: 7 } } }));
   });
 
   it('keeps only the latest version per task when asked to', async () => {

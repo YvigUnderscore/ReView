@@ -3,6 +3,7 @@
 
 import type { PipelineStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { versionsOfTask } from '../../lib/versionParent.js';
 import { logger } from '../../lib/logger.js';
 import type { ConnectionContext } from './ShotgridConfigService.js';
 import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard.js';
@@ -1046,7 +1047,7 @@ export async function trashRemoved(
  * Returns `true` if the task was actually removed.
  */
 async function retireTask(ctx: PullContext, localId: number, sgId: number): Promise<boolean> {
-  const versions = await prisma.version.count({ where: { taskId: localId } });
+  const versions = await prisma.version.count({ where: versionsOfTask(localId) });
   if (versions > 0) {
     await ctx.journal.log(
       'warn',

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { PipelineFolderKind, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
 
 /**
  * A version's pipeline parent, read through its media and folder (phase 2b step 5).
@@ -20,6 +21,21 @@ export const versionTaskIs = (task: Prisma.TaskWhereInput): Prisma.VersionWhereI
 /** Versions under an asset matching `asset`: made on the asset itself or on one of its tasks. */
 export const versionUnderAssetIs = (asset: Prisma.AssetWhereInput): Prisma.VersionWhereInput => ({
   OR: [versionOwnAssetIs(asset), versionTaskIs({ asset: { is: asset } })],
+});
+
+/**
+ * Versions in the pipeline under a shot or an asset matching `parent`, through the three ways a
+ * version hangs there: a shot's task, an asset's task, the asset itself. `parent` holds the fields
+ * shots and assets share (`projectId`, `project`, `deletedAt`, `hiddenAt`).
+ */
+export const versionUnderShotOrAsset = (
+  parent: Prisma.ShotWhereInput & Prisma.AssetWhereInput,
+): Prisma.VersionWhereInput => ({
+  OR: [
+    versionTaskIs({ shot: { is: parent } }),
+    versionTaskIs({ asset: { is: parent } }),
+    versionOwnAssetIs(parent),
+  ],
 });
 
 /** Versions of a task: those in the task's media. */
@@ -107,9 +123,11 @@ export interface VersionParentRow<T, A> {
   } | null;
 }
 
-/** The task or the asset a version hangs off; both null for a version in a free media. */
-export const versionParent = <T, A>(row: VersionParentRow<T, A>): { task: T | null; asset: A | null } => {
-  const stack = row.stack;
+/** The task or the asset a version hangs off; both null for a version in a free media, or no version. */
+export const versionParent = <T, A>(
+  row: VersionParentRow<T, A> | null | undefined,
+): { task: T | null; asset: A | null } => {
+  const stack = row?.stack;
   if (!stack) return { task: null, asset: null };
   if (stack.task) return { task: stack.task, asset: null };
   const { folder } = stack;
@@ -119,3 +137,15 @@ export const versionParent = <T, A>(row: VersionParentRow<T, A>): { task: T | nu
   }
   return { task: null, asset: null };
 };
+
+/** The ids of a version's task and asset (V2's `taskId` / `assetId`), read through its media. */
+export async function versionParentIds(
+  versionId: number,
+): Promise<{ taskId: number | null; assetId: number | null }> {
+  const row = await prisma.version.findUnique({
+    where: { id: versionId },
+    select: versionParentSelect({ id: true }, { id: true }),
+  });
+  const { task, asset } = versionParent(row);
+  return { taskId: task?.id ?? null, assetId: asset?.id ?? null };
+}

@@ -30,6 +30,7 @@ import { getDashboard } from './DashboardService.js';
 import { prisma } from '../lib/prisma.js';
 import { firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
 import { Role, TaskStatus } from '../generated/prisma/client.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
 const comments = vi.mocked(prisma.comment.findMany);
 const versions = vi.mocked(prisma.version.findMany);
@@ -74,8 +75,10 @@ const noteSur9 = (content: string, id: number, createdAt: Date) => ({
     thumbnailKey: 'thumbs/9.jpg',
     version: {
       name: 'V02',
-      task: { id: 4, name: 'Compositing', shot: { code: 'SH010', sequence: { code: 'SQ01' } } },
-      asset: null,
+      ...withStack({
+        task: { id: 4, name: 'Compositing', shot: { code: 'SH010', sequence: { code: 'SQ01' } } },
+        asset: null,
+      }),
     },
   },
 });
@@ -341,8 +344,7 @@ describe('DashboardService.getDashboard', () => {
         name: 'V03',
         createdAt: new Date('2026-07-12T08:00:00Z'),
         author: { id: 2, name: 'Ana' },
-        task: { id: 4, name: 'Comp', shot: { code: 'SH010', sequence: null } },
-        asset: null,
+        ...withStack({ task: { id: 4, name: 'Comp', shot: { code: 'SH010', sequence: null } }, asset: null }),
       },
     ] as never);
     media.mockResolvedValue([
@@ -351,7 +353,7 @@ describe('DashboardService.getDashboard', () => {
         originalName: 'plan.mp4',
         createdAt: new Date('2026-07-12T09:00:00Z'),
         uploader: { id: 3, name: 'Bob' },
-        version: { name: 'V01', task: null, asset: { name: 'Vaisseau' } },
+        version: { name: 'V01', ...withStack({ task: null, asset: { name: 'Vaisseau' } }) },
       },
     ] as never);
     const { activity } = await getDashboard(artist);

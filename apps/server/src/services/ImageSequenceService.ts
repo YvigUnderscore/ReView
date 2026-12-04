@@ -95,11 +95,18 @@ export async function resolveSequenceFramerate(versionId: number, projectId: num
   const project = await resolveProjectSettingsById(projectId);
   const version = await prisma.version.findUnique({
     where: { id: versionId },
+    // The version's task is the one whose media holds it (phase 2b).
     select: {
-      task: { select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } } },
+      stack: {
+        select: {
+          task: {
+            select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } },
+          },
+        },
+      },
     },
   });
-  const shot = version?.task?.shot ?? null;
+  const shot = version?.stack?.task?.shot ?? null;
   return resolveEntitySettings(project, shot?.sequence?.settings, shot?.settings).framerate;
 }
 

@@ -8,6 +8,13 @@ import { pickMostAdvanced, groupByDepartment, type DepartmentGroup } from '../li
 import { resolveProjectSettingsById, type Department } from '../lib/projectSettings.js';
 import { ASSIGNEE_SELECT, toAssigneeView, type AssigneeView } from './EntityAssigneeService.js';
 import { storage } from '../lib/storage.js';
+import {
+  versionParent,
+  versionParentSelect,
+  versionsOfAsset,
+  versionTaskIs,
+  versionUnderAssetIs,
+} from '../lib/versionParent.js';
 
 /**
  * "What is the latest version?" — the question asked at each opening of an asset and at each edit computation
@@ -53,14 +60,18 @@ const versionSelect = {
   name: true,
   status: true,
   createdAt: true,
-  assetId: true,
   author: { select: { id: true, name: true, username: true } },
   reviewStatus: { select: { id: true, name: true, color: true, isApproval: true, isRetake: true } },
-  task: { select: { id: true, name: true, department: true, type: true, shotId: true, assetId: true } },
   media: { where: VISIBLE_MEDIA, select: mediaSelect, orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.VersionSelect;
 
-type VersionRow = Prisma.VersionGetPayload<{ select: typeof versionSelect }>;
+/** A pick also names its task, read through the version's media (phase 2b). */
+const pickSelect = {
+  ...versionSelect,
+  ...versionParentSelect({ id: true, name: true, department: true }, { id: true }),
+} satisfies Prisma.VersionSelect;
+
+type VersionRow = Prisma.VersionGetPayload<{ select: typeof pickSelect }>;
 
 /**
  * The media to play for a version. Video takes precedence: an edit chains shots together, and a still image
@@ -71,13 +82,14 @@ function preferPlayable(media: LatestMedia[]): LatestMedia | null {
 }
 
 function toPick(row: VersionRow): LatestPick {
+  const { task } = versionParent(row);
   return {
     versionId: row.id,
     versionName: row.name,
     createdAt: row.createdAt,
-    department: row.task?.department ?? null,
-    taskId: row.task?.id ?? null,
-    taskName: row.task?.name ?? null,
+    department: task?.department ?? null,
+    taskId: task?.id ?? null,
+    taskName: task?.name ?? null,
     media: preferPlayable(row.media),
     allMedia: row.media,
   };
@@ -94,18 +106,27 @@ function toPick(row: VersionRow): LatestPick {
 const candidateSelect = {
   id: true,
   createdAt: true,
-  assetId: true,
-  task: { select: { department: true, shotId: true, assetId: true } },
+  ...versionParentSelect({ department: true, shotId: true, assetId: true }, { id: true }),
 } satisfies Prisma.VersionSelect;
 
-type CandidateRow = Prisma.VersionGetPayload<{ select: typeof candidateSelect }>;
+/** A contender with its parent: the task, or the asset it was made on (`assetId`, null with a task). */
+interface CandidateRow {
+  id: number;
+  createdAt: Date;
+  assetId: number | null;
+  task: { department: string | null; shotId: number | null; assetId: number | null } | null;
+}
 
 /** Contenders: published versions carrying at least one visible media, minimal columns. */
-function fetchCandidates(where: Prisma.VersionWhereInput): Promise<CandidateRow[]> {
-  return prisma.version.findMany({
+async function fetchCandidates(where: Prisma.VersionWhereInput): Promise<CandidateRow[]> {
+  const rows = await prisma.version.findMany({
     where: { ...where, deletedAt: null, published: true, media: { some: VISIBLE_MEDIA } },
     select: candidateSelect,
     orderBy: { createdAt: 'asc' },
+  });
+  return rows.map((row) => {
+    const { task, asset } = versionParent(row);
+    return { id: row.id, createdAt: row.createdAt, assetId: asset?.id ?? null, task };
   });
 }
 
@@ -142,7 +163,7 @@ async function loadPicks(elected: Map<number, number>): Promise<Map<number, Late
   if (elected.size === 0) return out;
   const rows = await prisma.version.findMany({
     where: { id: { in: [...new Set(elected.values())] } },
-    select: versionSelect,
+    select: pickSelect,
   });
   const byId = new Map(rows.map((row) => [row.id, row]));
   for (const [parent, versionId] of elected) {
@@ -163,7 +184,7 @@ export async function latestForShots(
   department?: string | null,
 ): Promise<Map<number, LatestPick>> {
   if (shotIds.length === 0) return new Map();
-  const rows = await fetchCandidates({ task: { shotId: { in: shotIds } } });
+  const rows = await fetchCandidates(versionTaskIs({ shotId: { in: shotIds } }));
   const kept = department ? withinDepartment(rows, departments, department) : rows;
   return loadPicks(electPerParent(kept, (row) => row.task?.shotId ?? null, departments));
 }
@@ -194,9 +215,7 @@ export async function latestForAssets(
   departments: Department[],
 ): Promise<Map<number, LatestPick>> {
   if (assetIds.length === 0) return new Map();
-  const rows = await fetchCandidates({
-    OR: [{ task: { assetId: { in: assetIds } } }, { assetId: { in: assetIds } }],
-  });
+  const rows = await fetchCandidates(versionUnderAssetIs({ id: { in: assetIds } }));
   return loadPicks(electPerParent(rows, (row) => row.task?.assetId ?? row.assetId, departments));
 }
 
@@ -285,10 +304,15 @@ async function entityTree(
         dueDate: true,
         department: true,
         assignee: { select: ASSIGNEE_SELECT },
-        versions: {
-          where: { deletedAt: null },
-          orderBy: { createdAt: 'desc' },
-          select: { ...versionSelect, published: true, media: { where: visible, select: mediaSelect } },
+        // A task's versions are those of its media (phase 2b).
+        media: {
+          select: {
+            versions: {
+              where: { deletedAt: null },
+              orderBy: { createdAt: 'desc' },
+              select: { ...versionSelect, published: true, media: { where: visible, select: mediaSelect } },
+            },
+          },
         },
       },
     }),
@@ -296,7 +320,7 @@ async function entityTree(
     // not allow it), but an asset does: they exist, nobody must lose them.
     'assetId' in parent
       ? prisma.version.findMany({
-          where: { assetId: parent.assetId, deletedAt: null },
+          where: { ...versionsOfAsset(parent.assetId), deletedAt: null },
           orderBy: { createdAt: 'desc' },
           select: { ...versionSelect, published: true, media: { where: visible, select: mediaSelect } },
         })
@@ -327,7 +351,7 @@ async function entityTree(
       dueDate: t.dueDate,
       department: t.department,
       assignee: t.assignee ? await toAssigneeView(t.assignee) : null,
-      versions: t.versions.map(toVersion),
+      versions: (t.media?.versions ?? []).map(toVersion),
     })),
   );
   if (looseVersions.length > 0) {

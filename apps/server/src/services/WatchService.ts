@@ -3,6 +3,7 @@
 
 import { WatchTargetType } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionParent, versionParentSelect, type VersionParentRow } from '../lib/versionParent.js';
 import { type MessageKey, type TParams } from '../i18n/index.js';
 import { notify } from './NotificationService.js';
 
@@ -62,31 +63,32 @@ async function chainForMedia(mediaObjectId: number) {
     where: { id: mediaObjectId },
     select: {
       versionId: true,
-      version: {
-        select: { assetId: true, task: { select: { shotId: true, assetId: true } } },
-      },
+      version: { select: chainSelect },
     },
   });
   if (!media) return { versionId: null, shotId: null, assetId: null };
-  return {
-    versionId: media.versionId,
-    shotId: media.version.task?.shotId ?? null,
-    assetId: media.version.task?.assetId ?? media.version.assetId ?? null,
-  };
+  return { versionId: media.versionId, ...chainOf(media.version) };
+}
+
+/** What a version's chain needs, read through its media (phase 2b). */
+const chainSelect = versionParentSelect({ shotId: true, assetId: true }, { id: true });
+
+/** Shot and asset above a version: its task's, or the asset it was made on. */
+function chainOf(
+  version: VersionParentRow<{ shotId: number | null; assetId: number | null }, { id: number }>,
+) {
+  const { task, asset } = versionParent(version);
+  return { shotId: task?.shotId ?? null, assetId: task?.assetId ?? asset?.id ?? null };
 }
 
 /** Chain (version, shot, asset) of a version; all null if unknown. */
 async function chainForVersion(versionId: number) {
   const version = await prisma.version.findUnique({
     where: { id: versionId },
-    select: { assetId: true, task: { select: { shotId: true, assetId: true } } },
+    select: chainSelect,
   });
   if (!version) return { versionId: null, shotId: null, assetId: null };
-  return {
-    versionId,
-    shotId: version.task?.shotId ?? null,
-    assetId: version.task?.assetId ?? version.assetId ?? null,
-  };
+  return { versionId, ...chainOf(version) };
 }
 
 /**

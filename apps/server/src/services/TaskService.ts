@@ -3,6 +3,7 @@
 
 import { Prisma, Role, TaskType, TaskStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionParent, versionParentSelect, versionsOfTask } from '../lib/versionParent.js';
 import { notify } from './NotificationService.js';
 import { emitToProject } from './SocketService.js';
 import { AppError, badRequest, forbidden, notFound } from '../lib/errors.js';
@@ -400,20 +401,19 @@ export async function createFromComment(
       media: {
         select: {
           version: {
-            select: {
-              assetId: true,
-              task: { select: { shotId: true, assetId: true, type: true, department: true } },
-            },
+            select: versionParentSelect(
+              { shotId: true, assetId: true, type: true, department: true },
+              { id: true },
+            ),
           },
         },
       },
     },
   });
   if (!comment) throw notFound('Comment not found');
-  const version = comment.media.version;
-  const source = version.task;
+  const { task: source, asset } = versionParent(comment.media.version);
   const shotId = source?.shotId ?? null;
-  const assetId = source?.assetId ?? version.assetId ?? null;
+  const assetId = source?.assetId ?? asset?.id ?? null;
   if (!shotId && !assetId) throw badRequest('This media has no shot or asset attached');
 
   // The step of the task carrying the reviewed version: a note on a comp render is comp work. It decides the
@@ -765,7 +765,7 @@ export async function remove(user: SessionUser, projectId: number, id: number) {
   await assertProjectManage(user.id, user.role, projectId);
   const task = await prisma.task.findUnique({ where: { id }, select: { shotId: true, assetId: true } });
   if (!task) throw notFound('Task not found');
-  const versions = await prisma.version.count({ where: { taskId: id } });
+  const versions = await prisma.version.count({ where: versionsOfTask(id) });
   if (versions > 0)
     throw new AppError('This task still carries versions - delete them first', 409, 'TASK_HAS_VERSIONS', {
       count: versions,
