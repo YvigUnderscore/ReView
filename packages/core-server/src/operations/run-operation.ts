@@ -20,7 +20,7 @@ export interface OperationHost<Tx> {
   /** Throws the host's own refusal (404 or 403) unless the caller's role on the project carries `intent`. */
   assertProjectAccess: (caller: Caller, projectId: number, intent: ProjectIntent) => Promise<void>;
   /** Writes an emitted event to the event log, in the operation's transaction. */
-  appendEvent?: (tx: Tx, event: EmittedEvent) => Promise<void>;
+  appendEvent: (tx: Tx, event: EmittedEvent) => Promise<void>;
 }
 
 /** Nested runs (an operation, or a plugin hook, calling another operation) stop at this depth. */
@@ -93,7 +93,8 @@ async function execute<Tx, I, O, E>(
   if (!output.success) {
     throw new OperationError(500, 'OUTPUT_INVALID', `Operation "${id}" answered outside its declared output`);
   }
-  if (event !== undefined && host.appendEvent) await host.appendEvent(tx, event);
+  // Last, just before the transaction commits: the event log's lock is held from here to the commit.
+  if (event !== undefined) await host.appendEvent(tx, event);
   return output.data;
 }
 

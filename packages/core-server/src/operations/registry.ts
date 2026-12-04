@@ -7,6 +7,8 @@ import { type AnyOperation, OperationDeclarationError } from './define-operation
 export interface OperationRegistryOptions {
   /** Every token scope the host grants: an operation naming another one could never be run by a token. */
   knownScopes: readonly string[];
+  /** The event registry: an operation may only emit a declared event type. */
+  knownEventTypes: readonly string[];
 }
 
 /**
@@ -17,9 +19,11 @@ export class OperationRegistry<Tx> {
   readonly #operations = new Map<OperationId, AnyOperation<Tx>>();
   readonly #restRoutes = new Map<string, OperationId>();
   readonly #knownScopes: ReadonlySet<string>;
+  readonly #knownEventTypes: ReadonlySet<string>;
 
   constructor(options: OperationRegistryOptions) {
     this.#knownScopes = new Set(options.knownScopes);
+    this.#knownEventTypes = new Set(options.knownEventTypes);
   }
 
   register(...operations: AnyOperation<Tx>[]): this {
@@ -42,6 +46,10 @@ export class OperationRegistry<Tx> {
     };
     if (this.#operations.has(operation.id)) fail('registered twice');
     if (!this.#knownScopes.has(operation.scope)) fail(`unknown token scope "${operation.scope}"`);
+    const emitted = operation.emits?.type;
+    if (emitted !== undefined && !this.#knownEventTypes.has(emitted)) {
+      fail(`event type "${emitted}" is not in the event registry`);
+    }
     const route = restRouteKey(operation);
     const taken = this.#restRoutes.get(route);
     if (taken !== undefined) fail(`${route} is already served by "${taken}"`);

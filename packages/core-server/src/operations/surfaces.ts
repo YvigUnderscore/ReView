@@ -38,3 +38,21 @@ export function surfaceCoverageProblems<Tx>(
   }
   return problems;
 }
+
+/**
+ * The event registry's other direction: every declared event type is emitted by a registered operation,
+ * or by something named in `emittedElsewhere` (a data migration, for instance). Returns the orphans.
+ */
+export function eventTypeCoverageProblems<Tx>(
+  registry: OperationRegistry<Tx>,
+  declared: readonly string[],
+  emittedElsewhere: readonly string[] = [],
+): string[] {
+  const emitted = new Set([
+    ...registry.list().flatMap((operation) => operation.emits?.type ?? []),
+    ...emittedElsewhere,
+  ]);
+  return declared
+    .filter((type) => !emitted.has(type))
+    .map((type) => `event type "${type}" is declared but nothing emits it`);
+}
