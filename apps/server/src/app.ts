@@ -8,7 +8,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { BODY_LIMIT_BYTES, SPLAT_BODY_LIMIT_BYTES } from './http/body-limits.js';
-import { buildFastifyShell, shellRequestListener } from './http/fastify-shell.js';
+import { registerRestSurface } from '@review/core-server';
+import { buildFastifyShell, shellRequestListener, type NativeRoutes } from './http/fastify-shell.js';
+import { prisma } from './lib/prisma.js';
+import { buildOperationRegistry } from './operations/core-registry.js';
+import type { CoreOperation } from './operations/core-transaction.js';
+import { prismaOperationHost } from './operations/host.js';
+import { restAuthenticator } from './operations/rest-authenticator.js';
 import { corsOrigin, helmetOptions } from './http/security-config.js';
 import { secretEquals } from './lib/crypto.js';
 import { enableRedisTransport } from './lib/redis.js';
@@ -123,6 +129,11 @@ export interface CreateAppOptions {
    * limiter of a production instance would be a vulnerability, not a convenience.
    */
   rateLimit?: boolean;
+  /**
+   * Operations added to the core's own, served by the generated REST surface. For tests: a fake
+   * operation exercises the registry end to end before a real one moves there.
+   */
+  extraOperations?: readonly CoreOperation[];
 }
 
 /** A counter that does not count: every hit returns the first value, so the limit is never exceeded. */
@@ -133,7 +144,23 @@ const unlimitedCounter = () => ({ hit: () => Promise.resolve(1) });
  * served through the Fastify shell. Async because the shell registers its plugins before it serves.
  */
 export const createApp = async (options: CreateAppOptions = {}): Promise<RequestListener> =>
-  shellRequestListener(await buildFastifyShell(buildExpressApp(options)));
+  shellRequestListener(
+    await buildFastifyShell(buildExpressApp(options), { native: operationRoutes(options.extraOperations) }),
+  );
+
+/**
+ * The routes generated from the operation registry, on the shell's native scope. Express never runs
+ * for them; they share V2's headers, CORS, request id, ETag and error format through the shell.
+ */
+const operationRoutes =
+  (extra?: readonly CoreOperation[]): NativeRoutes =>
+  (scope) => {
+    registerRestSurface(scope, buildOperationRegistry(extra), {
+      host: prismaOperationHost(prisma),
+      authenticate: restAuthenticator,
+    });
+    return Promise.resolve();
+  };
 
 /** The V2 Express app on its own, as mounted inside the shell (shell tests compare both). */
 export const buildExpressApp = (options: CreateAppOptions = {}): Express => {

@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Yvig Bidon
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { kyselyOnTransaction, type OperationHost } from '@review/core-server';
+import type { PrismaClient, Role } from '../generated/prisma/client.js';
+import { hasScope, type Scope } from '../lib/apiScopes.js';
+import { projectAccessError, resolveProjectAccess } from '../middleware/rbac.js';
+import type { CoreDatabase, CoreTx } from './core-transaction.js';
+
+/**
+ * The core server's side of the operation registry: Prisma's interactive transaction (one connection
+ * from the `pg` adapter's pool) with a Kysely bound to it, V2's scopes, and V2's project guard.
+ *
+ * The project guard reads memberships through the shared client, outside the operation's
+ * transaction: a read of rows the operation does not write, as every V2 route does today.
+ */
+export function prismaOperationHost(prisma: PrismaClient): OperationHost<CoreTx> {
+  return {
+    transaction: (work) =>
+      prisma.$transaction((tx) => work({ prisma: tx, db: kyselyOnTransaction<CoreDatabase>(tx) })),
+    // The registry refuses any operation whose scope is not one of `ALL_SCOPES`.
+    hasScope: (granted, required) => hasScope(granted, required as Scope),
+    assertProjectAccess: async (caller, projectId, intent) => {
+      // The caller's role came from the account row (`resolveAuthorization`): it is a `Role`.
+      const outcome = await resolveProjectAccess(caller.userId, caller.role as Role, projectId, { intent });
+      if (outcome !== 'granted') throw projectAccessError(outcome, intent);
+    },
+  };
+}

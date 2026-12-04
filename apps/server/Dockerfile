@@ -30,9 +30,23 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/server/package.json apps/server/prisma.config.ts ./apps/server/
 COPY apps/server/prisma ./apps/server/prisma
+# The workspace packages the server imports (`@review/core-server`, `@review/contracts`) and what
+# they build with (`@review/tsconfig`, `@review/eslint-config`).
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/core-server/package.json ./packages/core-server/
+COPY packages/tsconfig/package.json ./packages/tsconfig/
+COPY packages/eslint-config/package.json ./packages/eslint-config/
 # `--frozen-lockfile`: the build must reproduce the lockfile tree EXACTLY, otherwise two images
-# built on different dates do not run the same code. `--filter @review/server`: the server alone.
-RUN pnpm install --frozen-lockfile --filter @review/server
+# built on different dates do not run the same code. `@review/server...`: the server and the
+# workspace packages it depends on, nothing else.
+RUN pnpm install --frozen-lockfile --filter "@review/server..."
+
+COPY packages/tsconfig ./packages/tsconfig
+COPY packages/contracts ./packages/contracts
+COPY packages/core-server ./packages/core-server
+# The packages first, in dependency order: the server compiles against their `dist` types and runs
+# their `dist` code (the `@review/source` condition is for development only).
+RUN pnpm --filter "@review/server^..." run build
 
 COPY apps/server ./apps/server
 
