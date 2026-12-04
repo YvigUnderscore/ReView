@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { type AnyOperation, operationDefiner } from '@review/core-server';
+import { type AnyOperation, type EventLogDatabase, operationDefiner } from '@review/core-server';
 import type { Kysely } from 'kysely';
 import type { Prisma } from '../generated/prisma/client.js';
 
 /**
- * Tables Kysely writes, typed by hand until the Kysely codegen lands with the first table that needs
- * it (the event log, phase 2a step 6). Prisma stays the way to every other table.
+ * Tables Kysely writes: those Prisma cannot model or should not own (the `core` schema's event log,
+ * typed in `@review/core-server`). Prisma stays the way to every other table.
  */
-export type CoreDatabase = Record<string, never>;
+export type CoreDatabase = EventLogDatabase;
 
 /**
  * What a core operation's handler gets as `tx`: the one transaction the registry opened, seen through
