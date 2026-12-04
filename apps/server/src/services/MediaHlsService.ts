@@ -57,7 +57,7 @@ const hlsKey = (id: number, file: string) => `derived/${id}/hls/${file}`;
 
 /** The full access check: the three queries that the read token avoids afterwards. */
 async function assertHlsRead(user: SessionUser, id: number): Promise<void> {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { published: true, uploaderId: true, versionId: true },
   });

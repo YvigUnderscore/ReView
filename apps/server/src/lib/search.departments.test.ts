@@ -26,7 +26,7 @@ vi.mock('./prisma.js', () => {
       asset: delegate(),
       task: delegate(),
       version: delegate(),
-      mediaObject: delegate(),
+      mediaFile: delegate(),
       playlist: delegate(),
       user: delegate(),
       projectMembership: delegate(),

@@ -263,7 +263,7 @@ model User {
   // Départements de la personne (B1) : alimente les assignations suggérées et le filtre
   // « mon département ». `jobTitle` reste du texte libre, il ne sert à aucun regroupement.
   departments          Department[]         @relation("UserDepartments")
-  uploadedMedia        MediaObject[]        @relation("MediaUploader")
+  uploadedMedia        MediaFile[]        @relation("MediaUploader")
   authoredVersions     Version[]            @relation("VersionAuthor")
   assignedTasks        Task[]               @relation("TaskAssignee")
   comments             Comment[]            @relation("CommentAuthor")
@@ -399,7 +399,7 @@ model IdempotencyRecord {
 // Journal d'accès aux médias (36.E) : qui a visionné quoi/quand (compte OU lien de partage).
 model MediaAccessLog {
   id            Int         @id @default(autoincrement())
-  media         MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
   user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId        Int?
@@ -943,7 +943,7 @@ model Version {
   departmentRef Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   departmentId  Int?
 
-  media MediaObject[]
+  media MediaFile[]
 
   // Décision de review courante (Phase 31) — dénormalisée depuis le dernier ReviewDecision.
   reviewStatus   ReviewStatus?    @relation(fields: [reviewStatusId], references: [id], onDelete: SetNull)
@@ -1188,7 +1188,9 @@ model ReviewAssignment {
   @@index([assignedById])
 }
 
-model MediaObject {
+/// The file of a version (V2 `MediaObject`): renamed so it is not confused with `Media`, the version
+/// stack. The table keeps its V2 name until the core tables move to the `core` schema.
+model MediaFile {
   id           Int         @id @default(autoincrement())
   version      Version     @relation(fields: [versionId], references: [id], onDelete: Cascade)
   versionId    Int
@@ -1244,6 +1246,8 @@ model MediaObject {
   // (MediaService), et supprimer un compte repasse en SetNull sur toute la table. Sans
   // index de tête sur `uploaderId`, les deux balayaient la table entière.
   @@index([uploaderId, deletedAt])
+
+  @@map("MediaObject")
 }
 
 // Séquence d'images (vague 5) : le livrable réel du VFX, `plan.1001.exr` → `plan.1200.exr`.
@@ -1257,7 +1261,7 @@ model MediaObject {
 // `onDelete: Cascade` : la séquence n'existe que par son média.
 model ImageSequence {
   id            Int         @id @default(autoincrement())
-  media         MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int         @unique
   // Motif de nommage au format FFmpeg (`SH0100_comp_v003.%04d.exr`).
   pattern       String
@@ -1287,7 +1291,7 @@ model ImageSequence {
 // posés par clic droit sur la timeline vidéo, visibles par tous les membres du projet.
 model TimelineMarker {
   id            Int         @id @default(autoincrement())
-  media         MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
   frame         Int // frame du média (0-based, indépendante du startFrame d'affichage)
   name          String
@@ -1305,7 +1309,7 @@ model TimelineMarker {
 // peuvent déborder autour). Non soumises au verrou de publication (aide de review).
 model ReviewReference {
   id            Int         @id @default(autoincrement())
-  media         MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
   storageKey    String // clé objet MinIO (derived/{id}/reference-*.*)
   x             Float       @default(1.05) // coin haut-gauche (fraction de l'image de base)
@@ -1356,7 +1360,7 @@ enum CommentState {
 
 model Comment {
   id                Int          @id @default(autoincrement())
-  media             MediaObject  @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media             MediaFile  @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId     Int
   author            User?        @relation("CommentAuthor", fields: [userId], references: [id], onDelete: SetNull)
   userId            Int?
@@ -1484,7 +1488,7 @@ model ShareLinkMedia {
   id            Int         @id @default(autoincrement())
   shareLink     ShareLink   @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
   shareLinkId   Int
-  media         MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
 
   @@unique([shareLinkId, mediaObjectId])

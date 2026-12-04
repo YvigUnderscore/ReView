@@ -42,12 +42,12 @@ function decodeThumbnailDataUrl(dataUrl: string): { buf: Buffer; contentType: st
  */
 export async function setThumbnail(user: SessionUser, id: number, dataUrl: string) {
   await assertMediaManage(id, user);
-  const media = await prisma.mediaObject.findUnique({ where: { id }, select: { published: true } });
+  const media = await prisma.mediaFile.findUnique({ where: { id }, select: { published: true } });
   if (!media) throw notFound('Media not found');
   const { buf, contentType, ext } = decodeThumbnailDataUrl(dataUrl);
   const key = StorageService.thumbnailKey(id, ext);
   await storage.putObject(key, buf, contentType);
-  await prisma.mediaObject.update({ where: { id }, data: { thumbnailKey: key } });
+  await prisma.mediaFile.update({ where: { id }, data: { thumbnailKey: key } });
   return { thumbnailUrl: await storage.getPresignedGetUrl(key) };
 }
 
@@ -59,7 +59,7 @@ export async function setThumbnail(user: SessionUser, id: number, dataUrl: strin
  * the media). Concurrency is handled by a conditional update (a single write).
  */
 export async function setAutoThumbnail(user: SessionUser, id: number, dataUrl: string) {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { published: true, uploaderId: true, versionId: true, thumbnailKey: true },
   });
@@ -76,7 +76,7 @@ export async function setAutoThumbnail(user: SessionUser, id: number, dataUrl: s
   const key = StorageService.thumbnailKey(id, ext);
   await storage.putObject(key, buf, contentType);
   // Conditional write: only sets the key if it is still null (race protection).
-  const { count } = await prisma.mediaObject.updateMany({
+  const { count } = await prisma.mediaFile.updateMany({
     where: { id, thumbnailKey: null },
     data: { thumbnailKey: key },
   });
@@ -85,7 +85,7 @@ export async function setAutoThumbnail(user: SessionUser, id: number, dataUrl: s
     await storage
       .deleteObject(key)
       .catch(ignoreFailure('duplicate thumbnail cleanup failed', { mediaId: id, key }));
-    const fresh = await prisma.mediaObject.findUnique({ where: { id }, select: { thumbnailKey: true } });
+    const fresh = await prisma.mediaFile.findUnique({ where: { id }, select: { thumbnailKey: true } });
     const url = fresh?.thumbnailKey ? await storage.getPresignedGetUrl(fresh.thumbnailKey) : null;
     return { thumbnailUrl: url, created: false };
   }
@@ -97,7 +97,7 @@ export async function assertMediaManage(
   mediaId: number,
   user: SessionUser,
 ): Promise<{ projectId: number; versionId: number }> {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id: mediaId },
     select: { uploaderId: true, versionId: true },
   });

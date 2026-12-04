@@ -6,7 +6,7 @@ import { Role } from '../generated/prisma/client.js';
 
 const { db } = vi.hoisted(() => ({
   db: {
-    mediaObject: { findUnique: vi.fn() },
+    mediaFile: { findUnique: vi.fn() },
     // Version → Project resolution (`lib/pipeline`, left real).
     version: { findUnique: vi.fn() },
     // Role per project (38.E), read by `lib/projectRoles` — left real too: mocking the guard under test would
@@ -47,7 +47,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(checkProjectAccess).mockResolvedValue(true); // member: membership alone is not enough
   db.version.findUnique.mockResolvedValue({ asset: { projectId: PROJECT }, task: null });
-  db.mediaObject.findUnique.mockResolvedValue(OWN_MEDIA);
+  db.mediaFile.findUnique.mockResolvedValue(OWN_MEDIA);
   db.projectMembership.findUnique.mockResolvedValue(membership(null));
 });
 
@@ -74,18 +74,18 @@ describe('assertMediaManage: effective role per project (38.E)', () => {
   });
 
   it("refuses someone else's media to a simple contributor", async () => {
-    db.mediaObject.findUnique.mockResolvedValue(OTHER_MEDIA);
+    db.mediaFile.findUnique.mockResolvedValue(OTHER_MEDIA);
     await expect(assertMediaManage(1, artist)).rejects.toMatchObject({ statusCode: 403 });
   });
 
   it("conversely: an ARTIST promoted to SUPERVISOR locally manages someone else's media", async () => {
-    db.mediaObject.findUnique.mockResolvedValue(OTHER_MEDIA);
+    db.mediaFile.findUnique.mockResolvedValue(OTHER_MEDIA);
     db.projectMembership.findUnique.mockResolvedValue(membership(Role.SUPERVISOR));
     await expect(assertMediaManage(1, artist)).resolves.toEqual({ projectId: PROJECT, versionId: 3 });
   });
 
   it('a global ADMIN remains ADMIN everywhere, without membership', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(OTHER_MEDIA);
+    db.mediaFile.findUnique.mockResolvedValue(OTHER_MEDIA);
     db.projectMembership.findUnique.mockResolvedValue(null);
     await expect(assertMediaManage(1, { id: 1, role: Role.ADMIN })).resolves.toMatchObject({
       projectId: PROJECT,

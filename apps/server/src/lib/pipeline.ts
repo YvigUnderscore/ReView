@@ -62,7 +62,7 @@ export const resolveProjectIdForVersion = async (id: number): Promise<number | n
 };
 
 export const resolveProjectIdForMedia = async (id: number): Promise<number | null> => {
-  const media = await prisma.mediaObject.findUnique({ where: { id }, select: { versionId: true } });
+  const media = await prisma.mediaFile.findUnique({ where: { id }, select: { versionId: true } });
   if (!media) return null;
   return resolveProjectIdForVersion(media.versionId);
 };

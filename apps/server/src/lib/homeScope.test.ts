@@ -107,7 +107,7 @@ describe('commentFeedWhere — the comment feed', () => {
   it('bounds a CLIENT to the notes intended for them, and no one else', () => {
     expect(commentFeedWhere(client).isVisibleToClient).toBe(true);
     expect(commentFeedWhere(artist).isVisibleToClient).toBeUndefined();
-    const media = commentFeedWhere(artist).media as Prisma.MediaObjectWhereInput;
+    const media = commentFeedWhere(artist).media as Prisma.MediaFileWhereInput;
     expect(media.published).toBe(true);
     expect((media.version as Prisma.VersionWhereInput).OR).toEqual(versionPaths);
   });

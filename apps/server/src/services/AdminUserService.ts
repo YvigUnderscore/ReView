@@ -78,7 +78,7 @@ export async function userDetail(id: number) {
           metadata: true,
         },
       }),
-      prisma.mediaObject.count({ where: { uploaderId: id, deletedAt: null } }),
+      prisma.mediaFile.count({ where: { uploaderId: id, deletedAt: null } }),
       prisma.version.count({ where: { authorId: id, deletedAt: null } }),
       prisma.comment.count({ where: { userId: id } }),
       prisma.task.count({ where: { assigneeId: id } }),

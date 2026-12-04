@@ -31,19 +31,19 @@ vi.mock('../lib/projectSettings.js', () => ({
 // receives it, otherwise their frame falls back to an arbitrary 16:9.
 vi.mock('../lib/deliveryAspect.js', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(2.39)) }));
 
-import type { MediaObject } from '../generated/prisma/client.js';
+import type { MediaFile } from '../generated/prisma/client.js';
 import { buildClientMediaSource } from './ClientMediaSourceService.js';
 import { resolveDeliveryAspect } from '../lib/deliveryAspect.js';
 
 const VERSION = 77;
 
-const mediaOf = (metadata: Record<string, unknown>): MediaObject =>
+const mediaOf = (metadata: Record<string, unknown>): MediaFile =>
   ({
     id: 128,
     versionId: VERSION,
     storageKey: 'review/projects/p/SH0100/V01/128/plate.fbx',
     metadata,
-  }) as unknown as MediaObject;
+  }) as unknown as MediaFile;
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -31,9 +31,9 @@ const mediaSelect = {
   mimeType: true,
   metadata: true,
   createdAt: true,
-} satisfies Prisma.MediaObjectSelect;
+} satisfies Prisma.MediaFileSelect;
 
-export type LatestMedia = Prisma.MediaObjectGetPayload<{ select: typeof mediaSelect }>;
+export type LatestMedia = Prisma.MediaFileGetPayload<{ select: typeof mediaSelect }>;
 
 /** Version retained for an entity, with its task, its step and the media to play. */
 export interface LatestPick {

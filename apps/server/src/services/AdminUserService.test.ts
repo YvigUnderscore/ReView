@@ -20,7 +20,7 @@ vi.mock('../lib/prisma.js', () => ({
     userSession: { findMany: vi.fn() },
     apiToken: { findMany: vi.fn() },
     auditLog: { findMany: vi.fn() },
-    mediaObject: { count: vi.fn() },
+    mediaFile: { count: vi.fn() },
     version: { count: vi.fn() },
     comment: { count: vi.fn() },
     task: { count: vi.fn() },
@@ -41,7 +41,7 @@ beforeEach(() => {
   for (const list of [prisma.projectMembership, prisma.userSession, prisma.apiToken]) {
     vi.mocked(list.findMany).mockResolvedValue([] as never);
   }
-  for (const c of [prisma.mediaObject, prisma.version, prisma.comment, prisma.task]) {
+  for (const c of [prisma.mediaFile, prisma.version, prisma.comment, prisma.task]) {
     vi.mocked(c.count).mockResolvedValue(0);
   }
   vi.mocked(prisma.auditLog.findMany).mockResolvedValue([] as never);

@@ -53,7 +53,7 @@ vi.mock('../lib/redis.js', () => ({
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
-    mediaObject: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    mediaFile: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
@@ -108,7 +108,7 @@ function media(metadata: Record<string, unknown> = {}) {
 
 /** Metadata written by the last `update` on the media. */
 function lastWrittenMetadata(): Record<string, unknown> {
-  const calls = vi.mocked(prisma.mediaObject.update).mock.calls;
+  const calls = vi.mocked(prisma.mediaFile.update).mock.calls;
   return (calls.at(-1)![0] as { data: { metadata: Record<string, unknown> } }).data.metadata;
 }
 
@@ -122,8 +122,8 @@ const runJob = (): Promise<unknown> =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media() as never);
-  vi.mocked(prisma.mediaObject.update).mockResolvedValue({} as never);
+  vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
+  vi.mocked(prisma.mediaFile.update).mockResolvedValue({} as never);
 });
 
 describe('"scan" job: the verdict is written on the media', () => {
@@ -134,7 +134,7 @@ describe('"scan" job: the verdict is written on the media', () => {
   });
 
   it('clears a failure mark that the successful attempt has just caught up with', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ scanFailed: 'clamd: connection closed', scanFailedAt: '2026-09-16T09:00:00.000Z' }) as never,
     );
     vi.mocked(scanFile).mockResolvedValue({ clean: true, virus: null });
@@ -158,7 +158,7 @@ describe('"scan" job: the verdict is written on the media', () => {
     // The file is clean until proven otherwise: only a DETECTION sets FAILED.
     vi.mocked(scanFile).mockRejectedValue(new Error('clamd: scan timed out'));
     await expect(runJob()).rejects.toThrow();
-    const calls = vi.mocked(prisma.mediaObject.update).mock.calls;
+    const calls = vi.mocked(prisma.mediaFile.update).mock.calls;
     for (const [args] of calls) {
       expect((args as { data: { status?: string } }).data.status).toBeUndefined();
     }

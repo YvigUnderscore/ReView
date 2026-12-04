@@ -42,10 +42,10 @@ import { handle, progressReporter, recordScanOutcome } from './ffmpeg/mediaJob.j
 async function markFailed(mediaId: number, err: unknown): Promise<void> {
   const message = (err instanceof Error ? err.message : String(err)).trim().slice(0, 500);
   try {
-    const media = await prisma.mediaObject.findUnique({ where: { id: mediaId } });
+    const media = await prisma.mediaFile.findUnique({ where: { id: mediaId } });
     const metadata: Record<string, unknown> = { ...((media?.metadata ?? {}) as object) };
     metadata.processingError = message;
-    await prisma.mediaObject.update({
+    await prisma.mediaFile.update({
       where: { id: mediaId },
       data: { status: MediaStatus.FAILED, metadata: metadata as Prisma.InputJsonObject },
     });

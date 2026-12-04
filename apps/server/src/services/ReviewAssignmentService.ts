@@ -297,7 +297,7 @@ async function announce(
   version: LoadedVersion,
   kind: 'assigned' | 'note',
 ): Promise<void> {
-  const firstMedia = await prisma.mediaObject.findFirst({
+  const firstMedia = await prisma.mediaFile.findFirst({
     where: { versionId: version.id, deletedAt: null },
     orderBy: { id: 'asc' },
     select: { id: true },

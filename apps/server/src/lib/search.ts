@@ -94,7 +94,7 @@ function versionScope(project: Prisma.ProjectWhereInput): Prisma.VersionWhereInp
  * Showable media: ready and published — a draft is visible only to its uploader, and never to a CLIENT (who uploads none). This filter says nothing
  * about the project: it serves as much for media search as for selecting the media of an already filtered version.
  */
-function mediaVisibility(userId: number, role: Role): Prisma.MediaObjectWhereInput {
+function mediaVisibility(userId: number, role: Role): Prisma.MediaFileWhereInput {
   return {
     deletedAt: null,
     status: MediaStatus.READY,
@@ -109,7 +109,7 @@ function mediaScope(
   project: Prisma.ProjectWhereInput,
   userId: number,
   role: Role,
-): Prisma.MediaObjectWhereInput {
+): Prisma.MediaFileWhereInput {
   return { ...mediaVisibility(userId, role), version: versionScope(project) };
 }
 
@@ -273,7 +273,7 @@ export async function searchEntities(q: string, userId: number, role: Role): Pro
       orderBy: { createdAt: 'desc' },
       take: SEARCH_LIMITS.versions,
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: { AND: [media, { originalName: contains }] },
       select: {
         id: true,

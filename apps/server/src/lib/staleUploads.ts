@@ -78,7 +78,7 @@ export const STALE_UPLOAD_HOURS = 12;
 
 export async function purgeStaleUploads(hours = STALE_UPLOAD_HOURS): Promise<{ purged: number }> {
   const cutoff = new Date(Date.now() - hours * 3600 * 1000);
-  const stale = await prisma.mediaObject.findMany({
+  const stale = await prisma.mediaFile.findMany({
     where: { status: MediaStatus.UPLOADING, createdAt: { lt: cutoff } },
     // `metadata` and `imageSequence` hold the only threads leading to the bytes already
     // stored (multipart identifier, frame prefix). Not reading them BEFORE the `deleteMany`
@@ -94,7 +94,7 @@ export async function purgeStaleUploads(hours = STALE_UPLOAD_HOURS): Promise<{ p
 
   // The row first: it is the row that blocks the account. The MinIO object may never have
   // been written, so its deletion is "best effort", as everywhere else.
-  await prisma.mediaObject.deleteMany({ where: { id: { in: stale.map((m) => m.id) } } });
+  await prisma.mediaFile.deleteMany({ where: { id: { in: stale.map((m) => m.id) } } });
   for (const media of stale) {
     await discardUploadObjects(media);
     await storage

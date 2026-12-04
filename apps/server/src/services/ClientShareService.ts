@@ -7,7 +7,7 @@ import {
   ShareScope,
   SharePermission,
   type MediaKind,
-  type MediaObject,
+  type MediaFile,
   type ShareLink,
 } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
@@ -97,14 +97,14 @@ export type ShareRecord = ShareLink & { mediaIds: number[] };
  * Filter that retains no media. A scope whose target has disappeared must not fall back to "the whole
  * project": that is exactly the silent widening the scope exists to prevent.
  */
-const MATCHES_NOTHING: Prisma.MediaObjectWhereInput = { id: { in: [] } };
+const MATCHES_NOTHING: Prisma.MediaFileWhereInput = { id: { in: [] } };
 
 /**
  * What THIS link opens: to be applied everywhere sharing reads a media (list, presigned URL, comment thread),
  * and not only when displaying the list; otherwise a client who was only shown one shot could download the
  * others by guessing their id.
  */
-export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaObjectWhereInput {
+export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaFileWhereInput {
   const base = publishedMediaWhere(share.projectId);
   switch (share.scope) {
     case ShareScope.PLAYLIST:
@@ -191,9 +191,9 @@ const shareTreeSelect = {
       },
     },
   },
-} satisfies Prisma.MediaObjectSelect;
+} satisfies Prisma.MediaFileSelect;
 
-type ShareMediaRow = Prisma.MediaObjectGetPayload<{ select: typeof shareTreeSelect }>;
+type ShareMediaRow = Prisma.MediaFileGetPayload<{ select: typeof shareTreeSelect }>;
 
 /** A tile of the public page, with what is needed to locate it. */
 export interface ShareMediaTile {
@@ -256,7 +256,7 @@ export async function listShareMedia(
 ): Promise<{ media: ShareMediaTile[]; browse: ShareBrowse; total: number; hasMore: boolean }> {
   const where = shareMediaWhere(share);
   const [rows, total] = await Promise.all([
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where,
       // `id` breaks ties: two media created in the same millisecond (a batch import) would swap places from
       // one call to the next.
@@ -264,7 +264,7 @@ export async function listShareMedia(
       take: SHARE_MEDIA_LIMIT,
       select: shareTreeSelect,
     }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.count({ where }),
   ]);
   const decided = await decidedVersionIds(shareLinkId, [...new Set(rows.map((m) => m.version.id))]);
   const media = await Promise.all(
@@ -384,8 +384,8 @@ export async function listSharePlaylists(
  * A specific media, if it is within the link's scope. The `AND` is not cosmetic: the MEDIA scope itself sets
  * an `id` filter, which a literal object would overwrite.
  */
-export async function findShareMedia(share: ShareScopeRef, id: number): Promise<MediaObject> {
-  const media = await prisma.mediaObject.findFirst({ where: { AND: [{ id }, shareMediaWhere(share)] } });
+export async function findShareMedia(share: ShareScopeRef, id: number): Promise<MediaFile> {
+  const media = await prisma.mediaFile.findFirst({ where: { AND: [{ id }, shareMediaWhere(share)] } });
   if (!media) throw notFound('Media not found, or not published');
   return media;
 }

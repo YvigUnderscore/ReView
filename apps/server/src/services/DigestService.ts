@@ -59,7 +59,7 @@ async function buildProjectDigest(
         asset: { select: { name: true } },
       },
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: { deletedAt: null, published: true, createdAt: { gte: since }, version: inProject },
       orderBy: { createdAt: 'desc' },
       take: 20,

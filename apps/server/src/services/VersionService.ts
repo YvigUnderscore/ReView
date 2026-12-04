@@ -244,7 +244,7 @@ export async function publishAll(user: SessionUser, projectId: number, id: numbe
   });
   if (!version || version.deletedAt) throw notFound('Version not found');
 
-  const drafts = await prisma.mediaObject.findMany({
+  const drafts = await prisma.mediaFile.findMany({
     where: {
       versionId: id,
       deletedAt: null,

@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-  db: { mediaObject: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() } },
+  db: { mediaFile: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() } },
   storage: { putObject: vi.fn(), getPresignedGetUrl: vi.fn(), deleteObject: vi.fn() },
   checkProjectAccess: vi.fn(),
   resolveProjectIdForVersion: vi.fn(),
@@ -47,7 +47,7 @@ const PNG =
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.db.mediaObject.findUnique.mockResolvedValue({
+  h.db.mediaFile.findUnique.mockResolvedValue({
     uploaderId: 7,
     versionId: 30,
     published: true,
@@ -57,7 +57,7 @@ beforeEach(() => {
   h.checkProjectAccess.mockResolvedValue(true);
   h.isProjectManager.mockResolvedValue(false);
   h.storage.getPresignedGetUrl.mockImplementation(async (key: string) => `https://s3/${key}`);
-  h.db.mediaObject.updateMany.mockResolvedValue({ count: 1 });
+  h.db.mediaFile.updateMany.mockResolvedValue({ count: 1 });
 });
 
 describe('assertMediaManage', () => {
@@ -70,7 +70,7 @@ describe('assertMediaManage', () => {
   });
 
   it('an unknown media is a 404, a foreign project a 403', async () => {
-    h.db.mediaObject.findUnique.mockResolvedValueOnce(null);
+    h.db.mediaFile.findUnique.mockResolvedValueOnce(null);
     await expect(assertMediaManage(1, artist)).rejects.toMatchObject({ statusCode: 404 });
     h.checkProjectAccess.mockResolvedValueOnce(false);
     await expect(assertMediaManage(1, artist)).rejects.toMatchObject({ statusCode: 403 });
@@ -85,7 +85,7 @@ describe('setThumbnail', () => {
       expect.any(Buffer),
       'image/png',
     );
-    expect(h.db.mediaObject.update).toHaveBeenCalledWith({
+    expect(h.db.mediaFile.update).toHaveBeenCalledWith({
       where: { id: 1 },
       data: { thumbnailKey: 'derived/1/thumbnail.png' },
     });
@@ -111,14 +111,14 @@ describe('setAutoThumbnail', () => {
       thumbnailUrl: 'https://s3/derived/1/thumbnail.png',
       created: true,
     });
-    expect(h.db.mediaObject.updateMany).toHaveBeenCalledWith({
+    expect(h.db.mediaFile.updateMany).toHaveBeenCalledWith({
       where: { id: 1, thumbnailKey: null },
       data: { thumbnailKey: 'derived/1/thumbnail.png' },
     });
   });
 
   it('never overwrites an existing thumbnail', async () => {
-    h.db.mediaObject.findUnique.mockResolvedValue({
+    h.db.mediaFile.findUnique.mockResolvedValue({
       published: true,
       uploaderId: 7,
       versionId: 30,
@@ -129,8 +129,8 @@ describe('setAutoThumbnail', () => {
   });
 
   it('a concurrent capture wins: our object is removed and theirs returned', async () => {
-    h.db.mediaObject.updateMany.mockResolvedValue({ count: 0 });
-    h.db.mediaObject.findUnique
+    h.db.mediaFile.updateMany.mockResolvedValue({ count: 0 });
+    h.db.mediaFile.findUnique
       .mockResolvedValueOnce({ published: true, uploaderId: 7, versionId: 30, thumbnailKey: null })
       .mockResolvedValueOnce({ thumbnailKey: 'theirs' });
     h.storage.deleteObject.mockResolvedValue(undefined);
@@ -142,7 +142,7 @@ describe('setAutoThumbnail', () => {
   });
 
   it('a draft is invisible to anyone but its uploader, a foreign project is refused', async () => {
-    h.db.mediaObject.findUnique.mockResolvedValue({
+    h.db.mediaFile.findUnique.mockResolvedValue({
       published: false,
       uploaderId: 7,
       versionId: 30,
@@ -151,7 +151,7 @@ describe('setAutoThumbnail', () => {
     await expect(setAutoThumbnail({ id: 8, role: 'ARTIST' }, 1, PNG)).rejects.toMatchObject({
       statusCode: 404,
     });
-    h.db.mediaObject.findUnique.mockResolvedValue({
+    h.db.mediaFile.findUnique.mockResolvedValue({
       published: true,
       uploaderId: 7,
       versionId: 30,

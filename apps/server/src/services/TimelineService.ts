@@ -279,7 +279,7 @@ export async function exportPlan(timelineId: number): Promise<ExportPlan> {
   const view = await resolve(timelineId);
   const settings = await resolveProjectSettingsById(view.projectId);
   const mediaIds = view.items.map((it) => it.mediaId).filter((id): id is number => id !== null);
-  const media = await prisma.mediaObject.findMany({
+  const media = await prisma.mediaFile.findMany({
     where: { id: { in: mediaIds } },
     select: { id: true, storageKey: true, metadata: true },
   });

@@ -874,7 +874,7 @@ describe('API — full pipeline + RBAC + media + comment', () => {
     const mediaId = up.body.mediaObjectId;
     // No finalize here: it would enqueue a transcode job that the docker stack's worker would
     // process during the test (rewriting the metadata → loss of the simulated cut).
-    await prisma.mediaObject.update({
+    await prisma.mediaFile.update({
       where: { id: mediaId },
       data: { status: MediaStatus.READY, metadata: { fps: 24 } },
     });
@@ -888,7 +888,7 @@ describe('API — full pipeline + RBAC + media + comment', () => {
 
     // Historical cut, as a media cut before the removal stores it in the database: it stays exposed,
     // and the cut proxy remains the one the review plays.
-    await prisma.mediaObject.update({
+    await prisma.mediaFile.update({
       where: { id: mediaId },
       data: {
         metadata: {

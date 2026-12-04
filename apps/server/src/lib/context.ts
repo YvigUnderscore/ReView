@@ -105,7 +105,7 @@ export async function resolveContext(entity: ContextEntity, id: number): Promise
     case 'version':
       return fromVersion(await prisma.version.findUnique({ where: { id }, ...versionInc }));
     case 'media': {
-      const m = await prisma.mediaObject.findUnique({
+      const m = await prisma.mediaFile.findUnique({
         where: { id },
         include: { version: versionInc },
       });

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MediaObject } from '../generated/prisma/client.js';
+import type { MediaFile } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { storage } from '../lib/storage.js';
 import { mediaViewKey } from './MediaService.js';
@@ -59,7 +59,7 @@ async function resolveHdri(meta: ClientMediaMeta): Promise<{ url: string; format
   return entry ? { url: entry.url, format: entry.format } : null;
 }
 
-export async function buildClientMediaSource(media: MediaObject, projectId: number) {
+export async function buildClientMediaSource(media: MediaFile, projectId: number) {
   const meta = (media.metadata ?? {}) as ClientMediaMeta;
   // The client derivative (video, slate and burn-ins first) takes priority; otherwise `mediaViewKey` and not
   // `mediaSourceKey`: the client receives what a browser can display. Otherwise a shared EXR, DPX or TIFF

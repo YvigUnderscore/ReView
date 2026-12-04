@@ -293,7 +293,7 @@ async function assertMediaBulkManage(user: SessionUser, ids: number[]): Promise<
     for (const id of ids) await assertMediaManage(id, user);
     return;
   }
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: { id: { in: ids } },
     select: { id: true, uploaderId: true, version: { select: VERSION_PROJECT_SELECT } },
   });

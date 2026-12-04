@@ -115,7 +115,7 @@ export async function resolveScope(projectId: number, input: ShareScopeInput): P
       throw badRequest('Too many media for a single link', 'SCOPE_SELECTION_TOO_LARGE');
     // We keep only what is really shareable: an unpublished media in the selection would become
     // visible on the day it is published, without a new decision.
-    const rows = await prisma.mediaObject.findMany({
+    const rows = await prisma.mediaFile.findMany({
       where: { AND: [{ id: { in: asked } }, publishedMediaWhere(projectId)] },
       select: { id: true },
     });
@@ -224,7 +224,7 @@ export function candidateLocation(version: CandidateRow): string {
 
 /** Published media of the project, bounded: the material of the "media selection" picker. */
 export async function candidates(projectId: number): Promise<ShareCandidate[]> {
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: publishedMediaWhere(projectId),
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: SHARE_SELECTION_LIMIT,

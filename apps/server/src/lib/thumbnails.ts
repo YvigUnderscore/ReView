@@ -12,7 +12,7 @@ import { storage } from './storage.js';
  */
 
 const firstMediaThumbKey = async (versionFilter: object): Promise<string | null> => {
-  const media = await prisma.mediaObject.findFirst({
+  const media = await prisma.mediaFile.findFirst({
     where: { published: true, deletedAt: null, thumbnailKey: { not: null }, version: versionFilter },
     orderBy: { createdAt: 'asc' },
     select: { thumbnailKey: true },

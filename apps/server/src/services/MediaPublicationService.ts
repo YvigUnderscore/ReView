@@ -64,7 +64,7 @@ export async function syncVersionPublication(versionId: number, actorId: number)
  * re-read would re-sign all its URLs and reload the viewer.
  */
 export async function publish(user: SessionUser, id: number, reviewers?: ReviewerInput[]) {
-  const media = await prisma.mediaObject.findUnique({ where: { id } });
+  const media = await prisma.mediaFile.findUnique({ where: { id } });
   if (!media) throw notFound('Media not found');
   // Strictly private draft: only the uploader sees and publishes their media (404 otherwise).
   if (media.uploaderId !== user.id) throw notFound('Media not found');
@@ -86,7 +86,7 @@ export async function publish(user: SessionUser, id: number, reviewers?: Reviewe
   const alreadyPublished = media.published;
   const updated = alreadyPublished
     ? media
-    : await prisma.mediaObject.update({ where: { id }, data: { published: true } });
+    : await prisma.mediaFile.update({ where: { id }, data: { published: true } });
   if (!alreadyPublished)
     await announcePublication(updated, await resolveProjectIdForVersion(media.versionId), user.id);
   return { media: serializeMedia(updated), reviewers: await listReviewers(media.versionId) };

@@ -144,7 +144,7 @@ describe('v1 — publishing from a DCC', () => {
   // These cases stop before the file upload: the media stay in UPLOADING and hit the concurrent
   // upload ceiling (5). Start from a clean slate.
   beforeEach(async () => {
-    await prisma.mediaObject.deleteMany({ where: { status: 'UPLOADING' } });
+    await prisma.mediaFile.deleteMany({ where: { status: 'UPLOADING' } });
   });
 
   it('opens a publication and returns an upload URL', async () => {

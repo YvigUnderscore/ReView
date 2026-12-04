@@ -39,7 +39,7 @@ async function publish(parent: { shotId?: number; assetId?: number }, department
   const version = await prisma.version.create({
     data: { taskId: task.id, name, status: VersionStatus.PUBLISHED, published: true },
   });
-  await prisma.mediaObject.create({
+  await prisma.mediaFile.create({
     data: {
       versionId: version.id,
       kind: MediaKind.VIDEO,

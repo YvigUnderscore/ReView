@@ -58,7 +58,7 @@ async function watchersForChain(
 
 /** Chain (version, shot, asset) of a media; all null if the media is unknown. */
 async function chainForMedia(mediaObjectId: number) {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id: mediaObjectId },
     select: {
       versionId: true,

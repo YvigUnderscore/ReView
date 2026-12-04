@@ -147,7 +147,7 @@ async function purgeOneMedia(m: { id: number; metadata: unknown }): Promise<bool
   delete meta.hls;
   delete meta.timelineSprite;
   meta.hlsPurged = true;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: m.id },
     data: { metadata: meta as Prisma.InputJsonValue },
   });
@@ -159,7 +159,7 @@ async function purgeDerivedForVersions(versionIds: number[], budget: number): Pr
   let purged = 0;
   for (const ids of chunk(versionIds, PURGE_VERSION_IN_BATCH)) {
     if (purged >= budget) break;
-    const media = await prisma.mediaObject.findMany({
+    const media = await prisma.mediaFile.findMany({
       where: { versionId: { in: ids }, kind: 'VIDEO', deletedAt: null },
       select: { id: true, metadata: true },
       // Stable order: without it, an exhausted budget would leave a different remainder on each pass and

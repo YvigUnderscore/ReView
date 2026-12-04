@@ -688,7 +688,7 @@ export async function getTrash(projectId: number) {
       where: { deletedAt: { not: null }, ...versionInProject(projectId) },
       orderBy: { deletedAt: 'desc' },
     }),
-    prisma.mediaObject.findMany({ where: mediaWhere, orderBy: { deletedAt: 'desc' } }),
+    prisma.mediaFile.findMany({ where: mediaWhere, orderBy: { deletedAt: 'desc' } }),
   ]);
   return {
     episodes,
@@ -734,7 +734,7 @@ export async function getActivity(projectId: number) {
         asset: { select: { name: true } },
       },
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: { deletedAt: null, published: true, version: inProject },
       orderBy: { createdAt: 'desc' },
       take: 15,

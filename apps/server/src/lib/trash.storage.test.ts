@@ -7,7 +7,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // which keys, which prefixes, and in how many calls.
 vi.mock('./prisma.js', () => ({
   prisma: {
-    mediaObject: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
+    mediaFile: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
     version: { deleteMany: vi.fn() },
     project: { findMany: vi.fn(), deleteMany: vi.fn() },
   },
@@ -27,9 +27,9 @@ import { prisma } from './prisma.js';
 import { storage } from './storage.js';
 import { enqueueStorageCleanup } from './queues.js';
 
-const findUnique = vi.mocked(prisma.mediaObject.findUnique);
-const findMany = vi.mocked(prisma.mediaObject.findMany);
-const deleteMany = vi.mocked(prisma.mediaObject.deleteMany);
+const findUnique = vi.mocked(prisma.mediaFile.findUnique);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
+const deleteMany = vi.mocked(prisma.mediaFile.deleteMany);
 const deleteObject = vi.mocked(storage.deleteObject);
 const deleteObjects = vi.mocked(storage.deleteObjects);
 const deletePrefix = vi.mocked(storage.deletePrefix);
@@ -44,7 +44,7 @@ beforeEach(() => {
   deleteObjects.mockResolvedValue([]);
   deletePrefix.mockResolvedValue(undefined);
   enqueue.mockResolvedValue(undefined as never);
-  vi.mocked(prisma.mediaObject.delete).mockResolvedValue({} as never);
+  vi.mocked(prisma.mediaFile.delete).mockResolvedValue({} as never);
   deleteMany.mockResolvedValue({ count: 0 });
 });
 

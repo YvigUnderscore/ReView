@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { mediaObject: { findUnique: vi.fn(), update: vi.fn() } },
+  prisma: { mediaFile: { findUnique: vi.fn(), update: vi.fn() } },
 }));
 vi.mock('./MediaService.js', () => ({ assertMediaManage: vi.fn() }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
@@ -31,17 +31,17 @@ const override: SceneOverride = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(prisma.mediaObject.update).mockResolvedValue({} as never);
+  vi.mocked(prisma.mediaFile.update).mockResolvedValue({} as never);
 });
 
 describe('setSceneOverride (46.D)', () => {
   it('records the override without touching the other metadata', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
 
     const res = await setSceneOverride(USER, 1, override);
 
     expect(res.usdOverride).toEqual(override);
-    const data = vi.mocked(prisma.mediaObject.update).mock.calls[0]![0].data as {
+    const data = vi.mocked(prisma.mediaFile.update).mock.calls[0]![0].data as {
       metadata: Record<string, unknown>;
     };
     expect(data.metadata.usdOverride).toEqual(override);
@@ -49,7 +49,7 @@ describe('setSceneOverride (46.D)', () => {
   });
 
   it('stores an override with no effect as absent', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media() as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
 
     const res = await setSceneOverride(USER, 1, { version: 1, prims: {} });
 
@@ -57,7 +57,7 @@ describe('setSceneOverride (46.D)', () => {
   });
 
   it('clears the override on null', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(
       media({ metadata: { usdOverride: override } }) as never,
     );
     expect((await setSceneOverride(USER, 1, null)).usdOverride).toBeNull();
@@ -69,17 +69,17 @@ describe('setSceneOverride (46.D)', () => {
    * forbidden putting a scene in a state to be watched. The test therefore checks the opposite, explicitly.
    */
   it('accepts a published media: the override is a staging, not the delivery', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media({ published: true }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media({ published: true }) as never);
 
     expect((await setSceneOverride(USER, 1, override)).usdOverride).toEqual(override);
-    expect(prisma.mediaObject.update).toHaveBeenCalled();
+    expect(prisma.mediaFile.update).toHaveBeenCalled();
   });
 
   it('refuses a non-3D media and an unfinalized upload', async () => {
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media({ kind: 'VIDEO' }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media({ kind: 'VIDEO' }) as never);
     await expect(setSceneOverride(USER, 1, override)).rejects.toMatchObject({ code: 'NOT_3D' });
 
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue(media({ status: 'UPLOADING' }) as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media({ status: 'UPLOADING' }) as never);
     await expect(setSceneOverride(USER, 1, override)).rejects.toMatchObject({
       code: 'NOT_FINALIZED',
     });

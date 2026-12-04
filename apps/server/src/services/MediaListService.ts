@@ -63,8 +63,8 @@ export async function listPublished(
     },
   };
   const [media, total] = await Promise.all([
-    prisma.mediaObject.findMany({ where, orderBy: { createdAt: 'desc' }, ...pageArgs(p) }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.findMany({ where, orderBy: { createdAt: 'desc' }, ...pageArgs(p) }),
+    prisma.mediaFile.count({ where }),
   ]);
   const items = await mapYieldingToEventLoop(media, async (m) => ({
     id: m.id,
@@ -104,13 +104,13 @@ export async function listReviews(
     ...(isGlobal ? {} : { memberships: { some: { userId: user.id } } }),
   };
   // Visibility: drafts are only shown to their uploader (same semantics as getDetail).
-  const visibility: Prisma.MediaObjectWhereInput =
+  const visibility: Prisma.MediaFileWhereInput =
     filter.status === 'draft'
       ? { published: false, uploaderId: user.id }
       : filter.status === 'published'
         ? { published: true }
         : { OR: [{ published: true }, { published: false, uploaderId: user.id }] };
-  const where: Prisma.MediaObjectWhereInput = {
+  const where: Prisma.MediaFileWhereInput = {
     deletedAt: null,
     status: MediaStatus.READY,
     ...(filter.kind ? { kind: filter.kind } : {}),
@@ -134,7 +134,7 @@ export async function listReviews(
   };
   const projectSelect = { select: { id: true, name: true } };
   const [media, total] = await Promise.all([
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       ...pageArgs(p),
@@ -158,7 +158,7 @@ export async function listReviews(
         },
       },
     }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.count({ where }),
   ]);
   const items = await mapYieldingToEventLoop(media, async (m) => {
     const t = m.version?.task;
@@ -210,7 +210,7 @@ export async function listReviews(
  * to know whether it can offer the action and under which constraint.
  */
 export async function listDrafts(userId: number) {
-  const drafts = await prisma.mediaObject.findMany({
+  const drafts = await prisma.mediaFile.findMany({
     where: { published: false, deletedAt: null, uploaderId: userId },
     orderBy: { createdAt: 'desc' },
     take: 100,

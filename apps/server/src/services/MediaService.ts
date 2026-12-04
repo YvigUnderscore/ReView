@@ -89,7 +89,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
   if (size && size > maxFileSize) throw badRequest('File is too large', 'FILE_TOO_LARGE');
 
   const maxConcurrent = await getNumericSetting(SETTING_KEYS.MAX_CONCURRENT_UPLOADS);
-  const active = await prisma.mediaObject.count({
+  const active = await prisma.mediaFile.count({
     where: { uploaderId: user.id, status: MediaStatus.UPLOADING },
   });
   if (active >= maxConcurrent) throw new AppError('Too many simultaneous uploads', 429, 'TOO_MANY_UPLOADS');
@@ -100,7 +100,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
       dbUser?.storageLimit != null
         ? Number(dbUser.storageLimit)
         : await getNumericSetting(SETTING_KEYS.STORAGE_LIMIT_USER);
-    const agg = await prisma.mediaObject.aggregate({ _sum: { size: true }, where: { uploaderId: user.id } });
+    const agg = await prisma.mediaFile.aggregate({ _sum: { size: true }, where: { uploaderId: user.id } });
     const used = Number(agg._sum.size ?? 0n);
     if (used + (size ?? 0) > limit) throw forbidden('Storage quota exceeded', 'STORAGE_LIMIT');
   }
@@ -128,7 +128,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
     versionPublished: parentVersion?.published ?? false,
   });
 
-  const media = await prisma.mediaObject.create({
+  const media = await prisma.mediaFile.create({
     data: {
       versionId,
       kind,
@@ -151,7 +151,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
     mediaId: media.id,
     filename: slugifyFilename(filename),
   });
-  await prisma.mediaObject.update({ where: { id: media.id }, data: { storageKey } });
+  await prisma.mediaFile.update({ where: { id: media.id }, data: { storageKey } });
 
   const uploadUrl = await storage.getPresignedPutUrl(storageKey, contentType);
   // `published` is returned so the caller knows, without reading an admin setting that is
@@ -167,7 +167,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
  * it is kept in `metadata.uploadNote` and shown in the media detail.
  */
 export async function finalize(user: SessionUser, id: number, note?: string | null) {
-  const media = await prisma.mediaObject.findUnique({ where: { id } });
+  const media = await prisma.mediaFile.findUnique({ where: { id } });
   if (!media) throw notFound('Media not found');
 
   const projectId = await resolveProjectIdForVersion(media.versionId);
@@ -198,7 +198,7 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   const detected = validateMediaHeader(media.kind, header, hintExt, stat.size);
 
   if (!detected) {
-    await prisma.mediaObject.update({ where: { id }, data: { status: MediaStatus.FAILED } });
+    await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
     await storage
       .deleteObject(media.storageKey)
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
@@ -210,7 +210,7 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   const realSize = stat.size;
   const maxFileSize = await getNumericSetting(SETTING_KEYS.MAX_FILE_SIZE);
   if (realSize > maxFileSize) {
-    await prisma.mediaObject.update({ where: { id }, data: { status: MediaStatus.FAILED } });
+    await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
     await storage
       .deleteObject(media.storageKey)
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
@@ -219,7 +219,7 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   try {
     await assertProjectQuota(projectId, realSize);
   } catch (err) {
-    await prisma.mediaObject.update({ where: { id }, data: { status: MediaStatus.FAILED } });
+    await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
     await storage
       .deleteObject(media.storageKey)
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
@@ -235,7 +235,7 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
     .catch((err) => logger.warn({ err, key: media.storageKey }, '[Media] content type not normalized'));
 
   const jobKind = jobKindFor(media.kind, detected);
-  const updated = await prisma.mediaObject.update({
+  const updated = await prisma.mediaFile.update({
     where: { id },
     data: {
       status: jobKind ? MediaStatus.PROCESSING : MediaStatus.READY,
@@ -296,14 +296,14 @@ export async function reprocess(user: SessionUser, id: number) {
    */
   const media = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "MediaObject" WHERE id = ${id} FOR UPDATE`;
-    const row = await tx.mediaObject.findUnique({ where: { id } });
+    const row = await tx.mediaFile.findUnique({ where: { id } });
     if (!row) throw notFound('Media not found');
     if (row.status === MediaStatus.UPLOADING) throw badRequest('Upload not finalised', 'NOT_FINALIZED');
     assertReprocessable(row);
     // The counter is only kept for a published media: a draft can be re-queued without limit,
     // and giving it a counter would fail its first re-queue after publication.
     if (row.published) {
-      await tx.mediaObject.update({
+      await tx.mediaFile.update({
         where: { id },
         data: { metadata: withPublishedReprocess(row.metadata) as Prisma.InputJsonObject },
       });
@@ -318,7 +318,7 @@ export async function reprocess(user: SessionUser, id: number) {
   const jobKind = jobKindFor(media.kind, ext);
   if (!jobKind) {
     // Nothing to reconvert (e.g. native GLB/glTF): simply set it back to READY.
-    const updated = await prisma.mediaObject.update({
+    const updated = await prisma.mediaFile.update({
       where: { id },
       data: { status: MediaStatus.READY, ...spend },
     });
@@ -326,7 +326,7 @@ export async function reprocess(user: SessionUser, id: number) {
     return { media: serializeMedia(updated), requeued: false };
   }
 
-  const updated = await prisma.mediaObject.update({
+  const updated = await prisma.mediaFile.update({
     where: { id },
     data: { status: MediaStatus.PROCESSING, ...spend },
   });
@@ -338,7 +338,7 @@ export async function reprocess(user: SessionUser, id: number) {
 
 /** Full media detail + presigned URLs (original, thumbnail, proxy, glb). */
 export async function getDetail(user: SessionUser, id: number, ip?: string | null) {
-  const media = await prisma.mediaObject.findUnique({ where: { id } });
+  const media = await prisma.mediaFile.findUnique({ where: { id } });
   if (!media) throw notFound('Media not found');
   if (!media.published && media.uploaderId !== user.id) throw notFound('Media not found');
   const projectId = await resolveProjectIdForVersion(media.versionId);
@@ -542,7 +542,7 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
  * requests the deposited file (download, tooling).
  */
 export async function getUrl(user: SessionUser, id: number, opts: { original?: boolean } = {}) {
-  const media = await prisma.mediaObject.findUnique({ where: { id } });
+  const media = await prisma.mediaFile.findUnique({ where: { id } });
   if (!media) throw notFound('Media not found');
   if (!media.published && media.uploaderId !== user.id) throw notFound('Media not found');
   const projectId = await resolveProjectIdForVersion(media.versionId);

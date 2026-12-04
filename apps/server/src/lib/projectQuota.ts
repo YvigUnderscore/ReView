@@ -19,7 +19,7 @@ const mediaInProject = (projectId: number) => ({
 
 /** Bytes consumed by a project (sum of the sizes of its non-deleted media). */
 export async function getProjectStorageUsage(projectId: number): Promise<bigint> {
-  const agg = await prisma.mediaObject.aggregate({
+  const agg = await prisma.mediaFile.aggregate({
     _sum: { size: true },
     where: mediaInProject(projectId),
   });
