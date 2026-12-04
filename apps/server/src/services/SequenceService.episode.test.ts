@@ -16,17 +16,17 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeysForShots: vi.fn(),
   firstMediaThumbKeysForAssets: vi.fn(),
   firstMediaThumbKeysForSequences: vi.fn(),
   firstMediaThumbKeyForSequence: vi.fn(),
   effectiveThumbnailUrl: vi.fn(),
 }));
-vi.mock('../lib/storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
 
-import { createBulk, getDetail } from './SequenceService';
+import { createBulk, getDetail } from './SequenceService.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

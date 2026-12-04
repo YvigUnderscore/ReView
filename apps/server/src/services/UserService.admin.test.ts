@@ -15,22 +15,22 @@ const { db } = vi.hoisted(() => ({
     shareLink: { updateMany: vi.fn() },
   },
 }));
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/userCache', () => ({ invalidateAuthUser: vi.fn() }));
-vi.mock('../lib/sessions', () => ({ revokeAllCredentials: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./InvitationService', () => ({ assertCanInvite: vi.fn(), sendInvitation: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/userCache.js', () => ({ invalidateAuthUser: vi.fn() }));
+vi.mock('../lib/sessions.js', () => ({ revokeAllCredentials: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./InvitationService.js', () => ({ assertCanInvite: vi.fn(), sendInvitation: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: class {},
 }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: () => [] }));
-vi.mock('../lib/userView', () => ({ toPublicUser: (u: unknown) => Promise.resolve(u) }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
+vi.mock('../lib/userView.js', () => ({ toPublicUser: (u: unknown) => Promise.resolve(u) }));
 
-import { assertNotLastAdmin, changeRole, deleteUser, setDisabled, updateUser } from './UserService';
-import { logAudit } from './AuditService';
-import { revokeAllCredentials } from '../lib/sessions';
-import { Role } from '../generated/prisma/client';
+import { assertNotLastAdmin, changeRole, deleteUser, setDisabled, updateUser } from './UserService.js';
+import { logAudit } from './AuditService.js';
+import { revokeAllCredentials } from '../lib/sessions.js';
+import { Role } from '../generated/prisma/client.js';
 
 /** The targeted account, as read by `updateUser` and `assertNotLastAdmin`. */
 const target = (over: Partial<{ role: Role; isService: boolean; disabledAt: Date | null }> = {}) =>

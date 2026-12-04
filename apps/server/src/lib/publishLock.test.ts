@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { MediaStatus } from '../generated/prisma/client';
+import { MediaStatus } from '../generated/prisma/client.js';
 import {
   assertReprocessable,
   assertWritable,
@@ -12,8 +12,8 @@ import {
   PUBLISHED_WRITES,
   withPublishedReprocess,
   type PublishedWrite,
-} from './publishLock';
-import { AppError } from './errors';
+} from './publishLock.js';
+import { AppError } from './errors.js';
 
 /**
  * This file tested the one-word rule of Phase 11: published = frozen, any write answers 403. This rule has been REPLACED by a table

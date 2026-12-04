@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     version: { count: vi.fn(), create: vi.fn(), findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn() },
     // Project writable by default (38.B): the archive lock queries project.findFirst.
@@ -17,19 +17,19 @@ vi.mock('../lib/prisma', () => ({
     projectMembership: { findUnique: vi.fn().mockResolvedValue({ role: null }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteVersion: vi.fn(),
   restoreVersion: vi.fn(),
   purgeVersion: vi.fn(),
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 
-import { create, update, publishAll, purge, remove, list } from './VersionService';
-import { prisma } from '../lib/prisma';
-import { emitToProject } from './SocketService';
-import { purgeVersion } from '../lib/trash';
-import { Role, VersionStatus } from '../generated/prisma/client';
+import { create, update, publishAll, purge, remove, list } from './VersionService.js';
+import { prisma } from '../lib/prisma.js';
+import { emitToProject } from './SocketService.js';
+import { purgeVersion } from '../lib/trash.js';
+import { Role, VersionStatus } from '../generated/prisma/client.js';
 
 const siblings = vi.mocked(prisma.version.findMany);
 const connection = vi.mocked(prisma.shotgridConnection.findUnique);

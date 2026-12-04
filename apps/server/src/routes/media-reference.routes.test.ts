@@ -12,19 +12,19 @@ import type { Request, Response, NextFunction } from 'express';
  */
 const { add, remove } = vi.hoisted(() => ({ add: vi.fn(), remove: vi.fn() }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 7, email: 'artist@studio.com', role: 'ARTIST' };
     next();
   },
 }));
-vi.mock('../services/ReviewReferenceService', () => ({ add, remove }));
+vi.mock('../services/ReviewReferenceService.js', () => ({ add, remove }));
 
 import express from 'express';
 import request from 'supertest';
-import referenceRoutes from './media-reference.routes';
-import { errorHandler } from '../middleware/error';
+import referenceRoutes from './media-reference.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/media', referenceRoutes).use(errorHandler);
 

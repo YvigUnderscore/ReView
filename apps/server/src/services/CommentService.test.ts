@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     comment: {
       findUnique: vi.fn(),
@@ -21,25 +21,25 @@ vi.mock('../lib/prisma', () => ({
     project: { findFirst: vi.fn().mockResolvedValue({ status: 'ACTIVE' }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn(), sendDiscord: vi.fn() }));
-vi.mock('./ReviewReferenceService', () => ({ purgeForComment: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn(), sendDiscord: vi.fn() }));
+vi.mock('./ReviewReferenceService.js', () => ({ purgeForComment: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
 // Assignment: the real guard queries the database; we replace it to observe ITS calls.
-vi.mock('./EntityAssigneeService', async (importOriginal) => ({
+vi.mock('./EntityAssigneeService.js', async (importOriginal) => ({
   // The module also exports `ASSIGNEE_SELECT`, which other services re-read at import time: replacing the
   // whole module would break their loading. Only the guard is swapped.
-  ...(await importOriginal<typeof import('./EntityAssigneeService')>()),
+  ...(await importOriginal<typeof import('./EntityAssigneeService.js')>()),
   assertAssignable: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn().mockResolvedValue('https://minio/url'),
     getPresignedPutUrl: vi.fn().mockResolvedValue('https://minio/put'),
     deleteObjects: vi.fn().mockResolvedValue([]),
   },
 }));
-vi.mock('../lib/userView', () => ({
+vi.mock('../lib/userView.js', () => ({
   toPublicUser: vi.fn(async (u: unknown) => u),
   // Same contract as the real one: an external name erases the author instead of fabricating one.
   toPublicUserOrDeleted: vi.fn(
@@ -58,13 +58,13 @@ import {
   resolutionOf,
   share,
   update,
-} from './CommentService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { notify } from './NotificationService';
-import { notifyWatchers } from './WatchService';
-import { assertAssignable } from './EntityAssigneeService';
-import { Role } from '../generated/prisma/client';
+} from './CommentService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { notify } from './NotificationService.js';
+import { notifyWatchers } from './WatchService.js';
+import { assertAssignable } from './EntityAssigneeService.js';
+import { Role } from '../generated/prisma/client.js';
 
 const author = { id: 5, role: Role.ARTIST };
 const other = { id: 6, role: Role.ARTIST };

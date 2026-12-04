@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { resolve as resolveTimeline } from './TimelineService';
+import { MediaStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { resolve as resolveTimeline } from './TimelineService.js';
 
 /**
  * Note export scopes: which media, in what order, with what duration.

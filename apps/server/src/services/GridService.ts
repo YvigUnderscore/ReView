@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, TaskStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { decodeCursor, cursorWhere, encodeCursor } from '../lib/pagination';
-import { familyOf, type FamilyOrInactive } from '../lib/statusFamily';
+import { Prisma, TaskStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { decodeCursor, cursorWhere, encodeCursor } from '../lib/pagination.js';
+import { familyOf, type FamilyOrInactive } from '../lib/statusFamily.js';
 
 /**
  * Production tracking grid (Phase 50, batch 2): shots in rows, departments in columns, one task per cell.

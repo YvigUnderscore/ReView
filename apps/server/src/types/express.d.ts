@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ApiTokenKind, Role } from '../generated/prisma/client';
+import type { ApiTokenKind, Role } from '../generated/prisma/client.js';
 
 /** Augmentation of Express's Request type to carry the authenticated user. */
 declare global {

@@ -5,8 +5,8 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { envMock } = vi.hoisted(() => ({ envMock: { METRICS_TOKEN: '' } }));
-vi.mock('../config/env', () => ({ env: envMock }));
-vi.mock('../lib/gracefulShutdown', () => ({
+vi.mock('../config/env.js', () => ({ env: envMock }));
+vi.mock('../lib/gracefulShutdown.js', () => ({
   registerShutdownTask: vi.fn(),
   SHUTDOWN_PHASE: { STOP_INTAKE: 10, DISCONNECT: 20 },
 }));
@@ -19,8 +19,8 @@ import {
   providedToken,
   startWorkerMetricsServer,
   workerRegistry,
-} from './metricsServer';
-import { registerShutdownTask } from '../lib/gracefulShutdown';
+} from './metricsServer.js';
+import { registerShutdownTask } from '../lib/gracefulShutdown.js';
 
 /** Minimal emitter: the BullMQ `Worker` double, reduced to its two events. */
 function fakeWorker() {

@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: { projectMembership: { findUnique: vi.fn() } },
 }));
 
@@ -15,9 +15,9 @@ import {
   isProjectManager,
   assertProjectManage,
   assertCanContribute,
-} from './projectRoles';
-import { prisma } from './prisma';
-import { Role } from '../generated/prisma/client';
+} from './projectRoles.js';
+import { prisma } from './prisma.js';
+import { Role } from '../generated/prisma/client.js';
 
 const findUnique = vi.mocked(prisma.projectMembership.findUnique);
 

@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { MediaKind } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import { reviewNoteSchema } from '../lib/projectSettings';
-import { reviewersSchema } from '../services/ReviewAssignmentService';
-import * as MediaService from '../services/MediaService';
+import { MediaKind } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import { reviewNoteSchema } from '../lib/projectSettings.js';
+import { reviewersSchema } from '../services/ReviewAssignmentService.js';
+import * as MediaService from '../services/MediaService.js';
 
 const router = Router();
 router.use(authenticate);

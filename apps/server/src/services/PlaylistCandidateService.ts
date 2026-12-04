@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
+import { type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
 
 /**
  * Catalogue of the versions that can be put into a playlist (C5).

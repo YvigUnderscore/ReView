@@ -3,11 +3,11 @@
 
 import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { Role } from '../generated/prisma/client';
-import { env } from '../config/env';
-import { signMediaPlaybackToken, verifyMediaPlaybackToken, HLS_PLAYBACK_TTL_SEC } from './mediaToken';
-import { signAccessToken } from './jwt';
-import { signShareSession } from './shareAccess';
+import { Role } from '../generated/prisma/client.js';
+import { env } from '../config/env.js';
+import { signMediaPlaybackToken, verifyMediaPlaybackToken, HLS_PLAYBACK_TTL_SEC } from './mediaToken.js';
+import { signAccessToken } from './jwt.js';
+import { signShareSession } from './shareAccess.js';
 
 describe('mediaToken — signature', () => {
   it('accepts its own token for the named media and player', () => {
@@ -67,7 +67,7 @@ describe('mediaToken — scope', () => {
 
   it('is not accepted as an access token by the authentication middleware', async () => {
     // `authenticate` only admits a payload WITHOUT `kind`: the playback token carries one.
-    const { verifyToken } = await import('./jwt');
+    const { verifyToken } = await import('./jwt.js');
     const payload = verifyToken(signMediaPlaybackToken(42, 7));
     expect(payload?.kind).toBe('media-playback');
   });

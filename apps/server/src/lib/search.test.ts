@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * passed to Prisma — not on the result, which a mock would always return empty.
  */
 
-vi.mock('./prisma', () => {
+vi.mock('./prisma.js', () => {
   const delegate = () => ({ findMany: vi.fn().mockResolvedValue([]) });
   return {
     prisma: {
@@ -35,15 +35,15 @@ vi.mock('./prisma', () => {
 });
 // Partial mock: only the full-text query is simulated. The tokenisation and snippet windowing also serve the entity sheets (`searchExtras`) — replacing
 // them with mocks would make a test pass on a snippet nobody produces.
-vi.mock('./searchComments', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./searchComments')>()),
+vi.mock('./searchComments.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./searchComments.js')>()),
   searchComments: vi.fn().mockResolvedValue([]),
 }));
 
-import { Role } from '../generated/prisma/client';
-import { searchEntities, projectScope, SEARCH_LIMITS } from './search';
-import { searchComments } from './searchComments';
-import { prisma } from './prisma';
+import { Role } from '../generated/prisma/client.js';
+import { searchEntities, projectScope, SEARCH_LIMITS } from './search.js';
+import { searchComments } from './searchComments.js';
+import { prisma } from './prisma.js';
 
 const ARTIST_ID = 7;
 const MEMBER_SCOPE = { deletedAt: null, memberships: { some: { userId: ARTIST_ID } } };

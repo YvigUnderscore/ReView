@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * one of their old `commentId` values and still stored an image in the studio bucket. Ownership of a
  * comment says what happened, not what is allowed now.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     comment: { findUnique: vi.fn() },
     reviewReference: { count: vi.fn(), create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn() },
@@ -25,18 +25,18 @@ const { putObject, presign, access, writable, resolveMedia } = vi.hoisted(() => 
   resolveMedia: vi.fn(),
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { putObject, getPresignedGetUrl: presign, deleteObject: vi.fn() },
 }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: access }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: writable }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForMedia: resolveMedia }));
-vi.mock('./MediaService', () => ({ assertMediaManage: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: access }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: writable }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForMedia: resolveMedia }));
+vi.mock('./MediaService.js', () => ({ assertMediaManage: vi.fn() }));
 
-import { add } from './ReviewReferenceService';
-import { prisma } from '../lib/prisma';
-import { Role } from '../generated/prisma/client';
-import { forbidden } from '../lib/errors';
+import { add } from './ReviewReferenceService.js';
+import { prisma } from '../lib/prisma.js';
+import { Role } from '../generated/prisma/client.js';
+import { forbidden } from '../lib/errors.js';
 
 const author = { id: 12, role: Role.ARTIST };
 // 1x1 PNG: enough to pass the signature check.

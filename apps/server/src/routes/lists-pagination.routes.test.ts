@@ -21,47 +21,47 @@ const { db, shots, tasks } = vi.hoisted(() => ({
   tasks: { list: vi.fn(), listForBoard: vi.fn(), listForProject: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, role: 'ADMIN' } as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   assertProjectAccess: vi.fn(),
   requireRole: () => (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
-vi.mock('./trashRoutes', () => ({ mountTrashRoutes: vi.fn() }));
-vi.mock('../services/ShotService', () => shots);
-vi.mock('../services/TaskService', () => tasks);
+vi.mock('./trashRoutes.js', () => ({ mountTrashRoutes: vi.fn() }));
+vi.mock('../services/ShotService.js', () => shots);
+vi.mock('../services/TaskService.js', () => tasks);
 // `signSequenceThumbnails`: the list returns the effective thumbnail of each sequence.
-vi.mock('../services/SequenceService', () => ({
+vi.mock('../services/SequenceService.js', () => ({
   createBulk: vi.fn(),
   getDetail: vi.fn(),
   signSequenceThumbnails: vi.fn((rows: { id: number }[]) => rows.map((r) => ({ ...r, thumbnailUrl: null }))),
 }));
-vi.mock('../services/EntityVisitService', () => ({ unseenBySequence: () => Promise.resolve(new Map()) }));
-vi.mock('../services/PipelineLatestService', () => ({ shotOverview: vi.fn(), assetOverview: vi.fn() }));
-vi.mock('../services/PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
-vi.mock('../services/shotgrid/ShotgridGuardService', () => ({ assertLocalCreationAllowed: vi.fn() }));
-vi.mock('../services/shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../services/EntityVisitService.js', () => ({ unseenBySequence: () => Promise.resolve(new Map()) }));
+vi.mock('../services/PipelineLatestService.js', () => ({ shotOverview: vi.fn(), assetOverview: vi.fn() }));
+vi.mock('../services/PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('../services/shotgrid/ShotgridGuardService.js', () => ({ assertLocalCreationAllowed: vi.fn() }));
+vi.mock('../services/shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForShot: vi.fn().mockResolvedValue(1),
   resolveProjectIdForAsset: vi.fn().mockResolvedValue(1),
   resolveProjectIdForTask: vi.fn().mockResolvedValue(1),
   resolveProjectIdForSequence: vi.fn().mockResolvedValue(1),
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import shotsRoutes from './shots.routes';
-import sequencesRoutes from './sequences.routes';
-import tasksRoutes from './tasks.routes';
-import { errorHandler } from '../middleware/error';
-import { encodeCursor, MAX_PAGE_SIZE } from '../lib/pagination';
+import shotsRoutes from './shots.routes.js';
+import sequencesRoutes from './sequences.routes.js';
+import tasksRoutes from './tasks.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { encodeCursor, MAX_PAGE_SIZE } from '../lib/pagination.js';
 
 const app = express()
   .use(express.json())

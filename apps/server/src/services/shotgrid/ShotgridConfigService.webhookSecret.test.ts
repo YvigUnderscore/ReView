@@ -18,12 +18,12 @@ const { db } = vi.hoisted(() => ({
   db: { shotgridConnection: { findUnique: vi.fn(), update: vi.fn() } },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { encryptSecret } from '../../lib/crypto';
-import { revealWebhookSecret, rotateWebhookSecret, webhookSecretOf } from './ShotgridConfigService';
-import type { ShotgridConnection } from '../../generated/prisma/client';
+import { encryptSecret } from '../../lib/crypto.js';
+import { revealWebhookSecret, rotateWebhookSecret, webhookSecretOf } from './ShotgridConfigService.js';
+import type { ShotgridConnection } from '../../generated/prisma/client.js';
 
 const connection = (webhookSecret: string | null) =>
   ({ id: 1, projectId: 7, webhookSecret, site: {} }) as unknown as ShotgridConnection;

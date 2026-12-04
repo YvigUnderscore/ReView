@@ -3,14 +3,14 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { MATCH_TYPES, VISIBILITY_TYPES } from '../lib/visibility';
-import * as VisibilityService from '../services/VisibilityService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { MATCH_TYPES, VISIBILITY_TYPES } from '../lib/visibility.js';
+import * as VisibilityService from '../services/VisibilityService.js';
 
 /**
  * Hiding items: reserved to ADMIN.

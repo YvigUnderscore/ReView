@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * matters, and the distinction that matters to a consumer: a status change is an event of its own, not an "update" to
  * compare oneself.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     task: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     comment: { findUnique: vi.fn() },
@@ -18,29 +18,29 @@ vi.mock('../lib/prisma', () => ({
     user: { findUnique: vi.fn().mockResolvedValue({ departments: [] }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ resolveByKey: vi.fn(() => Promise.resolve(null)) }));
-vi.mock('./PipelineStatusService', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ resolveByKey: vi.fn(() => Promise.resolve(null)) }));
+vi.mock('./PipelineStatusService.js', () => ({
   listForProject: vi.fn(() => Promise.resolve([])),
   resolveByLegacy: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
 // Assignment guard (A1-05): its content is tested in `TaskService.assignable.test.ts`; here we only want to let
 // the assignments of these event scenarios through.
-vi.mock('./EntityAssigneeService', () => ({ assertAssignable: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('./EntityAssigneeService.js', () => ({ assertAssignable: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertCanContribute: vi.fn(),
   assertProjectManage: vi.fn(),
   isProjectManager: vi.fn(() => Promise.resolve(true)),
 }));
 
-import { create, setAssignee, update } from './TaskService';
-import { prisma } from '../lib/prisma';
-import { publish } from './ApiEventService';
-import { Role, TaskStatus, TaskType } from '../generated/prisma/client';
+import { create, setAssignee, update } from './TaskService.js';
+import { prisma } from '../lib/prisma.js';
+import { publish } from './ApiEventService.js';
+import { Role, TaskStatus, TaskType } from '../generated/prisma/client.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { fingerprint } from './idempotency';
+import { fingerprint } from './idempotency.js';
 
 describe('fingerprint', () => {
   it('is stable for the same replayed request', () => {

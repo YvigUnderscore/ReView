@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { env } from '../config/env';
-import { encryptSecret, decryptSecret } from './crypto';
-import { logger } from './logger';
+import { prisma } from './prisma.js';
+import { env } from '../config/env.js';
+import { encryptSecret, decryptSecret } from './crypto.js';
+import { logger } from './logger.js';
 
 /**
  * SMTP configuration stored in the database (Phase 22): host/port/secure/user/from plus a password

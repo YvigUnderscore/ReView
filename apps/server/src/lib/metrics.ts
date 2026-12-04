@@ -3,8 +3,8 @@
 
 import type { Request, Response, NextFunction } from 'express';
 import { Registry, collectDefaultMetrics, Histogram, Gauge } from 'prom-client';
-import { ALL_QUEUES } from './queues';
-import { logger } from './logger';
+import { ALL_QUEUES } from './queues.js';
+import { logger } from './logger.js';
 
 /**
  * Prometheus metrics (37.G): default Node metrics + HTTP latency per aggregated route + BullMQ queue depth

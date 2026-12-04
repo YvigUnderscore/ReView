@@ -29,7 +29,7 @@ const ALLOWED = [
   'services/shotgrid/ShotgridWriter.test.ts',
 ];
 
-const SRC = join(__dirname, '..', '..');
+const SRC = join(import.meta.dirname, '..', '..');
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];

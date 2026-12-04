@@ -11,7 +11,7 @@ import {
   clampSeconds,
   newRunId,
   statusSchema,
-} from './opsOrder';
+} from './opsOrder.js';
 
 describe('protocol filters', () => {
   it('accepts a version tag, and nothing resembling one', () => {

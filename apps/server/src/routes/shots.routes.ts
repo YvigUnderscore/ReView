@@ -3,19 +3,19 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { Role, AssetType } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForShot } from '../lib/pipeline';
-import { pipelineOverrideSchema } from '../lib/projectSettings';
-import { notFound } from '../lib/errors';
-import { cursorPaginationQuery, readPagination } from '../lib/pagination';
-import * as ShotService from '../services/ShotService';
-import * as PipelineLatestService from '../services/PipelineLatestService';
-import { assertLocalCreationAllowed } from '../services/shotgrid/ShotgridGuardService';
-import { softDeleteShot, restoreShot, purgeShot } from '../lib/trash';
-import { mountTrashRoutes } from './trashRoutes';
+import { Role, AssetType } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { resolveProjectIdForShot } from '../lib/pipeline.js';
+import { pipelineOverrideSchema } from '../lib/projectSettings.js';
+import { notFound } from '../lib/errors.js';
+import { cursorPaginationQuery, readPagination } from '../lib/pagination.js';
+import * as ShotService from '../services/ShotService.js';
+import * as PipelineLatestService from '../services/PipelineLatestService.js';
+import { assertLocalCreationAllowed } from '../services/shotgrid/ShotgridGuardService.js';
+import { softDeleteShot, restoreShot, purgeShot } from '../lib/trash.js';
+import { mountTrashRoutes } from './trashRoutes.js';
 
 const router = Router();
 router.use(authenticate);

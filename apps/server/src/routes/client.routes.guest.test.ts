@@ -31,16 +31,16 @@ const { db, share } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio/x?sig')) },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
 // The service stays REAL; only its repository accesses are stubbed: what is measured here is the
 // complete write chain of a guest (link permission, scope, validation of the blobs), not the fidelity
 // of a mock. `createGuest` remains the only breakpoint.
-vi.mock('../services/ClientShareService', async (importActual) => ({
-  ...(await importActual<typeof import('../services/ClientShareService')>()),
+vi.mock('../services/ClientShareService.js', async (importActual) => ({
+  ...(await importActual<typeof import('../services/ClientShareService.js')>()),
   loadShare: vi.fn(() => Promise.resolve(share)),
   loadShareWithSession: vi.fn(() => Promise.resolve(share)),
   consumeView: vi.fn(),
@@ -54,26 +54,26 @@ vi.mock('../services/ClientShareService', async (importActual) => ({
     }),
   ),
 }));
-vi.mock('../services/CommentService', () => ({
+vi.mock('../services/CommentService.js', () => ({
   createGuest: vi.fn(() => Promise.resolve({ id: 1, content: 'ok' })),
 }));
-vi.mock('../lib/shareAccess', () => ({
+vi.mock('../lib/shareAccess.js', () => ({
   signShareSession: vi.fn(() => 'share-auth'),
   verifyShareSession: vi.fn(() => true),
 }));
-vi.mock('../lib/watermarkConfig', () => ({
+vi.mock('../lib/watermarkConfig.js', () => ({
   getWatermarkConfig: vi.fn(() => Promise.resolve({ shares: false, opacity: 0.2 })),
 }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
-vi.mock('../services/SocketService', () => ({ emitToProject: vi.fn() }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
+vi.mock('../services/SocketService.js', () => ({ emitToProject: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import clientRoutes from './client.routes';
-import { errorHandler } from '../middleware/error';
-import { createGuest } from '../services/CommentService';
+import clientRoutes from './client.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { createGuest } from '../services/CommentService.js';
 
 /** Same body ceiling as `app.ts`: it is the schema that is measured, not the parser. */
 const json = express.json({ limit: '2mb' });

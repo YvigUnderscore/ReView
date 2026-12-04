@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     episode: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     sequence: { findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn() },
@@ -14,19 +14,21 @@ vi.mock('../lib/prisma', () => ({
     user: { findMany: vi.fn() },
   },
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertProjectManage: vi.fn(),
   canContribute: (role: Role) => role !== Role.CLIENT,
   effectiveProjectRole: vi.fn(async (_id: number, role: Role) => role),
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
 // The photo is signed by the service: the test checks the rendered shape, not the signature.
-vi.mock('../lib/userView', () => ({ avatarUrl: vi.fn(async (key: string | null) => key && `url:${key}`) }));
+vi.mock('../lib/userView.js', () => ({
+  avatarUrl: vi.fn(async (key: string | null) => key && `url:${key}`),
+}));
 
-import { setAssignees, scopeAssignees } from './EntityAssigneeService';
-import { prisma } from '../lib/prisma';
-import { emitToProject } from './SocketService';
+import { setAssignees, scopeAssignees } from './EntityAssigneeService.js';
+import { prisma } from '../lib/prisma.js';
+import { emitToProject } from './SocketService.js';
 
 const person = (id: number, name: string) => ({
   id,

@@ -3,9 +3,9 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import * as PushService from '../services/PushService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import * as PushService from '../services/PushService.js';
 
 /**
  * Web Push (42.B, item 66): VAPID public key, and (un)subscription of a browser.

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { TaskType } from '../generated/prisma/client';
-import type { CsvIssue, ParsedEntry, ProjectCsvParse } from '../lib/projectCsvParse';
-import { resolveFrameRange } from '../lib/projectCsvParse';
-import { inferTaskType } from './PipelineEnsureService';
+import { TaskType } from '../generated/prisma/client.js';
+import type { CsvIssue, ParsedEntry, ProjectCsvParse } from '../lib/projectCsvParse.js';
+import { resolveFrameRange } from '../lib/projectCsvParse.js';
+import { inferTaskType } from './PipelineEnsureService.js';
 
 /**
  * What a CSV file is really going to do to a project, computed BEFORE writing.

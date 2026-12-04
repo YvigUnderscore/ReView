@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { __testing } from './watermarkConfig';
+import { __testing } from './watermarkConfig.js';
 
 const { sanitize, FALLBACK } = __testing;
 

@@ -17,7 +17,7 @@ import {
   readPagination,
   stableOrderBy,
   withCursor,
-} from './pagination';
+} from './pagination.js';
 
 const params = (over: Partial<ReturnType<typeof readPagination>> = {}) => ({
   page: 1,

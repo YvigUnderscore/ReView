@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     shotgridConnection: { findUnique: vi.fn() },
     reviewStatus: {
@@ -19,10 +19,10 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn(),
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
 
 import {
   ensureDefaultStatuses,
@@ -31,12 +31,12 @@ import {
   decide,
   decideAsGuest,
   guestStatuses,
-} from './ReviewDecisionService';
-import { prisma } from '../lib/prisma';
-import { emitToProject } from './SocketService';
-import { notify } from './NotificationService';
-import { logAudit } from './AuditService';
-import { Role } from '../generated/prisma/client';
+} from './ReviewDecisionService.js';
+import { prisma } from '../lib/prisma.js';
+import { emitToProject } from './SocketService.js';
+import { notify } from './NotificationService.js';
+import { logAudit } from './AuditService.js';
+import { Role } from '../generated/prisma/client.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 const supervisor = { id: 2, role: Role.SUPERVISOR };

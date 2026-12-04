@@ -11,20 +11,20 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
  * second decides what can be recovered after five failures.
  */
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     webhook: { findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn() },
     webhookDelivery: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
   },
 }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
-vi.mock('../lib/crypto', () => ({ decryptSecret: vi.fn(() => 'shh') }));
-vi.mock('../lib/queues', () => ({ enqueueWebhookDelivery: vi.fn() }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/crypto.js', () => ({ decryptSecret: vi.fn(() => 'shh') }));
+vi.mock('../lib/queues.js', () => ({ enqueueWebhookDelivery: vi.fn() }));
 
 import { lookup } from 'node:dns/promises';
-import { prisma } from '../lib/prisma';
-import { decryptSecret } from '../lib/crypto';
-import { enqueueWebhookDelivery } from '../lib/queues';
+import { prisma } from '../lib/prisma.js';
+import { decryptSecret } from '../lib/crypto.js';
+import { enqueueWebhookDelivery } from '../lib/queues.js';
 import {
   deliver,
   emitWebhookEvent,
@@ -35,7 +35,7 @@ import {
   SECRET_UNREADABLE_ERROR,
   subscriberFilter,
   unpackDelivery,
-} from './WebhookService';
+} from './WebhookService.js';
 
 const PUBLIC_ADDRESS = [{ address: '93.184.216.34', family: 4 }];
 let fetchMock: Mock<typeof fetch>;

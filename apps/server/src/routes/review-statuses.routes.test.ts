@@ -31,16 +31,16 @@ const { listStatuses, listStatusesForProject } = vi.hoisted(() => ({
   listStatusesForProject: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     req.apiToken = caller.apiToken;
     next();
   },
 }));
-vi.mock('../services/ReviewDecisionService', () => ({
+vi.mock('../services/ReviewDecisionService.js', () => ({
   listStatuses,
   listStatusesForProject,
   createStatus: vi.fn(),
@@ -48,7 +48,7 @@ vi.mock('../services/ReviewDecisionService', () => ({
   deleteStatus: vi.fn(),
   history: vi.fn(),
 }));
-vi.mock('../services/ReviewAssignmentService', async () => {
+vi.mock('../services/ReviewAssignmentService.js', async () => {
   const { z } = await import('zod');
   return {
     listReviewers: vi.fn(),
@@ -60,9 +60,9 @@ vi.mock('../services/ReviewAssignmentService', async () => {
 
 import express from 'express';
 import request from 'supertest';
-import statusRoutes from './review-statuses.routes';
-import v1ReviewRoutes from './v1/review.routes';
-import { errorHandler } from '../middleware/error';
+import statusRoutes from './review-statuses.routes.js';
+import v1ReviewRoutes from './v1/review.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express()
   .use(express.json())

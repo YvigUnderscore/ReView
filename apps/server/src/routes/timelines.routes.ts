@@ -3,14 +3,14 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { notFound } from '../lib/errors';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import * as TimelineService from '../services/TimelineService';
-import * as CommentService from '../services/CommentService';
+import { prisma } from '../lib/prisma.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { notFound } from '../lib/errors.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import * as TimelineService from '../services/TimelineService.js';
+import * as CommentService from '../services/CommentService.js';
 
 /**
  * Automatic timelines (Phase 45): one per sequence, one for the whole project.

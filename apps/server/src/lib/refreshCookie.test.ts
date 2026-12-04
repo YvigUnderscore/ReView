@@ -3,7 +3,7 @@
 
 import type { Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
-import { signRefreshToken } from './jwt';
+import { signRefreshToken } from './jwt.js';
 import {
   REFRESH_COOKIE,
   clearRefreshCookie,
@@ -11,7 +11,7 @@ import {
   readCookie,
   readRefreshCookie,
   setRefreshCookie,
-} from './refreshCookie';
+} from './refreshCookie.js';
 
 const req = (over: Partial<Request> = {}) => ({ secure: false, headers: {}, ...over }) as Request;
 const res = () =>

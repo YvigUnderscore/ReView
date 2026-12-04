@@ -19,12 +19,12 @@ const { ops, releases, backups, actor } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../services/OpsService', () => ops);
-vi.mock('../services/ReleaseService', () => releases);
-vi.mock('../services/BackupCatalogService', () => backups);
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../services/OpsService.js', () => ops);
+vi.mock('../services/ReleaseService.js', () => releases);
+vi.mock('../services/BackupCatalogService.js', () => backups);
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = actor.current as Request['user'];
     req.apiToken = actor.apiToken as Request['apiToken'];
@@ -32,15 +32,15 @@ vi.mock('../middleware/auth', async () => ({
   },
 }));
 // The rate limiter relies on Redis; what is verified here is the route's contract.
-vi.mock('../middleware/rateLimit', () => ({
+vi.mock('../middleware/rateLimit.js', () => ({
   rateLimit: () => (_req: Request, _res: Response, next: NextFunction) => next(),
   identityRateKey: () => 'test',
 }));
 
 import express from 'express';
 import request from 'supertest';
-import adminOpsRoutes from './admin-ops.routes';
-import { errorHandler } from '../middleware/error';
+import adminOpsRoutes from './admin-ops.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/admin/ops', adminOpsRoutes).use(errorHandler);
 

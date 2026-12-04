@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     project: { count: vi.fn() },
     projectMembership: { findUnique: vi.fn() },
@@ -11,16 +11,16 @@ vi.mock('../lib/prisma', () => ({
 }));
 
 import type { Request, Response, NextFunction } from 'express';
-import { Role } from '../generated/prisma/client';
-import { AppError } from '../lib/errors';
-import { prisma } from '../lib/prisma';
+import { Role } from '../generated/prisma/client.js';
+import { AppError } from '../lib/errors.js';
+import { prisma } from '../lib/prisma.js';
 import {
   resolveProjectAccess,
   checkProjectAccess,
   assertProjectAccess,
   requireProjectAccess,
   requireProjectManage,
-} from './rbac';
+} from './rbac.js';
 
 /**
  * Project membership guard.

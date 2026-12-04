@@ -3,12 +3,12 @@
 
 import os from 'node:os';
 import { statfs } from 'node:fs/promises';
-import { prisma } from '../lib/prisma';
-import { mediaQueue } from '../lib/queues';
-import { storage } from '../lib/storage';
-import { getOnlineUserIds } from './PresenceService';
-import { logAudit } from './AuditService';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { prisma } from '../lib/prisma.js';
+import { mediaQueue } from '../lib/queues.js';
+import { storage } from '../lib/storage.js';
+import { getOnlineUserIds } from './PresenceService.js';
+import { logAudit } from './AuditService.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Business logic of administration (studio metrics, system health, time series, global trash,

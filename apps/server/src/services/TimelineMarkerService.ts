@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { checkProjectAccess } from '../middleware/rbac';
-import { resolveProjectIdForMedia } from '../lib/pipeline';
-import { assertCanContribute, isProjectManager } from '../lib/projectRoles';
-import { displayName } from '../lib/userView';
-import { emitToReview } from './SocketService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { resolveProjectIdForMedia } from '../lib/pipeline.js';
+import { assertCanContribute, isProjectManager } from '../lib/projectRoles.js';
+import { displayName } from '../lib/userView.js';
+import { emitToReview } from './SocketService.js';
 
 /**
  * Shared named and coloured timeline markers (Phase 34.C): placed by right-click on the video timeline, visible to all project members. Writing is reserved to

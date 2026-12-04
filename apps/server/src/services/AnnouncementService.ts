@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, AnnouncementType, AnnouncementFrequency, Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { logAudit } from './AuditService';
+import { Role, AnnouncementType, AnnouncementFrequency, Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { logAudit } from './AuditService.js';
 
 /**
  * Studio announcements (Phase 22): admin CRUD + resolution of the "active" announcements for a user

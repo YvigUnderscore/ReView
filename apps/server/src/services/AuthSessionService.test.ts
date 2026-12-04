@@ -8,11 +8,11 @@ const { db, sessions } = vi.hoisted(() => ({
   sessions: { isSessionActive: vi.fn(), touchSession: vi.fn(), revokeSession: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/sessions', () => sessions);
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/sessions.js', () => sessions);
 
-import { signAccessToken, signRefreshToken, verifyToken } from '../lib/jwt';
-import { endSession, renewSession } from './AuthSessionService';
+import { signAccessToken, signRefreshToken, verifyToken } from '../lib/jwt.js';
+import { endSession, renewSession } from './AuthSessionService.js';
 
 const user = { id: 7, email: 'a@b.c', role: 'ARTIST' as const, disabledAt: null };
 const refreshFor = (sid = 's1') => signRefreshToken({ id: 7, email: 'a@b.c', role: 'ARTIST', sid });

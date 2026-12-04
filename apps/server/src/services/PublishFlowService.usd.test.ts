@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
 /**
  * Transmission of the USD selection at media creation. Everything touching the database, storage and queues
@@ -11,24 +11,24 @@ import { Role } from '../generated/prisma/client';
  */
 const createUpload = vi.fn();
 
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForVersion: vi.fn() }));
-vi.mock('../lib/v1Resources', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForVersion: vi.fn() }));
+vi.mock('../lib/v1Resources.js', () => ({
   versionSelect: {},
   mediaSelect: {},
   toVersion: (v: unknown) => v,
   toMedia: (m: unknown) => m,
 }));
-vi.mock('./MediaService', () => ({ createUpload: (...args: unknown[]) => createUpload(...args) }));
-vi.mock('./PipelineEnsureService', () => ({
+vi.mock('./MediaService.js', () => ({ createUpload: (...args: unknown[]) => createUpload(...args) }));
+vi.mock('./PipelineEnsureService.js', () => ({
   ensurePath: vi.fn(async () => ({ taskId: 7, created: ['task'] })),
   ensureVersion: vi.fn(async () => ({ entity: { id: 12, name: 'V01' }, created: true })),
 }));
-vi.mock('./PipelineResolveService', () => ({ resolveProject: vi.fn(async () => ({ id: 3 })) }));
-vi.mock('./VersionService', () => ({}));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
+vi.mock('./PipelineResolveService.js', () => ({ resolveProject: vi.fn(async () => ({ id: 3 })) }));
+vi.mock('./VersionService.js', () => ({}));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
 
-import { start } from './PublishFlowService';
+import { start } from './PublishFlowService.js';
 
 const actor = { id: 1, role: Role.SUPERVISOR, email: 'td@studio.test' };
 const base = { path: 'PROJ/SQ010/SH0100/anim', filename: 'SH0100_set_v001.usd', createMissing: true };

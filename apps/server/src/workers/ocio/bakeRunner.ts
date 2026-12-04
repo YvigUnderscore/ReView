@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { env } from '../../config/env';
+import { env } from '../../config/env.js';
 
 /**
  * **Exact** path for baking a display LUT: OpenColorIO itself, called from the
@@ -44,9 +44,9 @@ export const BAKE_TIMEOUT_MS = 120_000;
  * `src/workers/ocio/` (present in the image via `COPY . .`) while the code runs from `dist/`.
  */
 export function resolveOcioScript(name = 'bake_lut.py'): string {
-  const packaged = join(__dirname, '..', '..', '..', 'src', 'workers', 'ocio', name);
+  const packaged = join(import.meta.dirname, '..', '..', '..', 'src', 'workers', 'ocio', name);
   const candidates = [
-    join(__dirname, name), // dist/workers/ocio (si copié un jour)
+    join(import.meta.dirname, name), // dist/workers/ocio (si copié un jour)
     packaged,
     join(process.cwd(), 'src', 'workers', 'ocio', name), // dev (tsx, cwd=backend)
   ];

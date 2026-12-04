@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { audioOptionsFor, NO_TRAITS, preFiltersFor, sourceTraits } from './masterTraits';
+import { audioOptionsFor, NO_TRAITS, preFiltersFor, sourceTraits } from './masterTraits.js';
 
 describe('sourceTraits', () => {
   it('deinterlaces an interlaced broadcast master', () => {

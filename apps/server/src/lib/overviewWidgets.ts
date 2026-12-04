@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 import { z } from 'zod';
 
 /**

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Role, UserStatus } from '../generated/prisma/client';
-import { storage } from './storage';
-import { imageTypeFromKey } from './uploadContentType';
+import type { Role, UserStatus } from '../generated/prisma/client.js';
+import { storage } from './storage.js';
+import { imageTypeFromKey } from './uploadContentType.js';
 
 /** Raw identity fields of a user, as selected in the database. */
 export interface RawUserIdentity {

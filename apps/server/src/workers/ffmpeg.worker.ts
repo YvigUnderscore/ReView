@@ -2,25 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type MediaJobData } from '../lib/queues';
-import { prisma } from '../lib/prisma';
-import { MediaStatus, Prisma } from '../generated/prisma/client';
-import { logger } from '../lib/logger';
-import { startStorageCleanupWorker } from './storageCleanup.worker';
-import { startWebhookWorker } from './webhook.worker';
-import { startShotgridWorker } from './shotgrid.worker';
-import { startTimelineExportWorker } from './timelineExport.worker';
-import { startMaintenanceWorker } from './maintenance.worker';
-import { startSpatialThumbWorker } from './spatialThumb.worker';
-import { startOcioBakeWorker } from './ocio/bake.worker';
-import { registerWorkerShutdown } from './shutdown';
-import { mediaJobProgress } from '../lib/mediaProgress';
-import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown';
-import { closeWorkerEvents } from '../lib/workerEvents';
-import { startWorkerMetricsServer, attachWorkerMetrics } from './metricsServer';
-import { ignoreFailure } from '../lib/ignoreFailure';
-import { handle, progressReporter, recordScanOutcome } from './ffmpeg/mediaJob';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type MediaJobData } from '../lib/queues.js';
+import { prisma } from '../lib/prisma.js';
+import { MediaStatus, Prisma } from '../generated/prisma/client.js';
+import { logger } from '../lib/logger.js';
+import { startStorageCleanupWorker } from './storageCleanup.worker.js';
+import { startWebhookWorker } from './webhook.worker.js';
+import { startShotgridWorker } from './shotgrid.worker.js';
+import { startTimelineExportWorker } from './timelineExport.worker.js';
+import { startMaintenanceWorker } from './maintenance.worker.js';
+import { startSpatialThumbWorker } from './spatialThumb.worker.js';
+import { startOcioBakeWorker } from './ocio/bake.worker.js';
+import { registerWorkerShutdown } from './shutdown.js';
+import { mediaJobProgress } from '../lib/mediaProgress.js';
+import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
+import { closeWorkerEvents } from '../lib/workerEvents.js';
+import { startWorkerMetricsServer, attachWorkerMetrics } from './metricsServer.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
+import { handle, progressReporter, recordScanOutcome } from './ffmpeg/mediaJob.js';
 
 /**
  * Media processing worker (FFmpeg) — BullMQ.
@@ -85,7 +85,8 @@ ffmpegWorker.on('failed', (job, err) =>
   logger.error({ err }, `[ffmpeg.worker] ✗ media=${job?.data.mediaObjectId}`),
 );
 
-if (require.main === module) {
+// Started only as the process entry point, not when a test imports this module.
+if (import.meta.main) {
   // The collection point BEFORE the consumers: it is the component whose holding up one most needs to know, and a worker that dies at startup must be detectable.
   // The module registers its own shutdown, and a port already taken does not bring it down.
   startWorkerMetricsServer();

@@ -8,7 +8,7 @@ import {
   orphanedKeys,
   ownAttachmentPrefix,
   shotgridAttachmentPrefix,
-} from './commentAttachments';
+} from './commentAttachments.js';
 
 describe('filterAttachments — the prefix guard', () => {
   const mine = ownAttachmentPrefix(7);

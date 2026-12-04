@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MediaStatus, Role } from '../generated/prisma/client';
+import { MediaStatus, Role } from '../generated/prisma/client.js';
 
 /**
  * Transport of a sequence: N files, ONE media.
@@ -15,7 +15,7 @@ import { MediaStatus, Role } from '../generated/prisma/client';
 const createUpload = vi.fn();
 const objects: { key: string; size: number }[] = [];
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     mediaObject: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     imageSequence: { create: vi.fn(), update: vi.fn() },
@@ -24,7 +24,7 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn(),
   },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     iterateObjects: async function* () {
       yield* objects;
@@ -35,25 +35,25 @@ vi.mock('../lib/storage', () => ({
     putObject: vi.fn(),
   },
 }));
-vi.mock('./MediaService', () => ({
+vi.mock('./MediaService.js', () => ({
   createUpload: (...args: unknown[]) => createUpload(...args),
   // The effects of publication have their own bench (MediaService.publication.test.ts).
   announcePublication: vi.fn(),
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn() }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn(async () => true) }));
-vi.mock('../lib/projectQuota', () => ({ assertProjectQuota: vi.fn() }));
-vi.mock('../lib/settings', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn(async () => true) }));
+vi.mock('../lib/projectQuota.js', () => ({ assertProjectQuota: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(async () => 500 * 1024 * 1024 * 1024),
   isDraftModeEnabled: vi.fn(async () => false),
   SETTING_KEYS: { MAX_FILE_SIZE: 'max_file_size' },
 }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForVersion: vi.fn(async () => 3) }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForVersion: vi.fn(async () => 3) }));
 // The module stays REAL for `checkReviewNote`: `lib/uploadNote` relies on it, and it is the brief rule that
 // we want to see applied to a sequence as well.
-vi.mock('../lib/projectSettings', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/projectSettings')>()),
+vi.mock('../lib/projectSettings.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/projectSettings.js')>()),
   resolveProjectSettingsById: vi.fn(async () => ({
     framerate: 25,
     reviewRequest: { requireNote: false, minNoteLength: 5 },
@@ -61,11 +61,16 @@ vi.mock('../lib/projectSettings', async (importOriginal) => ({
   resolveEntitySettings: (project: { framerate: number }) => ({ framerate: project.framerate }),
 }));
 
-import { completeSequence, frameUploadUrls, initSequence, listSequenceFrames } from './ImageSequenceService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { enqueueMediaJob } from '../lib/queues';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
+import {
+  completeSequence,
+  frameUploadUrls,
+  initSequence,
+  listSequenceFrames,
+} from './ImageSequenceService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { enqueueMediaJob } from '../lib/queues.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 
 const user = { id: 3, role: Role.ARTIST };
 const PREFIX = 'projects/demo/shots/sh0100/v01/42/frames/';

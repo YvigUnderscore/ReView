@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Socket } from 'socket.io';
-import { verifyToken } from '../lib/jwt';
-import { isSessionActive } from '../lib/sessions';
-import { shareState, verifyShareSession } from '../lib/shareAccess';
-import { prisma } from '../lib/prisma';
+import { verifyToken } from '../lib/jwt.js';
+import { isSessionActive } from '../lib/sessions.js';
+import { shareState, verifyShareSession } from '../lib/shareAccess.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * Socket enriched by the handshake check: either a studio member (`user`) or a guest arriving through a share link (`shareProjectId`), never both.
  */
 export interface AuthedSocket extends Socket {
-  user?: { id: number; email: string; role: import('../generated/prisma/client').Role };
+  user?: { id: number; email: string; role: import('../generated/prisma/client.js').Role };
   /**
    * Connection session (36.B) carried by the handshake token.
    *

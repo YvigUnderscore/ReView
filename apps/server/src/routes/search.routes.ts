@@ -3,10 +3,10 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { rateLimit, identityRateKey } from '../middleware/rateLimit';
-import { searchEntities } from '../lib/search';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { rateLimit, identityRateKey } from '../middleware/rateLimit.js';
+import { searchEntities } from '../lib/search.js';
 
 const router = Router();
 router.use(authenticate);

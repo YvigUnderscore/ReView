@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import jwt, { type VerifyOptions } from 'jsonwebtoken';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 /**
  * Media playback token (wave 2 — HLS broadcast outside the web process).

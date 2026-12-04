@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, type Department, type Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, conflict, notFound } from '../lib/errors';
-import { storage, StorageService } from '../lib/storage';
-import { logAudit } from './AuditService';
-import { isProjectManager } from '../lib/projectRoles';
-import { parseTaskPolicy, writableDepartments } from '../lib/taskDepartmentPolicy';
-import { SETTING_KEYS } from '../lib/settings';
+import { Prisma, type Department, type Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, conflict, notFound } from '../lib/errors.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { logAudit } from './AuditService.js';
+import { isProjectManager } from '../lib/projectRoles.js';
+import { parseTaskPolicy, writableDepartments } from '../lib/taskDepartmentPolicy.js';
+import { SETTING_KEYS } from '../lib/settings.js';
 
 /**
  * Pipeline departments (B1).

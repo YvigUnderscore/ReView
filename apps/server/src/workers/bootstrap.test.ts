@@ -14,7 +14,7 @@ import path from 'node:path';
  * It reads the source rather than importing the modules: importing a worker would open a Redis connection, which a unit test must not do.
  */
 
-const WORKERS_DIR = path.join(__dirname);
+const WORKERS_DIR = path.join(import.meta.dirname);
 const BOOTSTRAP = path.join(WORKERS_DIR, 'ffmpeg.worker.ts');
 
 /**

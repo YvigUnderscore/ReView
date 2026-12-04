@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { publishRedis, subscribeRedis } from './redis';
-import type { Role } from '../generated/prisma/client';
+import { prisma } from './prisma.js';
+import { publishRedis, subscribeRedis } from './redis.js';
+import type { Role } from '../generated/prisma/client.js';
 
 /**
  * Cache of the authenticated identity (B3).

@@ -10,11 +10,11 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import type { ShotgridClient } from './ShotgridClient';
-import type { SyncJournal } from './ShotgridSyncJournal';
+import type { ShotgridClient } from './ShotgridClient.js';
+import type { SyncJournal } from './ShotgridSyncJournal.js';
 import {
   fetchSiteStatuses,
   fetchValidStatusCodes,
@@ -24,7 +24,7 @@ import {
   syncPipelineStatuses,
   syncVersionStatuses,
   type SgStatusInfo,
-} from './ShotgridStatusSync';
+} from './ShotgridStatusSync.js';
 
 /** ShotGrid client double: the Status records and the `sg_status_list` schema of each entity. */
 function client(opts: { statuses?: Record<string, unknown>[]; valid?: Record<string, unknown> | null } = {}) {

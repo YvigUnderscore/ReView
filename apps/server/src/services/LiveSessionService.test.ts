@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { __redisTesting, enableRedisTransport } from '../lib/redis';
-import { createFakeRedis, type FakeRedis } from '../lib/redisFake';
+import { __redisTesting, enableRedisTransport } from '../lib/redis.js';
+import { createFakeRedis, type FakeRedis } from '../lib/redisFake.js';
 import {
   parseLiveKey,
   joinLive,
@@ -23,7 +23,7 @@ import {
   LIVE_PARTICIPANT_TTL_MS,
   __liveTesting,
   type LiveParticipant,
-} from './LiveSessionService';
+} from './LiveSessionService.js';
 
 const p = (id: number): LiveParticipant => ({
   id,

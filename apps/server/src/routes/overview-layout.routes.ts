@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as AuditService from '../services/AuditService';
-import * as OverviewLayoutService from '../services/OverviewLayoutService';
-import { overviewLayoutSchema } from '../lib/overviewWidgets';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as AuditService from '../services/AuditService.js';
+import * as OverviewLayoutService from '../services/OverviewLayoutService.js';
+import { overviewLayoutSchema } from '../lib/overviewWidgets.js';
 
 /**
  * Default layouts of a project's overview, one per role (Phase 50, batch 10).

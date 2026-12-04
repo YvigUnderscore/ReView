@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma, VisibilityRule } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { logger } from '../lib/logger';
+import type { Prisma, VisibilityRule } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { logger } from '../lib/logger.js';
 import {
   MATCH_TYPES,
   VISIBILITY_TYPES,
@@ -13,7 +13,7 @@ import {
   matchCandidates,
   type MatchType,
   type VisibilityType,
-} from '../lib/visibility';
+} from '../lib/visibility.js';
 
 /**
  * Hiding of items (admin).

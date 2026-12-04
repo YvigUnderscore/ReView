@@ -3,11 +3,11 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { MediaStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { MAX_PAGE_SIZE } from '../lib/pagination';
+import { createApp } from '../app.js';
+import { MediaStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { MAX_PAGE_SIZE } from '../lib/pagination.js';
 
 /**
  * API integration tests (require Postgres/Redis/MinIO).

@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 // The assembled app, without Redis: the transport is armed by `createApp`, so it is the one piece
 // replaced. Every request below is answered before any database or queue is reached.
-vi.mock('./lib/redis', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./lib/redis')>()),
+vi.mock('./lib/redis.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/redis.js')>()),
   enableRedisTransport: vi.fn(),
 }));
 
 import request from 'supertest';
-import { createApp } from './app';
+import { createApp } from './app.js';
 
 const app = createApp({ rateLimit: false });
 
@@ -40,7 +40,7 @@ describe('createApp', () => {
   });
 
   it('refuses the test-only switch outside NODE_ENV=test', async () => {
-    const { env } = await import('./config/env');
+    const { env } = await import('./config/env.js');
     const previous = env.NODE_ENV;
     (env as { NODE_ENV: string }).NODE_ENV = 'production';
     try {

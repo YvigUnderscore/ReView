@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, SharePermission, ShareScope } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as ShareLinkService from '../services/ShareLinkService';
-import { sendShareMail, SHARE_MAIL_MAX_RECIPIENTS } from '../services/ShareMailService';
+import { Role, SharePermission, ShareScope } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as ShareLinkService from '../services/ShareLinkService.js';
+import { sendShareMail, SHARE_MAIL_MAX_RECIPIENTS } from '../services/ShareMailService.js';
 
 /**
  * Studio side of client sharing (35.C): hardened links (scope, password, expiry, view limit), and sending

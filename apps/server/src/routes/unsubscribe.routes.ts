@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { type Prisma } from '../generated/prisma/client';
+import { type Prisma } from '../generated/prisma/client.js';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { validate } from '../middleware/validate';
-import { rateLimit } from '../middleware/rateLimit';
-import { verifyUnsubscribe } from '../lib/unsubscribe';
-import { logger } from '../lib/logger';
-import { getSourceUrl } from '../lib/settings';
-import { localeFromAcceptLanguage, t, type Locale } from '../i18n';
-import { escapeHtml } from '../lib/html';
+import { prisma } from '../lib/prisma.js';
+import { validate } from '../middleware/validate.js';
+import { rateLimit } from '../middleware/rateLimit.js';
+import { verifyUnsubscribe } from '../lib/unsubscribe.js';
+import { logger } from '../lib/logger.js';
+import { getSourceUrl } from '../lib/settings.js';
+import { localeFromAcceptLanguage, t, type Locale } from '../i18n/index.js';
+import { escapeHtml } from '../lib/html.js';
 
 /**
  * Unsubscribing from recurring mailings: a PUBLIC route, without session.

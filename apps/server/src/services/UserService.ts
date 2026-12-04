@@ -4,19 +4,19 @@
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { Prisma, Role, UserStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { invalidateAuthUser } from '../lib/userCache';
-import { logAudit } from './AuditService';
-import * as InvitationService from './InvitationService';
-import { storage, StorageService } from '../lib/storage';
-import { getOnlineUserIds } from './PresenceService';
-import { toPublicUser } from '../lib/userView';
-import { normalizeEmail } from '../lib/email';
-import { revokeAllCredentials } from '../lib/sessions';
-import { badRequest, forbidden, notFound, unauthorized } from '../lib/errors';
-import { NOTIFICATION_SETTINGS_KEY, notificationSettingsSchema } from '../lib/notificationKinds';
-import { OVERVIEW_PREFERENCE_KEY, overviewLayoutSchema } from '../lib/overviewWidgets';
+import { Prisma, Role, UserStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { invalidateAuthUser } from '../lib/userCache.js';
+import { logAudit } from './AuditService.js';
+import * as InvitationService from './InvitationService.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { getOnlineUserIds } from './PresenceService.js';
+import { toPublicUser } from '../lib/userView.js';
+import { normalizeEmail } from '../lib/email.js';
+import { revokeAllCredentials } from '../lib/sessions.js';
+import { badRequest, forbidden, notFound, unauthorized } from '../lib/errors.js';
+import { NOTIFICATION_SETTINGS_KEY, notificationSettingsSchema } from '../lib/notificationKinds.js';
+import { OVERVIEW_PREFERENCE_KEY, overviewLayoutSchema } from '../lib/overviewWidgets.js';
 
 /**
  * Business logic for users (profile, presence, account administration).

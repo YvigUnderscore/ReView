@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import jwt, { type SignOptions, type VerifyOptions } from 'jsonwebtoken';
-import { env } from '../config/env';
-import type { Role } from '../generated/prisma/client';
+import { env } from '../config/env.js';
+import type { Role } from '../generated/prisma/client.js';
 
 /**
  * Payload SIGNED into a session token (access and refresh).

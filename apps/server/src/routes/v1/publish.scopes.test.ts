@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import publishRoutes from './publish.routes';
+import publishRoutes from './publish.routes.js';
 
 /**
  * Scopes actually set on the publication, read from the router served in production.

@@ -11,7 +11,7 @@ import {
   passesForEvent,
   resolvePasses,
   sgIdsOfType,
-} from './ShotgridSyncPasses';
+} from './ShotgridSyncPasses.js';
 
 /**
  * The defect repaired here is silent: a Note or Playlist event was accepted, queued and processed — without ever importing anything, for lack of a pass able to read it.

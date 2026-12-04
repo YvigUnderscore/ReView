@@ -8,7 +8,7 @@ import {
   parseUsdStageInfo,
   sanitizeVariantSelection,
   type UsdVariantSet,
-} from './usdInspect';
+} from './usdInspect.js';
 
 const stageJson = (over: Record<string, unknown> = {}) =>
   JSON.stringify({

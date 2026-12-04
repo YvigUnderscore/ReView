@@ -39,14 +39,14 @@ vi.mock('bullmq', () => ({
   },
 }));
 
-vi.mock('../lib/redis', () => ({ redisConnectionOptions: {} }));
-vi.mock('../lib/queues', () => ({ QUEUE_NAMES: { MAINTENANCE: 'maintenance' } }));
-vi.mock('../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/redis.js', () => ({ redisConnectionOptions: {} }));
+vi.mock('../lib/queues.js', () => ({ QUEUE_NAMES: { MAINTENANCE: 'maintenance' } }));
+vi.mock('../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(() => Promise.resolve(30)),
   SETTING_KEYS: { TRASH_RETENTION_DAYS: 'trashRetentionDays' },
 }));
-vi.mock('./shutdown', () => ({ registerWorkerShutdown: vi.fn() }));
+vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
 
 const purges = vi.hoisted(() => ({
   trash: vi.fn(),
@@ -59,16 +59,16 @@ const purges = vi.hoisted(() => ({
   weekly: vi.fn(),
 }));
 
-vi.mock('../lib/trash', () => ({ purgeExpiredTrash: purges.trash }));
-vi.mock('../lib/derivedPurge', () => ({ purgeObsoleteDerived: purges.derived }));
-vi.mock('../lib/staleUploads', () => ({ purgeStaleUploads: purges.uploads }));
-vi.mock('../lib/idempotency', () => ({ purgeIdempotencyRecords: purges.idempotency }));
-vi.mock('../services/RetentionService', () => ({ sweepRetention: purges.retention }));
-vi.mock('../lib/mediaReconcile', () => ({ reconcileStuckMedia: purges.reconcile }));
-vi.mock('../services/DigestService', () => ({ sendDailyDigests: purges.digests }));
-vi.mock('../services/WeeklyReportService', () => ({ sendWeeklyReports: purges.weekly }));
+vi.mock('../lib/trash.js', () => ({ purgeExpiredTrash: purges.trash }));
+vi.mock('../lib/derivedPurge.js', () => ({ purgeObsoleteDerived: purges.derived }));
+vi.mock('../lib/staleUploads.js', () => ({ purgeStaleUploads: purges.uploads }));
+vi.mock('../lib/idempotency.js', () => ({ purgeIdempotencyRecords: purges.idempotency }));
+vi.mock('../services/RetentionService.js', () => ({ sweepRetention: purges.retention }));
+vi.mock('../lib/mediaReconcile.js', () => ({ reconcileStuckMedia: purges.reconcile }));
+vi.mock('../services/DigestService.js', () => ({ sendDailyDigests: purges.digests }));
+vi.mock('../services/WeeklyReportService.js', () => ({ sendWeeklyReports: purges.weekly }));
 
-import './maintenance.worker';
+import './maintenance.worker.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

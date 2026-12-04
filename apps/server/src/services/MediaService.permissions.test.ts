@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MediaKind, MediaStatus, Role } from '../generated/prisma/client';
+import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
 /**
  * The `permissions` block of the media detail (Phase 50, batch 6).
@@ -23,42 +23,42 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio.invalid/signed')) },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./ChatNotifyService', () => ({ notifyChat: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('./ReviewAssignmentService', () => ({
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./ChatNotifyService.js', () => ({ notifyChat: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('./ReviewAssignmentService.js', () => ({
   listReviewers: vi.fn(() => Promise.resolve([])),
   setReviewers: vi.fn(),
 }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../lib/clamav', () => ({ isClamavEnabled: () => false }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn(() => Promise.resolve(true)) }));
-vi.mock('../lib/projectRoles', () => ({ assertCanContribute: vi.fn(), isProjectManager: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectQuota', () => ({ assertProjectQuota: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../lib/clamav.js', () => ({ isClamavEnabled: () => false }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../lib/projectRoles.js', () => ({ assertCanContribute: vi.fn(), isProjectManager: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectQuota.js', () => ({ assertProjectQuota: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForVersion: vi.fn(() => Promise.resolve(PROJECT)),
   resolveStorageContextForVersion: vi.fn(),
 }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(),
   getLiveSyncHz: vi.fn(() => Promise.resolve(2)),
   isDraftModeEnabled: vi.fn(() => Promise.resolve(false)),
   SETTING_KEYS: {},
 }));
 // The delivery frame ratio: its inheritance chain has its own bench (`lib/deliveryAspect`).
-vi.mock('../lib/deliveryAspect', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(16 / 9)) }));
-vi.mock('../lib/projectSettings', () => ({
+vi.mock('../lib/deliveryAspect.js', () => ({ resolveDeliveryAspect: vi.fn(() => Promise.resolve(16 / 9)) }));
+vi.mock('../lib/projectSettings.js', () => ({
   checkNaming: vi.fn(),
   resolveProjectSettingsById: vi.fn(() =>
     Promise.resolve({
@@ -69,8 +69,8 @@ vi.mock('../lib/projectSettings', () => ({
   ),
 }));
 
-import { getDetail } from './MediaService';
-import { isProjectManager } from '../lib/projectRoles';
+import { getDetail } from './MediaService.js';
+import { isProjectManager } from '../lib/projectRoles.js';
 
 const PROJECT = 42;
 const MEDIA_ID = 9;

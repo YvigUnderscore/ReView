@@ -4,17 +4,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     APP_ENCRYPTION_KEY: 'cle-applicative-de-test-0123456789',
     JWT_SECRET: 'jwt-secret-de-test-0123456789',
   },
 }));
-vi.mock('./logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
-import { env } from '../config/env';
-import { logger } from './logger';
-import { encryptSecret, decryptSecret, usesDerivedEncryptionKey, __cryptoTesting } from './crypto';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
+import { encryptSecret, decryptSecret, usesDerivedEncryptionKey, __cryptoTesting } from './crypto.js';
 
 const CLE_INITIALE = 'cle-applicative-de-test-0123456789';
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AppError } from './errors';
-import { assertPublicHttpTarget } from './ssrfGuard';
-import { ignoreFailure } from './ignoreFailure';
+import { AppError } from './errors.js';
+import { assertPublicHttpTarget } from './ssrfGuard.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * PROJECT RULE — no bare `fetch` in `apps/server/src`.

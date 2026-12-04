@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { announcePublication, createUpload } from './MediaService';
-import { logAudit } from './AuditService';
-import { enqueueMediaJob } from '../lib/queues';
-import { badRequest, notFound } from '../lib/errors';
-import { checkProjectAccess } from '../middleware/rbac';
-import { validateMediaHeader } from '../lib/fileSignatures';
-import { OPAQUE_CONTENT_TYPE } from '../lib/uploadContentType';
-import { resolveEntitySettings, resolveProjectSettingsById } from '../lib/projectSettings';
-import { assertProjectQuota } from '../lib/projectQuota';
-import { assertUploadNote } from '../lib/uploadNote';
-import { getNumericSetting, isDraftModeEnabled, SETTING_KEYS } from '../lib/settings';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
+import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { announcePublication, createUpload } from './MediaService.js';
+import { logAudit } from './AuditService.js';
+import { enqueueMediaJob } from '../lib/queues.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { validateMediaHeader } from '../lib/fileSignatures.js';
+import { OPAQUE_CONTENT_TYPE } from '../lib/uploadContentType.js';
+import { resolveEntitySettings, resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { assertProjectQuota } from '../lib/projectQuota.js';
+import { assertUploadNote } from '../lib/uploadNote.js';
+import { getNumericSetting, isDraftModeEnabled, SETTING_KEYS } from '../lib/settings.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import {
   isSafeFrameName,
   MAX_SEQUENCE_FRAMES,
@@ -27,7 +27,7 @@ import {
   sequenceManifestKey,
   sequenceSummary,
   type SequenceManifest,
-} from '../lib/imageSequence';
+} from '../lib/imageSequence.js';
 
 /**
  * Transport of an image sequence: N files, ONE media.

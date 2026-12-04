@@ -3,7 +3,7 @@
 
 import { deflateSync } from 'node:zlib';
 
-import type { PointCloud } from './splatPoints';
+import type { PointCloud } from './splatPoints.js';
 
 /**
  * Point-cloud rasteriser → RGBA PNG, with no dependency at all.

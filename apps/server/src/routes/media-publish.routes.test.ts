@@ -5,14 +5,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { publish } = vi.hoisted(() => ({ publish: vi.fn() }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     req.user = { id: 7, role: 'ARTIST', email: 'a@b.c' };
     next();
   },
 }));
-vi.mock('../services/MediaService', () => ({
+vi.mock('../services/MediaService.js', () => ({
   publish,
   finalize: vi.fn(),
   listPublished: vi.fn(),
@@ -24,8 +24,8 @@ vi.mock('../services/MediaService', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import mediaRoutes from './media.routes';
-import { errorHandler } from '../middleware/error';
+import mediaRoutes from './media.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/media', mediaRoutes).use(errorHandler);
 

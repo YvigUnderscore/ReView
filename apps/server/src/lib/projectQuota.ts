@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { forbidden } from './errors';
+import { prisma } from './prisma.js';
+import { forbidden } from './errors.js';
 
 /**
  * Storage quota per project (38.D). The usage of a project = sum of the sizes of the media (not deleted) of its versions, whatever

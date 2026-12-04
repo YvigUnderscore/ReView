@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { usdRequestSchema, USD_SELECTION_MAX_PRIMS } from './usdRequest';
+import { usdRequestSchema, USD_SELECTION_MAX_PRIMS } from './usdRequest.js';
 
 /** Selection of `count` distinct prims, each carrying a variantSet. */
 const selectionOf = (count: number): Record<string, Record<string, string>> =>

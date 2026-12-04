@@ -13,24 +13,24 @@ const { comment, version, links, storage, annotationToSvg } = vi.hoisted(() => (
   annotationToSvg: vi.fn(() => null),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { comment, version } }));
-vi.mock('../../lib/logger', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: { comment, version } }));
+vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
-vi.mock('../../lib/annotationSvg', () => ({ annotationToSvg }));
-vi.mock('../../config/env', () => ({ env: { APP_URL: null } }));
-vi.mock('../MediaService', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
-vi.mock('../../lib/storage', () => ({ storage }));
-vi.mock('./ShotgridNoteAttachments', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
-vi.mock('./ShotgridPullService', () => ({ touch: vi.fn(), confirmGone: vi.fn(async () => []) }));
-vi.mock('./shotgridSettings', () => ({ can: () => true }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/annotationSvg.js', () => ({ annotationToSvg }));
+vi.mock('../../config/env.js', () => ({ env: { APP_URL: null } }));
+vi.mock('../MediaService.js', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
+vi.mock('../../lib/storage.js', () => ({ storage }));
+vi.mock('./ShotgridNoteAttachments.js', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
+vi.mock('./ShotgridPullService.js', () => ({ touch: vi.fn(), confirmGone: vi.fn(async () => []) }));
+vi.mock('./shotgridSettings.js', () => ({ can: () => true }));
+vi.mock('./shotgridLinks.js', () => ({
   mapSgToLocal: (...args: unknown[]) => links.mapSgToLocal(...args),
   upsertLink: (...args: unknown[]) => links.upsertLink(...args),
   findByLocal: (...args: unknown[]) => links.findByLocal(...args),
 }));
 
-import { pushComment } from './ShotgridNoteSync';
+import { pushComment } from './ShotgridNoteSync.js';
 
 function context(attachAnnotations: boolean) {
   const createAs = vi.fn(async () => ({ id: 4242, type: 'Note' }));

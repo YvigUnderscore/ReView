@@ -10,13 +10,13 @@ import {
   NOTIFICATION_TYPE,
   channelEnabled,
   notificationSettingsSchema,
-} from './notificationKinds';
+} from './notificationKinds.js';
 
 /**
  * The registry lives in two copies (one package cannot import the sources of the other). This test is the only guard:
  * a copy amended without the other would produce a profile screen offering a setting the server does not read, or the reverse.
  */
-const FRONT = path.join(__dirname, '..', '..', '..', 'web', 'src', 'v2');
+const FRONT = path.join(import.meta.dirname, '..', '..', '..', 'web', 'src', 'v2');
 const FRONT_COPY = path.join(FRONT, 'lib', 'notificationKinds.ts');
 const FRONT_TARGET = path.join(FRONT, 'components', 'notifications', 'notificationTarget.ts');
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { forbidden, notFound } from './errors';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { forbidden, notFound } from './errors.js';
 
 /**
  * Access rights to a project's ShotGrid screens.

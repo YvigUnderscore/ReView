@@ -21,30 +21,30 @@ const { smtp, audit, sendMail } = vi.hoisted(() => ({
   sendMail: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, email: 'admin@studio.com', role: 'ADMIN' };
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   requireRole: () => (_r: Request, _s: Response, n: NextFunction) => n(),
 }));
-vi.mock('../lib/smtpSettings', () => smtp);
-vi.mock('../services/AuditService', () => audit);
-vi.mock('../services/UserService', () => ({ getPreferences: vi.fn(() => Promise.resolve({})) }));
-vi.mock('../lib/settings', () => ({ resolveUserLocale: vi.fn(() => Promise.resolve('en')) }));
-vi.mock('../lib/mailer', () => ({ sendMail }));
-vi.mock('../lib/mailTemplate', () => ({ mailLayout: (_l: string, _t: string, b: string) => b }));
-vi.mock('../i18n', () => ({ t: (_locale: string, key: string) => key }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock('../lib/smtpSettings.js', () => smtp);
+vi.mock('../services/AuditService.js', () => audit);
+vi.mock('../services/UserService.js', () => ({ getPreferences: vi.fn(() => Promise.resolve({})) }));
+vi.mock('../lib/settings.js', () => ({ resolveUserLocale: vi.fn(() => Promise.resolve('en')) }));
+vi.mock('../lib/mailer.js', () => ({ sendMail }));
+vi.mock('../lib/mailTemplate.js', () => ({ mailLayout: (_l: string, _t: string, b: string) => b }));
+vi.mock('../i18n/index.js', () => ({ t: (_locale: string, key: string) => key }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 import express from 'express';
 import request from 'supertest';
-import smtpRoutes from './studio-smtp.routes';
-import { logger } from '../lib/logger';
-import { errorHandler } from '../middleware/error';
+import smtpRoutes from './studio-smtp.routes.js';
+import { logger } from '../lib/logger.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/studio', smtpRoutes).use(errorHandler);
 

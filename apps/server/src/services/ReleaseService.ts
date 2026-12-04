@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
-import { safeFetch } from '../lib/safeFetch';
-import { appVersion, compareSemver } from '../lib/version';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
+import { safeFetch } from '../lib/safeFetch.js';
+import { appVersion, compareSemver } from '../lib/version.js';
 
 /**
  * Published ReView versions, as the administration screen lists them.

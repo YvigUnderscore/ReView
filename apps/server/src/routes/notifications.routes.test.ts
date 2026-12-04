@@ -7,19 +7,19 @@ import type { NextFunction, Request, Response } from 'express';
 const { inbox } = vi.hoisted(() => ({
   inbox: { listInbox: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn() },
 }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 7, email: 'a@b.c', role: 'ARTIST' };
     next();
   },
 }));
-vi.mock('../services/NotificationInboxService', () => inbox);
+vi.mock('../services/NotificationInboxService.js', () => inbox);
 
 import express from 'express';
 import request from 'supertest';
-import notificationsRoutes from './notifications.routes';
-import { errorHandler } from '../middleware/error';
+import notificationsRoutes from './notifications.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/notifications', notificationsRoutes).use(errorHandler);
 

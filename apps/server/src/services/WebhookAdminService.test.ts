@@ -12,12 +12,12 @@ const { db, logAudit, allowed } = vi.hoisted(() => ({
   allowed: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./AuditService', () => ({ logAudit }));
-vi.mock('../lib/webhooks', () => ({ isWebhookUrlAllowed: allowed }));
-vi.mock('../lib/crypto', () => ({ encryptSecret: (s: string) => `enc:${s}` }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./AuditService.js', () => ({ logAudit }));
+vi.mock('../lib/webhooks.js', () => ({ isWebhookUrlAllowed: allowed }));
+vi.mock('../lib/crypto.js', () => ({ encryptSecret: (s: string) => `enc:${s}` }));
 
-import { createHook, deleteHook, getHook, hookSelect, listHooks, updateHook } from './WebhookAdminService';
+import { createHook, deleteHook, getHook, hookSelect, listHooks, updateHook } from './WebhookAdminService.js';
 
 const hook = { id: 4, url: 'https://hooks.example/x', active: false };
 

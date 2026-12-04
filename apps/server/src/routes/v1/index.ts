@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router, type Router as ExpressRouter } from 'express';
-import { authenticate } from '../../middleware/auth';
-import metaRoutes from './meta.routes';
-import projectsRoutes from './projects.routes';
-import projectContentRoutes from './project-content.routes';
-import entitiesRoutes from './entities.routes';
-import tasksRoutes from './tasks.routes';
-import versionsRoutes from './versions.routes';
-import mediaRoutes from './media.routes';
-import latestRoutes from './latest.routes';
-import publishRoutes from './publish.routes';
-import commentsRoutes from './comments.routes';
-import eventsRoutes from './events.routes';
-import episodesRoutes from './episodes.routes';
-import entityExtrasRoutes from './entity-extras.routes';
-import reviewRoutes from './review.routes';
+import { authenticate } from '../../middleware/auth.js';
+import metaRoutes from './meta.routes.js';
+import projectsRoutes from './projects.routes.js';
+import projectContentRoutes from './project-content.routes.js';
+import entitiesRoutes from './entities.routes.js';
+import tasksRoutes from './tasks.routes.js';
+import versionsRoutes from './versions.routes.js';
+import mediaRoutes from './media.routes.js';
+import latestRoutes from './latest.routes.js';
+import publishRoutes from './publish.routes.js';
+import commentsRoutes from './comments.routes.js';
+import eventsRoutes from './events.routes.js';
+import episodesRoutes from './episodes.routes.js';
+import entityExtrasRoutes from './entity-extras.routes.js';
+import reviewRoutes from './review.routes.js';
 
 /**
  * Stable v1 integration API, intended for tools: DCCs (Maya, Blender, Houdini, Nuke), pipeline

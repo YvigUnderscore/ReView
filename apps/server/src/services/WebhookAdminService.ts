@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomBytes } from 'node:crypto';
-import { prisma } from '../lib/prisma';
-import { encryptSecret } from '../lib/crypto';
-import { isWebhookUrlAllowed } from '../lib/webhooks';
-import { badRequest, notFound } from '../lib/errors';
-import { logAudit } from './AuditService';
+import { prisma } from '../lib/prisma.js';
+import { encryptSecret } from '../lib/crypto.js';
+import { isWebhookUrlAllowed } from '../lib/webhooks.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { logAudit } from './AuditService.js';
 
 /**
  * Administration of the outgoing webhooks (36.D): what `routes/webhooks.routes` exposes, minus HTTP.

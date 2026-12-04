@@ -22,10 +22,10 @@ const { svc, actor } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../services/ApiTokenService', () => svc);
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../services/ApiTokenService.js', () => svc);
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = actor.current as Request['user'];
     req.apiToken = actor.apiToken as Request['apiToken'];
@@ -35,9 +35,9 @@ vi.mock('../middleware/auth', async () => ({
 
 import express from 'express';
 import request from 'supertest';
-import serviceTokenRoutes from './service-tokens.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden } from '../lib/errors';
+import serviceTokenRoutes from './service-tokens.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden } from '../lib/errors.js';
 
 const app = express()
   .use(express.json())

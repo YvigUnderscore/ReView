@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { EntityNote, NoteTemplate } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertProjectManage } from '../lib/projectRoles';
-import type { SessionUser } from '../lib/shotgridAccess';
+import type { EntityNote, NoteTemplate } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import type { SessionUser } from '../lib/shotgridAccess.js';
 
 /**
  * An entity's sheet: enriched markdown, written in ReView and by no one else.

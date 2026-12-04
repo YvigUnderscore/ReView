@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../generated/prisma/client.js';
 import { ZodError } from 'zod';
-import { AppError } from '../lib/errors';
-import { logger } from '../lib/logger';
+import { AppError } from '../lib/errors.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Global error handler. Standardizes JSON responses and never leaks a stack trace to the client.

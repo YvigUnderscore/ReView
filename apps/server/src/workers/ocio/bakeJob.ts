@@ -4,8 +4,8 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { storage } from '../../lib/storage';
-import { logger } from '../../lib/logger';
+import { storage } from '../../lib/storage.js';
+import { logger } from '../../lib/logger.js';
 import {
   bakeBuiltinLut,
   BUILTIN_SOURCE,
@@ -13,11 +13,11 @@ import {
   lutStorageKey,
   serializeCube,
   SRGB_TEXTURE_NAME,
-} from '../../lib/ocioBake';
-import { getConfigDisplays, getEntry } from '../../services/OcioService';
-import { bakeWithPython, probePyOcio } from './bakeRunner';
-import type { BakeRequest } from '../../lib/queues';
-import { ignoreFailure } from '../../lib/ignoreFailure';
+} from '../../lib/ocioBake.js';
+import { getConfigDisplays, getEntry } from '../../services/OcioService.js';
+import { bakeWithPython, probePyOcio } from './bakeRunner.js';
+import type { BakeRequest } from '../../lib/queues.js';
+import { ignoreFailure } from '../../lib/ignoreFailure.js';
 
 /**
  * Baking of the display LUTs of an OCIO config, stored **next to** the `.ocio` in MinIO
@@ -32,7 +32,7 @@ import { ignoreFailure } from '../../lib/ignoreFailure';
 /** Cap on pairs baked in one pass (an ACES config exposes ~40). */
 export const MAX_COUPLES = 64;
 
-export type { BakeRequest } from '../../lib/queues';
+export type { BakeRequest } from '../../lib/queues.js';
 
 export interface BakeReport {
   configId: string;

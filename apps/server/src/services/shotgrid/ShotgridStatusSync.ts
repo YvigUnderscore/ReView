@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { PipelineStatus } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import type { ShotgridClient } from './ShotgridClient';
+import type { PipelineStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import type { ShotgridClient } from './ShotgridClient.js';
 import {
   asString,
   asNumber,
@@ -12,8 +12,8 @@ import {
   sgStatusIsDone,
   sgStatusIsInactive,
   sgStatusToEnum,
-} from './shotgridMapper';
-import type { SyncJournal } from './ShotgridSyncJournal';
+} from './shotgridMapper.js';
+import type { SyncJournal } from './ShotgridSyncJournal.js';
 
 /**
  * Import of the ShotGrid status reference.

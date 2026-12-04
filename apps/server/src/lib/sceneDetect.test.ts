@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { parseSceneTimes, sceneFrames } from './sceneDetect';
+import { parseSceneTimes, sceneFrames } from './sceneDetect.js';
 
 describe('sceneDetect — automatic "Shot n" markers (34.H)', () => {
   it('parses the pts_time values of the showinfo output', () => {

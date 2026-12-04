@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from '../../lib/logger';
-import { badRequest, forbidden } from '../../lib/errors';
-import { ShotgridApiError, type SgFilter, type ShotgridClient } from './ShotgridClient';
-import { belongsToProject, type ProjectScope } from './shotgridProjectGuard';
-import { writeAllowedOn } from './shotgridTemplateGuard';
-import { asEntityRef, type SgRecord } from './shotgridMapper';
+import { logger } from '../../lib/logger.js';
+import { badRequest, forbidden } from '../../lib/errors.js';
+import { ShotgridApiError, type SgFilter, type ShotgridClient } from './ShotgridClient.js';
+import { belongsToProject, type ProjectScope } from './shotgridProjectGuard.js';
+import { writeAllowedOn } from './shotgridTemplateGuard.js';
+import { asEntityRef, type SgRecord } from './shotgridMapper.js';
 
 /**
  * The only path through which ReView writes to ShotGrid.

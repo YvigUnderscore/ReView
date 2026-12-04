@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * identifiers the route allows, that made roughly a thousand sequential queries before the first write, all
  * returning the same project and the same membership. This file pins the number of calls, domain by domain.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     project: { findMany: vi.fn() },
     episode: { findMany: vi.fn() },
@@ -23,12 +23,12 @@ vi.mock('../lib/prisma', () => ({
     task: { findMany: vi.fn() },
   },
 }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
-vi.mock('../lib/projectRoles', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/projectRoles')>()),
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/projectRoles.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/projectRoles.js')>()),
   effectiveProjectRole: vi.fn(),
 }));
-vi.mock('../lib/trash', () => ({
+vi.mock('../lib/trash.js', () => ({
   softDeleteProjects: vi.fn(),
   softDeleteEpisodes: vi.fn(),
   softDeleteSequences: vi.fn(),
@@ -51,23 +51,23 @@ vi.mock('../lib/trash', () => ({
   purgeVersions: vi.fn(),
   purgeMedias: vi.fn(),
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./MediaService', () => ({ assertMediaManage: vi.fn() }));
-vi.mock('./TaskService', () => ({ update: vi.fn() }));
-vi.mock('./VersionService', () => ({ update: vi.fn() }));
-vi.mock('./DepartmentService', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./MediaService.js', () => ({ assertMediaManage: vi.fn() }));
+vi.mock('./TaskService.js', () => ({ update: vi.fn() }));
+vi.mock('./VersionService.js', () => ({ update: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({
   attachHolderDepartments: vi.fn(),
   detachHolderDepartments: vi.fn(),
 }));
-vi.mock('./ShotService', () => ({ update: vi.fn() }));
+vi.mock('./ShotService.js', () => ({ update: vi.fn() }));
 
-import { bulkDelete, bulkPatchTasks, bulkPatchVersions } from './BulkService';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { effectiveProjectRole } from '../lib/projectRoles';
-import { assertMediaManage } from './MediaService';
-import { softDeleteMedias, softDeleteShots, softDeleteVersions } from '../lib/trash';
-import { Role, VersionStatus } from '../generated/prisma/client';
+import { bulkDelete, bulkPatchTasks, bulkPatchVersions } from './BulkService.js';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { effectiveProjectRole } from '../lib/projectRoles.js';
+import { assertMediaManage } from './MediaService.js';
+import { softDeleteMedias, softDeleteShots, softDeleteVersions } from '../lib/trash.js';
+import { Role, VersionStatus } from '../generated/prisma/client.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 const artist = { id: 3, role: Role.ARTIST };

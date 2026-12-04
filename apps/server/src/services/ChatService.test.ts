@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     $transaction: vi.fn(),
     conversation: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
@@ -19,20 +19,26 @@ vi.mock('../lib/prisma', () => ({
     setting: { findUnique: vi.fn() },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToUser: vi.fn() }));
-vi.mock('./PushService', () => ({ sendToUser: vi.fn() }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: () => [] }));
-vi.mock('../lib/storage', () => ({
+vi.mock('./SocketService.js', () => ({ emitToUser: vi.fn() }));
+vi.mock('./PushService.js', () => ({ sendToUser: vi.fn() }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: class {},
 }));
 
-import { Role } from '../generated/prisma/client';
-import { addMembers, createConversation, removeMember, renameConversation, sendMessage } from './ChatService';
-import { prisma } from '../lib/prisma';
-import { t } from '../i18n';
-import { emitToUser } from './SocketService';
-import { sendToUser } from './PushService';
+import { Role } from '../generated/prisma/client.js';
+import {
+  addMembers,
+  createConversation,
+  removeMember,
+  renameConversation,
+  sendMessage,
+} from './ChatService.js';
+import { prisma } from '../lib/prisma.js';
+import { t } from '../i18n/index.js';
+import { emitToUser } from './SocketService.js';
+import { sendToUser } from './PushService.js';
 
 const db = vi.mocked(prisma, true);
 

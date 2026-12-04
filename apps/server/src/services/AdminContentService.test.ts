@@ -4,10 +4,10 @@
 import { describe, it, expect, vi } from 'vitest';
 
 // Pure functions under test: env/DB dependencies of the imports are stubbed out.
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/storage', () => ({ storage: {} }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/storage.js', () => ({ storage: {} }));
 
-import { versionWhere, commentWhere, versionLocation, projectPathsOf } from './AdminContentService';
+import { versionWhere, commentWhere, versionLocation, projectPathsOf } from './AdminContentService.js';
 
 describe('AdminContentService — versionWhere', () => {
   it('always excludes deleted versions', () => {

@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertProjectManage } from '../lib/projectRoles';
-import { resolveProject, type NoteKind } from '../services/EntityNoteService';
-import * as NoteImages from '../services/EntityNoteImageService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { resolveProject, type NoteKind } from '../services/EntityNoteService.js';
+import * as NoteImages from '../services/EntityNoteImageService.js';
 
 /**
  * Images uploaded into an entity's sheet, mounted on `/api`.

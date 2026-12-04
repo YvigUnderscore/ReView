@@ -13,9 +13,9 @@ vi.mock('bullmq', () => ({
 
 // Deferred import (and not a top-level `await`, forbidden by the project's TS target): the bullmq mock must
 // be in place before the module declares its queues.
-let mod: typeof import('./queues');
+let mod: typeof import('./queues.js');
 beforeAll(async () => {
-  mod = await import('./queues');
+  mod = await import('./queues.js');
 });
 
 describe('queue declarations', () => {

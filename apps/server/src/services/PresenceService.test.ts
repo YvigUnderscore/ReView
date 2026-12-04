@@ -4,10 +4,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const { update } = vi.hoisted(() => ({ update: vi.fn().mockResolvedValue({}) }));
-vi.mock('../lib/prisma', () => ({ prisma: { user: { update } } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { user: { update } } }));
 
-import { __redisTesting, enableRedisTransport } from '../lib/redis';
-import { createFakeRedis, type FakeRedis } from '../lib/redisFake';
+import { __redisTesting, enableRedisTransport } from '../lib/redis.js';
+import { createFakeRedis, type FakeRedis } from '../lib/redisFake.js';
 import {
   __resetPresence,
   getOnlineUserIds,
@@ -20,7 +20,7 @@ import {
   startPresenceSync,
   PRESENCE_TTL_MS,
   type ReviewViewer,
-} from './PresenceService';
+} from './PresenceService.js';
 
 const viewer = (id: number, name = `User ${id}`): ReviewViewer => ({
   id,

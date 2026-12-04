@@ -5,27 +5,27 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // No real database or MinIO: this file measures what the purge ASKS of the storage,
 // which keys, which prefixes, and in how many calls.
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     mediaObject: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
     version: { deleteMany: vi.fn() },
     project: { findMany: vi.fn(), deleteMany: vi.fn() },
   },
 }));
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: {
     deleteObject: vi.fn(),
     deleteObjects: vi.fn(),
     deletePrefix: vi.fn(),
   },
 }));
-vi.mock('./queues', () => ({ enqueueStorageCleanup: vi.fn() }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn() }));
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { purgeMedia, purgeMedias, purgeProjects } from './trash';
-import { prisma } from './prisma';
-import { storage } from './storage';
-import { enqueueStorageCleanup } from './queues';
+import { purgeMedia, purgeMedias, purgeProjects } from './trash.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
+import { enqueueStorageCleanup } from './queues.js';
 
 const findUnique = vi.mocked(prisma.mediaObject.findUnique);
 const findMany = vi.mocked(prisma.mediaObject.findMany);

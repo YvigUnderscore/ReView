@@ -5,10 +5,10 @@ import { describe, it, expect, vi } from 'vitest';
 
 // The plan is a pure function; only the deduction of the task type comes from a service that does talk to the
 // database — we cut the plumbing, not the behaviour under test.
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
 
-import { parseProjectCsv } from '../lib/projectCsvParse';
+import { parseProjectCsv } from '../lib/projectCsvParse.js';
 import {
   buildPlan,
   type ExistingEpisode,
@@ -16,7 +16,7 @@ import {
   type ExistingShot,
   type ExistingTask,
   type ImportContext,
-} from './ProjectImportPlan';
+} from './ProjectImportPlan.js';
 
 const shot = (over: Partial<ExistingShot> & Pick<ExistingShot, 'id' | 'code'>): ExistingShot => ({
   sequenceId: null,

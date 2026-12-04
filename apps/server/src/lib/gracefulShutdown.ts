@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from './logger';
+import { logger } from './logger.js';
 
 /**
  * Clean shutdown of both processes (API and worker).

@@ -36,15 +36,15 @@ const { listForProjectWithRights, listForStudio, update, remove, reorder } = vi.
   reorder: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     next();
   },
 }));
-vi.mock('../services/DepartmentService', () => ({
+vi.mock('../services/DepartmentService.js', () => ({
   listForProjectWithRights,
   listForStudio,
   update,
@@ -61,8 +61,8 @@ vi.mock('../services/DepartmentService', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import departmentRoutes from './departments.routes';
-import { errorHandler } from '../middleware/error';
+import departmentRoutes from './departments.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 // Mounted on `/api`, as in production: it is this mounting that forbids a global
 // `router.use(authenticate)`.

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { badRequest } from './errors';
-import { checkReviewNote, REVIEW_NOTE_MAX_LENGTH, type ReviewRequestRule } from './projectSettings';
+import { badRequest } from './errors.js';
+import { checkReviewNote, REVIEW_NOTE_MAX_LENGTH, type ReviewRequestRule } from './projectSettings.js';
 
 /**
  * The note that accompanies an upload (Phase 50).

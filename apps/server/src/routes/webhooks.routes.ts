@@ -3,15 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { EMITTED_WEBHOOK_EVENTS } from '../lib/webhookCatalog';
-import { listDeliveries, queueDelivery, replayDelivery } from '../services/WebhookService';
-import * as WebhookAdmin from '../services/WebhookAdminService';
-import { logAudit } from '../services/AuditService';
-import { badRequest, notFound } from '../lib/errors';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { EMITTED_WEBHOOK_EVENTS } from '../lib/webhookCatalog.js';
+import { listDeliveries, queueDelivery, replayDelivery } from '../services/WebhookService.js';
+import * as WebhookAdmin from '../services/WebhookAdminService.js';
+import { logAudit } from '../services/AuditService.js';
+import { badRequest, notFound } from '../lib/errors.js';
 
 /** Outgoing webhooks (36.D): administration. Mounted under /api/admin/webhooks. */
 const router = Router();

@@ -14,8 +14,8 @@ import {
   runHeartbeat,
   subscribeRedis,
   INSTANCE_ID,
-} from './redis';
-import { createFakeRedis } from './redisFake';
+} from './redis.js';
+import { createFakeRedis } from './redisFake.js';
 
 beforeEach(() => {
   __redisTesting.reset();

@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { badRequest, forbidden, notFound } from '../../lib/errors';
-import { asString, type SgRecord } from './shotgridMapper';
-import { openConnection } from './ShotgridConfigService';
-import { upsertLink } from './shotgridLinks';
-import * as UserService from '../UserService';
-import * as ProjectService from '../ProjectService';
-import { setMemberDepartments } from '../DepartmentService';
-import { departmentFields, departmentLabel, matchDepartments } from './ShotgridCrewDepartments';
-import type { SessionUser } from '../../lib/shotgridAccess';
+import { Role } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { badRequest, forbidden, notFound } from '../../lib/errors.js';
+import { asString, type SgRecord } from './shotgridMapper.js';
+import { openConnection } from './ShotgridConfigService.js';
+import { upsertLink } from './shotgridLinks.js';
+import * as UserService from '../UserService.js';
+import * as ProjectService from '../ProjectService.js';
+import { setMemberDepartments } from '../DepartmentService.js';
+import { departmentFields, departmentLabel, matchDepartments } from './ShotgridCrewDepartments.js';
+import type { SessionUser } from '../../lib/shotgridAccess.js';
 
 /**
  * The project's ShotGrid team, and its entry into ReView.

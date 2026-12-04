@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type WebhookJobData } from '../lib/queues';
-import { deliver } from '../services/WebhookService';
-import { logger } from '../lib/logger';
-import { registerWorkerShutdown } from './shutdown';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type WebhookJobData } from '../lib/queues.js';
+import { deliver } from '../services/WebhookService.js';
+import { logger } from '../lib/logger.js';
+import { registerWorkerShutdown } from './shutdown.js';
 
 /**
  * Webhook delivery worker (36.D): runs in the worker process (like

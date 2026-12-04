@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     task: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     comment: { findUnique: vi.fn() },
@@ -20,22 +20,22 @@ vi.mock('../lib/prisma', () => ({
     user: { findUnique: vi.fn().mockResolvedValue({ departments: [] }) },
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ resolveByKey: vi.fn().mockResolvedValue(null) }));
-vi.mock('./PipelineStatusService', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ resolveByKey: vi.fn().mockResolvedValue(null) }));
+vi.mock('./PipelineStatusService.js', () => ({
   listForProject: vi.fn().mockResolvedValue([]),
   resolveByLegacy: vi.fn().mockResolvedValue(null),
 }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
 
-import { createFromComment, taskNameFromComment, update, remove } from './TaskService';
-import { prisma } from '../lib/prisma';
-import { notify } from './NotificationService';
-import * as DepartmentService from './DepartmentService';
-import * as PipelineStatusService from './PipelineStatusService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { Prisma, Role, TaskStatus } from '../generated/prisma/client';
+import { createFromComment, taskNameFromComment, update, remove } from './TaskService.js';
+import { prisma } from '../lib/prisma.js';
+import { notify } from './NotificationService.js';
+import * as DepartmentService from './DepartmentService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { Prisma, Role, TaskStatus } from '../generated/prisma/client.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 

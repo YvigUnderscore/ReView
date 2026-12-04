@@ -13,7 +13,7 @@ import {
   shortCommit,
   UNKNOWN_VERSION,
   versionLabel,
-} from './version';
+} from './version.js';
 
 describe('resolveVersion', () => {
   it('prefers the version injected at build time over the package one', () => {

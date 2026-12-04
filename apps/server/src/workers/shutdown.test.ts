@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { registerWorkerShutdown } from './shutdown';
+import { registerWorkerShutdown } from './shutdown.js';
 import {
   __resetShutdownState,
   __resetShutdownTasks,
   __shutdownTasks,
   runShutdownTasks,
   SHUTDOWN_PHASE,
-} from '../lib/gracefulShutdown';
+} from '../lib/gracefulShutdown.js';
 
-vi.mock('../lib/logger', () => ({
+vi.mock('../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 

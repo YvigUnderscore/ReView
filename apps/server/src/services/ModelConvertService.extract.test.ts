@@ -7,7 +7,7 @@ import { mkdtemp, rm, readFile, writeFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { extractArchive } from './ModelConvertService';
+import { extractArchive } from './ModelConvertService.js';
 
 /**
  * Archive extraction: `lib/zipSafety` judges the CATALOGUE (names and *declared* sizes); these tests verify

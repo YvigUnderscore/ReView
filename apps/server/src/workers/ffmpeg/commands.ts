@@ -3,26 +3,26 @@
 
 import ffmpeg from 'fluent-ffmpeg';
 import { join } from 'node:path';
-import { logger } from '../../lib/logger';
-import { type TranscodeConfig } from '../../lib/transcodeConfig';
-import { hlsGopSize, HLS_SEGMENT_SEC } from '../../lib/hls';
-import { type TimelineSpritePlan } from '../../lib/timelineSprite';
-import { WAVEFORM_SAMPLE_RATE } from '../../lib/audioWaveform';
-import { parseSceneTimes, SCENE_THRESHOLD } from '../../lib/sceneDetect';
+import { logger } from '../../lib/logger.js';
+import { type TranscodeConfig } from '../../lib/transcodeConfig.js';
+import { hlsGopSize, HLS_SEGMENT_SEC } from '../../lib/hls.js';
+import { type TimelineSpritePlan } from '../../lib/timelineSprite.js';
+import { WAVEFORM_SAMPLE_RATE } from '../../lib/audioWaveform.js';
+import { parseSceneTimes, SCENE_THRESHOLD } from '../../lib/sceneDetect.js';
 import {
   buildBurninFilters,
   buildSlateFilters,
   type BurninConfig,
   type BurninContext,
   type SlateInfo,
-} from '../../lib/burnin';
-import { env } from '../../config/env';
-import { qualityEncoderArgs, bitrateEncoderArgs, type VideoEncoder } from '../../lib/videoEncoder';
-import { FFPROBE_TIMEOUT_MS, FfmpegTimeoutError, isFfmpegTimeout } from '../../lib/ffmpegTimeout';
-import { probeFile } from '../../lib/ffprobe';
-import { audioOptionsFor, NO_TRAITS, preFiltersFor, type SourceTraits } from '../../lib/masterTraits';
-import { imageDecodeInputOptions, webProxyOutputOptions, webProxyScaleFilter } from '../../lib/imageProxy';
-import { ffmpegFraction } from '../../lib/mediaProgress';
+} from '../../lib/burnin.js';
+import { env } from '../../config/env.js';
+import { qualityEncoderArgs, bitrateEncoderArgs, type VideoEncoder } from '../../lib/videoEncoder.js';
+import { FFPROBE_TIMEOUT_MS, FfmpegTimeoutError, isFfmpegTimeout } from '../../lib/ffmpegTimeout.js';
+import { probeFile } from '../../lib/ffprobe.js';
+import { audioOptionsFor, NO_TRAITS, preFiltersFor, type SourceTraits } from '../../lib/masterTraits.js';
+import { imageDecodeInputOptions, webProxyOutputOptions, webProxyScaleFilter } from '../../lib/imageProxy.js';
+import { ffmpegFraction } from '../../lib/mediaProgress.js';
 
 /** Probes a media file and returns duration / dimensions / fps (bounded delay, see lib/ffprobe). */
 export const probe = (path: string) => probeFile(path, FFPROBE_TIMEOUT_MS);

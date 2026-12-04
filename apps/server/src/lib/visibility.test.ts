@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { compileRule, coversType, matchCandidates, ruleMatches } from './visibility';
+import { compileRule, coversType, matchCandidates, ruleMatches } from './visibility.js';
 
 describe('compileRule — literal forms', () => {
   it('exact only masks the whole code', () => {

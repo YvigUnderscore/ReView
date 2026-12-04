@@ -8,11 +8,11 @@ const { db, log } = vi.hoisted(() => ({
   log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('../../lib/logger', () => ({ logger: log }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../../lib/logger.js', () => ({ logger: log }));
 
-import { listForUi, shouldImportMedia, upsertLink, UI_LINK_TYPES, UI_LINKS_LIMIT } from './shotgridLinks';
-import { AppError } from '../../lib/errors';
+import { listForUi, shouldImportMedia, upsertLink, UI_LINK_TYPES, UI_LINKS_LIMIT } from './shotgridLinks.js';
+import { AppError } from '../../lib/errors.js';
 
 const link = (id: number, localType = 'shot') => ({
   localType,

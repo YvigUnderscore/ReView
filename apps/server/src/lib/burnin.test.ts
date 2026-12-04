@@ -9,7 +9,7 @@ import {
   buildSlateLines,
   buildSlateFilters,
   type BurninConfig,
-} from './burnin';
+} from './burnin.js';
 
 const cfg = (patch: Partial<BurninConfig> = {}): BurninConfig => ({
   ...BURNIN_FALLBACK,

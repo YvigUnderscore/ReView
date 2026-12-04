@@ -17,14 +17,14 @@ const { db, tx } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/sessions', () => ({ createSession: vi.fn().mockResolvedValue('sid-1') }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/sessions.js', () => ({ createSession: vi.fn().mockResolvedValue('sid-1') }));
 
 import express from 'express';
 import request from 'supertest';
-import { Prisma } from '../generated/prisma/client';
-import setupRoutes from './setup.routes';
-import { errorHandler } from '../middleware/error';
+import { Prisma } from '../generated/prisma/client.js';
+import setupRoutes from './setup.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/setup', setupRoutes).use(errorHandler);
 

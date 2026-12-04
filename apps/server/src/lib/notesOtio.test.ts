@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { toOtio } from './notesOtio';
+import { toOtio } from './notesOtio.js';
 
 /**
  * OTIO is JSON typed by schema names: that is what a reader checks before anything else. So we compare the structure

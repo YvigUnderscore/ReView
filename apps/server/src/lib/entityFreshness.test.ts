@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({ prisma: { $queryRaw: vi.fn() } }));
+vi.mock('./prisma.js', () => ({ prisma: { $queryRaw: vi.fn() } }));
 
 import {
   activityByAsset,
@@ -11,8 +11,8 @@ import {
   activityByShot,
   mergeLatest,
   unseenFrom,
-} from './entityFreshness';
-import { prisma } from './prisma';
+} from './entityFreshness.js';
+import { prisma } from './prisma.js';
 
 const d = (iso: string) => new Date(iso);
 

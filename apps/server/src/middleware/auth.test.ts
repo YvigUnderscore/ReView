@@ -3,20 +3,20 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { user: { findUnique: vi.fn() } },
 }));
-vi.mock('../lib/sessions', () => ({ isSessionActive: vi.fn().mockResolvedValue(true) }));
+vi.mock('../lib/sessions.js', () => ({ isSessionActive: vi.fn().mockResolvedValue(true) }));
 
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { authenticate } from './auth';
-import { prisma } from '../lib/prisma';
-import { __testing as userCache } from '../lib/userCache';
-import { isSessionActive } from '../lib/sessions';
-import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt';
-import { signShareSession } from '../lib/shareAccess';
-import { env } from '../config/env';
+import { authenticate } from './auth.js';
+import { prisma } from '../lib/prisma.js';
+import { __testing as userCache } from '../lib/userCache.js';
+import { isSessionActive } from '../lib/sessions.js';
+import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt.js';
+import { signShareSession } from '../lib/shareAccess.js';
+import { env } from '../config/env.js';
 
 const dbUser = { id: 7, email: 'artist@studio.com', role: 'ARTIST' as const };
 

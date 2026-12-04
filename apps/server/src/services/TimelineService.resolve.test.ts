@@ -12,21 +12,21 @@ const { db, latest } = vi.hoisted(() => ({
   latest: { latestForShots: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./PipelineLatestService', () => latest);
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./PipelineLatestService.js', () => latest);
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn((k: string) => Promise.resolve(`url:${k}`)),
     statObject: vi.fn(),
   },
 }));
-vi.mock('../lib/queues', () => ({
+vi.mock('../lib/queues.js', () => ({
   enqueueTimelineExport: vi.fn(),
   timelineExportJobId: vi.fn(),
   timelineExportQueue: { getJob: vi.fn() },
 }));
-vi.mock('../lib/projectSettings', () => ({
+vi.mock('../lib/projectSettings.js', () => ({
   resolveProjectSettingsById: vi.fn().mockResolvedValue({
     framerate: 25,
     resolution: { width: 1920, height: 1080 },
@@ -34,7 +34,7 @@ vi.mock('../lib/projectSettings', () => ({
   }),
 }));
 
-import { resolve, listSnapshots } from './TimelineService';
+import { resolve, listSnapshots } from './TimelineService.js';
 
 /** A shot as the bounded query returns it (the fields of `shotSelect`). */
 const shot = (

@@ -10,10 +10,10 @@ const { transport, smtp, createTransport } = vi.hoisted(() => ({
 }));
 
 vi.mock('nodemailer', () => ({ default: { createTransport } }));
-vi.mock('./smtpSettings', () => smtp);
-vi.mock('./logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+vi.mock('./smtpSettings.js', () => smtp);
+vi.mock('./logger.js', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 
-import { isMailerConfigured, sendMail } from './mailer';
+import { isMailerConfigured, sendMail } from './mailer.js';
 
 const CONFIG = {
   host: 'smtp.test',

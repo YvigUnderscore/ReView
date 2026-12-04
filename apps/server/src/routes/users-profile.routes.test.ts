@@ -14,19 +14,19 @@ const { setAvatar, presignAvatar } = vi.hoisted(() => ({
   presignAvatar: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     req.user = { id: 9, role: 'ARTIST', email: 'a@b.c' };
     next();
   },
 }));
-vi.mock('../services/UserService', () => ({ setAvatar, presignAvatar, getProfile: vi.fn() }));
+vi.mock('../services/UserService.js', () => ({ setAvatar, presignAvatar, getProfile: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import profileRoutes from './users-profile.routes';
-import { errorHandler } from '../middleware/error';
+import profileRoutes from './users-profile.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/users', profileRoutes).use(errorHandler);
 

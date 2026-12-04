@@ -3,8 +3,8 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { prisma } from '../lib/prisma';
+import { createApp } from '../app.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * A member's departments, against a real database (batch 10).

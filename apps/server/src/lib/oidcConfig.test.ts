@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi } from 'vitest';
-import { __testing, isOidcReady, type OidcConfig } from './oidcConfig';
+import { __testing, isOidcReady, type OidcConfig } from './oidcConfig.js';
 
-vi.mock('./storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('./storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
 
 const { sanitize, FALLBACK } = __testing;
 

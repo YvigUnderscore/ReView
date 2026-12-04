@@ -46,18 +46,18 @@ vi.mock('bullmq', () => ({
   },
 }));
 
-vi.mock('../lib/redis', () => ({
+vi.mock('../lib/redis.js', () => ({
   redisConnectionOptions: {},
   redis: { on: vi.fn(), quit: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     mediaObject: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     downloadToFile: vi.fn().mockResolvedValue(undefined),
     uploadFile: vi.fn().mockResolvedValue(undefined),
@@ -67,29 +67,29 @@ vi.mock('../lib/storage', () => ({
   StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
 }));
 
-vi.mock('../lib/clamav', () => ({
+vi.mock('../lib/clamav.js', () => ({
   isClamavEnabled: vi.fn(() => true),
   scanFile: vi.fn(),
 }));
 
-vi.mock('../lib/workerEvents', () => ({
+vi.mock('../lib/workerEvents.js', () => ({
   publishWorkerEvent: vi.fn(),
   closeWorkerEvents: vi.fn(),
 }));
 
 // Partial mock: other modules loaded along the way read the retention constants.
-vi.mock('../services/AuditService', async (importOriginal) => ({
+vi.mock('../services/AuditService.js', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   logAudit: vi.fn(),
 }));
 
-vi.mock('../lib/logger', () => ({
+vi.mock('../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 
-import './ffmpeg.worker';
-import { prisma } from '../lib/prisma';
-import { scanFile } from '../lib/clamav';
+import './ffmpeg.worker.js';
+import { prisma } from '../lib/prisma.js';
+import { scanFile } from '../lib/clamav.js';
 
 const MEDIA_ID = 77;
 

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertProjectManage, canContribute, effectiveProjectRole } from '../lib/projectRoles';
-import type { SessionUser } from '../lib/shotgridAccess';
-import { emitToProject } from './SocketService';
-import { avatarUrl } from '../lib/userView';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertProjectManage, canContribute, effectiveProjectRole } from '../lib/projectRoles.js';
+import type { SessionUser } from '../lib/shotgridAccess.js';
+import { emitToProject } from './SocketService.js';
+import { avatarUrl } from '../lib/userView.js';
 
 /**
  * Who is on this shot, this sequence, this asset.

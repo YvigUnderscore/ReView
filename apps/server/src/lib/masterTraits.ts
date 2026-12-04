@@ -13,7 +13,7 @@
  * de-interlaced rendition would sit beside a combed one, and the change of quality would show in the picture.
  */
 
-import { isInterlaced } from './ffprobe';
+import { isInterlaced } from './ffprobe.js';
 
 export interface SourceTraits {
   deinterlace: boolean;

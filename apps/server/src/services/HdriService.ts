@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { badRequest, notFound } from '../lib/errors';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Library of HDRI environments uploadable by admins (Phase 15 V4). Stored without migration in a key/value

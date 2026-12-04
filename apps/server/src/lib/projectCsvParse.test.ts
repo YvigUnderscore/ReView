@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { parseCsvDate, parseCsvInteger, parseProjectCsv, resolveFrameRange } from './projectCsvParse';
+import { parseCsvDate, parseCsvInteger, parseProjectCsv, resolveFrameRange } from './projectCsvParse.js';
 
 const codes = (text: string) => parseProjectCsv(text).issues.map((i) => i.code);
 

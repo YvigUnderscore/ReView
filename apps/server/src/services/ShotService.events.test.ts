@@ -17,14 +17,14 @@ const { socket, db } = vi.hoisted(() => ({
   db: { shot: { update: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./SocketService', () => socket);
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('./shotgrid/ShotgridGuardService', () => ({ assertDescriptionWritable: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('./PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./SocketService.js', () => socket);
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('./shotgrid/ShotgridGuardService.js', () => ({ assertDescriptionWritable: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('./PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
 
-import { emitShotsUpdated, update } from './ShotService';
+import { emitShotsUpdated, update } from './ShotService.js';
 
 const PROJECT = 7;
 

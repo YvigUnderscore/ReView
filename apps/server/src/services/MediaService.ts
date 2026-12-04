@@ -1,44 +1,44 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { storage, StorageService } from '../lib/storage';
-import { validateMediaHeader, getExtension } from '../lib/fileSignatures';
-import { resolveProjectIdForVersion, resolveStorageContextForVersion } from '../lib/pipeline';
-import { checkNaming, resolveProjectSettingsById } from '../lib/projectSettings';
-import { resolveDeliveryAspect } from '../lib/deliveryAspect';
-import { assertUploadNote } from '../lib/uploadNote';
-import { slugifyFilename } from '../lib/slug';
-import { logAudit } from './AuditService';
-import { enqueueMediaJob, enqueueSpatialThumb } from '../lib/queues';
-import { jobKindFor, spatialThumbSource } from '../lib/mediaJobKind';
-import { getLiveSyncHz, getNumericSetting, isDraftModeEnabled, SETTING_KEYS } from '../lib/settings';
-import { logMediaAccess } from '../lib/mediaAccess';
-import { isClamavEnabled } from '../lib/clamav';
-import { AppError, badRequest, forbidden, notFound } from '../lib/errors';
-import { assertReprocessable, assertWritable, withPublishedReprocess } from '../lib/publishLock';
-import { canEditVersionTransform } from '../lib/versionPermissions';
-import { bornsPublished } from '../lib/publishState';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertProjectQuota } from '../lib/projectQuota';
-import { logger } from '../lib/logger';
-import { assertCanContribute, isProjectManager } from '../lib/projectRoles';
-import { listReviewers } from './ReviewAssignmentService';
-import type { UsdRequest } from './ModelConvertService';
-import { ignoreFailure } from '../lib/ignoreFailure';
-import { serializeMedia, mediaSourceKey, mediaViewKey, type SessionUser } from './mediaShared';
-import { announcePublication } from './MediaPublicationService';
-import { assertMediaManage } from './MediaManageService';
+import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { validateMediaHeader, getExtension } from '../lib/fileSignatures.js';
+import { resolveProjectIdForVersion, resolveStorageContextForVersion } from '../lib/pipeline.js';
+import { checkNaming, resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { resolveDeliveryAspect } from '../lib/deliveryAspect.js';
+import { assertUploadNote } from '../lib/uploadNote.js';
+import { slugifyFilename } from '../lib/slug.js';
+import { logAudit } from './AuditService.js';
+import { enqueueMediaJob, enqueueSpatialThumb } from '../lib/queues.js';
+import { jobKindFor, spatialThumbSource } from '../lib/mediaJobKind.js';
+import { getLiveSyncHz, getNumericSetting, isDraftModeEnabled, SETTING_KEYS } from '../lib/settings.js';
+import { logMediaAccess } from '../lib/mediaAccess.js';
+import { isClamavEnabled } from '../lib/clamav.js';
+import { AppError, badRequest, forbidden, notFound } from '../lib/errors.js';
+import { assertReprocessable, assertWritable, withPublishedReprocess } from '../lib/publishLock.js';
+import { canEditVersionTransform } from '../lib/versionPermissions.js';
+import { bornsPublished } from '../lib/publishState.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertProjectQuota } from '../lib/projectQuota.js';
+import { logger } from '../lib/logger.js';
+import { assertCanContribute, isProjectManager } from '../lib/projectRoles.js';
+import { listReviewers } from './ReviewAssignmentService.js';
+import type { UsdRequest } from './ModelConvertService.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
+import { serializeMedia, mediaSourceKey, mediaViewKey, type SessionUser } from './mediaShared.js';
+import { announcePublication } from './MediaPublicationService.js';
+import { assertMediaManage } from './MediaManageService.js';
 
 // The media services are split by concern; this module keeps upload, finalize, reprocess and detail, and
 // re-exports the rest so that `import * as MediaService` callers see one surface.
-export * from './MediaListService';
-export * from './MediaPublicationService';
-export * from './MediaHlsService';
-export * from './MediaManageService';
-export { mediaSourceKey, mediaViewKey } from './mediaShared';
+export * from './MediaListService.js';
+export * from './MediaPublicationService.js';
+export * from './MediaHlsService.js';
+export * from './MediaManageService.js';
+export { mediaSourceKey, mediaViewKey } from './mediaShared.js';
 
 /**
  * Media business logic: presigned upload, finalize with magic-byte validation,

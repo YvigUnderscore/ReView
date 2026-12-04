@@ -11,7 +11,7 @@ import {
   resetOcioProbe,
   resolveOcioScript,
   type ExecRunner,
-} from './bakeRunner';
+} from './bakeRunner.js';
 
 const options = {
   configPath: '/tmp/config.ocio',

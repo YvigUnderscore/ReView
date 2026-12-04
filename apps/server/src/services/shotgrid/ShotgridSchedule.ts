@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from '../../lib/logger';
-import { shotgridQueue } from '../../lib/queues';
-import { listActiveConnections } from './ShotgridSyncService';
-import { parseSettings } from './shotgridSettings';
+import { logger } from '../../lib/logger.js';
+import { shotgridQueue } from '../../lib/queues.js';
+import { listActiveConnections } from './ShotgridSyncService.js';
+import { parseSettings } from './shotgridSettings.js';
 
 /**
  * Rhythm of ShotGrid jobs: periodic reading and nightly reconciliation.

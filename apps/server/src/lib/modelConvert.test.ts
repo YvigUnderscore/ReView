@@ -8,7 +8,7 @@ import {
   chooseConverter,
   sourceFormatLabel,
   MODEL_PRIORITY,
-} from './modelConvert';
+} from './modelConvert.js';
 
 describe('isUsdModel', () => {
   it('recognises usd/usdc/usda (case-insensitive)', () => {

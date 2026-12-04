@@ -3,19 +3,19 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/settings', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
-import { mediaSourceKey, mediaViewKey } from './MediaService';
+import { mediaSourceKey, mediaViewKey } from './MediaService.js';
 
 describe('mediaSourceKey: source served after the original is deleted', () => {
   it('serves the original key as long as the source exists', () => {

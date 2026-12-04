@@ -4,9 +4,9 @@
 import { describe, it, expect } from 'vitest';
 import { Router } from 'express';
 import { z } from 'zod';
-import { describeRouter, describeMounts, joinPaths, toOpenApiPath } from './openapiRoutes';
-import { validate } from '../middleware/validate';
-import { requireScope } from '../middleware/scope';
+import { describeRouter, describeMounts, joinPaths, toOpenApiPath } from './openapiRoutes.js';
+import { validate } from '../middleware/validate.js';
+import { requireScope } from '../middleware/scope.js';
 
 const noop = () => undefined;
 

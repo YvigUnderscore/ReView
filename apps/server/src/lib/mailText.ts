@@ -13,7 +13,7 @@
  * and its links accessible.
  */
 
-import { escapeHtml } from './html';
+import { escapeHtml } from './html.js';
 
 /** HTML entities our templates actually produce. */
 const ENTITIES: Record<string, string> = {

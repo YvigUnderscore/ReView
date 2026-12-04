@@ -9,18 +9,18 @@ import {
   type MediaKind,
   type MediaObject,
   type ShareLink,
-} from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { imageTypeFromKey } from '../lib/uploadContentType';
-import { shareState, verifyShareSession } from '../lib/shareAccess';
-import { buildShareBrowse, type ShareBrowse } from './shareBrowse';
-import { createGuest, publicAttachments } from './CommentService';
-import { splatEditBlobKeys } from '../lib/commentSplatEdit';
-import { decideAsGuest, guestStatuses } from './ReviewDecisionService';
-import { logAudit } from './AuditService';
-import { AppError, forbidden, notFound, unauthorized } from '../lib/errors';
-import { SETTING_KEYS } from '../lib/settings';
+} from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { imageTypeFromKey } from '../lib/uploadContentType.js';
+import { shareState, verifyShareSession } from '../lib/shareAccess.js';
+import { buildShareBrowse, type ShareBrowse } from './shareBrowse.js';
+import { createGuest, publicAttachments } from './CommentService.js';
+import { splatEditBlobKeys } from '../lib/commentSplatEdit.js';
+import { decideAsGuest, guestStatuses } from './ReviewDecisionService.js';
+import { logAudit } from './AuditService.js';
+import { AppError, forbidden, notFound, unauthorized } from '../lib/errors.js';
+import { SETTING_KEYS } from '../lib/settings.js';
 
 /**
  * Public access through a share link (35.C/35.D): logic shared by the `/api/client` routes. Principle:

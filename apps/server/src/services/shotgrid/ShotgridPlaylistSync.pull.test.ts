@@ -11,18 +11,18 @@ const { playlist, playlistItem, links, touch } = vi.hoisted(() => ({
   touch: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { playlist, playlistItem } }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./ShotgridPullService', () => ({ touch: (...args: unknown[]) => touch(...args) }));
-vi.mock('./shotgridSettings', () => ({ can: () => true }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: { playlist, playlistItem } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./ShotgridPullService.js', () => ({ touch: (...args: unknown[]) => touch(...args) }));
+vi.mock('./shotgridSettings.js', () => ({ can: () => true }));
+vi.mock('./shotgridLinks.js', () => ({
   mapSgToLocal: (...args: unknown[]) => links.mapSgToLocal(...args),
   upsertLink: (...args: unknown[]) => links.upsertLink(...args),
   findByLocal: (...args: unknown[]) => links.findByLocal(...args),
 }));
 
-import { pullPlaylists } from './ShotgridPlaylistSync';
-import type { PullContext } from './ShotgridPullService';
+import { pullPlaylists } from './ShotgridPlaylistSync.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 function contextWith(records: unknown[]) {
   const journal = { count: vi.fn(), log: vi.fn(async () => undefined) };

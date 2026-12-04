@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { annotationToSvg, parseShapes, type AnnotationShape } from './annotationSvg';
+import { annotationToSvg, parseShapes, type AnnotationShape } from './annotationSvg.js';
 
 /**
  * Annotations are stored in relative coordinates so they follow the display size.

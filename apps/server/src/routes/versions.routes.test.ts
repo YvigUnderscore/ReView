@@ -10,21 +10,21 @@ import type { Request, Response, NextFunction } from 'express';
  * numbers (orientation + scale).
  */
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 7, role: 'ARTIST' } as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({ assertProjectAccess: vi.fn(() => Promise.resolve()) }));
-vi.mock('../lib/projectRoles', () => ({ assertProjectManage: vi.fn(() => Promise.resolve()) }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../middleware/rbac.js', () => ({ assertProjectAccess: vi.fn(() => Promise.resolve()) }));
+vi.mock('../lib/projectRoles.js', () => ({ assertProjectManage: vi.fn(() => Promise.resolve()) }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForVersion: vi.fn(() => Promise.resolve(42)),
   resolveProjectIdForTask: vi.fn(() => Promise.resolve(42)),
   resolveProjectIdForAsset: vi.fn(() => Promise.resolve(42)),
 }));
-vi.mock('../services/VersionService', () => ({
+vi.mock('../services/VersionService.js', () => ({
   create: vi.fn(),
   getDetail: vi.fn(),
   update: vi.fn(() => Promise.resolve({ id: 1 })),
@@ -33,13 +33,13 @@ vi.mock('../services/VersionService', () => ({
   restore: vi.fn(),
   purge: vi.fn(),
 }));
-vi.mock('../services/ReviewDecisionService', () => ({ decide: vi.fn(), history: vi.fn() }));
+vi.mock('../services/ReviewDecisionService.js', () => ({ decide: vi.fn(), history: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import versionRoutes from './versions.routes';
-import { errorHandler } from '../middleware/error';
-import * as VersionService from '../services/VersionService';
+import versionRoutes from './versions.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import * as VersionService from '../services/VersionService.js';
 
 const app = express()
   .use(express.json({ limit: '2mb' }))

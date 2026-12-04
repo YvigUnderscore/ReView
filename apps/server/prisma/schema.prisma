@@ -7,10 +7,12 @@
 // Décision 8.1 : une instance = un Studio (singleton). RBAC global sur User + ProjectMembership.
 
 generator client {
-  // Generated as TypeScript into src/: compiled by tsc with the rest of the backend, CommonJS like it.
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  // Generated as TypeScript into src/: compiled by tsc with the rest of the backend, ESM like it
+  // (relative imports end in .js, as Node ESM requires).
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {

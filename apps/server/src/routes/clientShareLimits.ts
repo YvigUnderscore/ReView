@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, RequestHandler } from 'express';
-import { rateLimit } from '../middleware/rateLimit';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 /**
  * Rate brakes of the PUBLIC sharing surface (A2-02).

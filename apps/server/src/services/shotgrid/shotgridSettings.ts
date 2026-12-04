@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { badRequest } from '../../lib/errors';
-import { env } from '../../config/env';
-import { logger } from '../../lib/logger';
+import { badRequest } from '../../lib/errors.js';
+import { env } from '../../config/env.js';
+import { logger } from '../../lib/logger.js';
 
 /**
  * Settings of a ShotGrid connection: a single schema, validated on write as on read. A connection created before a setting was added reads with its default

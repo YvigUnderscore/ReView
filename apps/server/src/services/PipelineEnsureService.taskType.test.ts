@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi } from 'vitest';
-import { TaskType } from '../generated/prisma/client';
+import { TaskType } from '../generated/prisma/client.js';
 
 // Only the deduction of the type interests us here: the rest of the service talks to the database.
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
 
-import { inferTaskType } from './PipelineEnsureService';
+import { inferTaskType } from './PipelineEnsureService.js';
 
 describe('inferTaskType', () => {
   it('recognises the usual task names and their abbreviations', () => {

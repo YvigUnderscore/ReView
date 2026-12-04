@@ -3,9 +3,9 @@
 
 import { createHash } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { prisma } from './prisma';
-import { logger } from './logger';
-import { ignoreFailure } from './ignoreFailure';
+import { prisma } from './prisma.js';
+import { logger } from './logger.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * Idempotence of v1 writes (`Idempotency-Key` header).

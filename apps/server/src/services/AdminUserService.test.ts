@@ -13,7 +13,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  *
  * `redactAuditMetadata` is NOT faked here: the composition is exactly what is being verified.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     user: { findUnique: vi.fn() },
     projectMembership: { findMany: vi.fn() },
@@ -26,11 +26,11 @@ vi.mock('../lib/prisma', () => ({
     task: { count: vi.fn() },
   },
 }));
-vi.mock('../lib/userView', () => ({ toPublicUser: vi.fn((u: object) => Promise.resolve(u)) }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: () => [] as number[] }));
+vi.mock('../lib/userView.js', () => ({ toPublicUser: vi.fn((u: object) => Promise.resolve(u)) }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] as number[] }));
 
-import { userDetail } from './AdminUserService';
-import { prisma } from '../lib/prisma';
+import { userDetail } from './AdminUserService.js';
+import { prisma } from '../lib/prisma.js';
 
 type Activity = { action: string; metadata: unknown }[];
 const activityOf = async (): Promise<Activity> => (await userDetail(1)).activity;

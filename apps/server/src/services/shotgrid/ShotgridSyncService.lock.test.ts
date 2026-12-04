@@ -14,11 +14,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { openConnection } = vi.hoisted(() => ({ openConnection: vi.fn() }));
 
-vi.mock('./ShotgridConfigService', () => ({
+vi.mock('./ShotgridConfigService.js', () => ({
   openConnection,
   markStatus: vi.fn(),
 }));
-vi.mock('./ShotgridSyncJournal', () => ({
+vi.mock('./ShotgridSyncJournal.js', () => ({
   SyncJournal: {
     start: vi.fn().mockResolvedValue({
       runId: 1,
@@ -29,10 +29,10 @@ vi.mock('./ShotgridSyncJournal', () => ({
     }),
   },
 }));
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { runSync } from './ShotgridSyncService';
+import { runSync } from './ShotgridSyncService.js';
 
 /** Inactive connection: the pass stops right after the lock, without touching the network. */
 const slowInactiveConnection = (delayMs: number) =>

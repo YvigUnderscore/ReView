@@ -8,11 +8,11 @@ import { copyFile, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
-import { isUsdModel, pickModelFile, type ModelConverter } from '../lib/modelConvert';
-import { pickUsdRootLayer } from '../lib/usdArchive';
-import { describeRejection, planExtraction, resolveInside, type ZipEntryInfo } from '../lib/zipSafety';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
+import { isUsdModel, pickModelFile, type ModelConverter } from '../lib/modelConvert.js';
+import { pickUsdRootLayer } from '../lib/usdArchive.js';
+import { describeRejection, planExtraction, resolveInside, type ZipEntryInfo } from '../lib/zipSafety.js';
 import {
   inspectUsdStage,
   isUsdToolingAvailable,
@@ -25,7 +25,7 @@ import {
   type UsdVariantSelection,
   type UsdPrim,
   type UsdVariantSet,
-} from '../lib/usdInspect';
+} from '../lib/usdInspect.js';
 import {
   buildBlenderArgs,
   buildVariantMask,
@@ -34,14 +34,14 @@ import {
   type BlenderSummary,
   type UsdPurpose,
   type VariantLayerEntry,
-} from '../lib/blenderUsd';
+} from '../lib/blenderUsd.js';
 import {
   BLENDER_THUMB_TIMEOUT_MS,
   blenderThumbTimeoutReason,
   buildThumbArgs,
   parseThumbSummary,
-} from '../lib/blenderThumb';
-import { ignoreFailure } from '../lib/ignoreFailure';
+} from '../lib/blenderThumb.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Conversion of 3D media to GLB — the only format read by the review's Three.js viewer.
@@ -159,9 +159,9 @@ export const DEFAULT_USD_REQUEST: UsdRequest = { variants: {}, purpose: 'render'
 function resolveUsdScript(name: string): string {
   // Reference path in the image: the worker runs from `dist/`, the scripts live in `src/` (copied as is by
   // the Dockerfile).
-  const packaged = join(__dirname, '..', '..', 'src', 'workers', 'usd', name);
+  const packaged = join(import.meta.dirname, '..', '..', 'src', 'workers', 'usd', name);
   const candidates = [
-    join(__dirname, '..', 'workers', 'usd', name), // dist/workers/usd (if ever copied)
+    join(import.meta.dirname, '..', 'workers', 'usd', name), // dist/workers/usd (if ever copied)
     packaged,
     join(process.cwd(), 'src', 'workers', 'usd', name), // dev (tsx, cwd=backend)
   ];

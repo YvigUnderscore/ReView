@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { avatarUrl } from './userView';
+import { prisma } from './prisma.js';
+import { avatarUrl } from './userView.js';
 
 /**
  * What a shot, sequence or asset card shows beyond its name.

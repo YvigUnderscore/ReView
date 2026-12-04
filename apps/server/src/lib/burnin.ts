@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { prisma } from './prisma';
+import { prisma } from './prisma.js';
 
 /**
  * Configurable burn-ins & slates (35.A): FFmpeg overlays applied by the worker to the HLS

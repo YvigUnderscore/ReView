@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { NextFunction, Request, Response } from 'express';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../generated/prisma/client.js';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { AppError } from '../lib/errors';
-import { errorHandler, prismaErrorResponse } from './error';
+import { AppError } from '../lib/errors.js';
+import { errorHandler, prismaErrorResponse } from './error.js';
 
 /** Express response double: we only keep what the client would see. */
 function responseSpy() {

@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { notFound } from '../../lib/errors';
-import { readPagination } from '../../lib/pagination';
-import { sequenceSelect, toSequence } from '../../lib/v1Resources';
-import * as EpisodeService from '../../services/EpisodeService';
-import { idParam, listQuery, refParam, requireEpisodeProject, requireProject } from './helpers';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { notFound } from '../../lib/errors.js';
+import { readPagination } from '../../lib/pagination.js';
+import { sequenceSelect, toSequence } from '../../lib/v1Resources.js';
+import * as EpisodeService from '../../services/EpisodeService.js';
+import { idParam, listQuery, refParam, requireEpisodeProject, requireProject } from './helpers.js';
 
 /**
  * The episode level, integration side.

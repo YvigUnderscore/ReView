@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WatchTargetType } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { type MessageKey, type TParams } from '../i18n';
-import { notify } from './NotificationService';
+import { WatchTargetType } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { type MessageKey, type TParams } from '../i18n/index.js';
+import { notify } from './NotificationService.js';
 
 /**
  * Notification follow (32.G): watch/unwatch per shot, asset or version.

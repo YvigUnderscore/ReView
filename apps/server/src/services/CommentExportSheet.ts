@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { storage } from '../lib/storage';
-import { logger } from '../lib/logger';
-import { imageTypeFromKey } from '../lib/uploadContentType';
-import { t, type Locale } from '../i18n';
-import type { SheetImage, SheetLabels } from '../lib/notesSheetHtml';
-import type { ClipContext } from './CommentExportScope';
+import { storage } from '../lib/storage.js';
+import { logger } from '../lib/logger.js';
+import { imageTypeFromKey } from '../lib/uploadContentType.js';
+import { t, type Locale } from '../i18n/index.js';
+import type { SheetImage, SheetLabels } from '../lib/notesSheetHtml.js';
+import type { ClipContext } from './CommentExportScope.js';
 
 /**
  * Images and labels of the printable notes sheet.

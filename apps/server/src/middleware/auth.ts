@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import { verifyToken } from '../lib/jwt';
-import { getAuthUser } from '../lib/userCache';
-import { isSessionActive } from '../lib/sessions';
-import { authenticateApiToken, isApiTokenFormat } from '../lib/apiTokens';
+import { verifyToken } from '../lib/jwt.js';
+import { getAuthUser } from '../lib/userCache.js';
+import { isSessionActive } from '../lib/sessions.js';
+import { authenticateApiToken, isApiTokenFormat } from '../lib/apiTokens.js';
 
 /** `Authorization: Bearer <token>` — the scheme is required, its case is free. */
 const BEARER = /^Bearer[ ]+(.+)$/i;
@@ -83,4 +83,4 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
   next();
 };
 
-export { requireUser, isAuthed, type AuthUser, type AuthedRequest } from './authUser';
+export { requireUser, isAuthed, type AuthUser, type AuthedRequest } from './authUser.js';

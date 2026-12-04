@@ -27,29 +27,29 @@ const { spool, releases, tokens, audit, actor } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../services/OpsSpoolService', () => spool);
-vi.mock('../services/ReleaseService', () => releases);
-vi.mock('../services/ApiTokenService', () => tokens);
-vi.mock('../services/AuditService', () => audit);
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../services/OpsSpoolService.js', () => spool);
+vi.mock('../services/ReleaseService.js', () => releases);
+vi.mock('../services/ApiTokenService.js', () => tokens);
+vi.mock('../services/AuditService.js', () => audit);
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = actor.current as Request['user'];
     req.apiToken = actor.apiToken as Request['apiToken'];
     next();
   },
 }));
-vi.mock('../middleware/rateLimit', () => ({
+vi.mock('../middleware/rateLimit.js', () => ({
   rateLimit: () => (_req: Request, _res: Response, next: NextFunction) => next(),
   identityRateKey: () => 'test',
 }));
 
 import express from 'express';
 import request from 'supertest';
-import adminOpsRunsRoutes from './admin-ops-runs.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden } from '../lib/errors';
+import adminOpsRunsRoutes from './admin-ops-runs.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/admin/ops', adminOpsRunsRoutes).use(errorHandler);
 

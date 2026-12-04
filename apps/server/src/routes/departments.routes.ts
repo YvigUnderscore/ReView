@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess, requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as DepartmentService from '../services/DepartmentService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess, requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as DepartmentService from '../services/DepartmentService.js';
 
 /**
  * Pipeline departments (B1).

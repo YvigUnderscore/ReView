@@ -3,14 +3,14 @@
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { setting: { findUnique: vi.fn() } },
 }));
 
 import express from 'express';
 import request from 'supertest';
-import docsRoutes from './docs.routes';
-import { prisma } from '../lib/prisma';
+import docsRoutes from './docs.routes.js';
+import { prisma } from '../lib/prisma.js';
 
 const findUnique = vi.mocked(prisma.setting.findUnique);
 const app = express().use('/api', docsRoutes);

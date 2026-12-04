@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { detectImage } from '../lib/fileSignatures';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { checkProjectAccess } from '../middleware/rbac';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { resolveProjectIdForMedia } from '../lib/pipeline';
-import { assertMediaManage } from './MediaService';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { detectImage } from '../lib/fileSignatures.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { resolveProjectIdForMedia } from '../lib/pipeline.js';
+import { assertMediaManage } from './MediaService.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * 2D review reference images (Phase 24, reworked): **linked to a comment**. They are shown only

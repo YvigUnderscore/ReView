@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { safeUploadContentType, isActiveContentType, OPAQUE_CONTENT_TYPE } from './uploadContentType';
+import { safeUploadContentType, isActiveContentType, OPAQUE_CONTENT_TYPE } from './uploadContentType.js';
 
 describe('safeUploadContentType', () => {
   it('lets through the types rendered inline by the UI', () => {

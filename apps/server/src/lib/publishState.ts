@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '../generated/prisma/client';
+import { MediaStatus } from '../generated/prisma/client.js';
 
 /**
  * Publication state of a version with regard to its media — PURE analysis, tested.

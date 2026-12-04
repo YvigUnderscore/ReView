@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // No real database or MinIO: the scheduled purge is verified through its calls.
-vi.mock('./prisma', () => {
+vi.mock('./prisma.js', () => {
   const level = () => ({
     findMany: vi.fn().mockResolvedValue([]),
     findUnique: vi.fn().mockResolvedValue(null),
@@ -22,18 +22,18 @@ vi.mock('./prisma', () => {
     },
   };
 });
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: {
     deleteObject: vi.fn().mockResolvedValue(undefined),
     deleteObjects: vi.fn().mockResolvedValue([]),
     deletePrefix: vi.fn().mockResolvedValue(undefined),
   },
 }));
-vi.mock('./queues', () => ({ enqueueStorageCleanup: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { purgeExpiredTrash, TRASH_PURGE_MAX_ITEMS } from './trash';
-import { prisma } from './prisma';
+import { purgeExpiredTrash, TRASH_PURGE_MAX_ITEMS } from './trash.js';
+import { prisma } from './prisma.js';
 
 /** Arguments of the n-th mocked call (Prisma's generic types are of no use here). */
 function callArgs<T>(fn: unknown, index = 0): T {

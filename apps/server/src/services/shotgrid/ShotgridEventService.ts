@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { shotgridQueue } from '../../lib/queues';
-import { asEntityRef, asString } from './shotgridMapper';
-import { eventBelongsToProject } from './shotgridProjectGuard';
-import { parseSettings } from './shotgridSettings';
-import { eventIsGlobal, HANDLED_ENTITIES, passesForEvent } from './ShotgridSyncPasses';
-import { runSync } from './ShotgridSyncService';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { shotgridQueue } from '../../lib/queues.js';
+import { asEntityRef, asString } from './shotgridMapper.js';
+import { eventBelongsToProject } from './shotgridProjectGuard.js';
+import { parseSettings } from './shotgridSettings.js';
+import { eventIsGlobal, HANDLED_ENTITIES, passesForEvent } from './ShotgridSyncPasses.js';
+import { runSync } from './ShotgridSyncService.js';
 
 /**
  * ShotGrid event processing (webhooks or polling of the event log).
@@ -157,7 +157,7 @@ export async function pollEvents(connectionId: number): Promise<number> {
   });
   if (!connection || !connection.active) return 0;
 
-  const { clientForSiteRecord } = await import('./ShotgridConfigService');
+  const { clientForSiteRecord } = await import('./ShotgridConfigService.js');
   const client = clientForSiteRecord(connection.site);
   const filters: Array<[string, string, unknown]> = [
     ['project', 'is', { type: 'Project', id: connection.sgProjectId }],

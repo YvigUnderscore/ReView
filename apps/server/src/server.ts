@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import http from 'node:http';
-import { env } from './config/env';
-import { createApp } from './app';
-import { initSocket } from './services/SocketService';
-import { storage } from './lib/storage';
-import { prisma } from './lib/prisma';
-import { closeQueues } from './lib/queues';
-import { closeWorkerEvents } from './lib/workerEvents';
-import { scheduleMaintenanceJobs } from './lib/maintenanceSchedule';
-import { reconcileStuckMedia, RECONCILE_BOOT_DELAY_MS } from './lib/mediaReconcile';
-import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from './lib/gracefulShutdown';
-import { logger } from './lib/logger';
-import { isLoopbackEndpoint } from './lib/publicEndpoint';
+import { env } from './config/env.js';
+import { createApp } from './app.js';
+import { initSocket } from './services/SocketService.js';
+import { storage } from './lib/storage.js';
+import { prisma } from './lib/prisma.js';
+import { closeQueues } from './lib/queues.js';
+import { closeWorkerEvents } from './lib/workerEvents.js';
+import { scheduleMaintenanceJobs } from './lib/maintenanceSchedule.js';
+import { reconcileStuckMedia, RECONCILE_BOOT_DELAY_MS } from './lib/mediaReconcile.js';
+import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from './lib/gracefulShutdown.js';
+import { logger } from './lib/logger.js';
+import { isLoopbackEndpoint } from './lib/publicEndpoint.js';
 
 /**
  * API process.

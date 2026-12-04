@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     playlist: {
       findMany: vi.fn(),
@@ -23,12 +23,12 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
   },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 
-import { create, addItems, reorder, rename, removeItem, remove, getDetail } from './PlaylistService';
-import { prisma } from '../lib/prisma';
+import { create, addItems, reorder, rename, removeItem, remove, getDetail } from './PlaylistService.js';
+import { prisma } from '../lib/prisma.js';
 
 const artist = { id: 10, role: 'ARTIST' } as never;
 const supervisor = { id: 99, role: 'SUPERVISOR' } as never;

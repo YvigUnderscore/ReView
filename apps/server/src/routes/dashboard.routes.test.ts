@@ -22,20 +22,20 @@ const { listMyTasks, listMyComments, getDashboard } = vi.hoisted(() => ({
   getDashboard: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     next();
   },
 }));
-vi.mock('../services/MyWorkService', () => ({ listMyTasks, listMyComments }));
-vi.mock('../services/DashboardService', () => ({ getDashboard }));
+vi.mock('../services/MyWorkService.js', () => ({ listMyTasks, listMyComments }));
+vi.mock('../services/DashboardService.js', () => ({ getDashboard }));
 
 import express from 'express';
 import request from 'supertest';
-import dashboardRoutes from './dashboard.routes';
-import { errorHandler } from '../middleware/error';
+import dashboardRoutes from './dashboard.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/dashboard', dashboardRoutes).use(errorHandler);
 

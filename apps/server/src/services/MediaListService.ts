@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { storage } from '../lib/storage';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { forbidden } from '../lib/errors';
-import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination';
-import { mediaViewKey, type SessionUser } from './mediaShared';
+import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { storage } from '../lib/storage.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { forbidden } from '../lib/errors.js';
+import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination.js';
+import { mediaViewKey, type SessionUser } from './mediaShared.js';
 
 /** Media libraries: published media of a project, the global Reviews page, a user's drafts. */
 

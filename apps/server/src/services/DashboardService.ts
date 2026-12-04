@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role, TaskStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { familyOf, statusRefOf, taskPriority } from '../lib/statusFamily';
+import { Prisma, Role, TaskStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { familyOf, statusRefOf, taskPriority } from '../lib/statusFamily.js';
 import {
   accessibleProjects,
   awaitingMyReviewWhere,
@@ -14,9 +14,9 @@ import {
   publishedMediaInScope,
   versionInProjects,
   type SessionUser,
-} from '../lib/homeScope';
-import { storage } from '../lib/storage';
-import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails';
+} from '../lib/homeScope.js';
+import { storage } from '../lib/storage.js';
+import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
 
 /**
  * Data for the Home page (12.B): latest commented reviews, activity feed, my assigned tasks and statistics —

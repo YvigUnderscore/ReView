@@ -3,19 +3,19 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { project: { findMany: vi.fn() }, $queryRaw: vi.fn() },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteProject: vi.fn(),
   restoreProject: vi.fn(),
   purgeProject: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({ effectiveThumbnailUrl: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => ({ effectiveThumbnailUrl: vi.fn() }));
 
-import { listUsage } from './ProjectService';
-import { prisma } from '../lib/prisma';
+import { listUsage } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
 
 const findMany = vi.mocked(prisma.project.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);

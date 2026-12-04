@@ -26,30 +26,30 @@ const { episodes, guard, trash } = vi.hoisted(() => ({
   trash: { softDeleteEpisode: vi.fn(), restoreEpisode: vi.fn(), purgeEpisode: vi.fn() },
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, role: 'ADMIN' } as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   assertProjectAccess: vi.fn(),
   requireRole: () => (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForEpisode: vi.fn().mockResolvedValue(7) }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../services/EpisodeService', () => episodes);
-vi.mock('../services/PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
-vi.mock('../services/shotgrid/ShotgridEpisodes', () => guard);
-vi.mock('../lib/trash', () => trash);
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForEpisode: vi.fn().mockResolvedValue(7) }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../services/EpisodeService.js', () => episodes);
+vi.mock('../services/PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('../services/shotgrid/ShotgridEpisodes.js', () => guard);
+vi.mock('../lib/trash.js', () => trash);
 
 import express from 'express';
 import request from 'supertest';
-import episodesRoutes from './episodes.routes';
-import { errorHandler } from '../middleware/error';
-import { AppError } from '../lib/errors';
+import episodesRoutes from './episodes.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { AppError } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/episodes', episodesRoutes).use(errorHandler);
 

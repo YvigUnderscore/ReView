@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/mailer', () => ({ isMailerConfigured: () => false, sendMail: vi.fn() }));
-vi.mock('../config/env', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/mailer.js', () => ({ isMailerConfigured: () => false, sendMail: vi.fn() }));
+vi.mock('../config/env.js', () => ({
   env: { APP_URL: 'https://review.studio', DIGEST_HOUR: 7 },
 }));
 
-import { excerptOf, renderDigestHtml, sendDailyDigests, type ProjectDigest } from './DigestService';
+import { excerptOf, renderDigestHtml, sendDailyDigests, type ProjectDigest } from './DigestService.js';
 
 describe('DigestService: comment excerpt', () => {
   it('strips the HTML and normalises whitespace', () => {

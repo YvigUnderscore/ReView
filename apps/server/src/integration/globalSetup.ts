@@ -7,7 +7,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { adminDatabaseUrl, databaseNameOf, loadItestDatabaseUrl } from './itestEnv';
+import { adminDatabaseUrl, databaseNameOf, loadItestDatabaseUrl } from './itestEnv.js';
 
 const run = promisify(execFile);
 

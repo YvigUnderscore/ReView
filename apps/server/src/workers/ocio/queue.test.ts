@@ -4,11 +4,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { add } = vi.hoisted(() => ({ add: vi.fn() }));
-vi.mock('../../lib/queues', () => ({ ocioBakeQueue: { add } }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/queues.js', () => ({ ocioBakeQueue: { add } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { enqueueOcioBake } from './queue';
-import { logger } from '../../lib/logger';
+import { enqueueOcioBake } from './queue.js';
+import { logger } from '../../lib/logger.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

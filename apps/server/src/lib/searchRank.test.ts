@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { bestScore, fieldScore, normalise, rankBy } from './searchRank';
+import { bestScore, fieldScore, normalise, rankBy } from './searchRank.js';
 
 describe('normalise', () => {
   it('ignores case and accents — an artist rarely types accents', () => {

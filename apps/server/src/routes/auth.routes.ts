@@ -4,20 +4,20 @@
 import { Router, type Request, type Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt';
-import { createSession } from '../lib/sessions';
-import { validate } from '../middleware/validate';
-import { authenticate, requireUser } from '../middleware/auth';
-import { rateLimit, targetAccountRateKey } from '../middleware/rateLimit';
-import { toSessionUser, type RawSessionUser } from '../lib/userView';
-import { normalizeEmail } from '../lib/email';
-import { logLoginAttempt } from '../services/AuditService';
-import * as InvitationService from '../services/InvitationService';
-import { isPasswordLoginBlocked } from '../lib/oidcConfig';
-import { env } from '../config/env';
-import { badRequest, forbidden, unauthorized } from '../lib/errors';
-import { setRefreshCookie } from '../lib/refreshCookie';
+import { prisma } from '../lib/prisma.js';
+import { signAccessToken, signRefreshToken, signTwoFaToken } from '../lib/jwt.js';
+import { createSession } from '../lib/sessions.js';
+import { validate } from '../middleware/validate.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { rateLimit, targetAccountRateKey } from '../middleware/rateLimit.js';
+import { toSessionUser, type RawSessionUser } from '../lib/userView.js';
+import { normalizeEmail } from '../lib/email.js';
+import { logLoginAttempt } from '../services/AuditService.js';
+import * as InvitationService from '../services/InvitationService.js';
+import { isPasswordLoginBlocked } from '../lib/oidcConfig.js';
+import { env } from '../config/env.js';
+import { badRequest, forbidden, unauthorized } from '../lib/errors.js';
+import { setRefreshCookie } from '../lib/refreshCookie.js';
 
 const router = Router();
 

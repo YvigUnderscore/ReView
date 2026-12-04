@@ -20,22 +20,22 @@ const { admin, deliveries, logAudit, caller } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     next();
   },
 }));
-vi.mock('../services/WebhookAdminService', () => admin);
-vi.mock('../services/WebhookService', () => deliveries);
-vi.mock('../services/AuditService', () => ({ logAudit }));
+vi.mock('../services/WebhookAdminService.js', () => admin);
+vi.mock('../services/WebhookService.js', () => deliveries);
+vi.mock('../services/AuditService.js', () => ({ logAudit }));
 
 import express from 'express';
 import request from 'supertest';
-import webhooksRoutes from './webhooks.routes';
-import { errorHandler } from '../middleware/error';
-import { notFound } from '../lib/errors';
+import webhooksRoutes from './webhooks.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { notFound } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/admin/webhooks', webhooksRoutes).use(errorHandler);
 const hook = { id: 4, url: 'https://hooks.example/x', active: true };

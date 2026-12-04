@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { detectDelimiter, parseShotsCsv, toCsvLine, toShotsCsv } from './projectCsv';
-import { parseProjectCsv } from './projectCsvParse';
+import { detectDelimiter, parseShotsCsv, toCsvLine, toShotsCsv } from './projectCsv.js';
+import { parseProjectCsv } from './projectCsvParse.js';
 
 describe('projectCsv.detectDelimiter', () => {
   it('picks the most frequent separator of the header', () => {

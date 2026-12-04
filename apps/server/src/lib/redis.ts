@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import Redis, { type RedisOptions } from 'ioredis';
+import { Redis, type RedisOptions } from 'ioredis';
 import { randomUUID } from 'node:crypto';
-import { env } from '../config/env';
-import { logger } from './logger';
-import { registerShutdownTask, SHUTDOWN_PHASE } from './gracefulShutdown';
+import { env } from '../config/env.js';
+import { logger } from './logger.js';
+import { registerShutdownTask, SHUTDOWN_PHASE } from './gracefulShutdown.js';
 
 /**
  * Shared Redis access of the API process.

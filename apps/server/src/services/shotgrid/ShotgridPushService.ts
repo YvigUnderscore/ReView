@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { env } from '../../config/env';
-import { shotgridQueue } from '../../lib/queues';
-import { storage } from '../../lib/storage';
-import { mediaSourceKey } from '../MediaService';
-import { clientForSiteRecord } from './ShotgridConfigService';
-import { writerFor, type ShotgridWriter } from './ShotgridWriter';
-import { findVersionByCode } from './ShotgridVersionLookup';
-import { toSgDate } from './shotgridMapper';
-import { findByLocal, upsertLink } from './shotgridLinks';
-import { can, parseSettings } from './shotgridSettings';
-import { inverseVersionStatusMap, resolveVersionStatusCode } from './ShotgridStatusSync';
-import { pushComment } from './ShotgridNoteSync';
-import { pushTaskCreation } from './ShotgridTaskCreate';
-import { pushPlaylist } from './ShotgridPlaylistSync';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { env } from '../../config/env.js';
+import { shotgridQueue } from '../../lib/queues.js';
+import { storage } from '../../lib/storage.js';
+import { mediaSourceKey } from '../MediaService.js';
+import { clientForSiteRecord } from './ShotgridConfigService.js';
+import { writerFor, type ShotgridWriter } from './ShotgridWriter.js';
+import { findVersionByCode } from './ShotgridVersionLookup.js';
+import { toSgDate } from './shotgridMapper.js';
+import { findByLocal, upsertLink } from './shotgridLinks.js';
+import { can, parseSettings } from './shotgridSettings.js';
+import { inverseVersionStatusMap, resolveVersionStatusCode } from './ShotgridStatusSync.js';
+import { pushComment } from './ShotgridNoteSync.js';
+import { pushTaskCreation } from './ShotgridTaskCreate.js';
+import { pushPlaylist } from './ShotgridPlaylistSync.js';
 
 /**
  * ReView -> ShotGrid writes.

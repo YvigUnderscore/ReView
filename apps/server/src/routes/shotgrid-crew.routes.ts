@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { assertProjectManager, canCreateStudioAccounts } from '../lib/shotgridAccess';
-import { isMailerConfigured } from '../lib/mailer';
-import * as Crew from '../services/shotgrid/ShotgridCrewService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { assertProjectManager, canCreateStudioAccounts } from '../lib/shotgridAccess.js';
+import { isMailerConfigured } from '../lib/mailer.js';
+import * as Crew from '../services/shotgrid/ShotgridCrewService.js';
 
 /**
  * The ShotGrid project's crew, and its entry into ReView.

@@ -3,8 +3,8 @@
 
 import type { Request } from 'express';
 import { describe, expect, it } from 'vitest';
-import { AppError } from '../lib/errors';
-import { isAuthed, requireUser } from './authUser';
+import { AppError } from '../lib/errors.js';
+import { isAuthed, requireUser } from './authUser.js';
 
 const user = { id: 7, email: 'a@b.c', role: 'ARTIST' as const };
 

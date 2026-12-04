@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import nodemailer, { type Transporter } from 'nodemailer';
-import { logger } from './logger';
-import { htmlToText } from './mailText';
-import { getEffectiveConfig, type SmtpEffectiveConfig } from './smtpSettings';
+import { logger } from './logger.js';
+import { htmlToText } from './mailText.js';
+import { getEffectiveConfig, type SmtpEffectiveConfig } from './smtpSettings.js';
 
 /**
  * Sending emails (invitation, daily digest, weekly report, SMTP test).

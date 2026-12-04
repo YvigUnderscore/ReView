@@ -15,19 +15,19 @@ const { db, thumbs } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('./PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('./PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeyForShot: vi.fn(),
   firstMediaThumbKeysForShots: thumbs.firstMediaThumbKeysForShots,
   effectiveThumbnailUrl: thumbs.effectiveThumbnailUrl,
 }));
 
-import { list } from './ShotService';
-import { decodeCursor, encodeCursor } from '../lib/pagination';
+import { list } from './ShotService.js';
+import { decodeCursor, encodeCursor } from '../lib/pagination.js';
 
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 

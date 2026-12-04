@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { USD_PURPOSES } from './blenderUsd';
+import { USD_PURPOSES } from './blenderUsd.js';
 
 /**
  * Schema of a **USD conversion request**: variant selection + purpose.

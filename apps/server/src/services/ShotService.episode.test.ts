@@ -17,13 +17,13 @@ const { db, thumbs } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/thumbnails', () => thumbs);
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/thumbnails.js', () => thumbs);
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
 
-import { episodeWhere, list } from './ShotService';
+import { episodeWhere, list } from './ShotService.js';
 
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 

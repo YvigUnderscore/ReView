@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { asEntityRef } from './shotgridMapper';
-import { findByLocal, upsertLink } from './shotgridLinks';
-import type { ShotgridWriter } from './ShotgridWriter';
-import type { ShotgridClient } from './ShotgridClient';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { asEntityRef } from './shotgridMapper.js';
+import { findByLocal, upsertLink } from './shotgridLinks.js';
+import type { ShotgridWriter } from './ShotgridWriter.js';
+import type { ShotgridClient } from './ShotgridClient.js';
 
 /**
  * A task created in ReView goes up to the site (Phase 50).

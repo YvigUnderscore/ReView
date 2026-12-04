@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { buildOpenApiDocument } from './openapi';
-import { V1_BASE_PATH, V1_MOUNTS } from '../routes/v1';
+import { buildOpenApiDocument } from './openapi.js';
+import { V1_BASE_PATH, V1_MOUNTS } from '../routes/v1/index.js';
 
 describe('openapi', () => {
   const doc = buildOpenApiDocument({ base: V1_BASE_PATH, mounts: V1_MOUNTS });

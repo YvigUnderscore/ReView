@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     episode: { findFirst: vi.fn() },
     sequence: { findFirst: vi.fn() },
@@ -20,8 +20,8 @@ vi.mock('../lib/prisma', () => ({
     },
   },
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({ assertProjectManage: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({ assertProjectManage: vi.fn() }));
 
 import {
   createTemplate,
@@ -30,8 +30,8 @@ import {
   listTemplates,
   setNote,
   updateTemplate,
-} from './EntityNoteService';
-import { prisma } from '../lib/prisma';
+} from './EntityNoteService.js';
+import { prisma } from '../lib/prisma.js';
 
 const actor = { id: 1, role: Role.SUPERVISOR };
 

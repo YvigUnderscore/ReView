@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import './bigintJson';
+import './bigintJson.js';
 
 describe('bigintJson', () => {
   it('renders BigInt serialisable by JSON.stringify', () => {

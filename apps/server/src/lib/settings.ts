@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { prisma } from './prisma';
-import { BASE_LOCALE, isLocale, localeFromPreferences, type Locale } from '../i18n';
+import { prisma } from './prisma.js';
+import { BASE_LOCALE, isLocale, localeFromPreferences, type Locale } from '../i18n/index.js';
 
 /**
  * Configurable studio settings (Setting table). Default values if absent.

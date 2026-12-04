@@ -3,18 +3,18 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     playlist: { findFirst: vi.fn() },
     version: { findFirst: vi.fn() },
     mediaObject: { findMany: vi.fn() },
   },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 
-import { ShareScope } from '../generated/prisma/client';
-import { candidateLocation, resolveScope, SHARE_SELECTION_LIMIT } from './ShareLinkService';
-import { prisma } from '../lib/prisma';
+import { ShareScope } from '../generated/prisma/client.js';
+import { candidateLocation, resolveScope, SHARE_SELECTION_LIMIT } from './ShareLinkService.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * `resolveScope` is the last place where a link can be prevented from pointing outside its project.

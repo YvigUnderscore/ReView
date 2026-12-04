@@ -3,10 +3,10 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { setting: { findUnique: vi.fn(), upsert: vi.fn() } },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}?sig`),
     getPresignedPutUrl: vi.fn(async (k: string) => `https://minio/${k}?put`),
@@ -14,9 +14,9 @@ vi.mock('../lib/storage', () => ({
   },
 }));
 
-import { listWithUrls, presignUpload, add, remove } from './HdriService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
+import { listWithUrls, presignUpload, add, remove } from './HdriService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
 
 const findUnique = vi.mocked(prisma.setting.findUnique);
 const upsert = vi.mocked(prisma.setting.upsert);

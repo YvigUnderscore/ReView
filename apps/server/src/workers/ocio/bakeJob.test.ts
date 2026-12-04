@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { builtinCube, couplesFor, MAX_COUPLES } from './bakeJob';
-import { parseCube } from '../../lib/ocioBake';
+import { builtinCube, couplesFor, MAX_COUPLES } from './bakeJob.js';
+import { parseCube } from '../../lib/ocioBake.js';
 
 const displays = [
   { name: 'sRGB - Display', views: ['ACES 1.0 - SDR Video', 'Un-tone-mapped', 'Raw'] },

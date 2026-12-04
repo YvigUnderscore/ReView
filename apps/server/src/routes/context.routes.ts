@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { notFound } from '../lib/errors';
-import { resolveContext, type ContextEntity } from '../lib/context';
+import { authenticate } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { notFound } from '../lib/errors.js';
+import { resolveContext, type ContextEntity } from '../lib/context.js';
 
 const router = Router();
 router.use(authenticate);

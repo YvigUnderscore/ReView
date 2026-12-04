@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AssetType, type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
+import { AssetType, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
 import {
   firstMediaThumbKeyForShot,
   firstMediaThumbKeysForShots,
   effectiveThumbnailUrl,
-} from '../lib/thumbnails';
-import { emitToProject } from './SocketService';
-import * as PipelineStatusService from './PipelineStatusService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { badRequest, notFound } from '../lib/errors';
-import { type PaginationParams, pageArgs, paginateCursor, withCursor } from '../lib/pagination';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertDescriptionWritable } from './shotgrid/ShotgridGuardService';
-import { CARD_ASSIGNEE_SELECT, awaitingReviewByShot, signAssignees } from '../lib/entityCardData';
-import { unseenByShot } from './EntityVisitService';
+} from '../lib/thumbnails.js';
+import { emitToProject } from './SocketService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { type PaginationParams, pageArgs, paginateCursor, withCursor } from '../lib/pagination.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertDescriptionWritable } from './shotgrid/ShotgridGuardService.js';
+import { CARD_ASSIGNEE_SELECT, awaitingReviewByShot, signAssignees } from '../lib/entityCardData.js';
+import { unseenByShot } from './EntityVisitService.js';
 
 /**
  * Business logic for shots (list + thumbnails, single/batch creation with code uniqueness per

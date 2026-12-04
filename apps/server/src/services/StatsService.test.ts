@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { $queryRaw: vi.fn(), sequence: { findMany: vi.fn() } },
 }));
 
@@ -19,8 +19,8 @@ import {
   type ShotAggregateRow,
   type ShotStat,
   type SequenceRow,
-} from './StatsService';
-import { prisma } from '../lib/prisma';
+} from './StatsService.js';
+import { prisma } from '../lib/prisma.js';
 
 const d = (iso: string) => new Date(iso);
 

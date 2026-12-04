@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { toMedia } from '../../lib/v1Resources';
-import { idParam, readQuery } from './helpers';
-import { loadReadableMedia, signVariant, urlQuery } from './mediaAccess';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { toMedia } from '../../lib/v1Resources.js';
+import { idParam, readQuery } from './helpers.js';
+import { loadReadableMedia, signVariant, urlQuery } from './mediaAccess.js';
 
 /**
  * Media in API v1: a file's record, and the URL to read it.

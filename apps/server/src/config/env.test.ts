@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { envSchema } from './env';
+import { envSchema } from './env.js';
 
 // Valid production baseline (strong secrets, strict CORS, real S3 credentials).
 const prodBase = {

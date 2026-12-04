@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { validate } from '../../middleware/validate';
-import { requireScope, assertTokenProject } from '../../middleware/scope';
-import { assertProjectAccess } from '../../middleware/rbac';
-import { badRequest } from '../../lib/errors';
-import * as Resolve from '../../services/PipelineResolveService';
-import { idParam, requireTaskProject } from './helpers';
-import { latestQuery, latestOptions, respondLatest, type LatestTarget } from './latestPick';
+import { validate } from '../../middleware/validate.js';
+import { requireScope, assertTokenProject } from '../../middleware/scope.js';
+import { assertProjectAccess } from '../../middleware/rbac.js';
+import { badRequest } from '../../lib/errors.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { idParam, requireTaskProject } from './helpers.js';
+import { latestQuery, latestOptions, respondLatest, type LatestTarget } from './latestPick.js';
 
 /**
  * "Give me the latest version": the read gesture of an artist workstation.

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { cameraAnimShape, channelSchema, curveKeySchema } from './cameraAnimSchema';
-import { badRequest } from './errors';
-import { MAX_COMMENT_ATTACHMENTS } from './commentAttachments';
-import { splatEditBlobRef } from './commentSplatEdit';
-import { sceneOverrideSchema } from './sceneOverride';
+import { cameraAnimShape, channelSchema, curveKeySchema } from './cameraAnimSchema.js';
+import { badRequest } from './errors.js';
+import { MAX_COMMENT_ATTACHMENTS } from './commentAttachments.js';
+import { splatEditBlobRef } from './commentSplatEdit.js';
+import { sceneOverrideSchema } from './sceneOverride.js';
 
 /**
  * Shape and volume of the two JSON blobs of a review comment: `annotation` and `cameraState`.

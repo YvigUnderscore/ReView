@@ -11,7 +11,7 @@ import {
   PLACEHOLDER_DURATION,
   type PickRow,
   type ShotRow,
-} from './timelineBuild';
+} from './timelineBuild.js';
 
 const shot = (over: Partial<ShotRow> = {}): ShotRow => ({
   id: 1,

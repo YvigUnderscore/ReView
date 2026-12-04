@@ -3,17 +3,17 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
 const { findByKey } = vi.hoisted(() => ({ findByKey: vi.fn() }));
-vi.mock('../DepartmentService', () => ({ findByKey }));
+vi.mock('../DepartmentService.js', () => ({ findByKey }));
 
 import {
   DEPARTMENT_FIELDS,
   departmentFields,
   departmentLabel,
   matchDepartments,
-} from './ShotgridCrewDepartments';
-import type { ShotgridClient } from './ShotgridClient';
+} from './ShotgridCrewDepartments.js';
+import type { ShotgridClient } from './ShotgridClient.js';
 
 /** Client reduced to the only call this module makes. */
 const client = (schema: () => Promise<Set<string>>) =>

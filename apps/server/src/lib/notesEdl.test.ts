@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { framesAt, timecodeAt, timecodeFromFrames, toEdl } from './notesEdl';
+import { framesAt, timecodeAt, timecodeFromFrames, toEdl } from './notesEdl.js';
 
 /**
  * An EDL is read by editing software: the slightest misaligned column and the import fails without a word. So we verify

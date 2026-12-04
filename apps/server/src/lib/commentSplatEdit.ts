@@ -19,7 +19,7 @@
  */
 
 import { z } from 'zod';
-import { badRequest } from './errors';
+import { badRequest } from './errors.js';
 
 /**
  * Ceiling of a proposal blob: that of the media mask (`SplatEditService`, MAX_MASK_BYTES). A proposal must

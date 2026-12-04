@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { departmentRank, pickMostAdvanced, groupByDepartment } from './pipelineOrder';
-import type { Department } from './projectSettings';
+import { departmentRank, pickMostAdvanced, groupByDepartment } from './pipelineOrder.js';
+import type { Department } from './projectSettings.js';
 
 const PIPE: Department[] = [
   { key: 'LAYOUT', name: 'Layout' },

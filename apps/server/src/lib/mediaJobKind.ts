@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind } from '../generated/prisma/client';
-import { isSplatPreviewSupported } from './splatPoints';
+import { MediaKind } from '../generated/prisma/client.js';
+import { isSplatPreviewSupported } from './splatPoints.js';
 
 /**
  * Routing of the jobs triggered by a media: which job of the `media-processing` queue, and whether the media

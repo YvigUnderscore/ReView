@@ -27,26 +27,26 @@ vi.mock('socket.io', () => ({
   }),
 }));
 vi.mock('@socket.io/redis-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
-vi.mock('../lib/redis', () => ({
+vi.mock('../lib/redis.js', () => ({
   createRedisClient: vi.fn(() => ({ quit: vi.fn(async () => undefined), disconnect: vi.fn() })),
   enableRedisTransport: vi.fn(),
   subscribeRedis,
 }));
-vi.mock('../lib/workerEvents', () => ({ subscribeWorkerEvents: vi.fn() }));
-vi.mock('../lib/gracefulShutdown', () => ({
+vi.mock('../lib/workerEvents.js', () => ({ subscribeWorkerEvents: vi.fn() }));
+vi.mock('../lib/gracefulShutdown.js', () => ({
   registerShutdownTask: vi.fn(),
   SHUTDOWN_PHASE: { STOP_INTAKE: 10, DISCONNECT: 20 },
 }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
-vi.mock('../lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForMedia: vi.fn() }));
-vi.mock('../lib/userView', () => ({ toPublicUser: vi.fn() }));
-vi.mock('../lib/userCache', () => ({ getAuthUser }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForMedia: vi.fn() }));
+vi.mock('../lib/userView.js', () => ({ toPublicUser: vi.fn() }));
+vi.mock('../lib/userCache.js', () => ({ getAuthUser }));
 // `socketRateLimit` is NOT mocked: wiring the real module is precisely what we want to verify.
 // A double here would make the test pass without any limiter.
-vi.mock('../lib/sessions', async (importOriginal) => {
+vi.mock('../lib/sessions.js', async (importOriginal) => {
   // The decoder is the production one (channel contract); only the side effects are mocked.
-  const real = await importOriginal<typeof import('../lib/sessions')>();
+  const real = await importOriginal<typeof import('../lib/sessions.js')>();
   return {
     SESSION_REVOCATION_CHANNEL: real.SESSION_REVOCATION_CHANNEL,
     encodeSessionRevocation: real.encodeSessionRevocation,
@@ -55,9 +55,9 @@ vi.mock('../lib/sessions', async (importOriginal) => {
     markSessionsRevoked,
   };
 });
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess }));
-vi.mock('./NotificationService', () => ({ notifyPlaylistLiveStarted: vi.fn() }));
-vi.mock('./PresenceService', () => ({
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess }));
+vi.mock('./NotificationService.js', () => ({ notifyPlaylistLiveStarted: vi.fn() }));
+vi.mock('./PresenceService.js', () => ({
   markOnline: vi.fn(),
   markOffline: vi.fn(),
   touch: vi.fn(),
@@ -67,7 +67,7 @@ vi.mock('./PresenceService', () => ({
   getReviewViewers: vi.fn(),
   startPresenceSync: vi.fn(),
 }));
-vi.mock('./LiveSessionService', () => ({
+vi.mock('./LiveSessionService.js', () => ({
   parseLiveKey: vi.fn(),
   joinLive: vi.fn(),
   leaveLive: vi.fn(),
@@ -83,9 +83,9 @@ vi.mock('./LiveSessionService', () => ({
   startLiveSync: vi.fn(),
 }));
 
-import { Role } from '../generated/prisma/client';
-import { encodeSessionRevocation, SESSION_REVOCATION_CHANNEL } from '../lib/sessions';
-import { initSocket, disconnectRevokedSockets, type AuthedSocket } from './SocketService';
+import { Role } from '../generated/prisma/client.js';
+import { encodeSessionRevocation, SESSION_REVOCATION_CHANNEL } from '../lib/sessions.js';
+import { initSocket, disconnectRevokedSockets, type AuthedSocket } from './SocketService.js';
 
 type Listener = (...args: unknown[]) => unknown;
 type Middleware = (packet: unknown[], next: (err?: Error) => void) => void;

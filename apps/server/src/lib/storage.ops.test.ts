@@ -68,10 +68,10 @@ vi.mock('node:fs', async () => {
     ),
   };
 });
-vi.mock('./logger', () => ({ logger }));
-vi.mock('../config/env', () => ({ env: envMock }));
+vi.mock('./logger.js', () => ({ logger }));
+vi.mock('../config/env.js', () => ({ env: envMock }));
 
-import { StorageService, storage } from './storage';
+import { StorageService, storage } from './storage.js';
 
 type Sent = { name: string; input: Record<string, unknown> };
 const sent = (): Sent[] => send.mock.calls.map((c) => c[0] as Sent);

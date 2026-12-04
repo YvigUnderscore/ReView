@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { checkNaming, isCatastrophicPattern } from './projectSettings';
+import { checkNaming, isCatastrophicPattern } from './projectSettings.js';
 
 /**
  * The naming convention is a regex typed by a project manager, executed on every uploaded file name. Node has no maximum

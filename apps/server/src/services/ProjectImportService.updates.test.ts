@@ -17,7 +17,7 @@ const tx = {
   task: { createMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
 };
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     project: { findFirst: vi.fn() },
     episode: { findMany: vi.fn() },
@@ -28,15 +28,15 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn(),
   },
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./PipelineStatusService', () => ({ listForProject: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ listForProject: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./PipelineStatusService.js', () => ({ listForProject: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ listForProject: vi.fn() }));
 
-import { prisma } from '../lib/prisma';
-import * as DepartmentService from './DepartmentService';
-import * as PipelineStatusService from './PipelineStatusService';
-import { applyGroupedUpdates, commit } from './ProjectImportService';
+import { prisma } from '../lib/prisma.js';
+import * as DepartmentService from './DepartmentService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { applyGroupedUpdates, commit } from './ProjectImportService.js';
 
 type Reader = Mock<(args?: unknown) => Promise<unknown>>;
 type TxRunner = Mock<(run: (client: typeof tx) => Promise<void>, options?: unknown) => Promise<void>>;

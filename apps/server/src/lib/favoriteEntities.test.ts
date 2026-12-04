@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     project: { findMany: vi.fn() },
     sequence: { findMany: vi.fn() },
@@ -13,9 +13,9 @@ vi.mock('./prisma', () => ({
   },
 }));
 
-import { EntityType, Role } from '../generated/prisma/client';
-import { favoriteLabel, favoritePath, accessibleProjectIds, resolveFavorites } from './favoriteEntities';
-import { prisma } from './prisma';
+import { EntityType, Role } from '../generated/prisma/client.js';
+import { favoriteLabel, favoritePath, accessibleProjectIds, resolveFavorites } from './favoriteEntities.js';
+import { prisma } from './prisma.js';
 
 const mocks = {
   project: vi.mocked(prisma.project.findMany),

@@ -4,25 +4,25 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Creating a task from a site step only wrote the `department` string: the task was born without a relation, hence invisible to assignment by department.
-vi.mock('../../lib/prisma', () => ({
+vi.mock('../../lib/prisma.js', () => ({
   prisma: { shotgridLink: { findFirst: vi.fn() }, task: { create: vi.fn() } },
 }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
-vi.mock('./ShotgridConfigService', () => ({ openConnection: vi.fn() }));
-vi.mock('./shotgridLinks', () => ({ upsertLink: vi.fn() }));
-vi.mock('./shotgridSettings', () => ({ can: () => true }));
-vi.mock('./shotgridProjectGuard', () => ({
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
+vi.mock('./ShotgridConfigService.js', () => ({ openConnection: vi.fn() }));
+vi.mock('./shotgridLinks.js', () => ({ upsertLink: vi.fn() }));
+vi.mock('./shotgridSettings.js', () => ({ can: () => true }));
+vi.mock('./shotgridProjectGuard.js', () => ({
   belongsToProject: () => ({ ok: true }),
   projectFilter: () => ['project', 'is', 1],
 }));
-vi.mock('./shotgridTemplateGuard', () => ({ writeAllowedOn: () => true }));
-vi.mock('../DepartmentService', () => ({ resolveForTask: vi.fn() }));
+vi.mock('./shotgridTemplateGuard.js', () => ({ writeAllowedOn: () => true }));
+vi.mock('../DepartmentService.js', () => ({ resolveForTask: vi.fn() }));
 
-import { createTaskFromStep } from './ShotgridSteps';
-import { prisma } from '../../lib/prisma';
-import { openConnection } from './ShotgridConfigService';
-import { upsertLink } from './shotgridLinks';
-import { resolveForTask } from '../DepartmentService';
+import { createTaskFromStep } from './ShotgridSteps.js';
+import { prisma } from '../../lib/prisma.js';
+import { openConnection } from './ShotgridConfigService.js';
+import { upsertLink } from './shotgridLinks.js';
+import { resolveForTask } from '../DepartmentService.js';
 
 const ctx = {
   connection: { id: 3, projectId: 7, sgProjectId: 1, sgProjectName: 'FILM' },

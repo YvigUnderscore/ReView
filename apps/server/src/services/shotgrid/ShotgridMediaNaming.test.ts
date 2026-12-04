@@ -6,9 +6,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const { db } = vi.hoisted(() => ({
   db: { mediaObject: { findMany: vi.fn(), update: vi.fn() } },
 }));
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
 
-import { realignMediaNames } from './ShotgridMediaNaming';
+import { realignMediaNames } from './ShotgridMediaNaming.js';
 
 const ctx = {
   journal: { log: vi.fn(), count: vi.fn() },

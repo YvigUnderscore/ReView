@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, TaskStatus } from '../generated/prisma/client';
-import { authenticate } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as PipelineStatusService from '../services/PipelineStatusService';
+import { Role, TaskStatus } from '../generated/prisma/client.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as PipelineStatusService from '../services/PipelineStatusService.js';
 
 /**
  * Customizable task and shot statuses (Phase 48).

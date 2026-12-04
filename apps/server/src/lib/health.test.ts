@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it, vi } from 'vitest';
-import { createReadinessCache, failureReason, runChecks, timedCheck, type ReadinessReport } from './health';
+import {
+  createReadinessCache,
+  failureReason,
+  runChecks,
+  timedCheck,
+  type ReadinessReport,
+} from './health.js';
 describe('timedCheck', () => {
   it('reports a success with its duration', async () => {
     let clock = 1_000;

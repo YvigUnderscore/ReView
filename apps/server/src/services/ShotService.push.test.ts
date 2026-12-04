@@ -11,18 +11,18 @@ const { db, push } = vi.hoisted(() => ({
   push: { enqueuePush: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('./PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: push.enqueuePush }));
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('./PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: push.enqueuePush }));
+vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeyForShot: vi.fn(),
   firstMediaThumbKeysForShots: vi.fn(),
   effectiveThumbnailUrl: vi.fn(),
 }));
 
-import { update } from './ShotService';
+import { update } from './ShotService.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

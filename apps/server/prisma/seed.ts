@@ -8,10 +8,10 @@ import {
   MediaKind,
   VersionStatus,
   MediaStatus,
-} from '../src/generated/prisma/client';
+} from '../src/generated/prisma/client.js';
 import bcrypt from 'bcryptjs';
 // The application's client: same driver adapter and pool bounds as the server.
-import { prisma } from '../src/lib/prisma';
+import { prisma } from '../src/lib/prisma.js';
 
 /**
  * Development seed: 1 studio, 1 admin, 1 artist, 1 project with sequence/shot/task/version,

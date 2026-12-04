@@ -1,31 +1,31 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WatchTargetType } from '../generated/prisma/client';
+import { WatchTargetType } from '../generated/prisma/client.js';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { isProjectManager } from '../lib/projectRoles';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { isProjectManager } from '../lib/projectRoles.js';
 import {
   checkReviewNote,
   resolveProjectSettingsById,
   reviewNoteSchema,
   REVIEW_NOTE_MAX_LENGTH,
   type ReviewRequestRule,
-} from '../lib/projectSettings';
-import type { SessionUser } from '../lib/shotgridAccess';
-import { logAudit } from './AuditService';
-import { notify } from './NotificationService';
-import { setWatch } from './WatchService';
-import { emitToProject } from './SocketService';
-import { publish as publishApiEvent } from './ApiEventService';
+} from '../lib/projectSettings.js';
+import type { SessionUser } from '../lib/shotgridAccess.js';
+import { logAudit } from './AuditService.js';
+import { notify } from './NotificationService.js';
+import { setWatch } from './WatchService.js';
+import { emitToProject } from './SocketService.js';
+import { publish as publishApiEvent } from './ApiEventService.js';
 import {
   ASSIGNEE_SELECT,
   assertAssignable,
   toAssigneeView,
   type AssigneeView,
-} from './EntityAssigneeService';
+} from './EntityAssigneeService.js';
 
 /**
  * Who must review this version (Phase 49), and **what they must look at**.

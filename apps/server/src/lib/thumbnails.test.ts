@@ -3,14 +3,14 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: { mediaObject: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
 }));
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
 }));
 
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../generated/prisma/client.js';
 import {
   effectiveThumbnailUrl,
   firstMediaThumbKeysForShots,
@@ -18,9 +18,9 @@ import {
   firstMediaThumbKeysForSequences,
   firstMediaThumbKeysForEpisodes,
   firstMediaThumbKeysForProjects,
-} from './thumbnails';
-import { prisma } from './prisma';
-import { storage } from './storage';
+} from './thumbnails.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
 
 const findMany = vi.mocked(prisma.mediaObject.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);

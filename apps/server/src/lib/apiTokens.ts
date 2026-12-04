@@ -3,8 +3,8 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { prisma } from './prisma';
-import { ignoreFailure } from './ignoreFailure';
+import { prisma } from './prisma.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * API tokens (36.C, extended by API v1): `rvk_<40 hex>`, stored hashed (sha256).

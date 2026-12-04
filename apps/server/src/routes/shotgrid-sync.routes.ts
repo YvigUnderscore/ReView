@@ -3,19 +3,19 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { assertProjectManager } from '../lib/shotgridAccess';
-import * as Config from '../services/shotgrid/ShotgridConfigService';
-import { listForUi } from '../services/shotgrid/shotgridLinks';
-import * as Sync from '../services/shotgrid/ShotgridSyncService';
-import * as Journal from '../services/shotgrid/ShotgridSyncJournal';
-import { buildDiff } from '../services/shotgrid/ShotgridDiffService';
-import { resolveConflict } from '../services/shotgrid/ShotgridConflictService';
-import { listImportableVersions, pullVersions } from '../services/shotgrid/ShotgridVersionSync';
-import { SyncJournal } from '../services/shotgrid/ShotgridSyncJournal';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { assertProjectManager } from '../lib/shotgridAccess.js';
+import * as Config from '../services/shotgrid/ShotgridConfigService.js';
+import { listForUi } from '../services/shotgrid/shotgridLinks.js';
+import * as Sync from '../services/shotgrid/ShotgridSyncService.js';
+import * as Journal from '../services/shotgrid/ShotgridSyncJournal.js';
+import { buildDiff } from '../services/shotgrid/ShotgridDiffService.js';
+import { resolveConflict } from '../services/shotgrid/ShotgridConflictService.js';
+import { listImportableVersions, pullVersions } from '../services/shotgrid/ShotgridVersionSync.js';
+import { SyncJournal } from '../services/shotgrid/ShotgridSyncJournal.js';
 
 /** Syncs, journal, comparison, and on-demand import of publishes. */
 const router = Router();

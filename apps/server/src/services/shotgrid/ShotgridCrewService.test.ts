@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./ShotgridConfigService', () => ({ openConnection: vi.fn() }));
-vi.mock('../UserService', () => ({ createUser: vi.fn() }));
-vi.mock('../ProjectService', () => ({ addMember: vi.fn() }));
-vi.mock('../DepartmentService', () => ({ setMemberDepartments: vi.fn(), findByKey: vi.fn() }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./ShotgridConfigService.js', () => ({ openConnection: vi.fn() }));
+vi.mock('../UserService.js', () => ({ createUser: vi.fn() }));
+vi.mock('../ProjectService.js', () => ({ addMember: vi.fn() }));
+vi.mock('../DepartmentService.js', () => ({ setMemberDepartments: vi.fn(), findByKey: vi.fn() }));
 
-import { crewState, dedupeCrew, eligibility, planInvites, type CrewPerson } from './ShotgridCrewService';
+import { crewState, dedupeCrew, eligibility, planInvites, type CrewPerson } from './ShotgridCrewService.js';
 
 const person = (over: Partial<CrewPerson> & { sgId: number }): CrewPerson => ({
   name: 'X',

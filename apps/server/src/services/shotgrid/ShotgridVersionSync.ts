@@ -5,13 +5,13 @@ import { createWriteStream, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { resolveStorageContextForVersion } from '../../lib/pipeline';
-import { storage, StorageService } from '../../lib/storage';
-import { enqueueMediaJob } from '../../lib/queues';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
+import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
+import { storage, StorageService } from '../../lib/storage.js';
+import { enqueueMediaJob } from '../../lib/queues.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
 import {
   asDate,
   asEntityRef,
@@ -22,19 +22,19 @@ import {
   attachmentName,
   attachmentUrl,
   type SgRecord,
-} from './shotgridMapper';
+} from './shotgridMapper.js';
 import {
   mapSgToLocal,
   removeLink,
   shouldImportMedia,
   upsertLink,
   type VersionLinkData,
-} from './shotgridLinks';
-import { softDeleteVersion } from '../../lib/trash';
-import { can } from './shotgridSettings';
-import { sgMediaName } from '../../lib/mediaNaming';
-import { realignMediaNames } from './ShotgridMediaNaming';
-import { confirmGone, noteUnknownStatus, touch, type PullContext } from './ShotgridPullService';
+} from './shotgridLinks.js';
+import { softDeleteVersion } from '../../lib/trash.js';
+import { can } from './shotgridSettings.js';
+import { sgMediaName } from '../../lib/mediaNaming.js';
+import { realignMediaNames } from './ShotgridMediaNaming.js';
+import { confirmGone, noteUnknownStatus, touch, type PullContext } from './ShotgridPullService.js';
 
 /**
  * Import of Media Publishes: a ShotGrid Version becomes a ReView Version with its media, ready to be annotated frame by frame.

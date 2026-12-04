@@ -5,10 +5,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { warn: vi.fn() } }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { warn: vi.fn() } }));
 
-import { LOCAL_TYPES } from './shotgridLinks';
+import { LOCAL_TYPES } from './shotgridLinks.js';
 
 /**
  * ShotGrid links do not survive what they designate.
@@ -20,7 +20,7 @@ import { LOCAL_TYPES } from './shotgridLinks';
  * This test reads the migrations and confronts the two lists. It does not replace a database check (done by hand on the docker stack, cascade included): it prevents the oversight.
  */
 
-const MIGRATIONS = join(__dirname, '..', '..', '..', 'prisma', 'migrations');
+const MIGRATIONS = join(import.meta.dirname, '..', '..', '..', 'prisma', 'migrations');
 
 /** Local types covered by a trigger, and the table that carries it. */
 function triggeredTypes(): Map<string, string> {

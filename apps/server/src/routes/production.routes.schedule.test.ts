@@ -10,17 +10,17 @@ import type { Request, Response, NextFunction } from 'express';
  * to the service.
  */
 
-vi.mock('../services/ScheduleService', () => ({
+vi.mock('../services/ScheduleService.js', () => ({
   getProjectSchedule: vi.fn(() => Promise.resolve({ tasks: [], truncated: false, limit: 2000 })),
 }));
-vi.mock('../services/StatsService', () => ({ getProjectStats: vi.fn() }));
-vi.mock('../services/ProductionService', () => ({ getOverview: vi.fn() }));
-vi.mock('../services/GridService', () => ({
+vi.mock('../services/StatsService.js', () => ({ getProjectStats: vi.fn() }));
+vi.mock('../services/ProductionService.js', () => ({ getOverview: vi.fn() }));
+vi.mock('../services/GridService.js', () => ({
   getProjectGrid: vi.fn(() => Promise.resolve({})),
   GRID_MAX_LIMIT: 200,
 }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 7, role: 'ADMIN' } as Request['user'];
     next();
@@ -32,7 +32,7 @@ vi.mock('../middleware/auth', async () => ({
  * mounting the whole RBAC.
  */
 let manageAllowed = true;
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   requireProjectManage: (_req: Request, res: Response, next: NextFunction) => {
     if (manageAllowed) return next();
     res.status(403).json({ error: 'Managing the project is reserved to supervisors' });
@@ -41,10 +41,10 @@ vi.mock('../middleware/rbac', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import productionRoutes from './production.routes';
-import * as ScheduleService from '../services/ScheduleService';
-import * as GridService from '../services/GridService';
-import { errorHandler } from '../middleware/error';
+import productionRoutes from './production.routes.js';
+import * as ScheduleService from '../services/ScheduleService.js';
+import * as GridService from '../services/GridService.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/projects', productionRoutes).use(errorHandler);
 const getSchedule = vi.mocked(ScheduleService.getProjectSchedule);

@@ -3,16 +3,20 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { TaskType, TaskStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForTask, resolveProjectIdForShot, resolveProjectIdForAsset } from '../lib/pipeline';
-import { assertProjectManage } from '../lib/projectRoles';
-import { notFound } from '../lib/errors';
-import { MAX_PAGE_SIZE, cursorPaginationQuery, readPagination } from '../lib/pagination';
-import { taskDescriptionField } from '../lib/taskPayload';
-import * as TaskService from '../services/TaskService';
+import { TaskType, TaskStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import {
+  resolveProjectIdForTask,
+  resolveProjectIdForShot,
+  resolveProjectIdForAsset,
+} from '../lib/pipeline.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { notFound } from '../lib/errors.js';
+import { MAX_PAGE_SIZE, cursorPaginationQuery, readPagination } from '../lib/pagination.js';
+import { taskDescriptionField } from '../lib/taskPayload.js';
+import * as TaskService from '../services/TaskService.js';
 
 const router = Router();
 router.use(authenticate);

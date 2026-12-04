@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, Role, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { nextVersionName } from '../lib/versionNaming';
-import { storage } from '../lib/storage';
-import * as MediaService from './MediaService';
-import { softDeleteVersion, restoreVersion, purgeVersion } from '../lib/trash';
-import { logAudit } from './AuditService';
-import { emitToProject } from './SocketService';
-import { forbidden, notFound } from '../lib/errors';
-import { assertWritable } from '../lib/publishLock';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles';
-import { versionSelect, toVersion } from '../lib/v1Resources';
-import * as ApiEventService from './ApiEventService';
+import { MediaStatus, Role, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { nextVersionName } from '../lib/versionNaming.js';
+import { storage } from '../lib/storage.js';
+import * as MediaService from './MediaService.js';
+import { softDeleteVersion, restoreVersion, purgeVersion } from '../lib/trash.js';
+import { logAudit } from './AuditService.js';
+import { emitToProject } from './SocketService.js';
+import { forbidden, notFound } from '../lib/errors.js';
+import { assertWritable } from '../lib/publishLock.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles.js';
+import { versionSelect, toVersion } from '../lib/v1Resources.js';
+import * as ApiEventService from './ApiEventService.js';
 
 /**
  * Business logic for versions (list with media count respecting visibility, creation XOR Task/Asset, publication

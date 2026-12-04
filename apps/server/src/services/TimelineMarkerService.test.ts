@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     timelineMarker: {
       findMany: vi.fn(),
@@ -19,15 +19,15 @@ vi.mock('../lib/prisma', () => ({
     projectMembership: { findUnique: vi.fn() },
   },
 }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForMedia: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToReview: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForMedia: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToReview: vi.fn() }));
 
-import { list, create, update, remove } from './TimelineMarkerService';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { resolveProjectIdForMedia } from '../lib/pipeline';
-import { emitToReview } from './SocketService';
+import { list, create, update, remove } from './TimelineMarkerService.js';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { resolveProjectIdForMedia } from '../lib/pipeline.js';
+import { emitToReview } from './SocketService.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 const artist = { id: 2, role: Role.ARTIST };

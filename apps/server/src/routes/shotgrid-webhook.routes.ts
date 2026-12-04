@@ -3,12 +3,12 @@
 
 import { Router, raw } from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { getSourceUrl } from '../lib/settings';
-import { rateLimit } from '../middleware/rateLimit';
-import { webhookSecretOf } from '../services/shotgrid/ShotgridConfigService';
-import { enqueueShotgridEvent } from '../services/shotgrid/ShotgridEventService';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { getSourceUrl } from '../lib/settings.js';
+import { rateLimit } from '../middleware/rateLimit.js';
+import { webhookSecretOf } from '../services/shotgrid/ShotgridConfigService.js';
+import { enqueueShotgridEvent } from '../services/shotgrid/ShotgridEventService.js';
 
 /**
  * Receiving ShotGrid webhooks.

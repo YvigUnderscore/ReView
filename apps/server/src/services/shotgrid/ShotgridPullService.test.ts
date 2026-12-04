@@ -4,13 +4,13 @@
 import { describe, it, expect, vi } from 'vitest';
 
 // The module pulls the whole synchronization chain: here we only test the conflict rule, which is pure. The heavy dependencies are neutralized.
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('./ShotgridClient', () => ({ clientForSiteRecord: vi.fn() }));
-vi.mock('../../lib/queues', () => ({ shotgridQueue: { add: vi.fn() } }));
-vi.mock('../../lib/storage', () => ({ storage: {}, StorageService: {} }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('./ShotgridClient.js', () => ({ clientForSiteRecord: vi.fn() }));
+vi.mock('../../lib/queues.js', () => ({ shotgridQueue: { add: vi.fn() } }));
+vi.mock('../../lib/storage.js', () => ({ storage: {}, StorageService: {} }));
 
-import { arbitrate, descriptionPatch, isRealConflict, statusPatch } from './ShotgridPullService';
-import type { PullContext } from './ShotgridPullService';
+import { arbitrate, descriptionPatch, isRealConflict, statusPatch } from './ShotgridPullService.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 const T = (iso: string) => new Date(iso);
 const SYNC = T('2026-08-20T10:00:00Z');

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { assertUploadNote } from './uploadNote';
-import { REVIEW_NOTE_MAX_LENGTH, type ReviewRequestRule } from './projectSettings';
-import { AppError } from './errors';
+import { assertUploadNote } from './uploadNote.js';
+import { REVIEW_NOTE_MAX_LENGTH, type ReviewRequestRule } from './projectSettings.js';
+import { AppError } from './errors.js';
 
 const rule = (requireNote: boolean, minNoteLength = 5): ReviewRequestRule => ({ requireNote, minNoteLength });
 

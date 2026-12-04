@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { storage, StorageService } from '../lib/storage';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { storage, StorageService } from '../lib/storage.js';
 
 /**
  * Thumbnail chosen by hand for a sequence, a shot or an asset (C3).
