@@ -16,6 +16,10 @@
     {
       "statement": "DROP INDEX \"Version_name_trgm_idx\"",
       "why": "Même index trigramme, sur le nom de version — même migration, même raison."
+    },
+    {
+      "statement": "DROP INDEX \"folder_path_gist_idx\"",
+      "why": "GiST index on the folder ltree path, created in raw SQL by 20261204050000_core_folder_media: subtree queries (`path <@ ancestor`) need it, and Prisma cannot index an Unsupported(\"ltree\") column."
     }
   ]
 }

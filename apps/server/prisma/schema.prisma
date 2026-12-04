@@ -146,10 +146,10 @@ model Studio {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  projects         Project[]
-  departments      Department[]
-  visibilityRules  VisibilityRule[]
-  noteTemplates    NoteTemplate[]
+  projects        Project[]
+  departments     Department[]
+  visibilityRules VisibilityRule[]
+  noteTemplates   NoteTemplate[]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -187,12 +187,13 @@ model Department {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  tasks     Task[]
-  versions  Version[]
-  members   User[]     @relation("UserDepartments")
-  assets    Asset[]    @relation("AssetDepartments")
-  shots     Shot[]     @relation("ShotDepartments")
-  sequences Sequence[] @relation("SequenceDepartments")
+  tasks           Task[]
+  versions        Version[]
+  members         User[]                @relation("UserDepartments")
+  assets          Asset[]               @relation("AssetDepartments")
+  shots           Shot[]                @relation("ShotDepartments")
+  sequences       Sequence[]            @relation("SequenceDepartments")
+  pipelineFolders PipelineFolderLabel[]
 
   // L'unicité réelle est portée par deux index partiels posés dans la migration : la clé
   // est unique par studio parmi les départements de studio, et unique par projet parmi
@@ -297,17 +298,18 @@ model User {
   // Assignation directe sur une entité de pipeline. Elle ne remplace pas l'assigné d'une
   // tâche — qui reste la donnée du travail — mais dit « ce plan est à Alice », ce qu'une
   // production énonce couramment et que ReView ne savait pas écrire.
-  assignedSequences Sequence[] @relation("SequenceAssignees")
-  assignedShots     Shot[]     @relation("ShotAssignees")
-  assignedAssets    Asset[]    @relation("AssetAssignees")
-  assignedEpisodes  Episode[]  @relation("EpisodeAssignees")
+  assignedSequences    Sequence[]           @relation("SequenceAssignees")
+  assignedShots        Shot[]               @relation("ShotAssignees")
+  assignedAssets       Asset[]              @relation("AssetAssignees")
+  assignedEpisodes     Episode[]            @relation("EpisodeAssignees")
   // Reviews qu'on m'a confiées (Phase 49) : les versions que je dois regarder, et la
   // consigne qui accompagne chacune. `sentReviews` : celles que j'ai confiées.
-  assignedReviews   ReviewAssignment[] @relation("ReviewAssignmentReviewer")
-  sentReviews       ReviewAssignment[] @relation("ReviewAssignmentAuthor")
-  entityNotes       EntityNote[]     @relation("EntityNoteAuthor")
-  noteTemplates     NoteTemplate[]   @relation("NoteTemplateAuthor")
-  visibilityRules   VisibilityRule[] @relation("VisibilityRuleAuthor")
+  assignedReviews      ReviewAssignment[]   @relation("ReviewAssignmentReviewer")
+  sentReviews          ReviewAssignment[]   @relation("ReviewAssignmentAuthor")
+  entityNotes          EntityNote[]         @relation("EntityNoteAuthor")
+  noteTemplates        NoteTemplate[]       @relation("NoteTemplateAuthor")
+  visibilityRules      VisibilityRule[]     @relation("VisibilityRuleAuthor")
+  createdFolders       Folder[]             @relation("FolderCreator")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -412,11 +414,11 @@ model MediaAccessLog {
 
 // Webhook sortant (36.D) : secret chiffré (AES-GCM), events filtrés, signé HMAC-SHA256.
 model Webhook {
-  id      Int      @id @default(autoincrement())
-  url     String
-  secret  String // chiffré via lib/crypto
-  events  String[] // media.published | review.decision | comment.created
-  active  Boolean  @default(true)
+  id        Int      @id @default(autoincrement())
+  url       String
+  secret    String // chiffré via lib/crypto
+  events    String[] // media.published | review.decision | comment.created
+  active    Boolean  @default(true)
   // Portée. `null` = tout le studio (webhook interne : bot de production, CI). Rattaché à
   // un projet, le webhook ne reçoit QUE les événements de ce projet : brancher le Slack
   // d'un client sur `version.published` ne doit pas lui livrer les publications de tous
@@ -449,11 +451,11 @@ enum WebhookDeliveryStatus {
 // porte un identifiant stable, repris dans l'en-tête `X-ReView-Delivery` et dans le corps
 // (`id`) : le consommateur peut dédupliquer une reprise, et l'administration peut rejouer.
 model WebhookDelivery {
-  id        Int      @id @default(autoincrement())
-  webhook   Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
-  webhookId Int
-  event     String
-  payload   Json     @default("{}")
+  id         Int     @id @default(autoincrement())
+  webhook    Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  webhookId  Int
+  event      String
+  payload    Json    @default("{}")
   // Événement du journal v1 à l'origine de la livraison. Pas de clé étrangère : `ApiEvent`
   // est purgé à trente jours par `lib/retention`, alors que la trace de livraison a sa
   // propre durée de vie — même parti pris que `MediaAccessLog.shareLinkId`.
@@ -532,49 +534,52 @@ model ProjectMembership {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Project {
-  id           Int           @id @default(autoincrement())
-  studio       Studio        @relation(fields: [studioId], references: [id], onDelete: Cascade)
-  studioId     Int
-  name         String
-  slug         String
-  description  String?
-  thumbnailKey String?
-  status       ProjectStatus @default(ACTIVE)
-  startFrame   Int           @default(1001)
+  id              Int           @id @default(autoincrement())
+  studio          Studio        @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  studioId        Int
+  name            String
+  slug            String
+  description     String?
+  thumbnailKey    String?
+  status          ProjectStatus @default(ACTIVE)
+  startFrame      Int           @default(1001)
   // Niveau Épisode (série) : un cran au-dessus de la séquence, DÉSACTIVÉ par défaut.
   // Un long-métrage ne doit jamais voir ce niveau apparaître — le réglage pilote la
   // navigation, le fil d'Ariane, les filtres et la création. Colonne plutôt que clé du
   // JSON `settings` : c'est un interrupteur de structure, lu par le serveur avant toute
   // écriture d'épisode, et il doit pouvoir se lire sans traverser un schéma Zod.
-  episodesEnabled Boolean    @default(false)
+  episodesEnabled Boolean       @default(false)
   // Quota de stockage du projet en octets (38.D) — null = illimité.
-  storageQuota BigInt?
+  storageQuota    BigInt?
   // Réglages projet : départements, nomenclature (override des défauts studio). JSON.
-  settings     Json          @default("{}")
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  deletedAt    DateTime?
+  settings        Json          @default("{}")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
 
-  episodes      Episode[]
-  sequences     Sequence[]
-  shots         Shot[]
-  assets        Asset[]
-  departments   Department[]
-  memberships   ProjectMembership[]
-  shareLinks    ShareLink[]
-  notifications Notification[]
-  board         Board?
-  playlists     Playlist[]
-  apiTokens     ApiToken[]
-  apiEvents     ApiEvent[]
-  webhooks      Webhook[]
-  timelines     Timeline[]
-  shotgrid      ShotgridConnection?
+  episodes         Episode[]
+  sequences        Sequence[]
+  shots            Shot[]
+  assets           Asset[]
+  departments      Department[]
+  memberships      ProjectMembership[]
+  shareLinks       ShareLink[]
+  notifications    Notification[]
+  board            Board?
+  playlists        Playlist[]
+  apiTokens        ApiToken[]
+  apiEvents        ApiEvent[]
+  webhooks         Webhook[]
+  timelines        Timeline[]
+  shotgrid         ShotgridConnection?
   // Vocabulaire de statuts propre au projet (B2) — vide = celui du studio.
   pipelineStatuses PipelineStatus[]
   visibilityRules  VisibilityRule[]
   entityNotes      EntityNote[]
   noteTemplates    NoteTemplate[]
+  // Core tree (phase 2b).
+  folders          Folder[]
+  mediaStacks      Media[]
 
   @@unique([studioId, slug])
 }
@@ -591,36 +596,40 @@ model Project {
 // statuts de portée `sequence` (`PipelineStatusService.Scope`). Un cinquième périmètre
 // aurait fait doublon dans tous les écrans de réglage pour la même liste de valeurs.
 model Episode {
-  id        Int       @id @default(autoincrement())
-  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId Int
-  name      String
-  code      String
-  order     Int       @default(0)
+  id               Int             @id @default(autoincrement())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId        Int
+  name             String
+  code             String
+  order            Int             @default(0)
   // Même fiche que celle d'une séquence : description et vignette, pas davantage.
-  description  String?
-  thumbnailKey String?
+  description      String?
+  thumbnailKey     String?
   // Marqueur de dernière modification — comme sur Sequence et Shot, il sert à la
   // détection de conflit de la synchronisation ShotGrid.
-  updatedAt DateTime  @updatedAt
-  createdAt DateTime  @default(now())
+  updatedAt        DateTime        @updatedAt
+  createdAt        DateTime        @default(now())
   // Statut d'épisode : ShotGrid en a un (`sg_status_list` sur Episode) ; sans connexion
   // il reste simplement vide.
   pipelineStatus   PipelineStatus? @relation(fields: [pipelineStatusId], references: [id], onDelete: SetNull)
   pipelineStatusId Int?
-  deletedAt DateTime?
+  deletedAt        DateTime?
   // Masquage (voir VisibilityRule) : l'élément existe, il ne s'affiche plus. Distinct de
   // `deletedAt` — rien n'est mis à la corbeille, la synchronisation ShotGrid continue de
   // l'alimenter, mais aucun écran ne le propose.
-  hiddenAt     DateTime?
-  hiddenReason String?
+  hiddenAt         DateTime?
+  hiddenReason     String?
   // Règle qui a masqué cet élément — null quand la décision est manuelle. C'est ce qui
   // permet de rejouer les règles sans effacer ce qu'un admin a masqué à la main.
-  hiddenRuleId Int?
+  hiddenRuleId     Int?
 
   sequences Sequence[]
   assignees User[]       @relation("EpisodeAssignees")
   notes     EntityNote[]
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder    Folder?      @relation("EpisodeFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId  Int?         @unique @map("folder_id")
 
   @@unique([projectId, code])
   // Même raison que sur Sequence : la liste d'un projet se lit triée par `order` puis
@@ -630,44 +639,48 @@ model Episode {
 }
 
 model Sequence {
-  id        Int       @id @default(autoincrement())
-  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId Int
+  id               Int             @id @default(autoincrement())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId        Int
   // Épisode d'appartenance — null = séquence hors épisode. Toujours licite : c'est le
   // cas du long-métrage, et celui d'une série dont le découpage n'est pas encore fait.
-  episode   Episode?  @relation(fields: [episodeId], references: [id], onDelete: SetNull)
-  episodeId Int?
-  name      String
-  code      String
-  order     Int       @default(0)
+  episode          Episode?        @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  episodeId        Int?
+  name             String
+  code             String
+  order            Int             @default(0)
   // Fiche de la séquence (C3) : un plan et un asset en avaient une, pas une séquence —
   // elle n'avait ni page ni description à porter.
-  description  String?
-  thumbnailKey String?
+  description      String?
+  thumbnailKey     String?
   // Réglages pipeline propres (override résolution/fps/frames du projet). JSON.
-  settings  Json      @default("{}")
+  settings         Json            @default("{}")
   // Marqueur de dernière modification. Sans lui, la synchronisation ShotGrid ne pouvait
   // pas savoir si ReView avait bougé depuis la dernière passe : elle écrasait donc la
   // séquence sans jamais détecter le moindre conflit.
-  updatedAt DateTime  @updatedAt
+  updatedAt        DateTime        @updatedAt
   // Statut de sequence (Phase 48) — ShotGrid en a un, avec sa propre liste de valeurs.
   pipelineStatus   PipelineStatus? @relation(fields: [pipelineStatusId], references: [id], onDelete: SetNull)
   pipelineStatusId Int?
-  deletedAt DateTime?
-  hiddenAt     DateTime?
-  hiddenReason String?
+  deletedAt        DateTime?
+  hiddenAt         DateTime?
+  hiddenReason     String?
   // Règle qui a masqué cet élément — null quand la décision est manuelle. C'est ce qui
   // permet de rejouer les règles sans effacer ce qu'un admin a masqué à la main.
-  hiddenRuleId Int?
+  hiddenRuleId     Int?
 
-  shots     Shot[]
-  assets    Asset[]    @relation("AssetSequences")
-  timelines Timeline[]
-  assignees User[]     @relation("SequenceAssignees")
-  notes     EntityNote[] @relation("SequenceNotes")
+  shots       Shot[]
+  assets      Asset[]      @relation("AssetSequences")
+  timelines   Timeline[]
+  assignees   User[]       @relation("SequenceAssignees")
+  notes       EntityNote[] @relation("SequenceNotes")
   // Départements que traverse cette séquence (B1) : sert de gabarit à la création de ses
   // tâches et de filtre d'affichage.
   departments Department[] @relation("SequenceDepartments")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("SequenceFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   @@unique([projectId, code])
   // La liste des séquences d'un projet se lit paginée, triée par `order` puis `code` : les
@@ -680,25 +693,25 @@ model Sequence {
 }
 
 model Shot {
-  id           Int       @id @default(autoincrement())
-  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId    Int
-  sequence     Sequence? @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
-  sequenceId   Int?
-  name         String
-  code         String
-  startFrame   Int?
-  endFrame     Int?
-  order        Int       @default(0)
+  id               Int             @id @default(autoincrement())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId        Int
+  sequence         Sequence?       @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  sequenceId       Int?
+  name             String
+  code             String
+  startFrame       Int?
+  endFrame         Int?
+  order            Int             @default(0)
   // Réglages pipeline propres (override résolution/fps du parent). JSON.
-  settings     Json      @default("{}")
+  settings         Json            @default("{}")
   // Fiche du plan (C3) : un asset en avait une, pas un plan — les notes de brief
   // n'avaient donc nulle part où vivre.
-  description  String?
-  thumbnailKey String?
+  description      String?
+  thumbnailKey     String?
   // Marqueur de dernière modification — même raison que sur Sequence : la détection de
   // conflit de statut de plan était morte faute de repère temporel local.
-  updatedAt    DateTime @updatedAt
+  updatedAt        DateTime        @updatedAt
   // Statut de shot (Phase 48) — ShotGrid en a un (`sg_status_list` sur Shot) ; sans
   // connexion il reste simplement vide.
   pipelineStatus   PipelineStatus? @relation(fields: [pipelineStatusId], references: [id], onDelete: SetNull)
@@ -706,20 +719,24 @@ model Shot {
   // Omis du montage : le plan est coupé au montage éditorial mais reste en base (son
   // travail, ses commentaires et son historique demeurent consultables). Les timelines
   // automatiques le sautent — supprimer le shot ferait perdre tout le reste.
-  omitted      Boolean   @default(false)
-  deletedAt    DateTime?
-  hiddenAt     DateTime?
-  hiddenReason String?
+  omitted          Boolean         @default(false)
+  deletedAt        DateTime?
+  hiddenAt         DateTime?
+  hiddenReason     String?
   // Règle qui a masqué cet élément — null quand la décision est manuelle. C'est ce qui
   // permet de rejouer les règles sans effacer ce qu'un admin a masqué à la main.
-  hiddenRuleId Int?
+  hiddenRuleId     Int?
 
-  tasks  Task[]
-  assets Asset[] @relation("AssetShots")
+  tasks       Task[]
+  assets      Asset[]      @relation("AssetShots")
   // Départements que traverse ce plan (B1).
   departments Department[] @relation("ShotDepartments")
   assignees   User[]       @relation("ShotAssignees")
   notes       EntityNote[] @relation("ShotNotes")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("ShotFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   // Un code de shot (ex: SH001) est unique par séquence : SH001 peut exister
   // dans SQ001 ET SQ002.
@@ -752,44 +769,48 @@ model Shot {
 }
 
 model Asset {
-  id           Int       @id @default(autoincrement())
-  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId    Int
-  name         String
-  type         AssetType @default(OTHER)
+  id               Int             @id @default(autoincrement())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId        Int
+  name             String
+  type             AssetType       @default(OTHER)
   // Libellé exact du type tel que le studio le nomme (Phase 48). Un site ShotGrid en
   // définit librement des dizaines — « Station Interior », « Matte Painting », « Mecha » —
   // qu'aucune énumération figée ne peut représenter. `type` reste pour les filtres et
   // les statistiques ; c'est `typeLabel` qui s'affiche quand il est renseigné.
-  typeLabel    String?
-  description  String?
-  thumbnailKey String?
+  typeLabel        String?
+  description      String?
+  thumbnailKey     String?
   // Marqueur de dernière modification : la carte d'un asset affiche « mis à jour il y a
   // deux jours » comme celle d'un plan, et la synchronisation ShotGrid a besoin du même
   // repère local pour arbitrer un conflit de description.
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
-  hiddenAt     DateTime?
-  hiddenReason String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+  hiddenAt         DateTime?
+  hiddenReason     String?
   // Règle qui a masqué cet élément — null quand la décision est manuelle. C'est ce qui
   // permet de rejouer les règles sans effacer ce qu'un admin a masqué à la main.
-  hiddenRuleId Int?
+  hiddenRuleId     Int?
   // Statut d'asset : ShotGrid en a un (`sg_status_list` sur Asset) et il était lu sans
   // jamais être écrit — la carte d'un asset restait muette là où celle d'un plan parlait.
   pipelineStatus   PipelineStatus? @relation(fields: [pipelineStatusId], references: [id], onDelete: SetNull)
   pipelineStatusId Int?
 
-  tasks     Task[]
-  versions  Version[]  @relation("AssetVersions")
-  board     Board?
-  shots     Shot[]     @relation("AssetShots")
-  sequences Sequence[] @relation("AssetSequences")
+  tasks       Task[]
+  versions    Version[]    @relation("AssetVersions")
+  board       Board?
+  shots       Shot[]       @relation("AssetShots")
+  sequences   Sequence[]   @relation("AssetSequences")
   // Départements que traverse cet asset (B1) : « cet asset passe par modélisation,
   // texturing et rig » — ce que l'interface ne permettait pas de dire.
   departments Department[] @relation("AssetDepartments")
   assignees   User[]       @relation("AssetAssignees")
   notes       EntityNote[] @relation("AssetNotes")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("AssetFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   @@unique([projectId, name])
   @@index([projectId, deletedAt])
@@ -801,14 +822,14 @@ model Asset {
 }
 
 model Task {
-  id         Int        @id @default(autoincrement())
-  type       TaskType   @default(OTHER)
-  status     TaskStatus @default(TODO)
+  id               Int             @id @default(autoincrement())
+  type             TaskType        @default(OTHER)
+  status           TaskStatus      @default(TODO)
   // Statut personnalisable (Phase 48) — source d'affichage quand il est présent ;
   // `status` (enum) reste écrit en parallèle via `PipelineStatus.legacyStatus`.
   pipelineStatus   PipelineStatus? @relation(fields: [pipelineStatusId], references: [id], onDelete: SetNull)
   pipelineStatusId Int?
-  name       String
+  name             String
   // Département du pipeline. C'est lui qui porte l'ORDRE du pipe — `type` reste une
   // énumération figée, utile aux filtres et aux statistiques, mais incapable d'accueillir
   // le Setdress ou le Grading d'un studio.
@@ -818,21 +839,21 @@ model Task {
   // Elle est immuable, donc sûre à dénormaliser, et le pipe (lib/pipelineOrder.ts), les
   // timelines et les snapshots continuent de travailler dessus sans réécriture.
   // Null = tâche sans département : rangée en fin de pipe, jamais perdue.
-  departmentRef Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  departmentId  Int?
-  department    String?
+  departmentRef    Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  departmentId     Int?
+  department       String?
   // Consigne de la tâche (Phase 50) : ce qu'il y a à faire, rédigé par la production et
   // relu par l'artiste sur la fiche. Nullable et sans contrainte — une tâche sans consigne
   // reste parfaitement valide, et c'est le cas de toutes celles qui existent déjà.
-  description String?
-  order      Int        @default(0)
+  description      String?
+  order            Int             @default(0)
   // Planification (43.C — №125/№128) : début planifié (Gantt) et échéance (calendrier + fin Gantt).
-  startDate  DateTime?
-  dueDate    DateTime?
+  startDate        DateTime?
+  dueDate          DateTime?
   // Checklist (38.F) : [{ text, done }] — posée depuis le template par type de tâche.
-  checklist  Json       @default("[]")
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  checklist        Json            @default("[]")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
   // Une Task est rattachée à un Shot OU un Asset (réutilisable). Le XOR n'était qu'un
   // commentaire : une contrainte CHECK (`Task_parent_xor`) le porte désormais en base,
@@ -852,6 +873,9 @@ model Task {
   sourceCommentId Int?
 
   versions Version[] @relation("TaskVersions")
+  // Its core media (phase 2b), written with `name` in one transaction until `tracking` owns it (4a).
+  media    Media?    @relation("TaskMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  mediaId  Int?      @unique @map("media_id")
 
   // Une tâche est identifiée, dans son parent, par son étape et son nom : `modeling:main`
   // et `lookdev:main` cohabitent, deux `modeling:main` non. Sans cette contrainte, deux
@@ -901,6 +925,16 @@ model Version {
   asset   Asset? @relation("AssetVersions", fields: [assetId], references: [id], onDelete: Cascade)
   assetId Int?
 
+  // Phase 2b: the version stack it belongs to. Nullable until every version is backfilled and the
+  // task/asset parent is dropped; then not null. Named `stack` because `media` already lists the
+  // version's files.
+  stack          Media?  @relation("MediaVersions", fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId        Int?    @map("media_id")
+  headOf         Media?  @relation("MediaHead")
+  // Trash batch: a version trashed on its own gets its own batch, so restoring a folder batch
+  // never revives it.
+  deletedBatchId String? @map("deleted_batch_id") @db.Uuid
+
   author   User? @relation("VersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorId Int?
 
@@ -928,9 +962,11 @@ model Version {
   // sans savoir sur quoi ne fait gagner de temps qu'à celui qui assigne. Une table de
   // liaison implicite ne peut porter aucune colonne : c'est la seule raison du changement,
   // et la migration reprend les lignes existantes plutôt que de les perdre.
-  reviewers ReviewAssignment[]
-  playlistItems  PlaylistItem[]
-  shareLinks     ShareLink[]
+  reviewers     ReviewAssignment[]
+  playlistItems PlaylistItem[]
+  shareLinks    ShareLink[]
+  // `name` est cherché par fragment (« v012 ») depuis la palette : index GIN de trigrammes
+  // posé en SQL seul par `20260822120000_recherche_plein_texte_commentaires`.
 
   // Deux V02 sur la même tâche n'ont aucun sens : le nom EST le numéro de livraison.
   // `ensureVersion` calcule pourtant « la suivante » hors transaction, et deux publications
@@ -947,11 +983,10 @@ model Version {
   // ancienne (VersionService.list).
   @@index([taskId, deletedAt, createdAt])
   @@index([assetId, deletedAt, createdAt])
+  @@index([mediaId, deletedAt, createdAt])
   @@index([authorId])
   @@index([reviewStatusId])
   @@index([deletedAt, published, createdAt])
-  // `name` est cherché par fragment (« v012 ») depuis la palette : index GIN de trigrammes
-  // posé en SQL seul par `20260822120000_recherche_plein_texte_commentaires`.
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1129,19 +1164,19 @@ model ReviewDecision {
 // et sa longueur minimale ; la colonne reste nullable — une base existante, et les projets
 // qui n'exigent rien, n'ont pas de note à fournir.
 model ReviewAssignment {
-  id        Int     @id @default(autoincrement())
-  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  versionId Int
+  id           Int      @id @default(autoincrement())
+  version      Version  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  versionId    Int
   // Le ReViewer attendu. Cascade : son compte supprimé, l'attente n'a plus d'objet — c'est
   // ce que faisait déjà la table de liaison qu'il remplace.
-  reviewer   User   @relation("ReviewAssignmentReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
-  reviewerId Int
+  reviewer     User     @relation("ReviewAssignmentReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewerId   Int
   // Ce qu'il doit regarder. `null` = confié sans consigne (autorisé tant que le projet ne
   // l'exige pas) ; jamais une chaîne vide, que le service normalise en `null`.
-  note String?
+  note         String?
   // Qui a confié. SetNull comme ailleurs : le départ d'un superviseur n'efface pas la
   // consigne qu'il a laissée à l'équipe.
-  assignedBy   User? @relation("ReviewAssignmentAuthor", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedBy   User?    @relation("ReviewAssignmentAuthor", fields: [assignedById], references: [id], onDelete: SetNull)
   assignedById Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -1181,15 +1216,6 @@ model MediaObject {
   shareSelections ShareLinkMedia[]
   // Séquence d'images : présente quand le média a été livré en frames plutôt qu'en fichier.
   imageSequence   ImageSequence?
-
-  // La table n'avait aucun index (B3). Elle est pourtant au bout de tous les filtres
-  // relationnels du pipe (`version → task → shot → project`), que Postgres traduit en
-  // sous-requêtes corrélées : sans index sur la clé étrangère, chacune la balayait.
-  @@index([versionId])
-  // Quota par personne : chaque demande d'upload somme les tailles de ses médias
-  // (MediaService), et supprimer un compte repasse en SetNull sur toute la table. Sans
-  // index de tête sur `uploaderId`, les deux balayaient la table entière.
-  @@index([uploaderId, deletedAt])
   // L'index `[deletedAt, published, status, createdAt]` a été RETIRÉ par
   // `20260916090000_index_medias_recents`. Il visait les deux listings triés du produit
   // (bibliothèque de projet, page Reviews) et ne les a jamais servis : `status` est comparé
@@ -1206,6 +1232,18 @@ model MediaObject {
   // `originalName` est cherché par fragment (`ILIKE '%…%'`, palette Ctrl+K) : index GIN de
   // trigrammes posé en SQL seul par `20260822120000_recherche_plein_texte_commentaires`,
   // la classe d'opérateurs `gin_trgm_ops` n'étant pas exprimable ici.
+  // Trash batch (phase 2b): a file trashed on its own gets its own batch, so restoring a folder
+  // batch never revives it.
+  deletedBatchId  String?           @map("deleted_batch_id") @db.Uuid
+
+  // La table n'avait aucun index (B3). Elle est pourtant au bout de tous les filtres
+  // relationnels du pipe (`version → task → shot → project`), que Postgres traduit en
+  // sous-requêtes corrélées : sans index sur la clé étrangère, chacune la balayait.
+  @@index([versionId])
+  // Quota par personne : chaque demande d'upload somme les tailles de ses médias
+  // (MediaService), et supprimer un compte repasse en SetNull sur toute la table. Sans
+  // index de tête sur `uploaderId`, les deux balayaient la table entière.
+  @@index([uploaderId, deletedAt])
 }
 
 // Séquence d'images (vague 5) : le livrable réel du VFX, `plan.1001.exr` → `plan.1200.exr`.
@@ -1317,10 +1355,10 @@ enum CommentState {
 }
 
 model Comment {
-  id                Int         @id @default(autoincrement())
-  media             MediaObject @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  id                Int          @id @default(autoincrement())
+  media             MediaObject  @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId     Int
-  author            User?       @relation("CommentAuthor", fields: [userId], references: [id], onDelete: SetNull)
+  author            User?        @relation("CommentAuthor", fields: [userId], references: [id], onDelete: SetNull)
   userId            Int?
   guestName         String?
   content           String
@@ -1336,13 +1374,13 @@ model Comment {
   // Un fil de review n'avait que deux états : ouvert ou résolu. « En cours », « question »
   // et « ne sera pas corrigé » se disaient dans le texte, donc nulle part de lisible.
   state             CommentState @default(OPEN)
-  isResolved        Boolean     @default(false)
-  resolvedBy        User?       @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  isResolved        Boolean      @default(false)
+  resolvedBy        User?        @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
   resolvedById      Int?
   resolvedAt        DateTime?
-  isVisibleToClient Boolean     @default(false)
-  isEdited          Boolean     @default(false)
-  createdAt         DateTime    @default(now())
+  isVisibleToClient Boolean      @default(false)
+  isEdited          Boolean      @default(false)
+  createdAt         DateTime     @default(now())
 
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   parentId Int?
@@ -1364,6 +1402,10 @@ model Comment {
   reactions    Reaction[]
   references   ReviewReference[] // images de référence jointes (affichées à la sélection)
   spawnedTasks Task[]            @relation("TaskSourceComment") // tâches kanban créées depuis ce commentaire (32.D)
+  // `content` est cherchable en plein texte (palette Ctrl+K) : index GIN d'expression
+  // `to_tsvector('simple', "content")`, posé en SQL seul par la migration
+  // `20260822120000_recherche_plein_texte_commentaires` — Prisma ne sait pas exprimer un
+  // index d'expression. L'expression est reproduite à l'identique par `lib/searchComments.ts`.
 
   @@index([timelineId])
   // Fil d'un média : racines puis réponses, dans l'ordre (B3).
@@ -1375,10 +1417,6 @@ model Comment {
   @@index([userId])
   @@index([resolvedById])
   @@index([assigneeId])
-  // `content` est cherchable en plein texte (palette Ctrl+K) : index GIN d'expression
-  // `to_tsvector('simple', "content")`, posé en SQL seul par la migration
-  // `20260822120000_recherche_plein_texte_commentaires` — Prisma ne sait pas exprimer un
-  // index d'expression. L'expression est reproduite à l'identique par `lib/searchComments.ts`.
 }
 
 // Réaction emoji à un commentaire. `userId` est OBLIGATOIRE (C1) : le seul écrivain,
@@ -1404,21 +1442,21 @@ model Reaction {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model ShareLink {
-  id           Int             @id @default(autoincrement())
-  token        String          @unique
-  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id           Int              @id @default(autoincrement())
+  token        String           @unique
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId    Int
-  permission   SharePermission @default(VIEW)
+  permission   SharePermission  @default(VIEW)
   label        String? // nom lisible du lien (destinataire) — affiché dans l'admin et le watermark
   passwordHash String? // bcrypt ; null = pas de mot de passe (35.C)
   maxViews     Int? // limite de consultations ; null = illimité
-  viewCount    Int             @default(0)
+  viewCount    Int              @default(0)
   lastViewedAt DateTime?
   expiresAt    DateTime?
-  revoked      Boolean         @default(false)
-  createdBy    User?           @relation("ShareCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  revoked      Boolean          @default(false)
+  createdBy    User?            @relation("ShareCreator", fields: [createdById], references: [id], onDelete: SetNull)
   createdById  Int?
-  createdAt    DateTime        @default(now())
+  createdAt    DateTime         @default(now())
   decisions    ReviewDecision[]
 
   // Portée du lien. La cible est en Cascade et non en SetNull : la contrainte SQL
@@ -1759,26 +1797,26 @@ model PipelineStatus {
 // invalide est refusée à l'écriture — jamais silencieusement ignorée, sinon la règle
 // paraîtrait active en ne masquant rien.
 model VisibilityRule {
-  id        Int      @id @default(autoincrement())
-  studio    Studio   @relation(fields: [studioId], references: [id], onDelete: Cascade)
-  studioId  Int
+  id          Int      @id @default(autoincrement())
+  studio      Studio   @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  studioId    Int
   // Null = règle du studio, appliquée à tous ses projets. Renseigné = règle de ce projet.
-  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId Int?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   Int?
   // episode | sequence | shot | asset | all
-  entityType String
+  entityType  String
   // exact | regex — sur le code de l'entité, et sur son nom à défaut de code.
-  matchType  String  @default("exact")
-  pattern    String
+  matchType   String   @default("exact")
+  pattern     String
   // Motif insensible à la casse (le défaut : les conventions de nommage le sont rarement).
-  ignoreCase Boolean @default(true)
+  ignoreCase  Boolean  @default(true)
   // Ce que l'admin veut se rappeler dans six mois. Jamais montré à l'artiste.
-  reason     String?
-  enabled    Boolean @default(true)
+  reason      String?
+  enabled     Boolean  @default(true)
   createdBy   User?    @relation("VisibilityRuleAuthor", fields: [createdById], references: [id], onDelete: SetNull)
   createdById Int?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([studioId, projectId, enabled])
   @@index([projectId])
@@ -1800,8 +1838,8 @@ model VisibilityRule {
 // XOR de cible posé en CHECK comme sur `Task` : une note rattachée à rien n'apparaîtrait
 // dans aucun écran sans qu'aucune erreur ne le signale.
 model EntityNote {
-  id        Int      @id @default(autoincrement())
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id        Int     @id @default(autoincrement())
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId Int
 
   episode    Episode?  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
@@ -1813,11 +1851,11 @@ model EntityNote {
   asset      Asset?    @relation("AssetNotes", fields: [assetId], references: [id], onDelete: Cascade)
   assetId    Int?
 
-  body      String   @default("")
-  updatedBy   User?  @relation("EntityNoteAuthor", fields: [updatedById], references: [id], onDelete: SetNull)
+  body        String   @default("")
+  updatedBy   User?    @relation("EntityNoteAuthor", fields: [updatedById], references: [id], onDelete: SetNull)
   updatedById Int?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([projectId])
   @@index([episodeId])
@@ -1830,20 +1868,20 @@ model EntityNote {
 // Modèle de fiche réutilisable : le brief d'un plan a la même forme d'un plan à l'autre.
 // Recopier trente lignes de markdown à chaque nouveau plan revenait à ne pas les écrire.
 model NoteTemplate {
-  id        Int      @id @default(autoincrement())
-  studio    Studio   @relation(fields: [studioId], references: [id], onDelete: Cascade)
-  studioId  Int
+  id          Int      @id @default(autoincrement())
+  studio      Studio   @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  studioId    Int
   // Null = modèle du studio, proposé partout. Renseigné = modèle propre à ce projet.
-  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId Int?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   Int?
   // Périmètre proposé : episode | sequence | shot | asset | all.
-  scope     String   @default("all")
-  name      String
-  body      String
-  createdBy   User?  @relation("NoteTemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  scope       String   @default("all")
+  name        String
+  body        String
+  createdBy   User?    @relation("NoteTemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
   createdById Int?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([studioId, projectId, scope])
   @@index([projectId])
@@ -1877,17 +1915,17 @@ model ShotgridSite {
 // (garde-fou anti-mauvais-projet). Si le nom du projet distant ne correspond plus,
 // la synchronisation s'arrête au lieu d'écrire dans le mauvais projet.
 model ShotgridConnection {
-  id            Int       @id @default(autoincrement())
+  id            Int          @id @default(autoincrement())
   site          ShotgridSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
   siteId        Int
-  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectId     Int       @unique
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId     Int          @unique
   sgProjectId   Int
   sgProjectName String
-  active        Boolean   @default(true)
+  active        Boolean      @default(true)
   // Matrice de droits + réglages (schéma Zod : services/shotgrid/shotgridSettings.ts)
-  settings      Json      @default("{}")
-  webhookToken  String    @unique
+  settings      Json         @default("{}")
+  webhookToken  String       @unique
   webhookSecret String? // chiffré (lib/crypto)
   lastSyncAt    DateTime?
   lastEventAt   DateTime?
@@ -1895,12 +1933,12 @@ model ShotgridConnection {
   // Dernières écritures refusées par la matrice de droits, agrégées par domaine :
   // { "<domaine>": { count, at, jobType } }. Sans cette trace, un domaine fermé en
   // écriture faisait disparaître les envois en silence — le job se terminait « ok ».
-  pushBlocked   Json      @default("{}")
+  pushBlocked   Json         @default("{}")
   // ok | auth_error | project_mismatch | disabled | syncing | error
-  status        String    @default("ok")
+  status        String       @default("ok")
   statusMessage String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   links ShotgridLink[]
   runs  ShotgridSyncRun[]
@@ -1941,17 +1979,17 @@ model ShotgridLink {
 }
 
 model ShotgridSyncRun {
-  id           Int                @id @default(autoincrement())
-  connection   ShotgridConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-  connectionId Int
+  id            Int                @id @default(autoincrement())
+  connection    ShotgridConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  connectionId  Int
   // full | incremental | reconcile | webhook | polling | import-versions | diff | push
-  kind         String
+  kind          String
   // running | ok | partial | error | cancelled
-  status       String             @default("running")
-  startedAt    DateTime           @default(now())
-  finishedAt   DateTime?
-  stats        Json               @default("{}")
-  triggeredBy  User?              @relation("SyncRunTrigger", fields: [triggeredById], references: [id], onDelete: SetNull)
+  status        String             @default("running")
+  startedAt     DateTime           @default(now())
+  finishedAt    DateTime?
+  stats         Json               @default("{}")
+  triggeredBy   User?              @relation("SyncRunTrigger", fields: [triggeredById], references: [id], onDelete: SetNull)
   triggeredById Int?
 
   logs ShotgridSyncLog[]
@@ -1961,23 +1999,123 @@ model ShotgridSyncRun {
 }
 
 model ShotgridSyncLog {
-  id        Int             @id @default(autoincrement())
-  run       ShotgridSyncRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-  runId     Int
+  id         Int             @id @default(autoincrement())
+  run        ShotgridSyncRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId      Int
   // info | warn | error | conflict
-  level     String
+  level      String
   // Clé i18n + variables : l'UI traduit, le journal ne fige aucune langue.
   messageKey String
-  vars      Json            @default("{}")
-  sgType    String?
-  sgId      Int?
-  localType String?
-  localId   Int?
+  vars       Json            @default("{}")
+  sgType     String?
+  sgId       Int?
+  localType  String?
+  localId    Int?
   // Conflit en attente d'arbitrage (conflictPolicy = manual) : null sinon.
   resolvedAt DateTime?
   resolution String? // sg | review
-  createdAt DateTime        @default(now())
+  createdAt  DateTime        @default(now())
 
   @@index([runId, createdAt])
   @@index([level, resolvedAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core tree (phase 2b): folders › media (version stacks) › versions.
+// Spec: specs/2026-12-02-core-folders-and-extension-contract-design.md §5. New core tables follow
+// the 3.0 naming (snake_case tables and columns); they move to the `core` schema with the other
+// core tables in one separate migration.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Folder {
+  id             Int                  @id @default(autoincrement())
+  project        Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId      Int                  @map("project_id")
+  // null = top level of the project. Cascade: only a purge hard-deletes, and it takes the subtree.
+  parent         Folder?              @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId       Int?                 @map("parent_id")
+  children       Folder[]             @relation("FolderTree")
+  // Ids from the top folder down (`12.45.78`). Written by database triggers on insert and on a
+  // parent change (the whole subtree in one statement), never by application code: the V2 code
+  // writes folders through Prisma, which cannot compute an ltree. The default is a placeholder
+  // the insert trigger always replaces; Prisma needs one to allow `create`.
+  path           Unsupported("ltree") @default(dbgenerated("''::ltree"))
+  // 1–255 chars, trimmed, no `/` or `\` (CHECK); unique among live siblings, case-insensitive
+  // (partial unique index in SQL).
+  name           String
+  order          Int                  @default(0)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  createdBy      User?                @relation("FolderCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById    Int?                 @map("created_by_id")
+  deletedAt      DateTime?            @map("deleted_at")
+  // Everything trashed together shares a batch, and restoring the batch restores them together.
+  deletedBatchId String?              @map("deleted_batch_id") @db.Uuid
+
+  media    Media[]
+  episode  Episode?             @relation("EpisodeFolder")
+  sequence Sequence?            @relation("SequenceFolder")
+  shot     Shot?                @relation("ShotFolder")
+  asset    Asset?               @relation("AssetFolder")
+  pipeline PipelineFolderLabel?
+
+  @@index([projectId, parentId, deletedAt, order])
+  @@index([parentId])
+  @@index([createdById])
+  @@index([deletedBatchId])
+  @@map("folder")
+}
+
+/// A media is a version stack: `clip` holds v1, v2, v3. Every media sits in a folder.
+model Media {
+  id             Int       @id @default(autoincrement())
+  // Denormalised from the folder by a trigger, so project-scoped lists need no join.
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId      Int       @map("project_id")
+  folder         Folder    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId       Int       @map("folder_id")
+  // Same rules as a folder name; unique among live media of the folder (partial index in SQL).
+  name           String
+  order          Int       @default(0)
+  // Latest live version, kept by the core; drives the thumbnail and the approval badge.
+  headVersion    Version?  @relation("MediaHead", fields: [headVersionId], references: [id], onDelete: SetNull)
+  headVersionId  Int?      @unique @map("head_version_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+  deletedBatchId String?   @map("deleted_batch_id") @db.Uuid
+
+  versions Version[] @relation("MediaVersions")
+  task     Task?     @relation("TaskMedia")
+
+  @@index([folderId, deletedAt, order])
+  @@index([projectId, deletedAt])
+  @@index([deletedBatchId])
+  @@map("media")
+}
+
+enum PipelineFolderKind {
+  SHOTS_ROOT
+  ASSETS_ROOT
+  ASSET_TYPE
+  DEPARTMENT
+
+  @@map("pipeline_folder_kind")
+}
+
+/// What a folder built from the V2 pipeline stands for when it is not an episode, sequence, shot
+/// or asset (those carry their own `folder_id`): the `Shots` and `Assets` roots, an asset-type
+/// folder, a department folder. `tracking` inherits these labels when it is extracted (4a).
+model PipelineFolderLabel {
+  folder       Folder             @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId     Int                @id @map("folder_id")
+  kind         PipelineFolderKind
+  // Set for DEPARTMENT only (CHECK in SQL).
+  department   Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  departmentId Int?               @map("department_id")
+  // Set for ASSET_TYPE only: the V2 `typeLabel`, or the asset type enum value without one.
+  assetType    String?            @map("asset_type")
+
+  @@index([departmentId])
+  @@map("pipeline_folder_label")
 }
