@@ -1,8 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ProjectIntent } from '@review/contracts';
-import type { AnyOperation, Caller, EmittedEvent, Operation, OperationContext } from './define-operation.js';
+import type { OperationId, ProjectIntent } from '@review/contracts';
+import type {
+  AfterCommitEffect,
+  AnyOperation,
+  Caller,
+  EmittedEvent,
+  Operation,
+  OperationContext,
+} from './define-operation.js';
 import { OperationError, unauthenticated, validationFailed } from './errors.js';
 
 /**
@@ -21,7 +28,12 @@ export interface OperationHost<Tx> {
   assertProjectAccess: (caller: Caller, projectId: number, intent: ProjectIntent) => Promise<void>;
   /** Writes an emitted event to the event log, in the operation's transaction. */
   appendEvent: (tx: Tx, event: EmittedEvent) => Promise<void>;
+  /** Told when an effect queued with `afterCommit` throws; the operation's answer is unaffected. */
+  afterCommitFailed: (error: unknown, operationId: OperationId) => void;
 }
+
+/** The effects a run queued, each with the operation that queued it. */
+type QueuedEffects = { operationId: OperationId; effect: AfterCommitEffect }[];
 
 /** Nested runs (an operation, or a plugin hook, calling another operation) stop at this depth. */
 export const MAX_OPERATION_DEPTH = 4;
@@ -29,7 +41,8 @@ export const MAX_OPERATION_DEPTH = 4;
 /**
  * Runs an operation for a caller: token scope, input validation, access, then the handler, its output
  * check and its event, all in one transaction. `rawInput` is untrusted (a request's params, query and
- * body merged); only the parsed input reaches the handler.
+ * body merged); only the parsed input reaches the handler. Effects queued with `afterCommit` run
+ * once the transaction has committed.
  */
 export async function runOperation<Tx, I, O, E>(
   host: OperationHost<Tx>,
@@ -38,7 +51,16 @@ export async function runOperation<Tx, I, O, E>(
   caller: Caller | null,
 ): Promise<O> {
   if (caller === null) throw unauthenticated();
-  return host.transaction((tx) => execute(host, operation, rawInput, caller, tx, 1));
+  const effects: QueuedEffects = [];
+  const output = await host.transaction((tx) => execute(host, operation, rawInput, caller, tx, 1, effects));
+  for (const { operationId, effect } of effects) {
+    try {
+      await effect();
+    } catch (error) {
+      host.afterCommitFailed(error, operationId);
+    }
+  }
+  return output;
 }
 
 async function execute<Tx, I, O, E>(
@@ -48,6 +70,7 @@ async function execute<Tx, I, O, E>(
   caller: Caller,
   tx: Tx,
   depth: number,
+  effects: QueuedEffects,
 ): Promise<O> {
   const { id } = operation;
   if (depth > MAX_OPERATION_DEPTH) {
@@ -84,9 +107,16 @@ async function execute<Tx, I, O, E>(
     event = { type: declared.type, payload: checked.data, operationId: id, actorUserId: caller.userId };
   };
   const run = <I2, O2, E2>(nested: Operation<Tx, I2, O2, E2>, nestedInput: unknown): Promise<O2> =>
-    execute(host, nested, nestedInput, caller, tx, depth + 1);
+    execute(host, nested, nestedInput, caller, tx, depth + 1, effects);
+  const afterCommit = (effect: AfterCommitEffect): void => {
+    effects.push({ operationId: id, effect });
+  };
   // `emit` is typed `never` for an operation that declares no event; at run time it refuses instead.
-  const context = { operationId: id, input, caller, tx, emit, run } as OperationContext<Tx, I, E>;
+  const context = { operationId: id, input, caller, tx, emit, run, afterCommit } as OperationContext<
+    Tx,
+    I,
+    E
+  >;
 
   const result = await operation.handler(context);
   const output = operation.output.safeParse(result);

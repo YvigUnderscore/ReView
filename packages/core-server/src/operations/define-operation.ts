@@ -64,7 +64,17 @@ export interface OperationContext<Tx, I, E> {
    * Its event is its own.
    */
   run: <I2, O2, E2>(operation: Operation<Tx, I2, O2, E2>, input: unknown) => Promise<O2>;
+  /**
+   * Queues a side effect for after the commit: sockets, notifications, webhooks, queued jobs, audit
+   * lines. Effects run in the order queued, nested operations' included, once the transaction has
+   * committed, and never when it rolls back. A failing effect is reported to the host, not to the
+   * caller: the change itself is committed.
+   */
+  afterCommit: (effect: AfterCommitEffect) => void;
 }
+
+/** A side effect an operation queues for after its transaction commits. */
+export type AfterCommitEffect = () => Promise<void> | void;
 
 export interface OperationDeclaration<Tx, I, O, E> {
   id: OperationId;

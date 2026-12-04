@@ -195,6 +195,89 @@ describe('runOperation', () => {
     expect(readerError.code).toBe('ROLE_FORBIDDEN');
   });
 
+  it('runs effects queued with afterCommit after the commit, nested ones included, in order', async () => {
+    const seen: string[] = [];
+    let host = fakeHost();
+    const touchInner = defineFake({
+      ...renameNote,
+      id: 'note.touchInner',
+      rest: { method: 'POST', path: '/api/inner' },
+      handler: ({ input, emit, afterCommit }) => {
+        afterCommit(() => {
+          seen.push(`inner after ${String(host.transactions[0]?.state)}`);
+        });
+        emit({ id: input.id, title: input.title });
+        return Promise.resolve({ id: input.id, title: input.title });
+      },
+    });
+    const outer = defineFake({
+      ...renameNote,
+      id: 'note.touchOuter',
+      rest: { method: 'POST', path: '/api/outer' },
+      handler: async ({ input, run, emit, afterCommit }) => {
+        afterCommit(() => {
+          seen.push('outer first');
+        });
+        await run(touchInner, input);
+        afterCommit(async () => {
+          await Promise.resolve();
+          seen.push('outer last');
+        });
+        seen.push('handler done');
+        emit({ id: input.id, title: input.title });
+        return { id: input.id, title: input.title };
+      },
+    });
+    host = fakeHost();
+    await runOperation(host, outer, { id: 1, title: 'x' }, ARTIST);
+    expect(seen).toEqual(['handler done', 'outer first', 'inner after committed', 'outer last']);
+  });
+
+  it('drops queued effects when the transaction rolls back', async () => {
+    const seen: string[] = [];
+    const failing = defineFake({
+      ...renameNote,
+      id: 'note.queueThenFail',
+      rest: { method: 'POST', path: '/api/queue-fail' },
+      handler: ({ afterCommit }) => {
+        afterCommit(() => {
+          seen.push('ran');
+        });
+        return Promise.reject(new Error('disk full'));
+      },
+    });
+    await expect(runOperation(fakeHost(), failing, { id: 1, title: 'x' }, ARTIST)).rejects.toThrow(
+      'disk full',
+    );
+    expect(seen).toEqual([]);
+  });
+
+  it('reports a failing effect to the host, runs the next ones, and still answers', async () => {
+    const seen: string[] = [];
+    const host = fakeHost();
+    const flaky = defineFake({
+      ...renameNote,
+      id: 'note.flakyEffects',
+      rest: { method: 'POST', path: '/api/flaky' },
+      handler: ({ input, emit, afterCommit }) => {
+        afterCommit(() => Promise.reject(new Error('socket down')));
+        afterCommit(() => {
+          seen.push('next');
+        });
+        emit({ id: input.id, title: input.title });
+        return Promise.resolve({ id: input.id, title: input.title });
+      },
+    });
+    await expect(runOperation(host, flaky, { id: 1, title: 'x' }, ARTIST)).resolves.toEqual({
+      id: 1,
+      title: 'x',
+    });
+    expect(seen).toEqual(['next']);
+    expect(host.failedEffects).toEqual([
+      { error: new Error('socket down'), operationId: 'note.flakyEffects' },
+    ]);
+  });
+
   it(`stops nesting past ${String(MAX_OPERATION_DEPTH)} levels`, async () => {
     const recurse = defineFake({
       id: 'note.recurse',
