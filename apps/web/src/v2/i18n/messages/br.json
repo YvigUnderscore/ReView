@@ -3288,6 +3288,7 @@
     "one": "An oberenn-mañ a zoug {count} version c'hoazh — diverkañ anezhi da gentañ.",
     "other": "An oberenn-mañ a zoug {count} versions c'hoazh — diverkañ anezho da gentañ."
   },
+  "error.PAYLOAD_TOO_LARGE": "Re vras eo ar reked-mañ.",
   "about.title": "Diwar-benn an instañs-mañ",
   "about.version": "Version",
   "about.builtAt": "Savet d'an",

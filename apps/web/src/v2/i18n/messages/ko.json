@@ -3175,6 +3175,7 @@
   "error.SMTP_PASSWORD_UNREADABLE": "저장된 SMTP 비밀번호를 더 이상 복호화할 수 없습니다. 다시 입력해 주세요.",
   "error.TASK_NAME_TAKEN": "이 단계에 같은 이름의 작업이 이미 있습니다.",
   "error.TASK_HAS_VERSIONS": { "other": "이 작업에는 아직 version {count}개가 있습니다. 맨 저 삭제하세요." },
+  "error.PAYLOAD_TOO_LARGE": "요청이 너무 큽니다.",
   "about.title": "이 인스턴스 정보",
   "about.version": "Version",
   "about.builtAt": "빌드 일시",

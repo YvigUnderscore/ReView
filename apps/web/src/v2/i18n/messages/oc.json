@@ -3287,6 +3287,7 @@
     "one": "Aquel prètzfach pòrta encara {count} version — la suprimir d'abòrd.",
     "other": "Aquel prètzfach pòrta encara {count} versions — las suprimir d'abòrd."
   },
+  "error.PAYLOAD_TOO_LARGE": "Aquesta requèsta es tròp granda.",
   "about.title": "A prepaus d'aquesta instància",
   "about.version": "Version",
   "about.builtAt": "Bastida lo",

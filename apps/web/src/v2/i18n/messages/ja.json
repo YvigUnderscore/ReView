@@ -3177,6 +3177,7 @@
   "error.TASK_HAS_VERSIONS": {
     "other": "このタスクにはまだ {count} 件の version があります。先に削除してください。"
   },
+  "error.PAYLOAD_TOO_LARGE": "このリクエストは大きすぎます。",
   "about.title": "このインスタンスについて",
   "about.version": "Version",
   "about.builtAt": "ビルド日時",

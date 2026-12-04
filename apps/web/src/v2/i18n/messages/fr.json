@@ -3288,6 +3288,7 @@
     "one": "Cette tâche porte encore {count} version — la supprimer d'abord.",
     "other": "Cette tâche porte encore {count} versions — les supprimer d'abord."
   },
+  "error.PAYLOAD_TOO_LARGE": "Cette requête est trop volumineuse.",
   "about.title": "À propos de cette instance",
   "about.version": "Version",
   "about.builtAt": "Construite le",

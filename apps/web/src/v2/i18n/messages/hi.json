@@ -3283,6 +3283,7 @@
     "one": "इस कार्य में अभी {count} version है — पहले उसे हटाएँ।",
     "other": "इस कार्य में अभी {count} version हैं — पहले उन्हें हटाएँ।"
   },
+  "error.PAYLOAD_TOO_LARGE": "यह अनुरोध बहुत बड़ा है।",
   "about.title": "इस इंस्टेंस के बारे में",
   "about.version": "Version",
   "about.builtAt": "बिल्ड की तारीख",

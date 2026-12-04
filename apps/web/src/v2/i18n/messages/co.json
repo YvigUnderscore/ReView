@@ -3286,6 +3286,7 @@
     "one": "Stu travagliu porta ancu {count} version — squassalla prima.",
     "other": "Stu travagliu porta ancu {count} versions — squassalle prima."
   },
+  "error.PAYLOAD_TOO_LARGE": "Sta dumanda hè troppu grande.",
   "about.title": "À prupositu di st'istanza",
   "about.version": "Version",
   "about.builtAt": "Custruita u",
