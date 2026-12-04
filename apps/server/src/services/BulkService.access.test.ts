@@ -74,7 +74,8 @@ const artist = { id: 3, role: Role.ARTIST };
 
 /** The two hundred identifiers that `routes/bulk.routes.ts` allows (`z.array(...).max(200)`). */
 const ids = Array.from({ length: 200 }, (_, index) => index + 1);
-const chain = { asset: null, task: { shot: { projectId: 7 }, asset: null } };
+// A version's project is its media's (phase 2b).
+const chain = { stack: { projectId: 7 } };
 
 beforeEach(() => {
   vi.clearAllMocks();

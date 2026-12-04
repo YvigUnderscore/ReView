@@ -31,7 +31,13 @@ const touchedFolders = (folderId: number) => sql`(
      and (f.path <@ target.path or (f.path @> target.path and f.deleted_at is not null))
 )`;
 
-/** Do any of the folders, or media inside them, come from the V2 pipeline? */
+/**
+ * Do any of the folders, or media inside them, come from the V2 pipeline?
+ *
+ * The version checks read the V2 `taskId` / `assetId` columns on purpose, not `version_parent`:
+ * while V2 still writes those columns (phase 2b, until step 6), they are what V2 owns. A task
+ * version moved into a plain media has no parent in the tree, yet V2 still manages it.
+ */
 const managedFolders = (folders: ReturnType<typeof touchedFolders>) => sql<{ managed: boolean }>`
   select (
     exists (select 1 from pipeline_folder_label where folder_id in ${folders})

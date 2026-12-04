@@ -8,6 +8,7 @@ import { prisma } from '../lib/prisma.js';
 import { logAudit } from './AuditService.js';
 import { publishedMediaWhere } from './ClientShareService.js';
 import { badRequest, notFound } from '../lib/errors.js';
+import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 
 /**
  * The studio side of sharing: create, list and revoke links, and offer what is needed to choose their scope.
@@ -74,7 +75,7 @@ export interface ResolvedShareScope {
 /** Version of the project, whatever its attachment (shot task, asset task, asset). */
 const versionOfProject = (projectId: number) => ({
   deletedAt: null,
-  OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
+  ...versionUnderShotOrAsset({ projectId }),
 });
 
 /**
@@ -237,10 +238,10 @@ export async function candidates(projectId: number): Promise<ShareCandidate[]> {
       version: {
         select: {
           name: true,
-          task: {
-            select: { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
-          },
-          asset: { select: { name: true } },
+          ...versionParentSelect(
+            { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
+            { name: true },
+          ),
         },
       },
     },
@@ -251,7 +252,7 @@ export async function candidates(projectId: number): Promise<ShareCandidate[]> {
     kind: m.kind,
     versionId: m.versionId,
     versionName: m.version.name,
-    location: candidateLocation(m.version),
+    location: candidateLocation({ name: m.version.name, ...versionParent(m.version) }),
     createdAt: m.createdAt.toISOString(),
   }));
 }

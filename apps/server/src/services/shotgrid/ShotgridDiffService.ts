@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from '../../lib/prisma.js';
+import { versionUnderShotOrAsset } from '../../lib/versionParent.js';
 import { openConnection, type ConnectionContext } from './ShotgridConfigService.js';
 import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
 import { asDate, asNumber, asString, plainName, type SgRecord } from './shotgridMapper.js';
@@ -133,7 +134,7 @@ export async function buildDiff(projectId: number): Promise<DiffReport> {
     prisma.version.findMany({
       where: {
         deletedAt: null,
-        OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
+        ...versionUnderShotOrAsset({ projectId }),
       },
       include: { reviewStatus: true },
     }),

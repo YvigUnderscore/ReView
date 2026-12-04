@@ -3,6 +3,7 @@
 
 import { MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { storage } from '../lib/storage.js';
 import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService.js';
 import { logAudit } from './AuditService.js';
@@ -21,11 +22,7 @@ type SessionUser = { id: number; role: Role };
 function accessibleMediaWhere(user: SessionUser): Prisma.MediaFileWhereInput {
   if (user.role === 'ADMIN' || user.role === 'SUPERVISOR') return {};
   const project = { memberships: { some: { userId: user.id } } };
-  return {
-    version: {
-      OR: [{ task: { shot: { project } } }, { task: { asset: { project } } }, { asset: { project } }],
-    },
-  };
+  return { version: versionUnderShotOrAsset({ project }) };
 }
 
 /**

@@ -70,15 +70,14 @@ const supervisor = { id: 5, role: Role.SUPERVISOR };
 const versionRow = (id: number, authorId: number) => ({
   id,
   authorId,
-  asset: null,
-  task: { shot: { projectId: 7 }, asset: null },
+  stack: { projectId: 7 },
 });
 
 /** Media attached to project 7 through the same chain. */
 const mediaRow = (id: number, uploaderId: number | null, projectId = 7) => ({
   id,
   uploaderId,
-  version: { asset: null, task: { shot: { projectId }, asset: null } },
+  version: { stack: { projectId } },
 });
 
 beforeEach(() => {

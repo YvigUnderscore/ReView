@@ -3,6 +3,7 @@
 
 import { Readable } from 'node:stream';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { stackOf } from '../../lib/versionParentFixture.js';
 
 const h = vi.hoisted(() => ({
   db: {
@@ -135,7 +136,7 @@ describe('pullVersions', () => {
     h.pull.confirmGone.mockResolvedValue([5, 6, 7, 8]);
     h.db.version.findUnique.mockImplementation(async ({ where }) =>
       where.id === 50
-        ? { id: 50, deletedAt: null, taskId: 1, assetId: null }
+        ? { id: 50, deletedAt: null, stack: stackOf({ task: { id: 1 } }) }
         : where.id === 60
           ? { id: 60, deletedAt: new Date() }
           : null,

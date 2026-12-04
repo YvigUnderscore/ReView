@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { versionParentIds } from '../../lib/versionParent.js';
 import { logger } from '../../lib/logger.js';
 import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
 import { storage, StorageService } from '../../lib/storage.js';
@@ -191,7 +192,7 @@ async function trashRemovedVersions(
       { sgType: 'Version', sgId },
       { sgType: 'Version', sgId, localType: 'version', localId: version.id },
     );
-    touch(ctx, 'version', version.id, { taskId: version.taskId, assetId: version.assetId });
+    touch(ctx, 'version', version.id, await versionParentIds(version.id));
   }
 }
 
@@ -317,7 +318,7 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
   // migration — the version's code is only known here.
   await realignMediaNames(ctx, version.id, name);
   // Goes through the collector: a complete pass aligned twelve thousand versions, hence twelve thousand emissions. `touch` emits at once when nobody accumulates.
-  touch(ctx, 'version', version.id, { taskId: version.taskId, assetId: version.assetId });
+  touch(ctx, 'version', version.id, await versionParentIds(version.id));
 
   const previous = existingLink?.data as VersionLinkData | undefined;
   const linkData: VersionLinkData = {

@@ -15,6 +15,7 @@ import { listMyComments, listMyTasks } from './MyWorkService.js';
 import { prisma } from '../lib/prisma.js';
 import { myOpenTasksWhere, myRetakesWhere, taskOfProject } from '../lib/homeScope.js';
 import type { PaginationParams } from '../lib/pagination.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
 /**
  * The two cross-cutting views that unfold the Home page counters.
@@ -121,8 +122,10 @@ describe('listMyComments', () => {
           originalName: 'sh010_comp.mov',
           version: {
             name: 'V02',
-            task: { shot: { code: 'SH010', sequence: { code: 'SQ01' } }, asset: null },
-            asset: null,
+            ...withStack({
+              task: { shot: { code: 'SH010', sequence: { code: 'SQ01' } }, asset: null },
+              asset: null,
+            }),
           },
         },
       },

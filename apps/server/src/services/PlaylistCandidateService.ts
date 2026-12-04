@@ -4,6 +4,13 @@
 import { type Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { storage } from '../lib/storage.js';
+import {
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+  versionUnderShotOrAsset,
+} from '../lib/versionParent.js';
 
 /**
  * Catalogue of the versions that can be put into a playlist (C5).
@@ -40,16 +47,10 @@ export interface Candidate {
 }
 
 function ownedByProject(projectId: number): Prisma.VersionWhereInput {
-  return {
-    // `hiddenAt`: the work of a hidden item is not offered to dailies. Without this filter, a shot removed
-    // from all screens reappeared in the choice of versions of a playlist —
-    // that is to say, in the projection, in front of the client.
-    OR: [
-      { task: { shot: { projectId, hiddenAt: null } } },
-      { task: { asset: { projectId, hiddenAt: null } } },
-      { asset: { projectId, hiddenAt: null } },
-    ],
-  };
+  // `hiddenAt`: the work of a hidden item is not offered to dailies. Without this filter, a shot removed
+  // from all screens reappeared in the choice of versions of a playlist —
+  // that is to say, in the projection, in front of the client.
+  return versionUnderShotOrAsset({ projectId, hiddenAt: null });
 }
 
 /** Versions of the project, filtered, with what is needed to recognise them at a glance. */
@@ -66,19 +67,19 @@ export async function list(
     filters.push({
       OR: [
         { name: contains },
-        { task: { name: contains } },
-        { task: { shot: { code: contains } } },
-        { task: { asset: { name: contains } } },
-        { asset: { name: contains } },
+        versionTaskIs({ name: contains }),
+        versionTaskIs({ shot: { is: { code: contains } } }),
+        versionTaskIs({ asset: { is: { name: contains } } }),
+        versionOwnAssetIs({ name: contains }),
       ],
     });
   }
-  if (query.sequenceId === 'none') filters.push({ task: { shot: { sequenceId: null } } });
+  if (query.sequenceId === 'none') filters.push(versionTaskIs({ shot: { is: { sequenceId: null } } }));
   else if (typeof query.sequenceId === 'number')
-    filters.push({ task: { shot: { sequenceId: query.sequenceId } } });
-  if (query.department) filters.push({ task: { department: query.department } });
+    filters.push(versionTaskIs({ shot: { is: { sequenceId: query.sequenceId } } }));
+  if (query.department) filters.push(versionTaskIs({ department: query.department }));
 
-  const versions = await prisma.version.findMany({
+  const rows = await prisma.version.findMany({
     where: { deletedAt: null, AND: filters },
     orderBy: { createdAt: 'desc' },
     // The "latest first" sort does not survive the filtering by task: we take wide, then elect. The final cut
@@ -88,17 +89,17 @@ export async function list(
       id: true,
       name: true,
       createdAt: true,
-      taskId: true,
       reviewStatus: { select: { id: true, name: true, color: true } },
-      task: {
-        select: {
+      ...versionParentSelect(
+        {
+          id: true,
           name: true,
           department: true,
           shot: { select: { code: true, sequenceId: true, sequence: { select: { code: true } } } },
           asset: { select: { name: true } },
         },
-      },
-      asset: { select: { name: true } },
+        { name: true },
+      ),
       media: {
         // Same visibility rule as everywhere: published, or uploaded by the requester.
         where: { deletedAt: null, status: 'READY', OR: [{ published: true }, { uploaderId: viewerId }] },
@@ -109,6 +110,11 @@ export async function list(
     },
   });
 
+  // The parent is read through the media (phase 2b).
+  const versions = rows.map((row) => {
+    const { task, asset } = versionParent(row);
+    return { ...row, task, asset, taskId: task?.id ?? null };
+  });
   const kept = query.latestOnly ? keepLatestPerTask(versions) : versions;
 
   return Promise.all(

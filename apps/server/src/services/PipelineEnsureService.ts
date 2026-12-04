@@ -3,6 +3,7 @@
 
 import { AssetType, Prisma, Role, TaskType, VersionStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionsOfAsset, versionsOfTask } from '../lib/versionParent.js';
 import { badRequest, conflict } from '../lib/errors.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { assertCanContribute, assertProjectManage } from '../lib/projectRoles.js';
@@ -405,7 +406,13 @@ async function createNextVersion<T>(
  * deletion, counting would give a name already taken.
  */
 async function nextVersionName(parentWhere: { taskId?: number; assetId?: number }): Promise<string> {
-  const versions = await prisma.version.findMany({ where: parentWhere, select: { name: true } });
+  const versions = await prisma.version.findMany({
+    where:
+      parentWhere.taskId !== undefined
+        ? versionsOfTask(parentWhere.taskId)
+        : versionsOfAsset(parentWhere.assetId ?? 0),
+    select: { name: true },
+  });
   const highest = versions.reduce((max, v) => {
     const n = Number(/(\d+)\s*$/.exec(v.name)?.[1] ?? 0);
     return n > max ? n : max;

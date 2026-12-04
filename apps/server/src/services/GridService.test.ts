@@ -49,6 +49,7 @@ const shot = (over: Partial<GridShotRow> = {}): GridShotRow => ({
 const task = (over: Partial<GridTaskRow> = {}): GridTaskRow => ({
   id: 100,
   shotId: 10,
+  mediaId: 500,
   status: TaskStatus.IN_PROGRESS,
   dueDate: null,
   department: 'anim',

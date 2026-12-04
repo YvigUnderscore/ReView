@@ -3,6 +3,7 @@
 
 import { Prisma, Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { logger } from '../lib/logger.js';
 import { isMailerConfigured, sendMail } from '../lib/mailer.js';
 import { unsubscribeUrl } from '../lib/unsubscribe.js';
@@ -29,9 +30,7 @@ export interface ProjectWeekly {
 }
 
 /** "Version attached to this project" filter (3 paths: shot, task asset, direct asset). */
-const inProject = (projectId: number): Prisma.VersionWhereInput => ({
-  OR: [{ task: { OR: [{ shot: { projectId } }, { asset: { projectId } }] } }, { asset: { projectId } }],
-});
+const inProject = (projectId: number): Prisma.VersionWhereInput => versionUnderShotOrAsset({ projectId });
 
 /** Summary of a project over the window; null if there is no activity and no open note. */
 async function buildProjectWeekly(

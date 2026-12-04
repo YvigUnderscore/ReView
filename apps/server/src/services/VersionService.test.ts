@@ -18,6 +18,11 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+// The parent the socket event names is read back through the version's media (phase 2b).
+vi.mock('../lib/versionParent.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/versionParent.js')>()),
+  versionParentIds: vi.fn(() => Promise.resolve({ taskId: 42, assetId: null })),
+}));
 vi.mock('../lib/trash.js', () => ({
   softDeleteVersion: vi.fn(),
   restoreVersion: vi.fn(),
@@ -28,6 +33,7 @@ vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 import { create, update, publishAll, purge, remove, list } from './VersionService.js';
 import { prisma } from '../lib/prisma.js';
 import { emitToProject } from './SocketService.js';
+import { versionParentIds } from '../lib/versionParent.js';
 import { purgeVersion } from '../lib/trash.js';
 import { Role, VersionStatus } from '../generated/prisma/client.js';
 
@@ -61,6 +67,8 @@ describe('VersionService.create: automatic version naming', () => {
       'version:update',
       expect.objectContaining({ projectId: 7, taskId: 42 }),
     );
+    // The parent is read back from the tree for the version just created, not taken from the input.
+    expect(versionParentIds).toHaveBeenCalledWith(1);
   });
 
   it('continues above the highest number, never at the version count', async () => {

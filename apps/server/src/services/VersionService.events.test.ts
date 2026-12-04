@@ -25,6 +25,11 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+// The parent the socket event names is read back through the version's media (phase 2b).
+vi.mock('../lib/versionParent.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/versionParent.js')>()),
+  versionParentIds: vi.fn(() => Promise.resolve({ taskId: null, assetId: null })),
+}));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
 vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));

@@ -20,6 +20,8 @@ vi.mock('../lib/storage.js', () => ({
 import { latestForShots, latestForAssets } from './PipelineLatestService.js';
 import { prisma } from '../lib/prisma.js';
 import type { Department } from '../lib/projectSettings.js';
+import { versionTaskIs } from '../lib/versionParent.js';
+import { stackOf } from '../lib/versionParentFixture.js';
 
 const findMany = vi.mocked(prisma.version.findMany);
 
@@ -39,10 +41,13 @@ const candidate = (
 ) => ({
   id,
   createdAt: new Date(createdAt),
-  assetId,
-  task: task
-    ? { department: task.department, shotId: task.shotId ?? null, assetId: task.assetId ?? null }
-    : null,
+  // The parent as the tree reads it (phase 2b): the task's media, or the asset's own.
+  stack: stackOf({
+    task: task
+      ? { department: task.department, shotId: task.shotId ?? null, assetId: task.assetId ?? null }
+      : null,
+    asset: assetId === null ? null : { id: assetId },
+  }),
 });
 
 /** A row of the content pass: what the reader actually receives. */
@@ -51,10 +56,9 @@ const payload = (id: number, name: string) => ({
   name,
   status: 'PUBLISHED',
   createdAt: new Date('2026-08-01T00:00:00Z'),
-  assetId: null,
   author: null,
   reviewStatus: null,
-  task: { id: 1, name: 'comp', department: 'comp', type: 'OTHER', shotId: 1, assetId: null },
+  stack: stackOf({ task: { id: 1, name: 'comp', department: 'comp' } }),
   media: [],
 });
 
@@ -102,7 +106,7 @@ describe('PipelineLatestService: two-pass election', () => {
     stubTwoPhases([], []);
     await latestForShots([1], PIPE);
     const select = findMany.mock.calls[0]![0]!.select as Record<string, unknown>;
-    expect(Object.keys(select).sort()).toEqual(['assetId', 'createdAt', 'id', 'task']);
+    expect(Object.keys(select).sort()).toEqual(['createdAt', 'id', 'stack']);
     expect(select.media).toBeUndefined();
     // Pass 2, for its part, does bring back the visible media.
     expect(findMany).toHaveBeenCalledTimes(1); // no elected version: no second pass
@@ -114,7 +118,7 @@ describe('PipelineLatestService: two-pass election', () => {
     expect(findMany.mock.calls[0]![0]!.where).toMatchObject({
       deletedAt: null,
       published: true,
-      task: { shotId: { in: [1, 2] } },
+      ...versionTaskIs({ shotId: { in: [1, 2] } }),
     });
   });
 

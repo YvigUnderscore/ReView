@@ -14,7 +14,14 @@ import { assertWritable } from '../lib/publishLock.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { assertCanContribute, assertProjectManage, isProjectManager } from '../lib/projectRoles.js';
 import { versionSelect, toVersion } from '../lib/v1Resources.js';
-import { versionsOfAsset, versionsOfTask } from '../lib/versionParent.js';
+import {
+  versionParent,
+  versionParentIds,
+  versionParentSelect,
+  versionsOfAsset,
+  versionsOfTask,
+  type VersionParentRow,
+} from '../lib/versionParent.js';
 import * as ApiEventService from './ApiEventService.js';
 
 /**
@@ -31,9 +38,15 @@ type SessionUser = { id: number; role: Role };
 /** Emits the real-time version update event to the project. */
 function emitVersionUpdate(
   projectId: number,
-  v: { id: number; taskId: number | null; assetId: number | null },
+  id: number,
+  parent: { taskId: number | null; assetId: number | null },
 ) {
-  emitToProject(projectId, 'version:update', { projectId, id: v.id, taskId: v.taskId, assetId: v.assetId });
+  emitToProject(projectId, 'version:update', {
+    projectId,
+    id,
+    taskId: parent.taskId,
+    assetId: parent.assetId,
+  });
 }
 
 /**
@@ -44,6 +57,12 @@ function emitVersionUpdate(
  *
  * The representation is that of the v1 API, the same one a subscriber receives for a publication coming from a DCC.
  */
+/** V2's `taskId` / `assetId` of a row selected with `versionParentSelect({ id }, { id })`. */
+function parentIds(row: VersionParentRow<{ id: number }, { id: number }>) {
+  const { task, asset } = versionParent(row);
+  return { taskId: task?.id ?? null, assetId: asset?.id ?? null };
+}
+
 async function publishVersionEvent(
   event: 'version.created' | 'version.published',
   projectId: number,
@@ -141,7 +160,7 @@ export async function create(user: SessionUser, projectId: number, body: CreateV
       status: VersionStatus.DRAFT,
     },
   });
-  emitVersionUpdate(projectId, version);
+  emitVersionUpdate(projectId, version.id, await versionParentIds(version.id));
   await publishVersionEvent('version.created', projectId, version.id, user.id);
   return version;
 }
@@ -220,7 +239,7 @@ export async function update(user: SessionUser, projectId: number, id: number, b
   });
   if (body.status === VersionStatus.PUBLISHED)
     logAudit({ userId: user.id, action: 'VERSION_PUBLISH', entityType: 'Version', entityId: id });
-  emitVersionUpdate(projectId, updated);
+  emitVersionUpdate(projectId, id, await versionParentIds(id));
   // Only the transition counts: setting PUBLISHED again on an already published version is not a publication,
   // and need not wake the subscribers a second time.
   if (body.status === VersionStatus.PUBLISHED && !version.published)
@@ -263,7 +282,7 @@ export async function publishAll(user: SessionUser, projectId: number, id: numbe
   // created before this rule.
   await MediaService.syncVersionPublication(id, user.id);
   const updated = await prisma.version.findUniqueOrThrow({ where: { id } });
-  emitVersionUpdate(projectId, updated);
+  emitVersionUpdate(projectId, id, await versionParentIds(id));
   // "Publish all" switches the version without going through `update`: without this line, the most common gesture
   // of the review stayed silent for subscribers.
   if (updated.published && !version.published)
@@ -274,33 +293,36 @@ export async function publishAll(user: SessionUser, projectId: number, id: numbe
 export async function remove(user: SessionUser, projectId: number, id: number) {
   const version = await prisma.version.findUnique({
     where: { id },
-    select: { authorId: true, taskId: true, assetId: true },
+    select: { authorId: true, ...versionParentSelect({ id: true }, { id: true }) },
   });
   if (!version) throw notFound('Version not found');
   if (!(await isProjectManager(user.id, user.role, projectId)) && version.authorId !== user.id)
     throw forbidden('Only the author or a supervisor can delete a version');
   await softDeleteVersion(id);
   logAudit({ userId: user.id, action: 'VERSION_DELETE', entityType: 'Version', entityId: id });
-  emitVersionUpdate(projectId, { id, taskId: version.taskId, assetId: version.assetId });
+  emitVersionUpdate(projectId, id, parentIds(version));
 }
 
 export async function restore(user: SessionUser, projectId: number, id: number) {
   const version = await prisma.version.findUnique({
     where: { id },
-    select: { authorId: true, taskId: true, assetId: true },
+    select: { authorId: true, ...versionParentSelect({ id: true }, { id: true }) },
   });
   if (!version) throw notFound('Version not found');
   if (!(await isProjectManager(user.id, user.role, projectId)) && version.authorId !== user.id)
     throw forbidden('Only the author or a supervisor can restore a version');
   await restoreVersion(id);
-  emitVersionUpdate(projectId, { id, taskId: version.taskId, assetId: version.assetId });
+  emitVersionUpdate(projectId, id, parentIds(version));
 }
 
 export async function purge(user: SessionUser, projectId: number, id: number) {
   await assertProjectManage(user.id, user.role, projectId);
-  const version = await prisma.version.findUnique({ where: { id }, select: { taskId: true, assetId: true } });
+  const version = await prisma.version.findUnique({
+    where: { id },
+    select: versionParentSelect({ id: true }, { id: true }),
+  });
   if (!version) throw notFound('Version not found');
   await purgeVersion(id);
   logAudit({ userId: user.id, action: 'VERSION_PURGE', entityType: 'Version', entityId: id });
-  emitVersionUpdate(projectId, { id, taskId: version.taskId, assetId: version.assetId });
+  emitVersionUpdate(projectId, id, parentIds(version));
 }

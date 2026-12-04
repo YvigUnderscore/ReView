@@ -21,6 +21,12 @@ import { decideAsGuest, guestStatuses } from './ReviewDecisionService.js';
 import { logAudit } from './AuditService.js';
 import { AppError, forbidden, notFound, unauthorized } from '../lib/errors.js';
 import { SETTING_KEYS } from '../lib/settings.js';
+import {
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+} from '../lib/versionParent.js';
 
 /**
  * Public access through a share link (35.C/35.D): logic shared by the `/api/client` routes. Principle:
@@ -65,17 +71,12 @@ export const publishedMediaWhere = (projectId: number) => ({
     OR: [
       // The sequence is optional (a shot without a sequence is a normal case): we only require its visibility
       // when there is one, otherwise the internal `OR` would exclude the shot.
-      {
-        task: {
-          shot: {
-            projectId,
-            ...VISIBLE,
-            OR: [{ sequenceId: null }, { sequence: VISIBLE }],
-          },
-        },
-      },
-      { task: { asset: { projectId, ...VISIBLE } } },
-      { asset: { projectId, ...VISIBLE } },
+      // The parent is read through the version's media (phase 2b).
+      versionTaskIs({
+        shot: { is: { projectId, ...VISIBLE, OR: [{ sequenceId: null }, { sequence: { is: VISIBLE } }] } },
+      }),
+      versionTaskIs({ asset: { is: { projectId, ...VISIBLE } } }),
+      versionOwnAssetIs({ projectId, ...VISIBLE }),
     ],
   },
 });
@@ -164,10 +165,9 @@ const shareTreeSelect = {
     select: {
       id: true,
       name: true,
-      // Version set DIRECTLY on an asset, without going through a task.
-      asset: { select: { id: true, name: true, type: true, typeLabel: true } },
-      task: {
-        select: {
+      // The task, or the asset the version was set on DIRECTLY, read through its media (phase 2b).
+      ...versionParentSelect(
+        {
           name: true,
           asset: { select: { id: true, name: true, type: true, typeLabel: true } },
           shot: {
@@ -188,12 +188,21 @@ const shareTreeSelect = {
             },
           },
         },
-      },
+        { id: true, name: true, type: true, typeLabel: true },
+      ),
     },
   },
 } satisfies Prisma.MediaFileSelect;
 
-type ShareMediaRow = Prisma.MediaFileGetPayload<{ select: typeof shareTreeSelect }>;
+type ShareMediaQueryRow = Prisma.MediaFileGetPayload<{ select: typeof shareTreeSelect }>;
+
+/** A share row with its version's `task` and `asset` as the tree and the tiles read them. */
+const withParent = (row: ShareMediaQueryRow) => {
+  const { stack: _stack, ...version } = row.version;
+  return { ...row, version: { ...version, ...versionParent(row.version) } };
+};
+
+type ShareMediaRow = ReturnType<typeof withParent>;
 
 /** A tile of the public page, with what is needed to locate it. */
 export interface ShareMediaTile {
@@ -255,7 +264,7 @@ export async function listShareMedia(
   shareLinkId: number,
 ): Promise<{ media: ShareMediaTile[]; browse: ShareBrowse; total: number; hasMore: boolean }> {
   const where = shareMediaWhere(share);
-  const [rows, total] = await Promise.all([
+  const [queried, total] = await Promise.all([
     prisma.mediaFile.findMany({
       where,
       // `id` breaks ties: two media created in the same millisecond (a batch import) would swap places from
@@ -266,6 +275,7 @@ export async function listShareMedia(
     }),
     prisma.mediaFile.count({ where }),
   ]);
+  const rows = queried.map(withParent);
   const decided = await decidedVersionIds(shareLinkId, [...new Set(rows.map((m) => m.version.id))]);
   const media = await Promise.all(
     rows.map(async (m) => ({

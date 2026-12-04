@@ -129,7 +129,7 @@ describe('collectClips: shot', () => {
     db.shot.findUnique.mockResolvedValue({
       code: 'SH010',
       sequence: { code: 'SQ010' },
-      tasks: [{ versions: [{ id: 107 }] }, { versions: [{ id: 108 }] }],
+      tasks: [{ media: { versions: [{ id: 107 }] } }, { media: { versions: [{ id: 108 }] } }],
     });
     db.mediaFile.findMany.mockResolvedValue([media(7)]);
     const { label, clips } = await collectClips('shot', 2, 1, 24);
