@@ -60,6 +60,7 @@ describe('catalogue', () => {
       'comments',
       'episodes',
       'events',
+      'folders',
       'media',
       'projects',
       'sequences',
