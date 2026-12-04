@@ -15,6 +15,8 @@ export interface FakeTx {
 
 export const SCOPES = ['notes:read', 'notes:write', 'admin'] as const;
 
+export const EVENTS = ['note.renamed', 'note.allPurged', 'note.touched'] as const;
+
 export const defineFake = operationDefiner<FakeTx>();
 
 /** Project 7 exists; note 1 lives in it, note 2 in project 8; anything else is missing. */

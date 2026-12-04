@@ -11,7 +11,7 @@ import { BODY_LIMIT_BYTES, SPLAT_BODY_LIMIT_BYTES } from './http/body-limits.js'
 import { registerRestSurface } from '@review/core-server';
 import { buildFastifyShell, shellRequestListener, type NativeRoutes } from './http/fastify-shell.js';
 import { prisma } from './lib/prisma.js';
-import { buildOperationRegistry } from './operations/core-registry.js';
+import { buildOperationRegistry, type RegistryExtras } from './operations/core-registry.js';
 import type { CoreOperation } from './operations/core-transaction.js';
 import { prismaOperationHost } from './operations/host.js';
 import { restAuthenticator } from './operations/rest-authenticator.js';
@@ -134,6 +134,8 @@ export interface CreateAppOptions {
    * operation exercises the registry end to end before a real one moves there.
    */
   extraOperations?: readonly CoreOperation[];
+  /** Event types those test operations emit. */
+  extraEventTypes?: readonly string[];
 }
 
 /** A counter that does not count: every hit returns the first value, so the limit is never exceeded. */
@@ -145,7 +147,12 @@ const unlimitedCounter = () => ({ hit: () => Promise.resolve(1) });
  */
 export const createApp = async (options: CreateAppOptions = {}): Promise<RequestListener> =>
   shellRequestListener(
-    await buildFastifyShell(buildExpressApp(options), { native: operationRoutes(options.extraOperations) }),
+    await buildFastifyShell(buildExpressApp(options), {
+      native: operationRoutes({
+        ...(options.extraOperations === undefined ? {} : { operations: options.extraOperations }),
+        ...(options.extraEventTypes === undefined ? {} : { eventTypes: options.extraEventTypes }),
+      }),
+    }),
   );
 
 /**
@@ -153,9 +160,9 @@ export const createApp = async (options: CreateAppOptions = {}): Promise<Request
  * for them; they share V2's headers, CORS, request id, ETag and error format through the shell.
  */
 const operationRoutes =
-  (extra?: readonly CoreOperation[]): NativeRoutes =>
+  (extras: RegistryExtras): NativeRoutes =>
   (scope) => {
-    registerRestSurface(scope, buildOperationRegistry(extra), {
+    registerRestSurface(scope, buildOperationRegistry(extras), {
       host: prismaOperationHost(prisma),
       authenticate: restAuthenticator,
     });

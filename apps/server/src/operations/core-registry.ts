@@ -3,6 +3,7 @@
 
 import { OperationRegistry } from '@review/core-server';
 import { ALL_SCOPES } from '../lib/apiScopes.js';
+import { CORE_EVENT_TYPES } from './core-events.js';
 import type { CoreOperation, CoreTx } from './core-transaction.js';
 
 /**
@@ -11,7 +12,16 @@ import type { CoreOperation, CoreTx } from './core-transaction.js';
  */
 export const CORE_OPERATIONS: readonly CoreOperation[] = [];
 
-/** The registry the server serves: the core's operations, plus any a test adds. */
-export function buildOperationRegistry(extra: readonly CoreOperation[] = []): OperationRegistry<CoreTx> {
-  return new OperationRegistry<CoreTx>({ knownScopes: ALL_SCOPES }).register(...CORE_OPERATIONS, ...extra);
+/** Operations and event types a test adds to the core's own. */
+export interface RegistryExtras {
+  operations?: readonly CoreOperation[];
+  eventTypes?: readonly string[];
+}
+
+/** The registry the server serves: the core's operations and event types, plus any a test adds. */
+export function buildOperationRegistry(extras: RegistryExtras = {}): OperationRegistry<CoreTx> {
+  return new OperationRegistry<CoreTx>({
+    knownScopes: ALL_SCOPES,
+    knownEventTypes: [...CORE_EVENT_TYPES, ...(extras.eventTypes ?? [])],
+  }).register(...CORE_OPERATIONS, ...(extras.operations ?? []));
 }

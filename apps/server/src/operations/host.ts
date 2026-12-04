@@ -1,7 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { kyselyOnTransaction, type OperationHost } from '@review/core-server';
+import {
+  appendEvent,
+  type EventLogTransaction,
+  kyselyOnTransaction,
+  type OperationHost,
+} from '@review/core-server';
 import type { PrismaClient, Role } from '../generated/prisma/client.js';
 import { hasScope, type Scope } from '../lib/apiScopes.js';
 import { projectAccessError, resolveProjectAccess } from '../middleware/rbac.js';
@@ -25,5 +30,13 @@ export function prismaOperationHost(prisma: PrismaClient): OperationHost<CoreTx>
       const outcome = await resolveProjectAccess(caller.userId, caller.role as Role, projectId, { intent });
       if (outcome !== 'granted') throw projectAccessError(outcome, intent);
     },
+    appendEvent: async (tx, event) => {
+      await appendEvent(tx.db, event);
+    },
   };
+}
+
+/** A transaction for event-log consumers: Prisma's, seen through Kysely only. */
+export function eventLogTransaction(prisma: PrismaClient): EventLogTransaction {
+  return (work) => prisma.$transaction((tx) => work(kyselyOnTransaction<CoreDatabase>(tx)));
 }

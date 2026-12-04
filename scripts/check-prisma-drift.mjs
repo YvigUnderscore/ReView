@@ -72,19 +72,27 @@ function prisma(args, env = {}) {
   });
 }
 
-/** Creates the shadow database if it is missing. Its absence is the only case we care about. */
+/**
+ * Recreates the shadow database empty. Prisma only resets the schemas it models (`public`): a schema
+ * only migrations create (`core`) would survive the previous run and make its migration fail.
+ */
 function ensureShadowDatabase(shadowUrl) {
   const admin = new URL(shadowUrl);
   const name = admin.pathname.replace(/^\//, '');
   admin.pathname = '/postgres';
   const dir = mkdtempSync(path.join(tmpdir(), 'review-shadow-'));
-  const file = path.join(dir, 'create.sql');
-  try {
-    writeFileSync(file, `CREATE DATABASE "${name}";`, 'utf8');
+  const file = path.join(dir, 'shadow.sql');
+  // One statement per call: `DROP DATABASE` and `CREATE DATABASE` cannot run in a transaction block.
+  const execute = (statement) => {
+    writeFileSync(file, statement, 'utf8');
     // Prisma 7 reads the target from prisma.config.ts, which takes it from DATABASE_URL.
     prisma(['db', 'execute', '--file', file], { DATABASE_URL: admin.toString() });
+  };
+  try {
+    execute(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE);`);
+    execute(`CREATE DATABASE "${name}";`);
   } catch {
-    // Already exists, or the user is not allowed to create it: `migrate diff` will settle it.
+    // The user is not allowed to drop or create it: `migrate diff` will settle it.
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

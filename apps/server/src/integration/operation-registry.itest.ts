@@ -66,7 +66,11 @@ const readShot = defineCoreOperation({
   handler: ({ input }) => Promise.resolve({ id: input.id }),
 });
 
-const app = await createApp({ rateLimit: false, extraOperations: [touchShot, readShot] });
+const app = await createApp({
+  rateLimit: false,
+  extraOperations: [touchShot, readShot],
+  extraEventTypes: ['testing.shotTouched'],
+});
 let fixture: RbacFixture;
 
 const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });

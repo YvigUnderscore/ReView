@@ -5,7 +5,7 @@
  * @review/core-server — Domain services, operation registry, event log, jobs, plugin loader.
  *
  * Phase 2a brings the operation registry (declaration, access, one transaction, generated REST v1
- * routes) and the Kysely bound to the registry's transaction.
+ * routes), the Kysely bound to the registry's transaction, and the event log.
  */
 export {
   OperationDeclarationError,
@@ -28,7 +28,25 @@ export {
   type RestSurfaceOptions,
 } from './operations/rest-surface.js';
 export { MAX_OPERATION_DEPTH, runOperation, type OperationHost } from './operations/run-operation.js';
-export { ACTIVE_SURFACES, surfaceCoverageProblems } from './operations/surfaces.js';
+export {
+  ACTIVE_SURFACES,
+  eventTypeCoverageProblems,
+  surfaceCoverageProblems,
+} from './operations/surfaces.js';
+export {
+  EVENT_LOG_LOCK_KEY,
+  appendEvent,
+  consumeEvents,
+  readEvents,
+  type ConsumeOptions,
+  type EventCursorTable,
+  type EventHandler,
+  type EventLogDatabase,
+  type EventLogTransaction,
+  type EventTable,
+  type LoggedEvent,
+  type NewEvent,
+} from './events/event-log.js';
 export {
   TransactionOwnershipError,
   kyselyOnTransaction,

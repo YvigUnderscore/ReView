@@ -13,6 +13,7 @@ import {
   readNote,
   renameNote,
   SCOPES,
+  EVENTS,
 } from './fake-notes.test-support.js';
 import { OperationRegistry } from './registry.js';
 import { registerRestSurface, type RestAuthenticator } from './rest-surface.js';
@@ -40,7 +41,7 @@ afterEach(async () => {
 
 async function serve() {
   const host = fakeHost();
-  const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(
+  const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
     renameNote,
     readNote,
     purgeNotes,
@@ -139,7 +140,9 @@ describe('generated REST surface', () => {
       handled = error;
       return reply.code(599).send({ error: 'mapped by the app' });
     });
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(renameNote);
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+      renameNote,
+    );
     const host = { ...fakeHost(), transaction: () => Promise.reject(new Error('connection lost')) };
     registerRestSurface(withHandler, registry, { host, authenticate });
     const response = await withHandler.inject({
@@ -159,7 +162,9 @@ describe('generated REST surface', () => {
       ...purgeNotes,
       rest: { method: 'DELETE' as const, path: '/api/notes', successStatus: 204 as const },
     };
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(quiet);
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+      quiet,
+    );
     const server = Fastify();
     registerRestSurface(server, registry, { host: fakeHost(), authenticate });
     const response = await server.inject({

@@ -11,9 +11,10 @@ import {
   readNote,
   renameNote,
   SCOPES,
+  EVENTS,
 } from './fake-notes.test-support.js';
 import { OperationRegistry, restRouteKey } from './registry.js';
-import { surfaceCoverageProblems } from './surfaces.js';
+import { eventTypeCoverageProblems, surfaceCoverageProblems } from './surfaces.js';
 
 const base = {
   summary: 'Touch a note',
@@ -79,20 +80,35 @@ describe('operation declaration', () => {
 
 describe('operation registry', () => {
   it('lists operations in registration order and finds them by id', () => {
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(renameNote, readNote);
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+      renameNote,
+      readNote,
+    );
     expect(registry.list().map((operation) => operation.id)).toEqual(['note.rename', 'note.read']);
     expect(registry.get('note.read')).toBe(readNote);
     expect(registry.get('note.missing')).toBeUndefined();
   });
 
   it('refuses the same id twice', () => {
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(renameNote);
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+      renameNote,
+    );
     expect(() => registry.register(renameNote)).toThrow(OperationDeclarationError);
   });
 
   it('refuses a scope no token can hold', () => {
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: ['notes:read'] });
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: ['notes:read'], knownEventTypes: EVENTS });
     expect(() => registry.register(renameNote)).toThrow(/unknown token scope "notes:write"/);
+  });
+
+  it('refuses an event type missing from the event registry', () => {
+    const registry = new OperationRegistry<FakeTx>({
+      knownScopes: SCOPES,
+      knownEventTypes: ['note.touched'],
+    });
+    expect(() => registry.register(renameNote)).toThrow(
+      /event type "note.renamed" is not in the event registry/,
+    );
   });
 
   it('refuses two operations on one route, whatever their parameter names', () => {
@@ -101,7 +117,9 @@ describe('operation registry', () => {
       id: 'note.retitle',
       rest: { method: 'PATCH', path: '/api/notes/:noteId/title' },
     });
-    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(renameNote);
+    const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+      renameNote,
+    );
     expect(() => registry.register(twin)).toThrow(/already served by "note.rename"/);
   });
 
@@ -111,7 +129,10 @@ describe('operation registry', () => {
 });
 
 describe('surface coverage', () => {
-  const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES }).register(renameNote, purgeNotes);
+  const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+    renameNote,
+    purgeNotes,
+  );
 
   it('holds when every operation has its route and every route its operation', () => {
     const routes = registry.list().map((operation) => ({ operationId: operation.id, ...operation.rest }));
@@ -128,5 +149,23 @@ describe('surface coverage', () => {
       'operation "note.purgeAll" has no REST route',
       'REST route GET /api/gone serves no registered operation',
     ]);
+  });
+});
+
+describe('event type coverage', () => {
+  const registry = new OperationRegistry<FakeTx>({ knownScopes: SCOPES, knownEventTypes: EVENTS }).register(
+    renameNote,
+    readNote,
+  );
+
+  it('names a declared event type that nothing emits', () => {
+    expect(eventTypeCoverageProblems(registry, EVENTS)).toEqual([
+      'event type "note.allPurged" is declared but nothing emits it',
+      'event type "note.touched" is declared but nothing emits it',
+    ]);
+  });
+
+  it('accepts a type emitted outside the operations, when named', () => {
+    expect(eventTypeCoverageProblems(registry, EVENTS, ['note.allPurged', 'note.touched'])).toEqual([]);
   });
 });
