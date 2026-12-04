@@ -11,6 +11,13 @@ import type { WebhookEvent } from '../lib/webhooks.js';
 export const CORE_EVENT_TYPES: readonly EventType[] = ['version.statusChanged'];
 
 /**
+ * Event types a migration writes straight into the log, outside any operation: a data migration
+ * bypasses the registry and records one summary event instead of one per row. Consumers read
+ * them like any other type; the test checks that each is written by a migration and only there.
+ */
+export const MIGRATION_EVENT_TYPES: readonly EventType[] = ['project.organisedAsFolders'];
+
+/**
  * Legacy webhook names (V2, snake_case or not past tense) delivered for an event type, until 4.0.
  * Integrations subscribed to the old name keep receiving it; the event log stores only the new type.
  */

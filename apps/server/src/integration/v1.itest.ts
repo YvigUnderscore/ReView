@@ -24,9 +24,11 @@ const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 beforeAll(async () => {
   const status = await request(app).get('/api/setup/status');
   if (status.body.needsSetup) {
+    // The same CI admin as every other integration file: whichever file runs first creates the
+    // studio, and the others log in with this account.
     const r = await request(app).post('/api/setup').send({
       studioName: 'IT Studio',
-      adminEmail: 'it-admin@review.local',
+      adminEmail: 'ci-admin@review.local',
       adminPassword: 'admin1234',
       adminName: 'IT Admin',
     });
