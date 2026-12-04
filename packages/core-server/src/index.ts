@@ -5,7 +5,8 @@
  * @review/core-server — Domain services, operation registry, event log, jobs, plugin loader.
  *
  * Phase 2a brings the operation registry (declaration, access, one transaction, generated REST v1
- * routes), the Kysely bound to the registry's transaction, and the event log.
+ * routes), the Kysely bound to the registry's transaction, and the event log. Phase 2b adds the
+ * core tree's writes: folders and media (version stacks), their moves and their trash batches.
  */
 export {
   OperationDeclarationError,
@@ -53,3 +54,25 @@ export {
   kyselyOnTransaction,
   type RawSqlExecutor,
 } from './db/transaction-kysely.js';
+export { FOLDER_MAX_DEPTH, TREE_NAME_MAX_CHARS, treeName } from './tree/names.js';
+export type { FolderTable, MediaTable, TreeDatabase, VersionTable } from './tree/tables.js';
+export {
+  FOLDER_TREE_LOCK_KEY,
+  folderProjectId,
+  lockProjectTree,
+  mediaProjectId,
+  type FolderRecord,
+  type MediaRecord,
+  type TreeBatch,
+} from './tree/shared.js';
+export {
+  createFolder,
+  moveFolder,
+  renameFolder,
+  restoreFolder,
+  trashFolder,
+  type CreateFolderInput,
+  type FolderMoved,
+  type FolderRenamed,
+} from './tree/folders.js';
+export { createMedia, moveMedia, renameMedia, restoreMedia, trashMedia } from './tree/media.js';
