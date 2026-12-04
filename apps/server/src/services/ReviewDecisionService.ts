@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role } from '../generated/prisma/client.js';
+import { Prisma, Role, type ReviewStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { logAudit } from './AuditService.js';
 import { notify } from './NotificationService.js';
@@ -118,6 +118,46 @@ export async function deleteStatus(user: SessionUser, id: number) {
   logAudit({ userId: user.id, action: 'review_status.delete', entityType: 'ReviewStatus', entityId: id });
 }
 
+interface DecisionVersion {
+  id: number;
+  name: string;
+  taskId: number | null;
+  assetId: number | null;
+  authorId: number | null;
+}
+
+/** What a decision needs before it is written: a live version (404) and a known status (400). */
+async function decisionTargets(
+  db: Prisma.TransactionClient,
+  versionId: number,
+  statusId: number,
+): Promise<{ version: DecisionVersion; status: ReviewStatus }> {
+  const version = await db.version.findFirst({
+    where: { id: versionId, deletedAt: null },
+    select: { id: true, name: true, taskId: true, assetId: true, authorId: true },
+  });
+  if (!version) throw notFound('Version not found');
+  const status = await db.reviewStatus.findUnique({ where: { id: statusId } });
+  if (!status) throw badRequest('Unknown review status');
+  return { version, status };
+}
+
+/** A decision's writes: its history row and the version's current status, both in `tx`. */
+async function writeDecision(
+  tx: Prisma.TransactionClient,
+  user: SessionUser,
+  versionId: number,
+  statusId: number,
+  comment: string | undefined,
+) {
+  const d = await tx.reviewDecision.create({
+    data: { versionId, statusId, comment: comment ?? null, authorId: user.id },
+    include: { status: true, author: { select: { id: true, name: true } } },
+  });
+  await tx.version.update({ where: { id: versionId }, data: { reviewStatusId: statusId } });
+  return d;
+}
+
 /** Records a decision on a version (with history) and updates the current decision. */
 export async function decide(
   user: SessionUser,
@@ -127,23 +167,46 @@ export async function decide(
   comment?: string,
   options: { chat?: boolean } = {},
 ) {
-  const version = await prisma.version.findFirst({
-    where: { id: versionId, deletedAt: null },
-    select: { id: true, name: true, taskId: true, assetId: true, authorId: true },
-  });
-  if (!version) throw notFound('Version not found');
-  const status = await prisma.reviewStatus.findUnique({ where: { id: statusId } });
-  if (!status) throw badRequest('Unknown review status');
+  const { version, status } = await decisionTargets(prisma, versionId, statusId);
+  const decision = await prisma.$transaction((tx) => writeDecision(tx, user, versionId, statusId, comment));
+  await announceDecision(user, projectId, version, status, comment, options);
+  return decision;
+}
 
-  const decision = await prisma.$transaction(async (tx) => {
-    const d = await tx.reviewDecision.create({
-      data: { versionId, statusId, comment: comment ?? null, authorId: user.id },
-      include: { status: true, author: { select: { id: true, name: true } } },
-    });
-    await tx.version.update({ where: { id: versionId }, data: { reviewStatusId: statusId } });
-    return d;
-  });
+/**
+ * `decide` inside a transaction the caller owns (the operation registry's `version.setStatus`): the
+ * checks and writes go through `tx`, and the announcement is handed back, to run once committed.
+ */
+export async function decideInTransaction(
+  tx: Prisma.TransactionClient,
+  user: SessionUser,
+  projectId: number,
+  versionId: number,
+  statusId: number,
+  comment?: string,
+) {
+  const { version, status } = await decisionTargets(tx, versionId, statusId);
+  const decision = await writeDecision(tx, user, versionId, statusId, comment);
+  return {
+    decision,
+    status,
+    announce: () => announceDecision(user, projectId, version, status, comment, {}),
+  };
+}
 
+/**
+ * What a committed decision sets off: the audit line, the live update, the push to ShotGrid, the
+ * author's and followers' notifications, the outgoing webhook and the team channel.
+ */
+async function announceDecision(
+  user: SessionUser,
+  projectId: number,
+  version: DecisionVersion,
+  status: ReviewStatus,
+  comment: string | undefined,
+  options: { chat?: boolean },
+): Promise<void> {
+  const versionId = version.id;
   logAudit({
     userId: user.id,
     action: 'VERSION_DECISION',
@@ -212,7 +275,6 @@ export async function decide(
     const icon = decisionIcon(status);
     void notifyChat('chat.decision', { icon, status: status.name, version: version.name });
   }
-  return decision;
 }
 
 /**

@@ -12,7 +12,6 @@ import {
   resolveProjectIdForTask,
   resolveProjectIdForAsset,
 } from '../lib/pipeline.js';
-import { assertProjectManage } from '../lib/projectRoles.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import * as VersionService from '../services/VersionService.js';
 import * as ReviewDecisionService from '../services/ReviewDecisionService.js';
@@ -154,25 +153,8 @@ router.post('/:id/restore', validate({ params: idParam }), async (req, res) => {
   res.status(204).end();
 });
 
-// POST /api/versions/:id/decision: review decision (SUPERVISOR+), recorded in history (Phase 31)
-router.post(
-  '/:id/decision',
-  validate({
-    params: idParam,
-    body: z.object({ statusId: z.number().int(), comment: z.string().max(2000).optional() }),
-  }),
-  async (req, res) => {
-    const id = Number(req.params.id);
-    const projectId = await resolveVersionAccess(req, id);
-    // Deciding a review is a supervision act ON THIS PROJECT: the effective role counts (38.E), not the
-    // global role, otherwise a supervisor named on the project would be excluded.
-    await assertProjectManage(requireUser(req).id, requireUser(req).role, projectId);
-    const { statusId, comment } = req.body as { statusId: number; comment?: string };
-    res.status(201).json({
-      decision: await ReviewDecisionService.decide(requireUser(req), projectId, id, statusId, comment),
-    });
-  },
-);
+// POST /api/versions/:id/decision is served by the operation registry: `version.setStatus`
+// (operations/version-set-status.ts).
 
 // GET /api/versions/:id/decisions: decision history (project members)
 router.get('/:id/decisions', validate({ params: idParam }), async (req, res) => {

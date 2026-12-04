@@ -5,12 +5,13 @@ import { OperationRegistry } from '@review/core-server';
 import { ALL_SCOPES } from '../lib/apiScopes.js';
 import { CORE_EVENT_TYPES } from './core-events.js';
 import type { CoreOperation, CoreTx } from './core-transaction.js';
+import { versionSetStatus } from './version-set-status.js';
 
 /**
- * The core's domain actions, in the order of the API reference. Empty until the phase 2a pilot moves
- * the first V2 action here; each one then leaves its Express route in the same change.
+ * The core's domain actions, in the order of the API reference. Each one left its Express route in
+ * the change that moved it here.
  */
-export const CORE_OPERATIONS: readonly CoreOperation[] = [];
+export const CORE_OPERATIONS: readonly CoreOperation[] = [versionSetStatus];
 
 /** Operations and event types a test adds to the core's own. */
 export interface RegistryExtras {
