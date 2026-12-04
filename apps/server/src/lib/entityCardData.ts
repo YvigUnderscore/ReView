@@ -80,7 +80,7 @@ export async function awaitingReviewByShot(shotIds: number[]): Promise<Map<numbe
   const rows = await prisma.$queryRaw<{ shotId: number; count: number }[]>`
     SELECT t."shotId" AS "shotId", COUNT(*)::int AS "count"
     FROM "Version" v
-    JOIN "Task" t ON t.id = v."taskId"
+    JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
     WHERE t."shotId" = ANY(${shotIds})
       AND v."deletedAt" IS NULL
       AND v.published = true
@@ -99,10 +99,11 @@ export async function awaitingReviewByShot(shotIds: number[]): Promise<Map<numbe
 export async function awaitingReviewByAsset(assetIds: number[]): Promise<Map<number, number>> {
   if (assetIds.length === 0) return new Map();
   const rows = await prisma.$queryRaw<{ assetId: number; count: number }[]>`
-    SELECT COALESCE(v."assetId", t."assetId") AS "assetId", COUNT(*)::int AS "count"
+    SELECT COALESCE(vp."asset_id", t."assetId") AS "assetId", COUNT(*)::int AS "count"
     FROM "Version" v
-    LEFT JOIN "Task" t ON t.id = v."taskId"
-    WHERE COALESCE(v."assetId", t."assetId") = ANY(${assetIds})
+    LEFT JOIN version_parent vp ON vp."version_id" = v.id
+    LEFT JOIN "Task" t ON t.id = vp."task_id"
+    WHERE COALESCE(vp."asset_id", t."assetId") = ANY(${assetIds})
       AND v."deletedAt" IS NULL
       AND v.published = true
       AND v."reviewStatusId" IS NULL
@@ -122,7 +123,7 @@ export async function awaitingReviewBySequence(sequenceIds: number[]): Promise<M
   const rows = await prisma.$queryRaw<{ sequenceId: number; count: number }[]>`
     SELECT s."sequenceId" AS "sequenceId", COUNT(*)::int AS "count"
     FROM "Version" v
-    JOIN "Task" t ON t.id = v."taskId"
+    JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
     JOIN "Shot" s ON s.id = t."shotId"
     WHERE s."sequenceId" = ANY(${sequenceIds})
       AND s."deletedAt" IS NULL

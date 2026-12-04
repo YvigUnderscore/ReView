@@ -12,28 +12,65 @@ import { PipelineFolderKind, type Prisma } from '../generated/prisma/client.js';
  * rules as the SQL view `version_parent`, which raw SQL joins.
  */
 
-/** Versions of a task: those in the task's media. */
-export const versionsOfTask = (taskId: number): Prisma.VersionWhereInput => ({
-  stack: { is: { task: { is: { id: taskId } } } },
+/** Versions whose media is the media of a task matching `task`. */
+export const versionTaskIs = (task: Prisma.TaskWhereInput): Prisma.VersionWhereInput => ({
+  stack: { is: { task: { is: task } } },
 });
 
+/** Versions under an asset matching `asset`: made on the asset itself or on one of its tasks. */
+export const versionUnderAssetIs = (asset: Prisma.AssetWhereInput): Prisma.VersionWhereInput => ({
+  OR: [versionOwnAssetIs(asset), versionTaskIs({ asset: { is: asset } })],
+});
+
+/** Versions of a task: those in the task's media. */
+export const versionsOfTask = (taskId: number): Prisma.VersionWhereInput => versionTaskIs({ id: taskId });
+
 /** Versions made on an asset itself (its tasks' versions excluded), wherever its `main` media sits. */
-export const versionsOfAsset = (assetId: number): Prisma.VersionWhereInput => ({
-  stack: {
-    is: {
-      task: { is: null },
-      folder: {
+export const versionsOfAsset = (assetId: number): Prisma.VersionWhereInput =>
+  versionOwnAssetIs({ id: assetId });
+
+/**
+ * Versions made on an asset matching `asset` itself (its tasks' versions excluded), wherever its
+ * `main` media sits: in the asset's folder or in a department folder under it.
+ */
+export function versionOwnAssetIs(asset: Prisma.AssetWhereInput): Prisma.VersionWhereInput {
+  return {
+    stack: {
+      is: {
+        task: { is: null },
+        folder: {
+          OR: [
+            { asset: { is: asset } },
+            {
+              pipeline: { is: { kind: PipelineFolderKind.DEPARTMENT } },
+              parent: { is: { asset: { is: asset } } },
+            },
+          ],
+        },
+      },
+    },
+  };
+}
+
+/** Tasks having at least one version matching `version` (in the task's media). */
+export const taskHasVersion = (version: Prisma.VersionWhereInput): Prisma.TaskWhereInput => ({
+  media: { is: { versions: { some: version } } },
+});
+
+/** Assets having at least one version of their own (not a task's) matching `version`. */
+export const assetHasOwnVersion = (version: Prisma.VersionWhereInput): Prisma.AssetWhereInput => {
+  const media: Prisma.MediaListRelationFilter = { some: { task: { is: null }, versions: { some: version } } };
+  return {
+    folder: {
+      is: {
         OR: [
-          { asset: { is: { id: assetId } } },
-          {
-            pipeline: { is: { kind: PipelineFolderKind.DEPARTMENT } },
-            parent: { is: { asset: { is: { id: assetId } } } },
-          },
+          { media },
+          { children: { some: { pipeline: { is: { kind: PipelineFolderKind.DEPARTMENT } }, media } } },
         ],
       },
     },
-  },
-});
+  };
+};
 
 /**
  * The `select` that reaches a version's parent, with what the caller reads of the task and of the

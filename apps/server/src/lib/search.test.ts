@@ -44,6 +44,7 @@ import { Role } from '../generated/prisma/client.js';
 import { searchEntities, projectScope, SEARCH_LIMITS } from './search.js';
 import { searchComments } from './searchComments.js';
 import { prisma } from './prisma.js';
+import { versionOwnAssetIs, versionTaskIs } from './versionParent.js';
 
 const ARTIST_ID = 7;
 const MEMBER_SCOPE = { deletedAt: null, memberships: { some: { userId: ARTIST_ID } } };
@@ -113,9 +114,9 @@ describe('searchEntities — an ARTIST only sees their projects', () => {
     expect(where.AND[0]).toEqual({
       deletedAt: null,
       OR: [
-        { task: { shot: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } },
-        { task: { asset: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } },
-        { asset: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } },
+        versionTaskIs({ shot: { is: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } }),
+        versionTaskIs({ asset: { is: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } }),
+        versionOwnAssetIs({ deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE }),
       ],
     });
   });
@@ -411,10 +412,10 @@ describe('searchEntities — formatting of the results', () => {
       {
         id: 12,
         name: 'v012',
-        taskId: 4,
-        assetId: null,
-        task: { name: 'comp', shot: { code: 'SH0120' }, asset: null },
-        asset: null,
+        stack: {
+          task: { id: 4, name: 'comp', shot: { code: 'SH0120' }, asset: null },
+          folder: { asset: null, pipeline: null, parent: null },
+        },
         media: [{ id: 88 }],
       },
     ] as never);
@@ -434,10 +435,15 @@ describe('searchEntities — formatting of the results', () => {
       {
         id: 13,
         name: 'v001',
-        taskId: null,
-        assetId: 5,
-        task: null,
-        asset: { name: 'robot' },
+        // A version made on the asset itself: its media sits in a department folder under the asset.
+        stack: {
+          task: null,
+          folder: {
+            asset: null,
+            pipeline: { kind: 'DEPARTMENT' },
+            parent: { asset: { id: 5, name: 'robot' } },
+          },
+        },
         media: [],
       },
     ] as never);
@@ -451,7 +457,13 @@ describe('searchEntities — formatting of the results', () => {
         id: 88,
         originalName: 'SH0120_comp_v012.mov',
         kind: 'VIDEO',
-        version: { name: 'v012', task: { name: 'comp', shot: { code: 'SH0120' }, asset: null }, asset: null },
+        version: {
+          name: 'v012',
+          stack: {
+            task: { id: 4, name: 'comp', shot: { code: 'SH0120' }, asset: null },
+            folder: { asset: null, pipeline: null, parent: null },
+          },
+        },
       },
     ] as never);
     const res = await searchEntities('SH0120', 1, Role.ADMIN);

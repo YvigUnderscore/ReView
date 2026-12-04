@@ -126,7 +126,7 @@ describe('grouped thumbnails', () => {
       ]),
     );
     const { text, values } = sqlOf(0);
-    expect(text).toContain('DISTINCT ON (COALESCE(v."assetId", t."assetId"))');
+    expect(text).toContain('DISTINCT ON (COALESCE(vp."asset_id", t."assetId"))');
     // Both attachment paths, hence the identifiers passed twice.
     expect(values).toEqual([5, 6, 5, 6]);
   });
@@ -216,7 +216,7 @@ describe('sequence and episode thumbnails', () => {
     queryRaw.mockResolvedValue([] as never);
     await firstMediaThumbKeysForSequences([3]);
     const { text } = sqlOf(0);
-    expect(text).toContain('JOIN "Task" t ON t.id = v."taskId"');
+    expect(text).toContain('JOIN "Task" t ON t.id = vp."task_id"');
     expect(text).toContain('JOIN "Shot" sh ON sh.id = t."shotId"');
     expect(text).not.toContain('LEFT JOIN');
   });

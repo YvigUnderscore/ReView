@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
 import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily.js';
+import { versionOwnAssetIs, versionTaskIs } from './versionParent.js';
 import {
   accessibleProjects,
   awaitingMyReviewWhere,
@@ -28,12 +29,12 @@ const client = { id: 8, role: Role.CLIENT };
 
 /** An ARTIST's accessible project: alive and one they are a member of. */
 const mine = { deletedAt: null, memberships: { some: { userId: 3 } } };
-
+/** The three attachment paths of a version (through its media), hidden parents excluded. */
 /** The three attachment paths of a version, hidden parents excluded. */
 const versionPaths = [
-  { task: { shot: { deletedAt: null, hiddenAt: null, project: mine } } },
-  { task: { asset: { deletedAt: null, hiddenAt: null, project: mine } } },
-  { asset: { deletedAt: null, hiddenAt: null, project: mine } },
+  versionTaskIs({ shot: { is: { deletedAt: null, hiddenAt: null, project: mine } } }),
+  versionTaskIs({ asset: { is: { deletedAt: null, hiddenAt: null, project: mine } } }),
+  versionOwnAssetIs({ deletedAt: null, hiddenAt: null, project: mine }),
 ];
 
 describe('accessibleProjects', () => {

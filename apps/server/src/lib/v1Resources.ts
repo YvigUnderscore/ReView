@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Prisma } from '../generated/prisma/client.js';
+import { versionParent, versionParentSelect } from './versionParent.js';
 
 /**
  * Representations of the v1 API resources: the public contract.
@@ -99,8 +100,8 @@ export const versionSelect = {
   updatedAt: true,
   author: { select: { id: true, name: true, username: true, email: true } },
   reviewStatus: { select: { id: true, name: true, color: true } },
-  task: { select: taskSelect },
-  asset: { select: assetSelect },
+  // The task or asset is read through the media (phase 2b); `toVersion` keeps the response shape.
+  ...versionParentSelect(taskSelect, assetSelect),
 } satisfies Prisma.VersionSelect;
 
 export const commentSelect = {
@@ -241,8 +242,9 @@ export const toMedia = (row: MediaRow) => ({
 });
 
 export const toVersion = (row: VersionRow & { media?: MediaRow[] }) => {
-  const parent = row.task ? toTask(row.task).parent : null;
-  const parentPath = row.task ? (toTask(row.task).path ?? null) : row.asset ? toAsset(row.asset).path : null;
+  const { task, asset } = versionParent(row);
+  const parent = task ? toTask(task).parent : null;
+  const parentPath = task ? (toTask(task).path ?? null) : asset ? toAsset(asset).path : null;
   return {
     id: row.id,
     name: row.name,
@@ -250,9 +252,9 @@ export const toVersion = (row: VersionRow & { media?: MediaRow[] }) => {
     published: row.published,
     author: toActor(row.author),
     reviewStatus: row.reviewStatus,
-    task: row.task ? { id: row.task.id, name: row.task.name } : null,
-    asset: row.asset ? { id: row.asset.id, name: row.asset.name } : null,
-    projectId: parent?.projectId ?? row.asset?.projectId ?? null,
+    task: task ? { id: task.id, name: task.name } : null,
+    asset: asset ? { id: asset.id, name: asset.name } : null,
+    projectId: parent?.projectId ?? asset?.projectId ?? null,
     path: parentPath ? `${parentPath}/${row.name}` : null,
     media: row.media?.map(toMedia),
     createdAt: row.createdAt,

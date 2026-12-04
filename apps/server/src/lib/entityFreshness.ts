@@ -88,7 +88,7 @@ export async function activityByShot(rows: FreshnessRow[]): Promise<Map<number, 
     prisma.$queryRaw<LatestRow[]>`
       SELECT t."shotId" AS "id", MAX(v."updatedAt") AS "at"
       FROM "Version" v
-      JOIN "Task" t ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
       WHERE t."shotId" = ANY(${ids}) AND v."deletedAt" IS NULL
       GROUP BY t."shotId"
     `,
@@ -96,7 +96,7 @@ export async function activityByShot(rows: FreshnessRow[]): Promise<Map<number, 
       SELECT t."shotId" AS "id", MAX(m."createdAt") AS "at"
       FROM "MediaObject" m
       JOIN "Version" v ON v.id = m."versionId"
-      JOIN "Task" t ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
       WHERE t."shotId" = ANY(${ids}) AND m."deletedAt" IS NULL AND v."deletedAt" IS NULL
       GROUP BY t."shotId"
     `,
@@ -130,7 +130,7 @@ export async function activityBySequence(rows: FreshnessRow[]): Promise<Map<numb
     prisma.$queryRaw<LatestRow[]>`
       SELECT s."sequenceId" AS "id", MAX(v."updatedAt") AS "at"
       FROM "Version" v
-      JOIN "Task" t ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
       JOIN "Shot" s ON s.id = t."shotId"
       WHERE s."sequenceId" = ANY(${ids})
         AND s."deletedAt" IS NULL AND s."hiddenAt" IS NULL AND v."deletedAt" IS NULL
@@ -140,7 +140,7 @@ export async function activityBySequence(rows: FreshnessRow[]): Promise<Map<numb
       SELECT s."sequenceId" AS "id", MAX(m."createdAt") AS "at"
       FROM "MediaObject" m
       JOIN "Version" v ON v.id = m."versionId"
-      JOIN "Task" t ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"
       JOIN "Shot" s ON s.id = t."shotId"
       WHERE s."sequenceId" = ANY(${ids})
         AND s."deletedAt" IS NULL AND s."hiddenAt" IS NULL
@@ -169,18 +169,20 @@ export async function activityByAsset(rows: FreshnessRow[]): Promise<Map<number,
       GROUP BY "assetId"
     `,
     prisma.$queryRaw<LatestRow[]>`
-      SELECT COALESCE(v."assetId", t."assetId") AS "id", MAX(v."updatedAt") AS "at"
+      SELECT COALESCE(vp."asset_id", t."assetId") AS "id", MAX(v."updatedAt") AS "at"
       FROM "Version" v
-      LEFT JOIN "Task" t ON t.id = v."taskId"
-      WHERE COALESCE(v."assetId", t."assetId") = ANY(${ids}) AND v."deletedAt" IS NULL
+      LEFT JOIN version_parent vp ON vp."version_id" = v.id
+      LEFT JOIN "Task" t ON t.id = vp."task_id"
+      WHERE COALESCE(vp."asset_id", t."assetId") = ANY(${ids}) AND v."deletedAt" IS NULL
       GROUP BY 1
     `,
     prisma.$queryRaw<LatestRow[]>`
-      SELECT COALESCE(v."assetId", t."assetId") AS "id", MAX(m."createdAt") AS "at"
+      SELECT COALESCE(vp."asset_id", t."assetId") AS "id", MAX(m."createdAt") AS "at"
       FROM "MediaObject" m
       JOIN "Version" v ON v.id = m."versionId"
-      LEFT JOIN "Task" t ON t.id = v."taskId"
-      WHERE COALESCE(v."assetId", t."assetId") = ANY(${ids})
+      LEFT JOIN version_parent vp ON vp."version_id" = v.id
+      LEFT JOIN "Task" t ON t.id = vp."task_id"
+      WHERE COALESCE(vp."asset_id", t."assetId") = ANY(${ids})
         AND v."deletedAt" IS NULL AND m."deletedAt" IS NULL
       GROUP BY 1
     `,
