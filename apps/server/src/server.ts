@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   // Ensure the MinIO bucket exists before accepting traffic.
   await storage.ensureBucket();
 
-  const app = createApp();
+  const app = await createApp();
   const server = http.createServer(app);
   const io = initSocket(server);
 

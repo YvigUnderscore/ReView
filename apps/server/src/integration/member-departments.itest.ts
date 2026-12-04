@@ -15,7 +15,7 @@ import { prisma } from '../lib/prisma.js';
  * that cannot be recovered: it would only show a week later, when someone's work disappears from the
  * filters.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 let token = '';
 let artistToken = '';

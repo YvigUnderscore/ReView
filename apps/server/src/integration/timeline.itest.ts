@@ -15,7 +15,7 @@ import { prisma } from '../lib/prisma.js';
  * of the pipeline (the most recent not being the most advanced), a shot with a single step, a shot
  * with nothing, and a shot cut in the edit.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 let token = '';
 let projectId = 0;
 let sequenceId = 0;
