@@ -46,7 +46,8 @@ export interface RbacFixture {
 const ADMIN_PASSWORD = 'admin1234';
 const PASSWORD = 'matrix1234';
 
-async function loginAdmin(app: RequestListener): Promise<string> {
+/** Logs in as the CI admin, running the studio setup first on an empty database. */
+export async function loginAdmin(app: RequestListener): Promise<string> {
   const status = await request(app).get('/api/setup/status');
   if (status.body.needsSetup) {
     const created = await request(app).post('/api/setup').send({

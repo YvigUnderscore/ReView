@@ -187,12 +187,13 @@ model Department {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  tasks     Task[]
-  versions  Version[]
-  members   User[]     @relation("UserDepartments")
-  assets    Asset[]    @relation("AssetDepartments")
-  shots     Shot[]     @relation("ShotDepartments")
-  sequences Sequence[] @relation("SequenceDepartments")
+  tasks           Task[]
+  versions        Version[]
+  members         User[]                @relation("UserDepartments")
+  assets          Asset[]               @relation("AssetDepartments")
+  shots           Shot[]                @relation("ShotDepartments")
+  sequences       Sequence[]            @relation("SequenceDepartments")
+  pipelineFolders PipelineFolderLabel[]
 
   // L'unicité réelle est portée par deux index partiels posés dans la migration : la clé
   // est unique par studio parmi les départements de studio, et unique par projet parmi
@@ -308,6 +309,7 @@ model User {
   entityNotes          EntityNote[]         @relation("EntityNoteAuthor")
   noteTemplates        NoteTemplate[]       @relation("NoteTemplateAuthor")
   visibilityRules      VisibilityRule[]     @relation("VisibilityRuleAuthor")
+  createdFolders       Folder[]             @relation("FolderCreator")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -575,6 +577,9 @@ model Project {
   visibilityRules  VisibilityRule[]
   entityNotes      EntityNote[]
   noteTemplates    NoteTemplate[]
+  // Core tree (phase 2b).
+  folders          Folder[]
+  mediaStacks      Media[]
 
   @@unique([studioId, slug])
 }
@@ -621,6 +626,10 @@ model Episode {
   sequences Sequence[]
   assignees User[]       @relation("EpisodeAssignees")
   notes     EntityNote[]
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder    Folder?      @relation("EpisodeFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId  Int?         @unique @map("folder_id")
 
   @@unique([projectId, code])
   // Même raison que sur Sequence : la liste d'un projet se lit triée par `order` puis
@@ -668,6 +677,10 @@ model Sequence {
   // Départements que traverse cette séquence (B1) : sert de gabarit à la création de ses
   // tâches et de filtre d'affichage.
   departments Department[] @relation("SequenceDepartments")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("SequenceFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   @@unique([projectId, code])
   // La liste des séquences d'un projet se lit paginée, triée par `order` puis `code` : les
@@ -720,6 +733,10 @@ model Shot {
   departments Department[] @relation("ShotDepartments")
   assignees   User[]       @relation("ShotAssignees")
   notes       EntityNote[] @relation("ShotNotes")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("ShotFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   // Un code de shot (ex: SH001) est unique par séquence : SH001 peut exister
   // dans SQ001 ET SQ002.
@@ -790,6 +807,10 @@ model Asset {
   departments Department[] @relation("AssetDepartments")
   assignees   User[]       @relation("AssetAssignees")
   notes       EntityNote[] @relation("AssetNotes")
+  // Its core folder (phase 2b). The V2 code writes it in the same transaction as `code`/`name`
+  // until `tracking` owns the label (4a); SetNull so a purged folder never takes the entity with it.
+  folder      Folder?      @relation("AssetFolder", fields: [folderId], references: [id], onDelete: SetNull)
+  folderId    Int?         @unique @map("folder_id")
 
   @@unique([projectId, name])
   @@index([projectId, deletedAt])
@@ -852,6 +873,9 @@ model Task {
   sourceCommentId Int?
 
   versions Version[] @relation("TaskVersions")
+  // Its core media (phase 2b), written with `name` in one transaction until `tracking` owns it (4a).
+  media    Media?    @relation("TaskMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  mediaId  Int?      @unique @map("media_id")
 
   // Une tâche est identifiée, dans son parent, par son étape et son nom : `modeling:main`
   // et `lookdev:main` cohabitent, deux `modeling:main` non. Sans cette contrainte, deux
@@ -901,6 +925,16 @@ model Version {
   asset   Asset? @relation("AssetVersions", fields: [assetId], references: [id], onDelete: Cascade)
   assetId Int?
 
+  // Phase 2b: the version stack it belongs to. Nullable until every version is backfilled and the
+  // task/asset parent is dropped; then not null. Named `stack` because `media` already lists the
+  // version's files.
+  stack          Media?  @relation("MediaVersions", fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId        Int?    @map("media_id")
+  headOf         Media?  @relation("MediaHead")
+  // Trash batch: a version trashed on its own gets its own batch, so restoring a folder batch
+  // never revives it.
+  deletedBatchId String? @map("deleted_batch_id") @db.Uuid
+
   author   User? @relation("VersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorId Int?
 
@@ -949,6 +983,7 @@ model Version {
   // ancienne (VersionService.list).
   @@index([taskId, deletedAt, createdAt])
   @@index([assetId, deletedAt, createdAt])
+  @@index([mediaId, deletedAt, createdAt])
   @@index([authorId])
   @@index([reviewStatusId])
   @@index([deletedAt, published, createdAt])
@@ -1197,6 +1232,9 @@ model MediaObject {
   // `originalName` est cherché par fragment (`ILIKE '%…%'`, palette Ctrl+K) : index GIN de
   // trigrammes posé en SQL seul par `20260822120000_recherche_plein_texte_commentaires`,
   // la classe d'opérateurs `gin_trgm_ops` n'étant pas exprimable ici.
+  // Trash batch (phase 2b): a file trashed on its own gets its own batch, so restoring a folder
+  // batch never revives it.
+  deletedBatchId  String?           @map("deleted_batch_id") @db.Uuid
 
   // La table n'avait aucun index (B3). Elle est pourtant au bout de tous les filtres
   // relationnels du pipe (`version → task → shot → project`), que Postgres traduit en
@@ -1980,4 +2018,104 @@ model ShotgridSyncLog {
 
   @@index([runId, createdAt])
   @@index([level, resolvedAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core tree (phase 2b): folders › media (version stacks) › versions.
+// Spec: specs/2026-12-02-core-folders-and-extension-contract-design.md §5. New core tables follow
+// the 3.0 naming (snake_case tables and columns); they move to the `core` schema with the other
+// core tables in one separate migration.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Folder {
+  id             Int                  @id @default(autoincrement())
+  project        Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId      Int                  @map("project_id")
+  // null = top level of the project. Cascade: only a purge hard-deletes, and it takes the subtree.
+  parent         Folder?              @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId       Int?                 @map("parent_id")
+  children       Folder[]             @relation("FolderTree")
+  // Ids from the top folder down (`12.45.78`). Written by database triggers on insert and on a
+  // parent change (the whole subtree in one statement), never by application code: the V2 code
+  // writes folders through Prisma, which cannot compute an ltree. The default is a placeholder
+  // the insert trigger always replaces; Prisma needs one to allow `create`.
+  path           Unsupported("ltree") @default(dbgenerated("''::ltree"))
+  // 1–255 chars, trimmed, no `/` or `\` (CHECK); unique among live siblings, case-insensitive
+  // (partial unique index in SQL).
+  name           String
+  order          Int                  @default(0)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  createdBy      User?                @relation("FolderCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById    Int?                 @map("created_by_id")
+  deletedAt      DateTime?            @map("deleted_at")
+  // Everything trashed together shares a batch, and restoring the batch restores them together.
+  deletedBatchId String?              @map("deleted_batch_id") @db.Uuid
+
+  media    Media[]
+  episode  Episode?             @relation("EpisodeFolder")
+  sequence Sequence?            @relation("SequenceFolder")
+  shot     Shot?                @relation("ShotFolder")
+  asset    Asset?               @relation("AssetFolder")
+  pipeline PipelineFolderLabel?
+
+  @@index([projectId, parentId, deletedAt, order])
+  @@index([parentId])
+  @@index([createdById])
+  @@index([deletedBatchId])
+  @@map("folder")
+}
+
+/// A media is a version stack: `clip` holds v1, v2, v3. Every media sits in a folder.
+model Media {
+  id             Int       @id @default(autoincrement())
+  // Denormalised from the folder by a trigger, so project-scoped lists need no join.
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId      Int       @map("project_id")
+  folder         Folder    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId       Int       @map("folder_id")
+  // Same rules as a folder name; unique among live media of the folder (partial index in SQL).
+  name           String
+  order          Int       @default(0)
+  // Latest live version, kept by the core; drives the thumbnail and the approval badge.
+  headVersion    Version?  @relation("MediaHead", fields: [headVersionId], references: [id], onDelete: SetNull)
+  headVersionId  Int?      @unique @map("head_version_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+  deletedBatchId String?   @map("deleted_batch_id") @db.Uuid
+
+  versions Version[] @relation("MediaVersions")
+  task     Task?     @relation("TaskMedia")
+
+  @@index([folderId, deletedAt, order])
+  @@index([projectId, deletedAt])
+  @@index([deletedBatchId])
+  @@map("media")
+}
+
+enum PipelineFolderKind {
+  SHOTS_ROOT
+  ASSETS_ROOT
+  ASSET_TYPE
+  DEPARTMENT
+
+  @@map("pipeline_folder_kind")
+}
+
+/// What a folder built from the V2 pipeline stands for when it is not an episode, sequence, shot
+/// or asset (those carry their own `folder_id`): the `Shots` and `Assets` roots, an asset-type
+/// folder, a department folder. `tracking` inherits these labels when it is extracted (4a).
+model PipelineFolderLabel {
+  folder       Folder             @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId     Int                @id @map("folder_id")
+  kind         PipelineFolderKind
+  // Set for DEPARTMENT only (CHECK in SQL).
+  department   Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  departmentId Int?               @map("department_id")
+  // Set for ASSET_TYPE only: the V2 `typeLabel`, or the asset type enum value without one.
+  assetType    String?            @map("asset_type")
+
+  @@index([departmentId])
+  @@map("pipeline_folder_label")
 }
