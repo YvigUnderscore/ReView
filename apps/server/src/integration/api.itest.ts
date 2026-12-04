@@ -16,7 +16,7 @@ import { MAX_PAGE_SIZE } from '../lib/pagination.js';
  * studio's initial setup in it. It is still written so that it works on an already populated
  * database, which is what allows replaying it without a reset while debugging.
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 let token = '';
 let artistToken = '';
 let artistId = 0;

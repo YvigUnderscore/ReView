@@ -13,7 +13,7 @@ vi.mock('./lib/redis.js', async (importOriginal) => ({
 import request from 'supertest';
 import { createApp } from './app.js';
 
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 describe('createApp', () => {
   it('serves the public OpenAPI document, with the security headers', async () => {
@@ -44,7 +44,7 @@ describe('createApp', () => {
     const previous = env.NODE_ENV;
     (env as { NODE_ENV: string }).NODE_ENV = 'production';
     try {
-      expect(() => createApp({ rateLimit: false })).toThrow(/reserved for NODE_ENV=test/);
+      await expect(createApp({ rateLimit: false })).rejects.toThrow(/reserved for NODE_ENV=test/);
     } finally {
       (env as { NODE_ENV: string }).NODE_ENV = previous;
     }

@@ -20,7 +20,7 @@ import {
  * cover therefore never requires touching this file, which was the condition set by the audit
  * ("write it so it is easy to extend").
  */
-const app = createApp({ rateLimit: false });
+const app = await createApp({ rateLimit: false });
 
 let fixture: RbacFixture;
 

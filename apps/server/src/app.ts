@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import './lib/bigintJson.js';
+import type { RequestListener } from 'node:http';
 import express, { type Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { buildFastifyShell, shellRequestListener } from './http/fastify-shell.js';
 import { secretEquals } from './lib/crypto.js';
 import { enableRedisTransport } from './lib/redis.js';
 import { rateLimit, identityRateKey, identityMax, __rateLimitTesting } from './middleware/rateLimit.js';
@@ -124,7 +126,15 @@ export interface CreateAppOptions {
 /** A counter that does not count: every hit returns the first value, so the limit is never exceeded. */
 const unlimitedCounter = () => ({ hit: () => Promise.resolve(1) });
 
-export const createApp = (options: CreateAppOptions = {}): Express => {
+/**
+ * The HTTP app every caller uses (server, integration and unit tests): the Express app below,
+ * served through the Fastify shell. Async because the shell registers its plugins before it serves.
+ */
+export const createApp = async (options: CreateAppOptions = {}): Promise<RequestListener> =>
+  shellRequestListener(await buildFastifyShell(buildExpressApp(options)));
+
+/** The V2 Express app on its own, as mounted inside the shell (shell tests compare both). */
+export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   const limitersOff = options.rateLimit === false;
   if (limitersOff && env.NODE_ENV !== 'test') {
     throw new Error('createApp({ rateLimit: false }) is reserved for NODE_ENV=test');
