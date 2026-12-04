@@ -182,6 +182,9 @@ beforeAll(async () => {
 });
 
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+const ENTITY_KINDS = new Set(['episode', 'sequence', 'shot', 'asset', 'task', 'version']);
+const STACK_HOLDERS = new Set(['version', 'task']);
+const PEOPLE = new Set(['author', 'uploader', 'user', 'assignee', 'reviewer', 'owner', 'person', 'people']);
 
 /** Entity type of a container property: `tasks` and `task` hold tasks; a page's `items` keep the type above. */
 const typeOf = (property: string, above: string): string => {
@@ -211,14 +214,23 @@ const normalise = (recorded: Record<string, { status: number; body: unknown; typ
   const walk = (value: unknown, key: string, type: string): unknown => {
     if (Array.isArray(value)) return value.map((item) => walk(item, key, type));
     if (value !== null && typeof value === 'object') {
+      // A polymorphic link (`parent: { kind: 'asset', id }`) says its own type.
+      const kind = (value as { kind?: unknown }).kind;
+      const own = typeof kind === 'string' && ENTITY_KINDS.has(kind) ? kind : type;
       return Object.fromEntries(
         Object.entries(value).map(([k, v]) => [
           k,
-          walk(v, k, v !== null && typeof v === 'object' ? typeOf(k, type) : type),
+          walk(v, k, v !== null && typeof v === 'object' ? typeOf(k, own) : own),
         ]),
       );
     }
     if (typeof value === 'number' && key === 'id') return alias(type, value);
+    // The admin account differs by machine (whichever setup ran first): people keep their alias only.
+    if (typeof value === 'string' && PEOPLE.has(type) && (key === 'name' || key === 'email'))
+      return '<person>';
+    // On a version or task row, `mediaId` is its stack (`Media`), not a file (`MediaFile`, `media` elsewhere).
+    if (typeof value === 'number' && key === 'mediaId' && STACK_HOLDERS.has(type))
+      return alias('stack', value);
     if (typeof value === 'number' && key.endsWith('Id')) return alias(key.slice(0, -2), value);
     if (typeof value === 'string') {
       if (ISO_TIME.test(value)) return '<time>';

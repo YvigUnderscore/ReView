@@ -90,7 +90,7 @@
           "assignee": null,
           "parent": {
             "kind": "shot",
-            "id": "<parent#1>",
+            "id": "<shot#1>",
             "code": "SH0100",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/SQ010/SH0100"
@@ -111,7 +111,7 @@
           "assignee": null,
           "parent": {
             "kind": "shot",
-            "id": "<parent#1>",
+            "id": "<shot#1>",
             "code": "SH0100",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/SQ010/SH0100"
@@ -132,7 +132,7 @@
           "assignee": null,
           "parent": {
             "kind": "shot",
-            "id": "<parent#2>",
+            "id": "<shot#2>",
             "code": "SH0200",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/SQ020/SH0200"
@@ -153,7 +153,7 @@
           "assignee": null,
           "parent": {
             "kind": "asset",
-            "id": "<parent#1>",
+            "id": "<asset#1>",
             "code": "Hero",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/assets/Hero"
@@ -182,7 +182,7 @@
           "published": false,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -202,7 +202,7 @@
           "published": true,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": null,
@@ -222,7 +222,7 @@
           "published": false,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -242,7 +242,7 @@
           "published": true,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -262,7 +262,7 @@
           "published": false,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -330,7 +330,7 @@
           "assignee": null,
           "parent": {
             "kind": "shot",
-            "id": "<parent#1>",
+            "id": "<shot#1>",
             "code": "SH0100",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/SQ010/SH0100"
@@ -351,7 +351,7 @@
           "assignee": null,
           "parent": {
             "kind": "shot",
-            "id": "<parent#1>",
+            "id": "<shot#1>",
             "code": "SH0100",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/SQ010/SH0100"
@@ -379,7 +379,7 @@
           "assignee": null,
           "parent": {
             "kind": "asset",
-            "id": "<parent#1>",
+            "id": "<asset#1>",
             "code": "Hero",
             "projectId": "<project#1>",
             "path": "responses-<suffix>/assets/Hero"
@@ -406,7 +406,7 @@
         "assignee": null,
         "parent": {
           "kind": "shot",
-          "id": "<parent#1>",
+          "id": "<shot#1>",
           "code": "SH0100",
           "projectId": "<project#1>",
           "path": "responses-<suffix>/SQ010/SH0100"
@@ -429,7 +429,7 @@
           "published": true,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -449,7 +449,7 @@
           "published": false,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "task": {
@@ -475,7 +475,7 @@
         "published": true,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "task": {
@@ -512,7 +512,7 @@
         "published": true,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "task": {
@@ -549,7 +549,7 @@
         "published": true,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "task": null,
@@ -619,7 +619,7 @@
         "published": false,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "task": {
@@ -656,7 +656,7 @@
         "published": true,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "task": {
@@ -760,9 +760,9 @@
         "updatedAt": "<time>",
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin",
+          "name": "<person>",
           "username": null,
-          "email": "ci-admin@review.local"
+          "email": "<person>"
         },
         "reviewStatus": null,
         "task": {
@@ -827,14 +827,14 @@
           "deletedAt": null,
           "taskId": "<task#1>",
           "assetId": null,
-          "mediaId": "<media#4>",
+          "mediaId": "<stack#1>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
           "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "_count": {
@@ -853,14 +853,14 @@
           "deletedAt": null,
           "taskId": "<task#1>",
           "assetId": null,
-          "mediaId": "<media#4>",
+          "mediaId": "<stack#1>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
           "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "_count": {
@@ -886,14 +886,14 @@
           "deletedAt": null,
           "taskId": null,
           "assetId": "<asset#1>",
-          "mediaId": "<media#2>",
+          "mediaId": "<stack#2>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
           "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "_count": {
@@ -919,14 +919,14 @@
           "deletedAt": null,
           "taskId": "<task#4>",
           "assetId": null,
-          "mediaId": "<media#5>",
+          "mediaId": "<stack#3>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
           "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
-            "name": "IT Admin"
+            "name": "<person>"
           },
           "reviewStatus": null,
           "_count": {
@@ -951,14 +951,14 @@
         "deletedAt": null,
         "taskId": "<task#1>",
         "assetId": null,
-        "mediaId": "<media#4>",
+        "mediaId": "<stack#1>",
         "deletedBatchId": null,
         "authorId": "<author#1>",
         "departmentId": null,
         "reviewStatusId": null,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "media": [
@@ -988,14 +988,14 @@
         "deletedAt": null,
         "taskId": null,
         "assetId": "<asset#1>",
-        "mediaId": "<media#2>",
+        "mediaId": "<stack#2>",
         "deletedBatchId": null,
         "authorId": "<author#1>",
         "departmentId": null,
         "reviewStatusId": null,
         "author": {
           "id": "<author#1>",
-          "name": "IT Admin"
+          "name": "<person>"
         },
         "reviewStatus": null,
         "media": [
@@ -1072,7 +1072,7 @@
             "assetId": null,
             "assigneeId": null,
             "sourceCommentId": null,
-            "mediaId": "<media#4>",
+            "mediaId": "<stack#1>",
             "assignee": null
           },
           {
@@ -1094,7 +1094,7 @@
             "assetId": null,
             "assigneeId": null,
             "sourceCommentId": null,
-            "mediaId": "<media#1>",
+            "mediaId": "<stack#4>",
             "assignee": null
           }
         ],
@@ -1138,7 +1138,7 @@
                   "createdAt": "<time>",
                   "author": {
                     "id": "<author#1>",
-                    "name": "IT Admin",
+                    "name": "<person>",
                     "username": null
                   },
                   "reviewStatus": null,
@@ -1161,7 +1161,7 @@
                   "createdAt": "<time>",
                   "author": {
                     "id": "<author#1>",
-                    "name": "IT Admin",
+                    "name": "<person>",
                     "username": null
                   },
                   "reviewStatus": null,
@@ -1197,7 +1197,7 @@
                   "createdAt": "<time>",
                   "author": {
                     "id": "<author#1>",
-                    "name": "IT Admin",
+                    "name": "<person>",
                     "username": null
                   },
                   "reviewStatus": null,
@@ -1293,7 +1293,7 @@
             "deletedAt": null,
             "taskId": null,
             "assetId": "<asset#1>",
-            "mediaId": "<media#2>",
+            "mediaId": "<stack#2>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
             "departmentId": null,
@@ -1320,7 +1320,7 @@
             "assetId": "<asset#1>",
             "assigneeId": null,
             "sourceCommentId": null,
-            "mediaId": "<media#5>",
+            "mediaId": "<stack#3>",
             "assignee": null
           }
         ],
@@ -1365,7 +1365,7 @@
                   "createdAt": "<time>",
                   "author": {
                     "id": "<author#1>",
-                    "name": "IT Admin",
+                    "name": "<person>",
                     "username": null
                   },
                   "reviewStatus": null,
@@ -1399,7 +1399,7 @@
                   "createdAt": "<time>",
                   "author": {
                     "id": "<author#1>",
-                    "name": "IT Admin",
+                    "name": "<person>",
                     "username": null
                   },
                   "reviewStatus": null,
@@ -1482,7 +1482,7 @@
         "assetId": null,
         "assigneeId": null,
         "sourceCommentId": null,
-        "mediaId": "<media#4>",
+        "mediaId": "<stack#1>",
         "assignee": null,
         "versions": [
           {
@@ -1496,7 +1496,7 @@
             "deletedAt": null,
             "taskId": "<task#1>",
             "assetId": null,
-            "mediaId": "<media#4>",
+            "mediaId": "<stack#1>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
             "departmentId": null,
@@ -1513,7 +1513,7 @@
             "deletedAt": null,
             "taskId": "<task#1>",
             "assetId": null,
-            "mediaId": "<media#4>",
+            "mediaId": "<stack#1>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
             "departmentId": null,
