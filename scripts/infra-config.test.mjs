@@ -519,7 +519,8 @@ describe('apps/server/Dockerfile — image d’exécution', () => {
     // An install allowed to rewrite the lockfile gives two images built on two dates different
     // code. And the devDependencies are tsx and the TypeScript compiler in the image that
     // processes files uploaded by users.
-    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile --filter @review\/server$/m);
+    // `@review/server...`: the server and the workspace packages it imports, built before it.
+    expect(stages[0]).toMatch(/^RUN pnpm install --frozen-lockfile --filter "@review\/server\.\.\."$/m);
     // `pnpm deploy` derives its own lockfile from the workspace one and installs no devDependency.
     expect(stages[1]).toMatch(/^RUN pnpm --filter @review\/server --prod deploy \/deploy$/m);
     expect(runtime).toMatch(/^COPY --from=runtime-deps \/deploy\/node_modules \.\/node_modules$/m);

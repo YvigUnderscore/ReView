@@ -5,7 +5,8 @@ import type { Request, Response, NextFunction } from 'express';
 import { verifyToken } from '../lib/jwt.js';
 import { getAuthUser } from '../lib/userCache.js';
 import { isSessionActive } from '../lib/sessions.js';
-import { authenticateApiToken, isApiTokenFormat } from '../lib/apiTokens.js';
+import { isApiTokenFormat, resolveApiToken } from '../lib/apiTokens.js';
+import { applyAuthResolution, refuse, type AuthResolution } from '../lib/authResolution.js';
 
 /** `Authorization: Bearer <token>` — the scheme is required, its case is free. */
 const BEARER = /^Bearer[ ]+(.+)$/i;
@@ -27,18 +28,22 @@ const BEARER = /^Bearer[ ]+(.+)$/i;
  * within 30 s via the lib/sessions cache).
  */
 export const authenticate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  const token = BEARER.exec(req.headers['authorization'] ?? '')?.[1]?.trim();
+  applyAuthResolution(await resolveAuthorization(req.headers['authorization'], req.method), req, res, next);
+};
 
-  if (!token) {
-    res.status(401).json({ error: 'Not authenticated', code: 'TOKEN_REQUIRED' });
-    return;
-  }
+/**
+ * The checks of `authenticate`, framework-free: the operation registry's Fastify routes run the same
+ * ones and refuse with the same answers.
+ */
+export async function resolveAuthorization(
+  authorization: string | undefined,
+  method: string,
+): Promise<AuthResolution> {
+  const token = BEARER.exec(authorization ?? '')?.[1]?.trim();
+  if (!token) return refuse(401, 'Not authenticated', 'TOKEN_REQUIRED');
 
   // API token (36.C): lookup by hash + scopes (write refused without a write scope).
-  if (isApiTokenFormat(token)) {
-    await authenticateApiToken(req, res, next, token);
-    return;
-  }
+  if (isApiTokenFormat(token)) return resolveApiToken(token, method);
 
   // All of the app's tokens (access, refresh, 2fa, client share session, OIDC state) are signed
   // with the same JWT_SECRET: we filter by allowlist rather than by denylist. Only an access token
@@ -46,8 +51,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
   // thus refused by default.
   const payload = verifyToken(token);
   if (!payload || payload.kind !== undefined || typeof payload.id !== 'number') {
-    res.status(403).json({ error: 'Invalid token', code: 'TOKEN_INVALID' });
-    return;
+    return refuse(403, 'Invalid token', 'TOKEN_INVALID');
   }
 
   // Invariant 36.B: an access token ALWAYS carries the session that makes it revocable. Without
@@ -56,31 +60,25 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
   // forged by removing the claim) is therefore refused exactly like a token whose session is dead.
   // The transitional grace period is closed.
   if (!payload.sid || !(await isSessionActive(payload.sid))) {
-    res.status(401).json({ error: 'Session revoked or expired', code: 'SESSION_REVOKED' });
-    return;
+    return refuse(401, 'Session revoked or expired', 'SESSION_REVOKED');
   }
 
   // Read cached for 30 s (B3): without it, every API call replayed this query, i.e. twenty to
   // forty per navigation.
   const dbUser = await getAuthUser(payload.id);
-
-  if (!dbUser) {
-    res.status(401).json({ error: 'User not found', code: 'USER_GONE' });
-    return;
-  }
+  if (!dbUser) return refuse(401, 'User not found', 'USER_GONE');
 
   // Offboarding (A1-01): deactivating an account revokes its sessions, but nothing prevented
   // reopening one. The lock is here AND at token issuance; this one closes the thirty-second window
   // of the identity cache for tokens already in circulation.
-  if (dbUser.disabledAt) {
-    res.status(401).json({ error: 'Account disabled', code: 'ACCOUNT_DISABLED' });
-    return;
-  }
+  if (dbUser.disabledAt) return refuse(401, 'Account disabled', 'ACCOUNT_DISABLED');
 
-  // `disabledAt` does not travel any further: `req.user` is the identity, not the account record.
-  req.user = { id: dbUser.id, email: dbUser.email, role: dbUser.role };
-  req.sessionId = payload.sid;
-  next();
-};
+  // `disabledAt` does not travel any further: the identity, not the account record.
+  return {
+    ok: true,
+    user: { id: dbUser.id, email: dbUser.email, role: dbUser.role },
+    sessionId: payload.sid,
+  };
+}
 
 export { requireUser, isAuthed, type AuthUser, type AuthedRequest } from './authUser.js';

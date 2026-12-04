@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { defineConfig } from 'vitest/config';
+import { workspaceSources } from './vitest.workspace-sources.js';
 import { loadItestDatabaseUrl } from './src/integration/itestEnv.js';
 
 /**
@@ -17,6 +18,10 @@ import { loadItestDatabaseUrl } from './src/integration/itestEnv.js';
  * those writes would be a lottery.
  */
 export default defineConfig({
+  // Workspace packages (`@review/*`) are read from their sources, as `pnpm dev` does through the
+  // `@review/source` condition: no build step between editing a package and testing the server. An
+  // alias rather than `ssr.resolve.conditions`, which would change how every other package resolves.
+  resolve: { alias: workspaceSources(['contracts', 'core-server']) },
   test: {
     environment: 'node',
     include: ['src/**/*.itest.ts'],

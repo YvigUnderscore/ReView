@@ -120,7 +120,7 @@ export const checkProjectAccess = async (
  * same as `assertCanContribute`), otherwise the interface would tell someone who can see the project
  * perfectly well but does not write to it that they have "no access to this project".
  */
-const projectAccessError = (
+export const projectAccessError = (
   outcome: Exclude<ProjectAccessOutcome, 'granted'>,
   intent: ProjectAccessIntent,
 ): Error => {
