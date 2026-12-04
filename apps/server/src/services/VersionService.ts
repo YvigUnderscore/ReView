@@ -22,6 +22,8 @@ import {
   versionsOfAsset,
   versionsOfTask,
   type VersionParentRow,
+  withParentId,
+  withParentIds,
 } from '../lib/versionParent.js';
 import * as ApiEventService from './ApiEventService.js';
 
@@ -101,7 +103,7 @@ export async function list(userId: number, taskId?: number, assetId?: number) {
       },
     },
   });
-  return versions.map(({ media, ...v }) => ({ ...v, draftCount: media.length }));
+  return withParentIds(versions.map(({ media, ...v }) => ({ ...v, draftCount: media.length })));
 }
 
 export interface CreateVersionInput {
@@ -175,7 +177,7 @@ export async function create(user: SessionUser, projectId: number, body: CreateV
   });
   emitVersionUpdate(projectId, version.id, await versionParentIds(version.id));
   await publishVersionEvent('version.created', projectId, version.id, user.id);
-  return version;
+  return withParentId(version);
 }
 
 /** Version detail + media visible to the user (private drafts). */
@@ -207,7 +209,7 @@ export async function getDetail(userId: number, id: number) {
       thumbnailUrl: thumbnailKey ? await storage.getPresignedGetUrl(thumbnailKey) : null,
     })),
   );
-  return { ...version, media };
+  return withParentId({ ...version, media });
 }
 
 export interface UpdateVersionInput {
@@ -257,7 +259,7 @@ export async function update(user: SessionUser, projectId: number, id: number, b
   // and need not wake the subscribers a second time.
   if (body.status === VersionStatus.PUBLISHED && !version.published)
     await publishVersionEvent('version.published', projectId, id, user.id);
-  return updated;
+  return withParentId(updated);
 }
 
 /**
@@ -300,7 +302,7 @@ export async function publishAll(user: SessionUser, projectId: number, id: numbe
   // of the review stayed silent for subscribers.
   if (updated.published && !version.published)
     await publishVersionEvent('version.published', projectId, id, user.id);
-  return { version: updated, publishedCount: drafts.length };
+  return { version: await withParentId(updated), publishedCount: drafts.length };
 }
 
 export async function remove(user: SessionUser, projectId: number, id: number) {

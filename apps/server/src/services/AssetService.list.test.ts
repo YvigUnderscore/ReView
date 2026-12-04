@@ -6,6 +6,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const { db, thumbs } = vi.hoisted(() => ({
   db: {
     asset: { findMany: vi.fn(), count: vi.fn(), findUnique: vi.fn() },
+    // An asset's own versions are read through the tree (phase 2b): list here, counts in `$queryRaw`.
+    version: { findMany: vi.fn() },
     // "Awaiting review" dot: a single grouped SQL aggregate for the whole page.
     $queryRaw: vi.fn(),
   },
@@ -28,6 +30,7 @@ const page = { page: 1, pageSize: 100, order: 'desc' as const };
 beforeEach(() => {
   vi.clearAllMocks();
   db.$queryRaw.mockResolvedValue([]);
+  db.version.findMany.mockResolvedValue([]);
   db.asset.findMany.mockResolvedValue([
     // `include.assignees`: Prisma always returns the requested relation.
     { id: 4, name: 'Ship', thumbnailKey: null, assignees: [] },
@@ -51,7 +54,8 @@ describe('AssetService.list', () => {
     const args = db.asset.findMany.mock.calls[0]![0] as { include: Record<string, unknown> };
     expect(args.include.departments).toBeDefined();
     expect(args.include.tasks).toBeDefined();
-    expect(args.include._count).toEqual({ select: { versions: true, tasks: true } });
+    // The version count no longer goes through V2's relation: it is added from the tree.
+    expect(args.include._count).toEqual({ select: { tasks: true } });
   });
 
   it('resolves thumbnails in one grouped pass', async () => {
@@ -83,19 +87,20 @@ describe('AssetService.list', () => {
 
 describe('AssetService.getDetail', () => {
   it('caps the version history and returns the real count', async () => {
-    db.asset.findUnique.mockResolvedValue({ id: 4, projectId: 3, thumbnailKey: null });
-    await getDetail(4);
+    db.asset.findUnique.mockResolvedValue({ id: 4, projectId: 3, thumbnailKey: null, _count: { tasks: 2 } });
+    db.$queryRaw.mockResolvedValue([{ assetId: 4, count: 250n }]);
+    const detail = await getDetail(4);
     const include = db.asset.findUnique.mock.calls[0]![0].include as {
-      versions: { take: number; orderBy: unknown };
       tasks: { take: number; orderBy: unknown };
       _count: unknown;
     };
-    expect(include.versions).toMatchObject({
-      take: 200,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    });
+    // The versions come from the tree: capped list, real count.
+    expect(db.version.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 200, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
+    );
     expect(include.tasks).toMatchObject({ take: 200, orderBy: [{ order: 'asc' }, { id: 'asc' }] });
-    expect(include._count).toEqual({ select: { versions: true, tasks: true } });
+    expect(include._count).toEqual({ select: { tasks: true } });
+    expect(detail._count).toEqual({ versions: 250, tasks: 2 });
   });
 
   it('reports a missing asset rather than returning an empty object', async () => {
