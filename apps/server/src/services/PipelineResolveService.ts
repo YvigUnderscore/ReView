@@ -12,6 +12,7 @@ import {
   taskSelect,
   versionSelect,
 } from '../lib/v1Resources.js';
+import { versionParent, versionsOfAsset, versionsOfTask } from '../lib/versionParent.js';
 
 /**
  * Resolution of pipeline entities from names (API v1).
@@ -120,13 +121,15 @@ export async function resolveVersion(parent: { taskId?: number; assetId?: number
   const version = await prisma.version.findFirst({
     where: {
       deletedAt: null,
-      ...(parent.taskId !== undefined ? { taskId: parent.taskId } : { assetId: parent.assetId }),
+      ...(parent.taskId !== undefined ? versionsOfTask(parent.taskId) : versionsOfAsset(parent.assetId ?? 0)),
       ...(id !== null ? { id } : { name: insensitive(ref) }),
     },
     select: versionSelect,
   });
   if (!version) throw notFound(`Version « ${ref} » not found`, 'VERSION_NOT_FOUND');
-  return version;
+  // `/api/v1/resolve` answers with the row itself: its parent keeps V2's `task` / `asset` keys.
+  const { stack: _stack, ...row } = version;
+  return { ...row, ...versionParent(version) };
 }
 
 export interface ResolvedPath {

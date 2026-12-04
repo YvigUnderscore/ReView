@@ -3,6 +3,7 @@
 
 import { prisma } from './prisma.js';
 import { slugify } from './slug.js';
+import { versionParent, versionParentSelect } from './versionParent.js';
 
 /**
  * Resolvers of the owning project for each pipeline entity.
@@ -85,9 +86,8 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
     where: { id: versionId },
     select: {
       name: true,
-      asset: { select: { name: true, project: { select: { slug: true, id: true } } } },
-      task: {
-        select: {
+      ...versionParentSelect(
+        {
           shot: {
             select: {
               code: true,
@@ -97,24 +97,26 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
           },
           asset: { select: { name: true, project: { select: { slug: true, id: true } } } },
         },
-      },
+        { name: true, project: { select: { slug: true, id: true } } },
+      ),
     },
   });
   if (!version) return null;
+  const { task, asset } = versionParent(version);
 
   const versionName = slugify(version.name) || 'version';
 
   // Version attached directly to a reusable asset
-  if (version.asset) {
+  if (asset) {
     return {
-      projectId: version.asset.project.id,
-      projectSlug: version.asset.project.slug,
-      parentSegment: `assets/${slugify(version.asset.name) || 'asset'}`,
+      projectId: asset.project.id,
+      projectSlug: asset.project.slug,
+      parentSegment: `assets/${slugify(asset.name) || 'asset'}`,
       versionName,
     };
   }
   // Version of a task on a shot
-  const shot = version.task?.shot;
+  const shot = task?.shot;
   if (shot) {
     const seqSeg = shot.sequence?.code ? `${slugify(shot.sequence.code)}/` : '';
     return {
@@ -125,7 +127,7 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
     };
   }
   // Version of a task on an asset
-  const taskAsset = version.task?.asset;
+  const taskAsset = task?.asset;
   if (taskAsset) {
     return {
       projectId: taskAsset.project.id,

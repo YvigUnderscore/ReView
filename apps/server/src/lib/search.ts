@@ -6,6 +6,13 @@ import { prisma } from './prisma.js';
 import { bestScore, rankBy } from './searchRank.js';
 import { searchComments, type CommentHit } from './searchComments.js';
 import { EXTRA_LIMITS, searchExtras, type Contains, type ExtraResults } from './searchExtras.js';
+import {
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+  type VersionParentRow,
+} from './versionParent.js';
 
 /**
  * Multi-entity global search (Ctrl+K palette).
@@ -83,9 +90,9 @@ function versionScope(project: Prisma.ProjectWhereInput): Prisma.VersionWhereInp
   return {
     deletedAt: null,
     OR: [
-      { task: { shot: { deletedAt: null, hiddenAt: null, project } } },
-      { task: { asset: { deletedAt: null, hiddenAt: null, project } } },
-      { asset: { deletedAt: null, hiddenAt: null, project } },
+      versionTaskIs({ shot: { is: { deletedAt: null, hiddenAt: null, project } } }),
+      versionTaskIs({ asset: { is: { deletedAt: null, hiddenAt: null, project } } }),
+      versionOwnAssetIs({ deletedAt: null, hiddenAt: null, project }),
     ],
   };
 }
@@ -113,23 +120,22 @@ function mediaScope(
   return { ...mediaVisibility(userId, role), version: versionScope(project) };
 }
 
-/** Common selection "where this version comes from": shot code, asset name, task. */
-const parentSelect = {
-  task: {
-    select: { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
-  },
-  asset: { select: { name: true } },
-} as const;
+/** Common selection "where this version comes from": shot code, asset name, task (through the media). */
+const parentSelect = versionParentSelect(
+  { id: true, name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
+  { id: true, name: true },
+);
 
-interface ParentRow {
-  task: { name: string; shot: { code: string } | null; asset: { name: string } | null } | null;
-  asset: { name: string } | null;
-}
+type ParentRow = VersionParentRow<
+  { id: number; name: string; shot: { code: string } | null; asset: { name: string } | null },
+  { id: number; name: string }
+>;
 
 /** Readable path of a version: "SH0120 · comp" or "robot · lookdev". */
 function contextOf(row: ParentRow): string {
-  const holder = row.task?.shot?.code ?? row.task?.asset?.name ?? row.asset?.name ?? null;
-  return [holder, row.task?.name].filter(Boolean).join(' · ');
+  const { task, asset } = versionParent(row);
+  const holder = task?.shot?.code ?? task?.asset?.name ?? asset?.name ?? null;
+  return [holder, task?.name].filter(Boolean).join(' · ');
 }
 
 /** Identifiers of the projects the requester is a member of (raw full-text query). */
@@ -259,8 +265,6 @@ export async function searchEntities(q: string, userId: number, role: Role): Pro
       select: {
         id: true,
         name: true,
-        taskId: true,
-        assetId: true,
         ...parentSelect,
         // The project is already filtered through `version`: no need to recheck it on the media.
         media: {
@@ -338,8 +342,8 @@ export async function searchEntities(q: string, userId: number, role: Role): Pro
       id: v.id,
       name: v.name,
       mediaId: v.media[0]?.id ?? null,
-      taskId: v.taskId,
-      assetId: v.assetId,
+      taskId: versionParent(v).task?.id ?? null,
+      assetId: versionParent(v).asset?.id ?? null,
       context: contextOf(v),
     })),
     media: rankBy(mediaRows, (m) => bestScore(q, [{ value: m.originalName, field: 'name' }])).map((m) => ({

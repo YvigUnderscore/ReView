@@ -3,6 +3,7 @@
 
 import { prisma } from './prisma.js';
 import { forbidden } from './errors.js';
+import { versionOwnAssetIs, versionTaskIs } from './versionParent.js';
 
 /**
  * Storage quota per project (38.D). The usage of a project = sum of the sizes of the media (not deleted) of its versions, whatever
@@ -13,7 +14,11 @@ import { forbidden } from './errors.js';
 const mediaInProject = (projectId: number) => ({
   deletedAt: null,
   version: {
-    OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
+    OR: [
+      versionTaskIs({ shot: { is: { projectId } } }),
+      versionTaskIs({ asset: { is: { projectId } } }),
+      versionOwnAssetIs({ projectId }),
+    ],
   },
 });
 

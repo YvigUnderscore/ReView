@@ -3,6 +3,7 @@
 
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
+import { versionOwnAssetIs, versionTaskIs, versionUnderAssetIs } from './versionParent.js';
 import { enqueueStorageCleanup } from './queues.js';
 import { logger } from './logger.js';
 
@@ -194,8 +195,8 @@ export async function softDeleteEpisode(id: number): Promise<void> {
 export async function softDeleteAsset(id: number): Promise<void> {
   const now = new Date();
   await prisma.$transaction([
-    prisma.mediaFile.updateMany({ where: { version: { assetId: id } }, data: { deletedAt: now } }),
-    prisma.version.updateMany({ where: { assetId: id }, data: { deletedAt: now } }),
+    prisma.mediaFile.updateMany({ where: { version: versionOwnAssetIs({ id }) }, data: { deletedAt: now } }),
+    prisma.version.updateMany({ where: versionOwnAssetIs({ id }), data: { deletedAt: now } }),
     prisma.asset.update({ where: { id }, data: { deletedAt: now } }),
   ]);
 }
@@ -239,8 +240,11 @@ export async function softDeleteEpisodes(ids: number[]): Promise<void> {
 export async function softDeleteAssets(ids: number[]): Promise<void> {
   const now = new Date();
   await prisma.$transaction([
-    prisma.mediaFile.updateMany({ where: { version: { assetId: { in: ids } } }, data: { deletedAt: now } }),
-    prisma.version.updateMany({ where: { assetId: { in: ids } }, data: { deletedAt: now } }),
+    prisma.mediaFile.updateMany({
+      where: { version: versionOwnAssetIs({ id: { in: ids } }) },
+      data: { deletedAt: now },
+    }),
+    prisma.version.updateMany({ where: versionOwnAssetIs({ id: { in: ids } }), data: { deletedAt: now } }),
     prisma.asset.updateMany({ where: { id: { in: ids } }, data: { deletedAt: now } }),
   ]);
 }
@@ -280,8 +284,8 @@ export async function restoreEpisode(id: number): Promise<void> {
 
 export async function restoreAsset(id: number): Promise<void> {
   await prisma.$transaction([
-    prisma.mediaFile.updateMany({ where: { version: { assetId: id } }, data: { deletedAt: null } }),
-    prisma.version.updateMany({ where: { assetId: id }, data: { deletedAt: null } }),
+    prisma.mediaFile.updateMany({ where: { version: versionOwnAssetIs({ id }) }, data: { deletedAt: null } }),
+    prisma.version.updateMany({ where: versionOwnAssetIs({ id }), data: { deletedAt: null } }),
     prisma.asset.update({ where: { id }, data: { deletedAt: null } }),
   ]);
 }
@@ -321,10 +325,10 @@ export async function restoreEpisodes(ids: number[]): Promise<void> {
 export async function restoreAssets(ids: number[]): Promise<void> {
   await prisma.$transaction([
     prisma.mediaFile.updateMany({
-      where: { version: { assetId: { in: ids } } },
+      where: { version: versionOwnAssetIs({ id: { in: ids } }) },
       data: { deletedAt: null },
     }),
-    prisma.version.updateMany({ where: { assetId: { in: ids } }, data: { deletedAt: null } }),
+    prisma.version.updateMany({ where: versionOwnAssetIs({ id: { in: ids } }), data: { deletedAt: null } }),
     prisma.asset.updateMany({ where: { id: { in: ids } }, data: { deletedAt: null } }),
   ]);
 }
@@ -371,7 +375,7 @@ export async function purgeVersion(id: number): Promise<void> {
 
 export async function purgeShot(id: number): Promise<void> {
   const medias = await prisma.mediaFile.findMany({
-    where: { version: { task: { shotId: id } } },
+    where: { version: versionTaskIs({ shotId: id }) },
     select: MEDIA_STORAGE_SELECT,
   });
   await prisma.shot.delete({ where: { id } }); // DB cascade: tasks → versions → media
@@ -380,7 +384,7 @@ export async function purgeShot(id: number): Promise<void> {
 
 export async function purgeAsset(id: number): Promise<void> {
   const medias = await prisma.mediaFile.findMany({
-    where: { version: { OR: [{ assetId: id }, { task: { assetId: id } }] } },
+    where: { version: versionUnderAssetIs({ id }) },
     select: MEDIA_STORAGE_SELECT,
   });
   await prisma.asset.delete({ where: { id } });
@@ -452,7 +456,7 @@ export async function purgeVersions(ids: number[]): Promise<void> {
 export async function purgeShots(ids: number[]): Promise<void> {
   if (ids.length === 0) return;
   const medias = await prisma.mediaFile.findMany({
-    where: { version: { task: { shotId: { in: ids } } } },
+    where: { version: versionTaskIs({ shotId: { in: ids } }) },
     select: MEDIA_STORAGE_SELECT,
     ...byIdAsc,
   });
@@ -463,7 +467,7 @@ export async function purgeShots(ids: number[]): Promise<void> {
 export async function purgeAssets(ids: number[]): Promise<void> {
   if (ids.length === 0) return;
   const medias = await prisma.mediaFile.findMany({
-    where: { version: { OR: [{ assetId: { in: ids } }, { task: { assetId: { in: ids } } }] } },
+    where: { version: versionUnderAssetIs({ id: { in: ids } }) },
     select: MEDIA_STORAGE_SELECT,
     ...byIdAsc,
   });

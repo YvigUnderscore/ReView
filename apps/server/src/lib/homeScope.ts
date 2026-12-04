@@ -3,6 +3,7 @@
 
 import { MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
 import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily.js';
+import { versionOwnAssetIs, versionTaskIs } from './versionParent.js';
 
 /**
  * Scopes of "what awaits me": the single definition of each of the four counters of the Home page.
@@ -34,9 +35,9 @@ export const accessibleProjects = (user: SessionUser): Prisma.ProjectWhereInput 
  */
 export const versionInProjects = (access: Prisma.ProjectWhereInput): Prisma.VersionWhereInput => ({
   OR: [
-    { task: { shot: { deletedAt: null, hiddenAt: null, project: access } } },
-    { task: { asset: { deletedAt: null, hiddenAt: null, project: access } } },
-    { asset: { deletedAt: null, hiddenAt: null, project: access } },
+    versionTaskIs({ shot: { is: { deletedAt: null, hiddenAt: null, project: access } } }),
+    versionTaskIs({ asset: { is: { deletedAt: null, hiddenAt: null, project: access } } }),
+    versionOwnAssetIs({ deletedAt: null, hiddenAt: null, project: access }),
   ],
 });
 

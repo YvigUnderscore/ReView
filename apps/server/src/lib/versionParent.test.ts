@@ -3,7 +3,17 @@
 
 import { describe, it, expect } from 'vitest';
 import { PipelineFolderKind } from '../generated/prisma/client.js';
-import { versionParent, versionsOfAsset, versionsOfTask, type VersionParentRow } from './versionParent.js';
+import {
+  assetHasOwnVersion,
+  taskHasVersion,
+  versionOwnAssetIs,
+  versionParent,
+  versionsOfAsset,
+  versionsOfTask,
+  versionTaskIs,
+  versionUnderAssetIs,
+  type VersionParentRow,
+} from './versionParent.js';
 
 type Row = VersionParentRow<{ id: number }, { id: number }>;
 const folder = (over: Partial<NonNullable<Row['stack']>['folder']> = {}) => ({
@@ -59,5 +69,56 @@ describe('version filters', () => {
     const where = versionsOfAsset(9);
     expect(where.stack).toMatchObject({ is: { task: { is: null } } });
     expect(JSON.stringify(where)).toContain(PipelineFolderKind.DEPARTMENT);
+  });
+});
+
+describe('version filters on any task or asset condition', () => {
+  it('passes the task condition through the media', () => {
+    expect(versionTaskIs({ shotId: { in: [1, 2] } })).toEqual({
+      stack: { is: { task: { is: { shotId: { in: [1, 2] } } } } },
+    });
+  });
+
+  it("puts the asset condition on the asset's folder and on the folder above a department", () => {
+    const where = versionOwnAssetIs({ projectId: 3 });
+    expect(where).toEqual({
+      stack: {
+        is: {
+          task: { is: null },
+          folder: {
+            OR: [
+              { asset: { is: { projectId: 3 } } },
+              {
+                pipeline: { is: { kind: PipelineFolderKind.DEPARTMENT } },
+                parent: { is: { asset: { is: { projectId: 3 } } } },
+              },
+            ],
+          },
+        },
+      },
+    });
+  });
+
+  it("joins an asset's own versions and its tasks' versions", () => {
+    expect(versionUnderAssetIs({ id: 9 })).toEqual({
+      OR: [versionOwnAssetIs({ id: 9 }), versionTaskIs({ asset: { is: { id: 9 } } })],
+    });
+  });
+
+  it('finds tasks and assets by their versions, the asset through its own media only', () => {
+    expect(taskHasVersion({ deletedAt: null })).toEqual({
+      media: { is: { versions: { some: { deletedAt: null } } } },
+    });
+    const media = { some: { task: { is: null }, versions: { some: { deletedAt: null } } } };
+    expect(assetHasOwnVersion({ deletedAt: null })).toEqual({
+      folder: {
+        is: {
+          OR: [
+            { media },
+            { children: { some: { pipeline: { is: { kind: PipelineFolderKind.DEPARTMENT } }, media } } },
+          ],
+        },
+      },
+    });
   });
 });
