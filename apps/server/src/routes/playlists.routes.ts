@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess, requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as PlaylistService from '../services/PlaylistService';
-import * as PlaylistCandidateService from '../services/PlaylistCandidateService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess, requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as PlaylistService from '../services/PlaylistService.js';
+import * as PlaylistCandidateService from '../services/PlaylistCandidateService.js';
 
 const router = Router();
 router.use(authenticate);

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { Prisma } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { storage } from './storage';
-import { logger } from './logger';
-import { ignoreFailure } from './ignoreFailure';
+import { Prisma } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
+import { logger } from './logger.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * Purge of obsolete derivatives (37.H): versions beyond the N latest of each task/asset lose their HLS

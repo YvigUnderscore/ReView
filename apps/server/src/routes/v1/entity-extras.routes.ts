@@ -3,11 +3,11 @@
 
 import { Router, type Request, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import type { Scope } from '../../lib/apiScopes';
-import * as EntityAssigneeService from '../../services/EntityAssigneeService';
-import * as EntityNoteService from '../../services/EntityNoteService';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import type { Scope } from '../../lib/apiScopes.js';
+import * as EntityAssigneeService from '../../services/EntityAssigneeService.js';
+import * as EntityNoteService from '../../services/EntityNoteService.js';
 import {
   actorOf,
   idParam,
@@ -15,7 +15,7 @@ import {
   requireEpisodeProject,
   requireSequenceProject,
   requireShotProject,
-} from './helpers';
+} from './helpers.js';
 
 /**
  * What a pipeline entity carries beyond its technical sheet: who is responsible for it, and

@@ -3,20 +3,20 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { notFound } from '../lib/errors';
-import { resolveProjectIdForEpisode } from '../lib/pipeline';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { readPagination, paginationQuery } from '../lib/pagination';
-import { softDeleteEpisode, restoreEpisode, purgeEpisode } from '../lib/trash';
-import { logAudit } from '../services/AuditService';
-import { mountTrashRoutes } from './trashRoutes';
-import * as EpisodeService from '../services/EpisodeService';
-import * as PipelineStatusService from '../services/PipelineStatusService';
-import { assertEpisodeCreationAllowed } from '../services/shotgrid/ShotgridEpisodes';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { notFound } from '../lib/errors.js';
+import { resolveProjectIdForEpisode } from '../lib/pipeline.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { readPagination, paginationQuery } from '../lib/pagination.js';
+import { softDeleteEpisode, restoreEpisode, purgeEpisode } from '../lib/trash.js';
+import { logAudit } from '../services/AuditService.js';
+import { mountTrashRoutes } from './trashRoutes.js';
+import * as EpisodeService from '../services/EpisodeService.js';
+import * as PipelineStatusService from '../services/PipelineStatusService.js';
+import { assertEpisodeCreationAllowed } from '../services/shotgrid/ShotgridEpisodes.js';
 
 /**
  * The Episode level (series): routes.

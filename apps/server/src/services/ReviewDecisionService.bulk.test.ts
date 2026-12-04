@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     reviewStatus: { count: vi.fn(), createMany: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
     reviewDecision: { findMany: vi.fn() },
@@ -13,22 +13,22 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn(),
   },
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
-vi.mock('./ChatNotifyService', () => ({ notifyChat: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForVersion: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({ assertProjectManage: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
+vi.mock('./ChatNotifyService.js', () => ({ notifyChat: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForVersion: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({ assertProjectManage: vi.fn() }));
 
-import { decideMany } from './ReviewDecisionService';
-import { prisma } from '../lib/prisma';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { assertProjectManage } from '../lib/projectRoles';
-import { notifyChat } from './ChatNotifyService';
-import { Role } from '../generated/prisma/client';
+import { decideMany } from './ReviewDecisionService.js';
+import { prisma } from '../lib/prisma.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { notifyChat } from './ChatNotifyService.js';
+import { Role } from '../generated/prisma/client.js';
 
 const supervisor = { id: 2, role: Role.SUPERVISOR };
 const approved = { id: 7, name: 'Approved', isApproval: true, isRetake: false };

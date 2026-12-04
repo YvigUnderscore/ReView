@@ -10,7 +10,7 @@ import {
   projectSettingsSchema,
   type ProjectSettings,
   type PipelineSettings,
-} from './projectSettings';
+} from './projectSettings.js';
 
 const project: ProjectSettings = {
   departments: [],

@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     visibilityRule: {
       findMany: vi.fn(),
@@ -20,8 +20,8 @@ vi.mock('../lib/prisma', () => ({
   },
 }));
 
-import { applyRules, createRule, setHidden } from './VisibilityService';
-import { prisma } from '../lib/prisma';
+import { applyRules, createRule, setHidden } from './VisibilityService.js';
+import { prisma } from '../lib/prisma.js';
 
 const rule = (over: Record<string, unknown> = {}) => ({
   id: 1,

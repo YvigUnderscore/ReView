@@ -16,12 +16,12 @@ const { db, thumbs } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/thumbnails', () => thumbs);
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => thumbs);
 
-import { list, getDetail } from './AssetService';
-import { decodeCursor, encodeCursor } from '../lib/pagination';
+import { list, getDetail } from './AssetService.js';
+import { decodeCursor, encodeCursor } from '../lib/pagination.js';
 
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 

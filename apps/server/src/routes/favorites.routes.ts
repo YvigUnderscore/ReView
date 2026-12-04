@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { EntityType } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { notFound } from '../lib/errors';
-import * as FavoriteService from '../services/FavoriteService';
+import { EntityType } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { notFound } from '../lib/errors.js';
+import * as FavoriteService from '../services/FavoriteService.js';
 
 const router = Router();
 router.use(authenticate);

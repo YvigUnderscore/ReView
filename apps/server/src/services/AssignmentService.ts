@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, TaskStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { AppError, badRequest, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertProjectManage } from '../lib/projectRoles';
-import { sgStepToTaskType } from './shotgrid/shotgridMapper';
-import type { SessionUser } from '../lib/shotgridAccess';
-import * as DepartmentService from './DepartmentService';
-import * as TaskService from './TaskService';
-import { assertAssignable } from './EntityAssigneeService';
+import { Role, TaskStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { AppError, badRequest, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { sgStepToTaskType } from './shotgrid/shotgridMapper.js';
+import type { SessionUser } from '../lib/shotgridAccess.js';
+import * as DepartmentService from './DepartmentService.js';
+import * as TaskService from './TaskService.js';
+import { assertAssignable } from './EntityAssigneeService.js';
 
 /**
  * Assign someone to an asset or to a shot.

@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis';
-import { logger } from '../lib/logger';
-import { QUEUE_NAMES, type ShotgridJobData } from '../lib/queues';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { logger } from '../lib/logger.js';
+import { QUEUE_NAMES, type ShotgridJobData } from '../lib/queues.js';
 import {
   handleEvent,
   pollEvents,
   type ShotgridEventPayload,
-} from '../services/shotgrid/ShotgridEventService';
-import { runReconcile } from '../services/shotgrid/ShotgridSyncService';
-import { runPush, type PushJob } from '../services/shotgrid/ShotgridPushService';
-import { catchUpOnBoot, scheduleShotgridJobs } from '../services/shotgrid/ShotgridSchedule';
-import { registerWorkerShutdown } from './shutdown';
+} from '../services/shotgrid/ShotgridEventService.js';
+import { runReconcile } from '../services/shotgrid/ShotgridSyncService.js';
+import { runPush, type PushJob } from '../services/shotgrid/ShotgridPushService.js';
+import { catchUpOnBoot, scheduleShotgridJobs } from '../services/shotgrid/ShotgridSchedule.js';
+import { registerWorkerShutdown } from './shutdown.js';
 
 /**
  * ShotGrid jobs: applying received events, periodic polling, outgoing writes

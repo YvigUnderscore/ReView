@@ -7,10 +7,10 @@ const { db } = vi.hoisted(() => ({
   db: { project: { findUnique: vi.fn() }, projectMembership: { findUnique: vi.fn() } },
 }));
 
-vi.mock('./prisma', () => ({ prisma: db }));
+vi.mock('./prisma.js', () => ({ prisma: db }));
 
-import { Role } from '../generated/prisma/client';
-import { assertProjectManager, canManageShotgrid } from './shotgridAccess';
+import { Role } from '../generated/prisma/client.js';
+import { assertProjectManager, canManageShotgrid } from './shotgridAccess.js';
 
 const admin = { id: 1, role: Role.ADMIN };
 const superviseur = { id: 2, role: Role.SUPERVISOR };

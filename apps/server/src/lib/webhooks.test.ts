@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { isWebhookUrlAllowed, signWebhookPayload } from './webhooks';
+import { isWebhookUrlAllowed, signWebhookPayload } from './webhooks.js';
 
 describe('isWebhookUrlAllowed', () => {
   it('accepts public http(s) URLs', () => {

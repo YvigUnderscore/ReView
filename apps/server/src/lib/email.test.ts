@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { normalizeEmail } from './email';
+import { normalizeEmail } from './email.js';
 
 describe('normalizeEmail', () => {
   it('lowercases and trims surrounding spaces', () => {

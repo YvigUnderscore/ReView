@@ -4,14 +4,14 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { validate } from '../middleware/validate';
-import { signAccessToken, signRefreshToken } from '../lib/jwt';
-import { setRefreshCookie } from '../lib/refreshCookie';
-import { createSession } from '../lib/sessions';
-import { normalizeEmail } from '../lib/email';
-import { conflict } from '../lib/errors';
+import { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { validate } from '../middleware/validate.js';
+import { signAccessToken, signRefreshToken } from '../lib/jwt.js';
+import { setRefreshCookie } from '../lib/refreshCookie.js';
+import { createSession } from '../lib/sessions.js';
+import { normalizeEmail } from '../lib/email.js';
+import { conflict } from '../lib/errors.js';
 
 const router = Router();
 

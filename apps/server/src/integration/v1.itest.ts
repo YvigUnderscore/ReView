@@ -3,8 +3,8 @@
 
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { prisma } from '../lib/prisma';
+import { createApp } from '../app.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * Integration tests for the v1 API (require Postgres/Redis/MinIO).

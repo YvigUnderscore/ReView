@@ -12,18 +12,18 @@ import {
   TaskStatus,
   TaskType,
   VersionStatus,
-} from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope, assertTokenProject } from '../../middleware/scope';
-import { assertProjectAccess } from '../../middleware/rbac';
-import { expandScopes, ALL_SCOPES } from '../../lib/apiScopes';
-import { isGlobalManager } from '../../lib/projectRoles';
-import { API_EVENTS } from '../../lib/webhooks';
-import { formatPipelinePath, parsePipelinePath } from '../../lib/pipelinePath';
-import { toProject } from '../../lib/v1Resources';
-import * as Resolve from '../../services/PipelineResolveService';
-import { requireUser } from '../../middleware/auth';
+} from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope, assertTokenProject } from '../../middleware/scope.js';
+import { assertProjectAccess } from '../../middleware/rbac.js';
+import { expandScopes, ALL_SCOPES } from '../../lib/apiScopes.js';
+import { isGlobalManager } from '../../lib/projectRoles.js';
+import { API_EVENTS } from '../../lib/webhooks.js';
+import { formatPipelinePath, parsePipelinePath } from '../../lib/pipelinePath.js';
+import { toProject } from '../../lib/v1Resources.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Discovery entry points of API v1.

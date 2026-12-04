@@ -3,19 +3,19 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { badRequest } from '../lib/errors';
-import { logger } from '../lib/logger';
-import * as AuditService from '../services/AuditService';
-import * as SmtpService from '../lib/smtpSettings';
-import * as UserService from '../services/UserService';
-import { resolveUserLocale } from '../lib/settings';
-import { sendMail } from '../lib/mailer';
-import { mailLayout } from '../lib/mailTemplate';
-import { t } from '../i18n';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { badRequest } from '../lib/errors.js';
+import { logger } from '../lib/logger.js';
+import * as AuditService from '../services/AuditService.js';
+import * as SmtpService from '../lib/smtpSettings.js';
+import * as UserService from '../services/UserService.js';
+import { resolveUserLocale } from '../lib/settings.js';
+import { sendMail } from '../lib/mailer.js';
+import { mailLayout } from '../lib/mailTemplate.js';
+import { t } from '../i18n/index.js';
 
 /** The studio's outgoing SMTP relay (admin): read, write, and test send. */
 const router = Router();

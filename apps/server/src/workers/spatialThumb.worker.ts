@@ -1,24 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '../generated/prisma/client';
+import { MediaStatus } from '../generated/prisma/client.js';
 import { Worker } from 'bullmq';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type SpatialThumbJobData } from '../lib/queues';
-import { prisma } from '../lib/prisma';
-import { storage, StorageService } from '../lib/storage';
-import { logger } from '../lib/logger';
-import { getExtension } from '../lib/fileSignatures';
-import { spatialThumbSource } from '../lib/mediaJobKind';
-import { readSplatCloud } from '../lib/splatPoints';
-import { renderPointCloudPng } from '../lib/pointThumbnail';
-import { renderModelThumbnail } from '../services/ModelConvertService';
-import { registerWorkerShutdown } from './shutdown';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type SpatialThumbJobData } from '../lib/queues.js';
+import { prisma } from '../lib/prisma.js';
+import { storage, StorageService } from '../lib/storage.js';
+import { logger } from '../lib/logger.js';
+import { getExtension } from '../lib/fileSignatures.js';
+import { spatialThumbSource } from '../lib/mediaJobKind.js';
+import { readSplatCloud } from '../lib/splatPoints.js';
+import { renderPointCloudPng } from '../lib/pointThumbnail.js';
+import { renderModelThumbnail } from '../services/ModelConvertService.js';
+import { registerWorkerShutdown } from './shutdown.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * **Spatial thumbnail** worker: produces the preview of 3D media and Gaussian splats.

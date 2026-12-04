@@ -3,8 +3,8 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { generate, generateSecret, generateURI, verify } from 'otplib';
-import { getRedis } from './redis';
-import { logger } from './logger';
+import { getRedis } from './redis.js';
+import { logger } from './logger.js';
 
 /**
  * 2FA TOTP (36.A): helpers (tested) built on top of otplib v13 (functional, async API).

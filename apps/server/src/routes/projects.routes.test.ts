@@ -23,18 +23,18 @@ const { addMember, removeMember } = vi.hoisted(() => ({
   removeMember: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => {
+vi.mock('../middleware/rbac.js', () => {
   const allow = (_req: Request, _res: Response, next: NextFunction) => next();
   return { requireRole: () => allow, requireProjectAccess: allow, requireProjectManage: allow };
 });
-vi.mock('../services/ProjectService', () => ({
+vi.mock('../services/ProjectService.js', () => ({
   addMember,
   removeMember,
   listProjects: vi.fn(),
@@ -55,8 +55,8 @@ vi.mock('../services/ProjectService', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import projectRoutes from './projects.routes';
-import { errorHandler } from '../middleware/error';
+import projectRoutes from './projects.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/projects', projectRoutes).use(errorHandler);
 

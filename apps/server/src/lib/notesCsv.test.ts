@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { NOTES_CSV_COLUMNS, csvField, flattenNoteText, toNotesCsv, type NoteCsvRow } from './notesCsv';
+import { NOTES_CSV_COLUMNS, csvField, flattenNoteText, toNotesCsv, type NoteCsvRow } from './notesCsv.js';
 
 /**
  * What the spreadsheet receives. Two things matter: that the columns do not move (a studio hooks scripts onto them)

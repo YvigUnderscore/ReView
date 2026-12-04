@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logAudit } from './AuditService';
-import { notify } from './NotificationService';
-import { notifyWatchers } from './WatchService';
-import { emitToProject } from './SocketService';
-import { publish as publishApiEvent } from './ApiEventService';
-import { notifyChat } from './ChatNotifyService';
-import { badRequest, conflict, notFound } from '../lib/errors';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { assertProjectManage } from '../lib/projectRoles';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
+import { Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logAudit } from './AuditService.js';
+import { notify } from './NotificationService.js';
+import { notifyWatchers } from './WatchService.js';
+import { emitToProject } from './SocketService.js';
+import { publish as publishApiEvent } from './ApiEventService.js';
+import { notifyChat } from './ChatNotifyService.js';
+import { badRequest, conflict, notFound } from '../lib/errors.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 /**
  * Approval circuit (Phase 31): customizable review statuses (per studio) and

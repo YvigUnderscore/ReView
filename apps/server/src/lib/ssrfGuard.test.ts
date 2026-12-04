@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
 import { lookup } from 'node:dns/promises';
-import { isPrivateAddress, assertPublicHttpTarget } from './ssrfGuard';
+import { isPrivateAddress, assertPublicHttpTarget } from './ssrfGuard.js';
 
 describe('isPrivateAddress', () => {
   it('recognizes internal IPv4 ranges', () => {

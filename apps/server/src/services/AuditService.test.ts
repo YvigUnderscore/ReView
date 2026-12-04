@@ -22,10 +22,10 @@ const { prismaMock, loggerMock, avatarUrlMock } = vi.hoisted(() => ({
   avatarUrlMock: vi.fn(() => Promise.resolve(null)),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: prismaMock }));
-vi.mock('../lib/logger', () => ({ logger: loggerMock }));
-vi.mock('../lib/userView', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../lib/userView')>();
+vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
+vi.mock('../lib/logger.js', () => ({ logger: loggerMock }));
+vi.mock('../lib/userView.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/userView.js')>();
   return { ...actual, avatarUrl: avatarUrlMock };
 });
 
@@ -37,7 +37,7 @@ import {
   purgeableAuditWhere,
   AUDIT_RETENTION_MIN_DAYS,
   AUDIT_UNPURGEABLE_ACTIONS,
-} from './AuditService';
+} from './AuditService.js';
 
 const page = { page: 1, pageSize: 20, order: 'desc' as const, cursor: undefined, sort: undefined };
 

@@ -7,12 +7,12 @@ const { db } = vi.hoisted(() => ({
   db: { task: { findMany: vi.fn(), count: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
 
-import { list, listForBoard, listForProject } from './TaskService';
-import { decodeCursor, encodeCursor } from '../lib/pagination';
+import { list, listForBoard, listForProject } from './TaskService.js';
+import { decodeCursor, encodeCursor } from '../lib/pagination.js';
 
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 

@@ -6,14 +6,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const { db } = vi.hoisted(() => ({
   db: { invitation: { findUnique: vi.fn(), updateMany: vi.fn() }, user: { update: vi.fn() } },
 }));
-vi.mock('../lib/prisma', () => ({ prisma: db }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 
 import {
   renderInvitationHtml,
   describeInvitation,
   acceptInvitation,
   INVITATION_TTL_DAYS,
-} from './InvitationService';
+} from './InvitationService.js';
 
 const URL = 'https://review.example.com/invite/abc123';
 

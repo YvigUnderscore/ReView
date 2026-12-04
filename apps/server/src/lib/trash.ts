@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { storage } from './storage';
-import { enqueueStorageCleanup } from './queues';
-import { logger } from './logger';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
+import { enqueueStorageCleanup } from './queues.js';
+import { logger } from './logger.js';
 
 /**
  * Trash: soft-delete / restore / permanent purge, with downward cascade and cleanup of MinIO

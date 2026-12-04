@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { expandScopes, hasScope, isGrantableScope, ALL_SCOPES, SCOPE_DOMAINS } from './apiScopes';
+import { expandScopes, hasScope, isGrantableScope, ALL_SCOPES, SCOPE_DOMAINS } from './apiScopes.js';
 
 describe('expandScopes', () => {
   it('expands the legacy read scope into read-only scopes', () => {

@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { usdRequestSchema } from '../lib/usdRequest';
-import { sceneOverrideSchema, type SceneOverride } from '../lib/sceneOverride';
-import * as UsdRecomposeService from '../services/UsdRecomposeService';
-import * as UsdOverrideService from '../services/UsdOverrideService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { usdRequestSchema } from '../lib/usdRequest.js';
+import { sceneOverrideSchema, type SceneOverride } from '../lib/sceneOverride.js';
+import * as UsdRecomposeService from '../services/UsdRecomposeService.js';
+import * as UsdOverrideService from '../services/UsdOverrideService.js';
 
 /**
  * Recomposition of a USD scene (Phase 45, 45.E): a sub-router mounted under /api/media.

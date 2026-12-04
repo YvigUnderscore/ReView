@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { decodeWorkerEvent, encodeWorkerEvent, type WorkerHlsEvent } from './workerEvents';
+import { decodeWorkerEvent, encodeWorkerEvent, type WorkerHlsEvent } from './workerEvents.js';
 
 describe('workerEvents — worker → server channel (34.F)', () => {
   const evt: WorkerHlsEvent = {

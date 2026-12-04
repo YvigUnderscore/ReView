@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from '../../lib/logger';
-import { asEntityRef, asString, type SgRecord } from './shotgridMapper';
-import type { ShotgridClient } from './ShotgridClient';
-import { findByKey } from '../DepartmentService';
-import type { Department } from '../../generated/prisma/client';
+import { logger } from '../../lib/logger.js';
+import { asEntityRef, asString, type SgRecord } from './shotgridMapper.js';
+import type { ShotgridClient } from './ShotgridClient.js';
+import { findByKey } from '../DepartmentService.js';
+import type { Department } from '../../generated/prisma/client.js';
 
 /**
  * A person's department, as the site declares it (batch 10).

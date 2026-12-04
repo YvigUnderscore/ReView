@@ -3,10 +3,10 @@
 
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../app';
-import { env } from '../config/env';
-import { prisma } from '../lib/prisma';
-import { ITEST_DATABASE_SUFFIX } from './itestEnv';
+import { createApp } from '../app.js';
+import { env } from '../config/env.js';
+import { prisma } from '../lib/prisma.js';
+import { ITEST_DATABASE_SUFFIX } from './itestEnv.js';
 
 /**
  * Isolation properties of the integration suite, verified by the suite itself.

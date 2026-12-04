@@ -13,9 +13,9 @@ import {
   consumeTotpOnce,
   consumeTotpOnceShared,
   __testing,
-} from './twofa';
-import { createFakeRedis } from './redisFake';
-import { __redisTesting } from './redis';
+} from './twofa.js';
+import { createFakeRedis } from './redisFake.js';
+import { __redisTesting } from './redis.js';
 
 const redis = createFakeRedis();
 

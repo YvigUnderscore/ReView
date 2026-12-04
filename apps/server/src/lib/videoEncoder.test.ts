@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { qualityEncoderArgs, bitrateEncoderArgs } from './videoEncoder';
+import { qualityEncoderArgs, bitrateEncoderArgs } from './videoEncoder.js';
 
 describe('videoEncoder', () => {
   it('libx264: crf + x264 preset + scene-cut disabled via sc_threshold', () => {

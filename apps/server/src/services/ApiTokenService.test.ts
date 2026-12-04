@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { AppError } from '../lib/errors';
+import type { AppError } from '../lib/errors.js';
 
 const { db } = vi.hoisted(() => ({
   db: {
@@ -13,14 +13,14 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/apiTokens', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/apiTokens.js', () => ({
   generateApiToken: () => ({ token: 'rvk_plain', tokenHash: 'hash' }),
 }));
 
 import bcrypt from 'bcryptjs';
-import * as ApiTokenService from './ApiTokenService';
+import * as ApiTokenService from './ApiTokenService.js';
 
 const HASH = bcrypt.hashSync('Motdepasse1', 4);
 

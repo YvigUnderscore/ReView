@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { decryptSecret } from '../lib/crypto';
-import { signWebhookPayload, type WebhookEvent } from '../lib/webhooks';
-import { safeFetch } from '../lib/safeFetch';
-import { enqueueWebhookDelivery } from '../lib/queues';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import type { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { decryptSecret } from '../lib/crypto.js';
+import { signWebhookPayload, type WebhookEvent } from '../lib/webhooks.js';
+import { safeFetch } from '../lib/safeFetch.js';
+import { enqueueWebhookDelivery } from '../lib/queues.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Outgoing webhooks (36.D): `emitWebhookEvent` (fire-and-forget, called by the business services) enqueues a BullMQ job

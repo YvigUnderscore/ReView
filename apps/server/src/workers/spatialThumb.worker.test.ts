@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus } from '../generated/prisma/client';
+import { MediaKind, MediaStatus } from '../generated/prisma/client.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 
@@ -29,13 +29,13 @@ vi.mock('bullmq', () => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     mediaObject: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     downloadToFile: vi.fn(),
     uploadFile: vi.fn().mockResolvedValue(undefined),
@@ -44,19 +44,19 @@ vi.mock('../lib/storage', () => ({
   StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
 }));
 
-vi.mock('../services/ModelConvertService', () => ({
+vi.mock('../services/ModelConvertService.js', () => ({
   renderModelThumbnail: vi.fn(),
 }));
 
-vi.mock('../lib/logger', () => ({
+vi.mock('../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 
-import { renderSpatialThumb, SpatialThumbPendingError } from './spatialThumb.worker';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { renderModelThumbnail } from '../services/ModelConvertService';
-import { logger } from '../lib/logger';
+import { renderSpatialThumb, SpatialThumbPendingError } from './spatialThumb.worker.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { renderModelThumbnail } from '../services/ModelConvertService.js';
+import { logger } from '../lib/logger.js';
 
 /** Minimal media as read by the worker (unused fields do not matter). */
 function media(over: Record<string, unknown> = {}) {

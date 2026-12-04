@@ -3,8 +3,8 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
-import { AppError } from '../lib/errors';
-import { requireScope, assertTokenProject, apiTokenSurface, V1_SURFACE_PREFIX } from './scope';
+import { AppError } from '../lib/errors.js';
+import { requireScope, assertTokenProject, apiTokenSurface, V1_SURFACE_PREFIX } from './scope.js';
 
 /**
  * Scope check, project confinement and, above all, the surface of an API token.

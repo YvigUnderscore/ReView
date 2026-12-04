@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     version: { findMany: vi.fn() },
     task: { findMany: vi.fn() },
@@ -13,13 +13,13 @@ vi.mock('../lib/prisma', () => ({
     department: { findMany: vi.fn() },
   },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 
-import { latestForShots, latestForAssets } from './PipelineLatestService';
-import { prisma } from '../lib/prisma';
-import type { Department } from '../lib/projectSettings';
+import { latestForShots, latestForAssets } from './PipelineLatestService.js';
+import { prisma } from '../lib/prisma.js';
+import type { Department } from '../lib/projectSettings.js';
 
 const findMany = vi.mocked(prisma.version.findMany);
 

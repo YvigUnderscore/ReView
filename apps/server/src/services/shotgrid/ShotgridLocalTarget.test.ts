@@ -5,16 +5,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { links } = vi.hoisted(() => ({ links: { findByLocal: vi.fn() } }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./shotgridLinks.js', () => ({
   findByLocal: (...a: unknown[]) => links.findByLocal(...a),
   findBySg: vi.fn(),
   mapSgToLocal: vi.fn(),
   upsertLink: vi.fn(),
 }));
 
-import { localTarget } from './ShotgridPullService';
+import { localTarget } from './ShotgridPullService.js';
 
 interface Row {
   id: number;

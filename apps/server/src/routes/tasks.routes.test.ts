@@ -11,8 +11,8 @@ const { access, manage, resolveShot, resolveAsset, create } = vi.hoisted(() => (
   create: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     // GLOBAL artist role: this is the case that decides here: the person may very well supervise that
     // project through their membership.
@@ -20,14 +20,14 @@ vi.mock('../middleware/auth', async () => ({
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({ assertProjectAccess: access }));
-vi.mock('../lib/projectRoles', () => ({ assertProjectManage: manage }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../middleware/rbac.js', () => ({ assertProjectAccess: access }));
+vi.mock('../lib/projectRoles.js', () => ({ assertProjectManage: manage }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForTask: vi.fn(),
   resolveProjectIdForShot: resolveShot,
   resolveProjectIdForAsset: resolveAsset,
 }));
-vi.mock('../services/TaskService', () => ({
+vi.mock('../services/TaskService.js', () => ({
   create,
   listForBoard: vi.fn(),
   list: vi.fn(),
@@ -39,9 +39,9 @@ vi.mock('../services/TaskService', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import tasksRoutes from './tasks.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden } from '../lib/errors';
+import tasksRoutes from './tasks.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api/tasks', tasksRoutes).use(errorHandler);
 

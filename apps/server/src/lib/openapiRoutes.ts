@@ -3,8 +3,8 @@
 
 import type { Router } from 'express';
 import type { z } from 'zod';
-import type { Schemas } from './requestSchemas';
-import type { Scope } from './apiScopes';
+import type { Schemas } from './requestSchemas.js';
+import type { Scope } from './apiScopes.js';
 
 /**
  * Introspection of Express routers for documentation (API v1) — PURE helpers.

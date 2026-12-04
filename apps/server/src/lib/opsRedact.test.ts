@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { REDACTED, redactSecrets } from './opsRedact';
+import { REDACTED, redactSecrets } from './opsRedact.js';
 
 const ENV = {
   JWT_SECRET: 'a7f3c9e1b5d2846019fbe3ac57d0912f',

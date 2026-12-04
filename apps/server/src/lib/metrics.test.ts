@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { normalizeRoute } from './metrics';
+import { normalizeRoute } from './metrics.js';
 
 describe('normalizeRoute', () => {
   it('aggregates numeric ids', () => {

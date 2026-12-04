@@ -14,9 +14,9 @@ const { db } = vi.hoisted(() => ({
     },
   },
 }));
-vi.mock('../lib/prisma', () => ({ prisma: db }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 
-import { listInbox, markAllRead, markRead } from './NotificationInboxService';
+import { listInbox, markAllRead, markRead } from './NotificationInboxService.js';
 
 beforeEach(() => vi.clearAllMocks());
 

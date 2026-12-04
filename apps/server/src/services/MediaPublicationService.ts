@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, VersionStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { logAudit } from './AuditService';
-import { emitToProject } from './SocketService';
-import { publish as publishApiEvent } from './ApiEventService';
-import { notifyChat } from './ChatNotifyService';
-import { badRequest, notFound } from '../lib/errors';
-import { shouldPublishVersion } from '../lib/publishState';
-import { notifyWatchers } from './WatchService';
-import { listReviewers, setReviewers, type ReviewerInput } from './ReviewAssignmentService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { serializeMedia, type SessionUser } from './mediaShared';
+import { MediaKind, MediaStatus, VersionStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { logAudit } from './AuditService.js';
+import { emitToProject } from './SocketService.js';
+import { publish as publishApiEvent } from './ApiEventService.js';
+import { notifyChat } from './ChatNotifyService.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { shouldPublishVersion } from '../lib/publishState.js';
+import { notifyWatchers } from './WatchService.js';
+import { listReviewers, setReviewers, type ReviewerInput } from './ReviewAssignmentService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { serializeMedia, type SessionUser } from './mediaShared.js';
 
 /** Publication of a media and of its version, and the announcement that goes with it. */
 

@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router } from 'express';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as AuditService from '../services/AuditService';
-import { storage } from '../lib/storage';
-import { imageTypeFromKey } from '../lib/uploadContentType';
-import { brandingUploadSchema, presignBrandingUpload } from '../lib/branding';
-import { getWatermarkConfig, setWatermarkConfig, watermarkConfigSchema } from '../lib/watermarkConfig';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as AuditService from '../services/AuditService.js';
+import { storage } from '../lib/storage.js';
+import { imageTypeFromKey } from '../lib/uploadContentType.js';
+import { brandingUploadSchema, presignBrandingUpload } from '../lib/branding.js';
+import { getWatermarkConfig, setWatermarkConfig, watermarkConfigSchema } from '../lib/watermarkConfig.js';
 import {
   getLoginAppearance,
   setLoginAppearance,
   loginAppearanceSchema,
   loginBgUrl,
-} from '../lib/loginAppearance';
+} from '../lib/loginAppearance.js';
 
 /**
  * Studio styling: logo, watermark, login page. What is visible before entering (the public branding)

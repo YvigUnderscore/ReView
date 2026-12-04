@@ -26,32 +26,32 @@ vi.mock('socket.io', () => ({
   }),
 }));
 vi.mock('@socket.io/redis-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
-vi.mock('../lib/redis', () => ({
+vi.mock('../lib/redis.js', () => ({
   createRedisClient: vi.fn(() => ({ quit: vi.fn(async () => undefined), disconnect: vi.fn() })),
   enableRedisTransport: vi.fn(),
   // Immediate revocation channel (A3-02): this file does not exercise it, but `initSocket`
   // subscribes to it; without the double the connection would not even open.
   subscribeRedis: vi.fn(),
 }));
-vi.mock('../lib/workerEvents', () => ({ subscribeWorkerEvents: vi.fn() }));
-vi.mock('../lib/gracefulShutdown', () => ({
+vi.mock('../lib/workerEvents.js', () => ({ subscribeWorkerEvents: vi.fn() }));
+vi.mock('../lib/gracefulShutdown.js', () => ({
   registerShutdownTask: vi.fn(),
   SHUTDOWN_PHASE: { STOP_INTAKE: 10, DISCONNECT: 20 },
 }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
-vi.mock('../lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForMedia: vi.fn() }));
-vi.mock('../lib/userView', () => ({ toPublicUser: vi.fn() }));
-vi.mock('../lib/userCache', () => ({ getAuthUser }));
-vi.mock('../lib/sessions', () => ({
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForMedia: vi.fn() }));
+vi.mock('../lib/userView.js', () => ({ toPublicUser: vi.fn() }));
+vi.mock('../lib/userCache.js', () => ({ getAuthUser }));
+vi.mock('../lib/sessions.js', () => ({
   isSessionActive,
   SESSION_REVOCATION_CHANNEL: 'review:session-revoked',
   decodeSessionRevocation: vi.fn(() => []),
   markSessionsRevoked: vi.fn(),
 }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess }));
-vi.mock('./NotificationService', () => ({ notifyPlaylistLiveStarted: vi.fn() }));
-vi.mock('./PresenceService', () => ({
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess }));
+vi.mock('./NotificationService.js', () => ({ notifyPlaylistLiveStarted: vi.fn() }));
+vi.mock('./PresenceService.js', () => ({
   markOnline: vi.fn(),
   markOffline: vi.fn(),
   touch: vi.fn(),
@@ -61,7 +61,7 @@ vi.mock('./PresenceService', () => ({
   getReviewViewers: vi.fn(),
   startPresenceSync: vi.fn(),
 }));
-vi.mock('./LiveSessionService', () => ({
+vi.mock('./LiveSessionService.js', () => ({
   parseLiveKey: vi.fn(),
   joinLive: vi.fn(),
   leaveLive: vi.fn(),
@@ -77,8 +77,8 @@ vi.mock('./LiveSessionService', () => ({
   startLiveSync: vi.fn(),
 }));
 
-import { Role } from '../generated/prisma/client';
-import { initSocket } from './SocketService';
+import { Role } from '../generated/prisma/client.js';
+import { initSocket } from './SocketService.js';
 
 type Listener = (...args: unknown[]) => unknown;
 

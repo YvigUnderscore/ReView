@@ -7,7 +7,7 @@ import {
   eventBelongsToProject,
   projectFilter,
   projectNameMatches,
-} from './shotgridProjectGuard';
+} from './shotgridProjectGuard.js';
 
 /**
  * Project isolation is the most critical guarantee of the integration: a ShotGrid site hosts all the studio's projects, and writing into the wrong one cannot be undone.

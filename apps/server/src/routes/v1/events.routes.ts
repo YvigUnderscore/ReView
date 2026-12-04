@@ -3,17 +3,17 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { WEBHOOK_EVENTS } from '../../lib/webhooks';
-import * as ApiEventService from '../../services/ApiEventService';
-import * as Resolve from '../../services/PipelineResolveService';
-import { assertProjectAccess } from '../../middleware/rbac';
-import { assertTokenProject } from '../../middleware/scope';
-import { readQuery } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import { Role } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { WEBHOOK_EVENTS } from '../../lib/webhooks.js';
+import * as ApiEventService from '../../services/ApiEventService.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { assertProjectAccess } from '../../middleware/rbac.js';
+import { assertTokenProject } from '../../middleware/scope.js';
+import { readQuery } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Event log (API v1): pull consumption.

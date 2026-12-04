@@ -10,15 +10,15 @@ const { emitToProject, isWorkerProcess, publishWorkerEvent } = vi.hoisted(() => 
   isWorkerProcess: vi.fn(() => false),
   publishWorkerEvent: vi.fn(),
 }));
-vi.mock('../SocketService', () => ({
+vi.mock('../SocketService.js', () => ({
   emitToProject: (...a: unknown[]) => emitToProject(...a),
   isWorkerProcess: () => isWorkerProcess(),
 }));
-vi.mock('../../lib/workerEvents', () => ({
+vi.mock('../../lib/workerEvents.js', () => ({
   publishWorkerEvent: (...a: unknown[]) => publishWorkerEvent(...a),
 }));
 
-import { DETAIL_LIMIT, flushTouched, TouchedEntities } from './ShotgridTouched';
+import { DETAIL_LIMIT, flushTouched, TouchedEntities } from './ShotgridTouched.js';
 
 beforeEach(() => vi.clearAllMocks());
 

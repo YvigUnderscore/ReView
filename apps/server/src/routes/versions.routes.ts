@@ -3,19 +3,19 @@
 
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { VersionStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
+import { VersionStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
 import {
   resolveProjectIdForVersion,
   resolveProjectIdForTask,
   resolveProjectIdForAsset,
-} from '../lib/pipeline';
-import { assertProjectManage } from '../lib/projectRoles';
-import { badRequest, notFound } from '../lib/errors';
-import * as VersionService from '../services/VersionService';
-import * as ReviewDecisionService from '../services/ReviewDecisionService';
+} from '../lib/pipeline.js';
+import { assertProjectManage } from '../lib/projectRoles.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import * as VersionService from '../services/VersionService.js';
+import * as ReviewDecisionService from '../services/ReviewDecisionService.js';
 
 const router = Router();
 router.use(authenticate);

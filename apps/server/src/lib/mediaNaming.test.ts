@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { extensionFor, safeCode, sgMediaName } from './mediaNaming';
+import { extensionFor, safeCode, sgMediaName } from './mediaNaming.js';
 
 describe('extensionFor', () => {
   it('takes the extension of the delivered file', () => {

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { env } from '../config/env';
-import { t, type Locale } from '../i18n';
-import { escapeHtml } from './html';
-import { preheader } from './mailText';
+import { env } from '../config/env.js';
+import { t, type Locale } from '../i18n/index.js';
+import { escapeHtml } from './html.js';
+import { preheader } from './mailText.js';
 
 /**
  * Brand HTML wrapper shared by all ReView emails (Phase 22) — consistent look (midnight blue theme, cyan accent).

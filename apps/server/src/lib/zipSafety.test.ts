@@ -11,7 +11,7 @@ import {
   resolveInside,
   type ZipEntryInfo,
   type ZipLimits,
-} from './zipSafety';
+} from './zipSafety.js';
 
 const LIMITS: ZipLimits = { maxEntries: 100, maxTotalBytes: 1024 * 1024 * 1024, maxRatio: 200 };
 

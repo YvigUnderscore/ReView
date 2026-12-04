@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { prisma } from './prisma';
+import { prisma } from './prisma.js';
 
 /**
  * Dynamic watermark carrying the viewer's name (35.B): a deterrent client-side overlay.

@@ -19,11 +19,11 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('./prisma', () => ({ prisma: db }));
-vi.mock('./storage', () => ({
+vi.mock('./prisma.js', () => ({ prisma: db }));
+vi.mock('./storage.js', () => ({
   storage: { deleteObject: vi.fn(), deletePrefix: vi.fn() },
 }));
-vi.mock('./queues', () => ({ enqueueStorageCleanup: vi.fn() }));
+vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn() }));
 
 import {
   purgeEpisode,
@@ -31,7 +31,7 @@ import {
   restoreEpisodes,
   softDeleteEpisode,
   softDeleteEpisodes,
-} from './trash';
+} from './trash.js';
 
 beforeEach(() => vi.clearAllMocks());
 

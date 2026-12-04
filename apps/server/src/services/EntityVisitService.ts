@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VisitTargetType } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
+import { VisitTargetType } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
 import {
   activityByAsset,
   activityBySequence,
   activityByShot,
   unseenFrom,
   type FreshnessRow,
-} from '../lib/entityFreshness';
+} from '../lib/entityFreshness.js';
 
 /**
  * The "not yet viewed" state (Phase 50, batch 9).

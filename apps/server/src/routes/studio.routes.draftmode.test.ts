@@ -10,29 +10,29 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     req.user = { id: 1, role: 'ADMIN', email: 'a@b.c' };
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   requireRole: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
-vi.mock('../lib/storage', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
-vi.mock('../services/AuditService', () => ({ logAudit: vi.fn(), list: vi.fn() }));
-vi.mock('../lib/loginAppearance', () => ({
+vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn(), list: vi.fn() }));
+vi.mock('../lib/loginAppearance.js', () => ({
   getLoginAppearance: vi.fn(() => Promise.resolve({ bgKey: null })),
   loginBgUrl: vi.fn(() => Promise.resolve(null)),
 }));
 
 import express from 'express';
 import request from 'supertest';
-import studioRoutes from './studio.routes';
-import { errorHandler } from '../middleware/error';
-import { SETTING_KEYS } from '../lib/settings';
+import studioRoutes from './studio.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { SETTING_KEYS } from '../lib/settings.js';
 
 const app = express().use(express.json()).use('/api/studio', studioRoutes).use(errorHandler);
 

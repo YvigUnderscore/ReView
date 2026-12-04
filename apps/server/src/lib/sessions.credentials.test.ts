@@ -3,15 +3,15 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     userSession: { findMany: vi.fn(), updateMany: vi.fn() },
     apiToken: { updateMany: vi.fn() },
   },
 }));
 
-import { listActiveSessions, revokeAllCredentials } from './sessions';
-import { prisma } from './prisma';
+import { listActiveSessions, revokeAllCredentials } from './sessions.js';
+import { prisma } from './prisma.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

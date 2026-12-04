@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { signAccessToken, signRefreshToken, verifyToken } from '../lib/jwt';
-import { isSessionActive, revokeSession, touchSession } from '../lib/sessions';
-import { unauthorized } from '../lib/errors';
+import { prisma } from '../lib/prisma.js';
+import { signAccessToken, signRefreshToken, verifyToken } from '../lib/jwt.js';
+import { isSessionActive, revokeSession, touchSession } from '../lib/sessions.js';
+import { unauthorized } from '../lib/errors.js';
 
 /**
  * Renewal of a session from its refresh token: returns a fresh access token and the rotated refresh token.

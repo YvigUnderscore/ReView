@@ -3,9 +3,9 @@
 
 import { describe, it, expect } from 'vitest';
 import jwt from 'jsonwebtoken';
-import { signShareSession, verifyShareSession, shareState } from './shareAccess';
-import { signAccessToken } from './jwt';
-import { env } from '../config/env';
+import { signShareSession, verifyShareSession, shareState } from './shareAccess.js';
+import { signAccessToken } from './jwt.js';
+import { env } from '../config/env.js';
 
 describe('shareAccess', () => {
   it('signs and verifies a session for the right link', () => {

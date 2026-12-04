@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request } from 'express';
-import { unauthorized } from '../lib/errors';
+import { unauthorized } from '../lib/errors.js';
 
 // Kept apart from `auth.ts` (which pulls the JWT, session and user-cache stack): route tests mock
 // `authenticate` wholesale, and the narrowing must stay the real one under those mocks.

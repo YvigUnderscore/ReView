@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomUUID } from 'node:crypto';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { badRequest, notFound } from '../lib/errors';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { badRequest, notFound } from '../lib/errors.js';
 import {
   acesDisplayName,
   isDefaultCandidate,
   parseAcesAsset,
   type AcesAssetInfo,
   type AcesConfigKind,
-} from '../lib/ocioAces';
-import { isValidDisplayView, parseOcioDisplays, type OcioDisplay } from '../lib/ocioDisplays';
+} from '../lib/ocioAces.js';
+import { isValidDisplayView, parseOcioDisplays, type OcioDisplay } from '../lib/ocioDisplays.js';
 import {
   bakeBuiltinLut,
   BUILTIN_SOURCE,
@@ -20,10 +20,10 @@ import {
   lutPrefix,
   lutStorageKey,
   serializeCube,
-} from '../lib/ocioBake';
-import { enqueueOcioBake } from '../workers/ocio/queue';
-import { fetchAllowlisted, readCappedBody } from '../lib/httpFetch';
-import { ignoreFailure } from '../lib/ignoreFailure';
+} from '../lib/ocioBake.js';
+import { enqueueOcioBake } from '../workers/ocio/queue.js';
+import { fetchAllowlisted, readCappedBody } from '../lib/httpFetch.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
  * Catalogue of OCIO colour configs (39.B). The official ACES configs are fetched from the **ASWF GitHub

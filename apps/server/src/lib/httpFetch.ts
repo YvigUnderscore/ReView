@@ -6,8 +6,8 @@ import {
   OutboundBlockedError,
   OutboundTimeoutError,
   OutboundTooLargeError,
-} from './safeFetch';
-import { ignoreFailure } from './ignoreFailure';
+} from './safeFetch.js';
+import { ignoreFailure } from './ignoreFailure.js';
 
 /**
  * Hardened egress **with a host allow-list re-evaluated at every hop**.

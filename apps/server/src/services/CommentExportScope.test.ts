@@ -19,10 +19,10 @@ const { db, timeline } = vi.hoisted(() => ({
   timeline: { resolve: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./TimelineService', () => timeline);
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./TimelineService.js', () => timeline);
 
-import { collectClips, mediaAspect, mediaFps, STILL_SECONDS } from './CommentExportScope';
+import { collectClips, mediaAspect, mediaFps, STILL_SECONDS } from './CommentExportScope.js';
 
 const media = (id: number, over: Record<string, unknown> = {}) => ({
   id,

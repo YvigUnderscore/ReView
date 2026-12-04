@@ -36,12 +36,12 @@ const { db, thumbs, store } = vi.hoisted(() => ({
   store: { storage: { getPresignedGetUrl: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/thumbnails', () => thumbs);
-vi.mock('../lib/storage', () => store);
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/thumbnails.js', () => thumbs);
+vi.mock('../lib/storage.js', () => store);
 
-import * as EpisodeService from './EpisodeService';
-import { AppError } from '../lib/errors';
+import * as EpisodeService from './EpisodeService.js';
+import { AppError } from '../lib/errors.js';
 
 const enabled = (value: boolean) => db.project.findUnique.mockResolvedValue({ episodesEnabled: value });
 

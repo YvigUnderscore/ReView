@@ -8,16 +8,16 @@ const { task, links } = vi.hoisted(() => ({
   links: { findByLocal: vi.fn(), upsertLink: vi.fn() },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { task } }));
-vi.mock('../../lib/logger', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: { task } }));
+vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('./shotgridLinks.js', () => ({
   findByLocal: (...args: unknown[]) => links.findByLocal(...args),
   upsertLink: (...args: unknown[]) => links.upsertLink(...args),
 }));
 
-import { pushTaskCreation } from './ShotgridTaskCreate';
+import { pushTaskCreation } from './ShotgridTaskCreate.js';
 
 /** The writer and the client, reduced to what that write asks of them. */
 function context() {

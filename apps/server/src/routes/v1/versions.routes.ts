@@ -3,17 +3,17 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, VersionStatus } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { forbidden, notFound } from '../../lib/errors';
-import { versionSelect, mediaSelect, toVersion, toMedia } from '../../lib/v1Resources';
-import * as VersionService from '../../services/VersionService';
-import * as ReviewDecisionService from '../../services/ReviewDecisionService';
-import * as ApiEventService from '../../services/ApiEventService';
-import { idParam, requireVersionProject } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import { Role, VersionStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { forbidden, notFound } from '../../lib/errors.js';
+import { versionSelect, mediaSelect, toVersion, toMedia } from '../../lib/v1Resources.js';
+import * as VersionService from '../../services/VersionService.js';
+import * as ReviewDecisionService from '../../services/ReviewDecisionService.js';
+import * as ApiEventService from '../../services/ApiEventService.js';
+import { idParam, requireVersionProject } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Versions in API v1: the version itself, its media, and the review decision that closes it.

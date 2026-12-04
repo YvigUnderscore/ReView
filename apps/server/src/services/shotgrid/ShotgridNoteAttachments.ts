@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { storage } from '../../lib/storage';
-import { safeUploadContentType } from '../../lib/uploadContentType';
-import { belongsToProject } from './shotgridProjectGuard';
-import { attachmentName, attachmentUrl, asEntityRef, type SgRecord } from './shotgridMapper';
-import type { PullContext } from './ShotgridPullService';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { storage } from '../../lib/storage.js';
+import { safeUploadContentType } from '../../lib/uploadContentType.js';
+import { belongsToProject } from './shotgridProjectGuard.js';
+import { attachmentName, attachmentUrl, asEntityRef, type SgRecord } from './shotgridMapper.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 /**
  * ShotGrid note attachments -> ReView comment attachments.

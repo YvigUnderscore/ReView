@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: {
     setting: { findUnique: vi.fn() },
     task: { findMany: vi.fn() },
@@ -12,14 +12,14 @@ vi.mock('./prisma', () => ({
     mediaObject: { findMany: vi.fn(), update: vi.fn() },
   },
 }));
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: { deletePrefix: vi.fn(), deleteObject: vi.fn() },
 }));
-vi.mock('./logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
-import { purgeObsoleteDerived, selectObsoleteVersionIds, __testing } from './derivedPurge';
-import { prisma } from './prisma';
-import { storage } from './storage';
+import { purgeObsoleteDerived, selectObsoleteVersionIds, __testing } from './derivedPurge.js';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
 
 const setting = vi.mocked(prisma.setting.findUnique);
 const taskFindMany = vi.mocked(prisma.task.findMany);

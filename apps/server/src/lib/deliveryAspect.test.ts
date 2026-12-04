@@ -14,16 +14,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { db } = vi.hoisted(() => ({ db: { version: { findUnique: vi.fn() } } }));
 
-vi.mock('./prisma', () => ({ prisma: db }));
+vi.mock('./prisma.js', () => ({ prisma: db }));
 // `resolveEntitySettings` stays REAL: it is the inheritance rule we want to see applied.
 // Only the reading of the project settings is simulated (it queries studio + departments).
-vi.mock('./projectSettings', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./projectSettings')>()),
+vi.mock('./projectSettings.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./projectSettings.js')>()),
   resolveProjectSettingsById: vi.fn(),
 }));
 
-import { aspectOfResolution, DEFAULT_DELIVERY_ASPECT, resolveDeliveryAspect } from './deliveryAspect';
-import { resolveProjectSettingsById } from './projectSettings';
+import { aspectOfResolution, DEFAULT_DELIVERY_ASPECT, resolveDeliveryAspect } from './deliveryAspect.js';
+import { resolveProjectSettingsById } from './projectSettings.js';
 
 const VERSION = 12;
 const PROJECT = 3;

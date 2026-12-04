@@ -12,27 +12,27 @@ const { comment, mediaObject, shotgridLink, links, touch } = vi.hoisted(() => ({
   touch: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { comment, mediaObject, shotgridLink } }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../../lib/annotationSvg', () => ({ annotationToSvg: vi.fn(() => null) }));
-vi.mock('../../config/env', () => ({ env: { APP_URL: null } }));
-vi.mock('../MediaService', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
-vi.mock('../../lib/storage', () => ({ storage: {} }));
-vi.mock('./ShotgridNoteAttachments', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
-vi.mock('./ShotgridPullService', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: { comment, mediaObject, shotgridLink } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/annotationSvg.js', () => ({ annotationToSvg: vi.fn(() => null) }));
+vi.mock('../../config/env.js', () => ({ env: { APP_URL: null } }));
+vi.mock('../MediaService.js', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
+vi.mock('../../lib/storage.js', () => ({ storage: {} }));
+vi.mock('./ShotgridNoteAttachments.js', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
+vi.mock('./ShotgridPullService.js', () => ({
   touch: (...args: unknown[]) => touch(...args),
   // Nothing is removed from the site in these scenarios: the confirmation returns an empty list.
   confirmGone: vi.fn(async () => []),
 }));
-vi.mock('./shotgridSettings', () => ({ can: () => true }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('./shotgridSettings.js', () => ({ can: () => true }));
+vi.mock('./shotgridLinks.js', () => ({
   mapSgToLocal: (...args: unknown[]) => links.mapSgToLocal(...args),
   upsertLink: (...args: unknown[]) => links.upsertLink(...args),
   findByLocal: (...args: unknown[]) => links.findByLocal(...args),
 }));
 
-import { pullNotes } from './ShotgridNoteSync';
-import type { PullContext } from './ShotgridPullService';
+import { pullNotes } from './ShotgridNoteSync.js';
+import type { PullContext } from './ShotgridPullService.js';
 
 function contextWith(records: unknown[]) {
   const journal = { count: vi.fn(), log: vi.fn(async () => undefined) };

@@ -8,20 +8,20 @@ const { getAuthUser, isSessionActive } = vi.hoisted(() => ({
   isSessionActive: vi.fn(),
 }));
 
-vi.mock('../lib/userCache', () => ({ getAuthUser }));
+vi.mock('../lib/userCache.js', () => ({ getAuthUser }));
 // `SocketService` also imports the immediate-revocation channel contract (A3-02): an export missing
 // from a double makes vitest fail on access, even if this file does not exercise it.
-vi.mock('../lib/sessions', () => ({
+vi.mock('../lib/sessions.js', () => ({
   isSessionActive,
   SESSION_REVOCATION_CHANNEL: 'review:session-revoked',
   decodeSessionRevocation: vi.fn(() => []),
   markSessionsRevoked: vi.fn(),
 }));
-vi.mock('../lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { Role } from '../generated/prisma/client';
-import { revalidateSocket, sweepSockets, type AuthedSocket } from './SocketService';
+import { Role } from '../generated/prisma/client.js';
+import { revalidateSocket, sweepSockets, type AuthedSocket } from './SocketService.js';
 
 const active = { id: 7, email: 'sup@studio.com', role: Role.SUPERVISOR, disabledAt: null };
 

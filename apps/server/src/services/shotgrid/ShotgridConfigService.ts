@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { randomBytes } from 'node:crypto';
-import type { ShotgridConnection, ShotgridSite } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { decryptSecret, encryptSecret } from '../../lib/crypto';
-import { badRequest, conflict, notFound } from '../../lib/errors';
-import { logger } from '../../lib/logger';
-import { ShotgridClient, ShotgridApiError, clearTokenCache } from './ShotgridClient';
-import { writerFor, type ShotgridWriter } from './ShotgridWriter';
-import { asString } from './shotgridMapper';
-import { projectNameMatches } from './shotgridProjectGuard';
-import { assertNotTemplateProject } from './shotgridTemplateGuard';
+import type { ShotgridConnection, ShotgridSite } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { decryptSecret, encryptSecret } from '../../lib/crypto.js';
+import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
+import { ShotgridClient, ShotgridApiError, clearTokenCache } from './ShotgridClient.js';
+import { writerFor, type ShotgridWriter } from './ShotgridWriter.js';
+import { asString } from './shotgridMapper.js';
+import { projectNameMatches } from './shotgridProjectGuard.js';
+import { assertNotTemplateProject } from './shotgridTemplateGuard.js';
 import {
   assertSafeBaseUrl,
   parseSettings,
   readOnlySettings,
   type ShotgridSettings,
-} from './shotgridSettings';
+} from './shotgridSettings.js';
 
 /**
  * Configuration of ShotGrid sites and project connections.

@@ -7,7 +7,7 @@ import {
   parseTaskPolicy,
   writableDepartments,
   type TaskWriteContext,
-} from './taskDepartmentPolicy';
+} from './taskDepartmentPolicy.js';
 
 /** An animation artist (department 1), under the restricted policy. */
 const artist = (over: Partial<TaskWriteContext> = {}): TaskWriteContext => ({

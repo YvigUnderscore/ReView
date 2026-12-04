@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Router, type NextFunction, type Request, type Response } from 'express';
-import { forbidden } from '../lib/errors';
+import { forbidden } from '../lib/errors.js';
 import {
   clearRefreshCookie,
   hasRefreshCsrfHeader,
   readRefreshCookie,
   setRefreshCookie,
-} from '../lib/refreshCookie';
-import { endSession, renewSession } from '../services/AuthSessionService';
+} from '../lib/refreshCookie.js';
+import { endSession, renewSession } from '../services/AuthSessionService.js';
 
 /**
  * `/api/auth/refresh`: the only path the refresh cookie is sent to (`lib/refreshCookie`), hence the two

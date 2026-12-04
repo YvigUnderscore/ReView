@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertWritable } from '../lib/publishLock';
-import { sanitizeVariantSelection, type UsdVariantSet } from '../lib/usdInspect';
-import { type UsdPurpose } from '../lib/blenderUsd';
-import { assertMediaManage } from './MediaService';
-import { enqueueMediaJob } from '../lib/queues';
-import { logAudit } from './AuditService';
-import type { UsdModelInfo, UsdRequest } from './ModelConvertService';
+import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertWritable } from '../lib/publishLock.js';
+import { sanitizeVariantSelection, type UsdVariantSet } from '../lib/usdInspect.js';
+import { type UsdPurpose } from '../lib/blenderUsd.js';
+import { assertMediaManage } from './MediaService.js';
+import { enqueueMediaJob } from '../lib/queues.js';
+import { logAudit } from './AuditService.js';
+import type { UsdModelInfo, UsdRequest } from './ModelConvertService.js';
 
 /**
  * Recomposition of a USD scene (Phase 45, 45.E): replays the conversion with another **variant selection** or another **purpose** (render/proxy/guide).

@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
-import { cameraAnimShape, channelSchema, curveKeySchema } from './cameraAnimSchema';
+import { cameraAnimShape, channelSchema, curveKeySchema } from './cameraAnimSchema.js';
 
 /** The schema as used by the persisted presentation: at least one key, 256 at most. */
 const presentationAnim = z.object(

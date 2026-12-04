@@ -3,23 +3,23 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { mediaObject: { findMany: vi.fn(), count: vi.fn() } },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/settings', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS: {} }));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
-import { listReviews } from './MediaService';
-import { prisma } from '../lib/prisma';
-import { Role, type Prisma } from '../generated/prisma/client';
+import { listReviews } from './MediaService.js';
+import { prisma } from '../lib/prisma.js';
+import { Role, type Prisma } from '../generated/prisma/client.js';
 
 const findMany = vi.mocked(prisma.mediaObject.findMany);
 const count = vi.mocked(prisma.mediaObject.count);

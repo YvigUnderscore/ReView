@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { slugify, slugifyFilename } from './slug';
+import { slugify, slugifyFilename } from './slug.js';
 
 describe('slugify', () => {
   it('lowercases and replaces spaces with dashes', () => {

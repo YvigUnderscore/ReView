@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
-import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../generated/prisma/client';
-import { createApp } from '../app';
-import { prisma } from '../lib/prisma';
+import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../generated/prisma/client.js';
+import { createApp } from '../app.js';
+import { prisma } from '../lib/prisma.js';
 
 /**
  * Automatic edit and asset space (Phase 45): integration.

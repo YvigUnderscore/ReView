@@ -4,8 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { inflateSync } from 'node:zlib';
 
-import { autoRadius, encodePng, project, renderPointCloudPng, robustRange } from './pointThumbnail';
-import type { PointCloud } from './splatPoints';
+import { autoRadius, encodePng, project, renderPointCloudPng, robustRange } from './pointThumbnail.js';
+import type { PointCloud } from './splatPoints.js';
 
 /** Minimal PNG decoder (RGBA, filter 0) — just enough to reread what we have just written. */
 function decodePng(png: Buffer): { width: number; height: number; pixels: Buffer } {

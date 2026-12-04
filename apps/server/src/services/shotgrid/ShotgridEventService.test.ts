@@ -9,12 +9,12 @@ const { connection, runSync } = vi.hoisted(() => ({
   runSync: vi.fn(),
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { shotgridConnection: connection } }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../../lib/queues', () => ({ shotgridQueue: { add: vi.fn() } }));
-vi.mock('./ShotgridSyncService', () => ({ runSync: (...args: unknown[]) => runSync(...args) }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: { shotgridConnection: connection } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/queues.js', () => ({ shotgridQueue: { add: vi.fn() } }));
+vi.mock('./ShotgridSyncService.js', () => ({ runSync: (...args: unknown[]) => runSync(...args) }));
 
-import { coalesceKey, handleEvent, parseEventType } from './ShotgridEventService';
+import { coalesceKey, handleEvent, parseEventType } from './ShotgridEventService.js';
 
 const LINKED = {
   id: 1,

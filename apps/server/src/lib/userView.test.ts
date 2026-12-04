@@ -3,12 +3,18 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('./storage', () => ({
+vi.mock('./storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: class {},
 }));
 
-import { displayName, initials, toSessionUser, toPublicUserOrDeleted, DELETED_USER_VIEW } from './userView';
+import {
+  displayName,
+  initials,
+  toSessionUser,
+  toPublicUserOrDeleted,
+  DELETED_USER_VIEW,
+} from './userView.js';
 
 describe('displayName', () => {
   it('prioritizes the username', () => {

@@ -13,19 +13,19 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
  */
 
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     studio: { findFirst: vi.fn() },
     setting: { findUnique: vi.fn() },
   },
 }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn() } }));
-vi.mock('../lib/settings', () => ({ getDefaultLocale: vi.fn(() => Promise.resolve('en')) }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn() } }));
+vi.mock('../lib/settings.js', () => ({ getDefaultLocale: vi.fn(() => Promise.resolve('en')) }));
 
 import { lookup } from 'node:dns/promises';
-import { notifyChat } from './ChatNotifyService';
-import { prisma } from '../lib/prisma';
-import { getDefaultLocale } from '../lib/settings';
+import { notifyChat } from './ChatNotifyService.js';
+import { prisma } from '../lib/prisma.js';
+import { getDefaultLocale } from '../lib/settings.js';
 
 const studioFind = vi.mocked(prisma.studio.findFirst);
 const settingFind = vi.mocked(prisma.setting.findUnique);

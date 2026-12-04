@@ -11,7 +11,7 @@ import {
   parseAnnotation,
   parseCameraState,
   parseGuestAnnotation,
-} from './commentPayload';
+} from './commentPayload.js';
 
 /**
  * A2-04: `annotation` and `cameraState` were `z.any()`. These cases state both halves of the

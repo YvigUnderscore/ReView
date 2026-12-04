@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { frameLabel, isFromReview, mediaFrameRate, stripHtml } from './ShotgridNoteSync';
+import { frameLabel, isFromReview, mediaFrameRate, stripHtml } from './ShotgridNoteSync.js';
 
 describe('frameLabel', () => {
   it('gives the frame when the rate is known', () => {

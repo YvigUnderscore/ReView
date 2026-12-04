@@ -10,13 +10,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  *  - a journal failure must not hold back the delivery: the subscriber still receives it;
  *  - a single fact published by two layers (service, then the legacy v1 route) counts once.
  */
-vi.mock('../lib/prisma', () => ({ prisma: { apiEvent: { create: vi.fn() } } }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
-vi.mock('./WebhookService', () => ({ emitWebhookEvent: vi.fn() }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { apiEvent: { create: vi.fn() } } }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
+vi.mock('./WebhookService.js', () => ({ emitWebhookEvent: vi.fn() }));
 
-import { prisma } from '../lib/prisma';
-import { emitWebhookEvent } from './WebhookService';
-import { publish } from './ApiEventService';
+import { prisma } from '../lib/prisma.js';
+import { emitWebhookEvent } from './WebhookService.js';
+import { publish } from './ApiEventService.js';
 
 /** `publish` is not awaited: the promise chain is left to run its course. */
 const settle = async () => {

@@ -3,15 +3,15 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../lib/prisma';
-import { env } from '../config/env';
-import { logger } from '../lib/logger';
-import { escapeHtml } from '../lib/html';
-import { isMailerConfigured, sendMail } from '../lib/mailer';
-import { mailLayout, mailButton, MAIL_ACCENT, MAIL_MUTED } from '../lib/mailTemplate';
-import { displayName } from '../lib/userView';
-import { badRequest, notFound } from '../lib/errors';
-import { t, type Locale } from '../i18n';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { logger } from '../lib/logger.js';
+import { escapeHtml } from '../lib/html.js';
+import { isMailerConfigured, sendMail } from '../lib/mailer.js';
+import { mailLayout, mailButton, MAIL_ACCENT, MAIL_MUTED } from '../lib/mailTemplate.js';
+import { displayName } from '../lib/userView.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { t, type Locale } from '../i18n/index.js';
 
 /**
  * Invitation of a new member (Phase 47): when an account is created, the administrator may choose not to set

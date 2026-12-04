@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 /**
  * Unsubscribe token for recurring mailings (digest, weekly report).

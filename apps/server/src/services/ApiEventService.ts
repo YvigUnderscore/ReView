@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import type { WebhookEvent } from '../lib/webhooks';
-import { emitWebhookEvent } from './WebhookService';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import type { WebhookEvent } from '../lib/webhooks.js';
+import { emitWebhookEvent } from './WebhookService.js';
 
 /**
  * v1 event journal.

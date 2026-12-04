@@ -9,7 +9,7 @@ import {
   isUsdPurpose,
   parseBlenderSummary,
   summarizeBlenderError,
-} from './blenderUsd';
+} from './blenderUsd.js';
 
 describe('isUsdPurpose', () => {
   it('accepts only known USD purposes', () => {

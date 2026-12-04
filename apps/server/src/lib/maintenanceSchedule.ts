@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from './logger';
-import { maintenanceQueue } from './queues';
+import { logger } from './logger.js';
+import { maintenanceQueue } from './queues.js';
 
 /**
  * Maintenance rhythm: daily digest, weekly report, purges.

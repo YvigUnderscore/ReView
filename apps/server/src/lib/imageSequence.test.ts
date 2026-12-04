@@ -19,7 +19,7 @@ import {
   sequenceInputOptions,
   sequenceManifestKey,
   sequenceSummary,
-} from './imageSequence';
+} from './imageSequence.js';
 
 /**
 /**

@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, AnnouncementType, AnnouncementFrequency } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import * as AnnouncementService from '../services/AnnouncementService';
+import { Role, AnnouncementType, AnnouncementFrequency } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import * as AnnouncementService from '../services/AnnouncementService.js';
 
 const router = Router();
 router.use(authenticate);

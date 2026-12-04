@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { frameChunk, parseClamResponse, ClamavRefusedError } from './clamav';
+import { frameChunk, parseClamResponse, ClamavRefusedError } from './clamav.js';
 
 describe('clamav', () => {
   it('frameChunk: uint32 BE prefix + data, empty chunk = terminator', () => {

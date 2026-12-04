@@ -10,18 +10,18 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
 /** Frozen exemption list: the development harness must remain reachable. */
-vi.mock('../../config/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../config/env')>();
+vi.mock('../../config/env.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../config/env.js')>();
   return { ...actual, env: { ...actual.env, SHOTGRID_INSECURE_HOSTS: 'sim.local:8890' } };
 });
 
 /** An authentication refusal must leave a trace: the logs are asserted here. */
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 import { lookup } from 'node:dns/promises';
-import { ShotgridClient, ShotgridApiError, clearTokenCache, flattenRecord } from './ShotgridClient';
-import { OutboundBlockedError } from '../../lib/safeFetch';
-import { logger } from '../../lib/logger';
+import { ShotgridClient, ShotgridApiError, clearTokenCache, flattenRecord } from './ShotgridClient.js';
+import { OutboundBlockedError } from '../../lib/safeFetch.js';
+import { logger } from '../../lib/logger.js';
 
 /**
  * The client talks to a simulated server through a replaced `fetch`: these tests describe the transport contract

@@ -1,15 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, type Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, forbidden, notFound } from '../lib/errors';
-import { toPublicUser } from '../lib/userView';
-import { getDefaultLocale } from '../lib/settings';
-import { localeFromPreferences, t, BASE_LOCALE, type Locale, type MessageKey, type TParams } from '../i18n';
-import { emitToUser } from './SocketService';
-import { sendToUser } from './PushService';
-import { getOnlineUserIds } from './PresenceService';
+import { Role, type Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, forbidden, notFound } from '../lib/errors.js';
+import { toPublicUser } from '../lib/userView.js';
+import { getDefaultLocale } from '../lib/settings.js';
+import {
+  localeFromPreferences,
+  t,
+  BASE_LOCALE,
+  type Locale,
+  type MessageKey,
+  type TParams,
+} from '../i18n/index.js';
+import { emitToUser } from './SocketService.js';
+import { sendToUser } from './PushService.js';
+import { getOnlineUserIds } from './PresenceService.js';
 
 /**
  * Internal messaging: private messages and written discussion groups.

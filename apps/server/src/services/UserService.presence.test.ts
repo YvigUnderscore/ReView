@@ -4,15 +4,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { db } = vi.hoisted(() => ({ db: { user: { findMany: vi.fn() } } }));
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: () => [1] }));
-vi.mock('../lib/userView', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [1] }));
+vi.mock('../lib/userView.js', () => ({
   toPublicUser: (u: { id: number; email: string }) =>
     Promise.resolve({ id: u.id, email: u.email, displayName: 'x', initials: 'x', avatarUrl: null }),
 }));
 
-import { listPresence } from './UserService';
-import { Role } from '../generated/prisma/client';
+import { listPresence } from './UserService.js';
+import { Role } from '../generated/prisma/client.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

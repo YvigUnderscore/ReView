@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MediaKind, MediaStatus, Role } from '../generated/prisma/client';
+import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
 /**
  * Automatic publication (Phase 50) — the batch that removes "publish" from the list of gestures.
@@ -33,8 +33,8 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: {
     getPresignedPutUrl: vi.fn(),
     getPresignedGetUrl: vi.fn(),
@@ -45,31 +45,31 @@ vi.mock('../lib/storage', () => ({
   },
   StorageService: { mediaKey: vi.fn(() => 'projects/p/sh/v/1/f.mov'), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({
+vi.mock('../lib/queues.js', () => ({
   enqueueMediaJob: vi.fn(() => Promise.resolve()),
   enqueueSpatialThumb: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./WatchService', () => ({ notifyWatchers: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
-vi.mock('./ChatNotifyService', () => ({ notifyChat: vi.fn() }));
-vi.mock('./shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
-vi.mock('./ReviewAssignmentService', () => ({ listReviewers: vi.fn(), setReviewers: vi.fn() }));
-vi.mock('../lib/mediaAccess', () => ({ logMediaAccess: vi.fn() }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../lib/clamav', () => ({ isClamavEnabled: () => false }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn(() => Promise.resolve(true)) }));
-vi.mock('../lib/projectRoles', () => ({ assertCanContribute: vi.fn(), isProjectManager: vi.fn() }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectQuota', () => ({ assertProjectQuota: vi.fn() }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
+vi.mock('./ChatNotifyService.js', () => ({ notifyChat: vi.fn() }));
+vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
+vi.mock('./ReviewAssignmentService.js', () => ({ listReviewers: vi.fn(), setReviewers: vi.fn() }));
+vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../lib/clamav.js', () => ({ isClamavEnabled: () => false }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../lib/projectRoles.js', () => ({ assertCanContribute: vi.fn(), isProjectManager: vi.fn() }));
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectQuota.js', () => ({ assertProjectQuota: vi.fn() }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForVersion: vi.fn(() => Promise.resolve(PROJECT)),
   resolveStorageContextForVersion: vi.fn(() =>
     Promise.resolve({ projectId: PROJECT, projectSlug: 'demo', parentSegment: 'sh0010', versionName: 'v01' }),
   ),
 }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(() => Promise.resolve(Number.MAX_SAFE_INTEGER)),
   getLiveSyncHz: vi.fn(() => Promise.resolve(2)),
   isDraftModeEnabled: vi.fn(() => Promise.resolve(false)),
@@ -81,23 +81,23 @@ vi.mock('../lib/settings', () => ({
 }));
 // The brief rule remains REAL (`checkReviewNote`): it is that which is exercised. Only the reading of the
 // project's settings is simulated.
-vi.mock('../lib/projectSettings', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/projectSettings')>()),
+vi.mock('../lib/projectSettings.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/projectSettings.js')>()),
   resolveProjectSettingsById: vi.fn(),
 }));
 // The deposited content is not the subject of the test: detection is simulated, the magic bytes are exercised
 // in `lib/fileSignatures`.
-vi.mock('../lib/fileSignatures', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/fileSignatures')>()),
+vi.mock('../lib/fileSignatures.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/fileSignatures.js')>()),
   validateMediaHeader: vi.fn(() => 'mov'),
 }));
 
-import { createUpload, finalize, reprocess } from './MediaService';
-import { storage } from '../lib/storage';
-import { enqueueMediaJob } from '../lib/queues';
-import { isDraftModeEnabled } from '../lib/settings';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { notifyWatchers } from './WatchService';
+import { createUpload, finalize, reprocess } from './MediaService.js';
+import { storage } from '../lib/storage.js';
+import { enqueueMediaJob } from '../lib/queues.js';
+import { isDraftModeEnabled } from '../lib/settings.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { notifyWatchers } from './WatchService.js';
 
 const PROJECT = 42;
 const USER = { id: 7, role: Role.ARTIST };

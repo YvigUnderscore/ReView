@@ -119,24 +119,24 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   };
 });
 
-vi.mock('../lib/redis', () => ({ redisConnectionOptions: {} }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/redis.js', () => ({ redisConnectionOptions: {} }));
+vi.mock('../lib/storage.js', () => ({
   storage: {
     downloadToFile: vi.fn().mockResolvedValue(undefined),
     uploadFile: vi.fn().mockResolvedValue(undefined),
   },
 }));
-vi.mock('../services/TimelineService', () => ({ exportPlan: vi.fn() }));
-vi.mock('../lib/logger', () => ({
+vi.mock('../services/TimelineService.js', () => ({ exportPlan: vi.fn() }));
+vi.mock('../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
-vi.mock('./shutdown', () => ({ registerWorkerShutdown: vi.fn() }));
+vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
 
-import './timelineExport.worker';
-import { storage } from '../lib/storage';
-import { exportPlan } from '../services/TimelineService';
-import { logger } from '../lib/logger';
-import { masterKey } from '../lib/timelineExport';
+import './timelineExport.worker.js';
+import { storage } from '../lib/storage.js';
+import { exportPlan } from '../services/TimelineService.js';
+import { logger } from '../lib/logger.js';
+import { masterKey } from '../lib/timelineExport.js';
 
 const PROFILE = { width: 1920, height: 1080, fps: 24 };
 

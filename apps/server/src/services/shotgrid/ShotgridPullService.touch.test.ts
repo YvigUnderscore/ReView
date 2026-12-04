@@ -6,19 +6,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // `vi.mock` is hoisted to the top of the file: the doubles must be too.
 const { emitToProject } = vi.hoisted(() => ({ emitToProject: vi.fn() }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./shotgridLinks.js', () => ({
   mapSgToLocal: vi.fn(),
   removeLink: vi.fn(),
   findByLocal: vi.fn(),
   findBySg: vi.fn(),
   upsertLink: vi.fn(),
 }));
-vi.mock('../SocketService', () => ({ emitToProject: (...a: unknown[]) => emitToProject(...a) }));
+vi.mock('../SocketService.js', () => ({ emitToProject: (...a: unknown[]) => emitToProject(...a) }));
 
-import { touch, type PullContext } from './ShotgridPullService';
-import { TouchedEntities } from './ShotgridTouched';
+import { touch, type PullContext } from './ShotgridPullService.js';
+import { TouchedEntities } from './ShotgridTouched.js';
 
 function context(touched?: TouchedEntities): PullContext {
   return { connection: { id: 1, projectId: 7 }, touched } as unknown as PullContext;

@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Readable } from 'node:stream';
-import { prisma } from '../lib/prisma';
-import { checkProjectAccess } from '../middleware/rbac';
-import { storage } from '../lib/storage';
-import { resolveProjectIdForVersion } from '../lib/pipeline';
-import { logMediaAccess } from '../lib/mediaAccess';
-import { hlsContentType } from '../lib/hls';
+import { prisma } from '../lib/prisma.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
+import { storage } from '../lib/storage.js';
+import { resolveProjectIdForVersion } from '../lib/pipeline.js';
+import { logMediaAccess } from '../lib/mediaAccess.js';
+import { hlsContentType } from '../lib/hls.js';
 import {
   HLS_URL_TTL_SEC,
   isSafeHlsName,
@@ -15,10 +15,10 @@ import {
   signingWindowStart,
   withPlaybackToken,
   withPresignedSegments,
-} from '../lib/hlsPlaylist';
-import { signMediaPlaybackToken, verifyMediaPlaybackToken } from '../lib/mediaToken';
-import { forbidden, notFound } from '../lib/errors';
-import type { SessionUser } from './mediaShared';
+} from '../lib/hlsPlaylist.js';
+import { signMediaPlaybackToken, verifyMediaPlaybackToken } from '../lib/mediaToken.js';
+import { forbidden, notFound } from '../lib/errors.js';
+import type { SessionUser } from './mediaShared.js';
 
 /**
  * ── HLS delivery (Phase 23, revised in wave 2: video no longer goes through Node) ────────────

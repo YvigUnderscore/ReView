@@ -3,24 +3,24 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { isValidDiscordWebhook } from '../lib/sanitize';
-import { badRequest, notFound } from '../lib/errors';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import * as AuditService from '../services/AuditService';
-import { storage } from '../lib/storage';
-import { imageTypeFromKey } from '../lib/uploadContentType';
-import { getLoginAppearance, loginBgUrl } from '../lib/loginAppearance';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { isValidDiscordWebhook } from '../lib/sanitize.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import * as AuditService from '../services/AuditService.js';
+import { storage } from '../lib/storage.js';
+import { imageTypeFromKey } from '../lib/uploadContentType.js';
+import { getLoginAppearance, loginBgUrl } from '../lib/loginAppearance.js';
 import {
   BOOLEAN_SETTING_KEYS,
   booleanSettingSchema,
   getSourceUrl,
   isDraftModeEnabled,
-} from '../lib/settings';
+} from '../lib/settings.js';
 
 const router = Router();
 

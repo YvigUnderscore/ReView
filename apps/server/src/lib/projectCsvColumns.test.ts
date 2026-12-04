@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { detectColumns, indexByField, normaliseHeader } from './projectCsvColumns';
+import { detectColumns, indexByField, normaliseHeader } from './projectCsvColumns.js';
 
 const fields = (headers: string[], overrides?: Parameters<typeof detectColumns>[1]) =>
   detectColumns(headers, overrides).map((c) => c.field);

@@ -5,22 +5,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // `vi.mock` is hoisted: the factory cannot capture a module variable. So it is created INSIDE the
 // factory, then retrieved through the import.
-vi.mock('../config/env', () => ({ env: { APP_URL: 'https://review.example' } }));
-vi.mock('../lib/prisma', () => ({
+vi.mock('../config/env.js', () => ({ env: { APP_URL: 'https://review.example' } }));
+vi.mock('../lib/prisma.js', () => ({
   prisma: { shareLink: { findUnique: vi.fn() }, user: { findUnique: vi.fn() } },
 }));
-vi.mock('../lib/mailer', () => ({
+vi.mock('../lib/mailer.js', () => ({
   isMailerConfigured: vi.fn().mockResolvedValue(true),
   sendMail: vi.fn().mockResolvedValue(true),
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/logger.js', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 
-import { ShareScope } from '../generated/prisma/client';
-import { renderShareMailHtml, scopeLine, sendShareMail, shareUrl } from './ShareMailService';
-import { prisma } from '../lib/prisma';
-import { env } from '../config/env';
-import { isMailerConfigured, sendMail } from '../lib/mailer';
+import { ShareScope } from '../generated/prisma/client.js';
+import { renderShareMailHtml, scopeLine, sendShareMail, shareUrl } from './ShareMailService.js';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { isMailerConfigured, sendMail } from '../lib/mailer.js';
 
 const envMock = env as unknown as { APP_URL: string | undefined };
 

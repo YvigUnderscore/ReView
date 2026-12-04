@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Readable } from 'node:stream';
-import { logger } from '../../lib/logger';
-import { AppError } from '../../lib/errors';
-import { safeFetch } from '../../lib/safeFetch';
-import { env } from '../../config/env';
-import type { SgRecord } from './shotgridMapper';
+import { logger } from '../../lib/logger.js';
+import { AppError } from '../../lib/errors.js';
+import { safeFetch } from '../../lib/safeFetch.js';
+import { env } from '../../config/env.js';
+import type { SgRecord } from './shotgridMapper.js';
 
 /**
  * Client for the ShotGrid / Flow Production Tracking REST API (v1.1).

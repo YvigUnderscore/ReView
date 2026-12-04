@@ -6,7 +6,7 @@ import { writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { sha256File } from './checksum';
+import { sha256File } from './checksum.js';
 
 describe('sha256File', () => {
   it('hash identical to an in-memory hash', async () => {

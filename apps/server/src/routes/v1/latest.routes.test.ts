@@ -24,12 +24,12 @@ const { db, caller } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
 // PARTIAL mock: the module also exports Zod schemas that a router mounted here builds at import
 // time (`reviewNoteSchema`). A full mock would make them disappear and mounting would fail
 // before the first test.
-vi.mock('../../lib/projectSettings', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../lib/projectSettings')>()),
+vi.mock('../../lib/projectSettings.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/projectSettings.js')>()),
   // The project's pipe: it is what lets compositing win over animation.
   resolveProjectSettingsById: vi.fn(() =>
     Promise.resolve({
@@ -40,18 +40,18 @@ vi.mock('../../lib/projectSettings', async (importOriginal) => ({
     }),
   ),
 }));
-vi.mock('../../lib/storage', () => ({
+vi.mock('../../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../../lib/queues', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
-vi.mock('../../services/SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../../services/AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('../../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
+vi.mock('../../services/SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../../services/AuditService.js', () => ({ logAudit: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import latestRoutes from './latest.routes';
-import { errorHandler } from '../../middleware/error';
+import latestRoutes from './latest.routes.js';
+import { errorHandler } from '../../middleware/error.js';
 
 const app = express()
   .use((req: Request, _res: Response, next: NextFunction) => {

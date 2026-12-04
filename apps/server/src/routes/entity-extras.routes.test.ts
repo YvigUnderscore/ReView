@@ -10,18 +10,18 @@ const { access, note, assignees, resolveProject } = vi.hoisted(() => ({
   resolveProject: vi.fn(),
 }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     req.user = { id: 42, role: 'ARTIST', email: 'a@b.c' };
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => ({
+vi.mock('../middleware/rbac.js', () => ({
   assertProjectAccess: access,
   requireRole: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
-vi.mock('../services/EntityNoteService', () => ({
+vi.mock('../services/EntityNoteService.js', () => ({
   NOTE_KINDS: ['episode', 'sequence', 'shot', 'asset'],
   TEMPLATE_SCOPES: ['all', 'episode', 'sequence', 'shot', 'asset'],
   resolveProject,
@@ -32,20 +32,20 @@ vi.mock('../services/EntityNoteService', () => ({
   updateTemplate: vi.fn(),
   deleteTemplate: vi.fn(),
 }));
-vi.mock('../services/EntityAssigneeService', () => ({
+vi.mock('../services/EntityAssigneeService.js', () => ({
   scopeAssignees: assignees,
   setAssignees: vi.fn(),
 }));
 // `currentStudioId` is local to the router and reads the first project that comes along for its studio.
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { project: { findFirst: vi.fn().mockResolvedValue({ studioId: 1 }) } },
 }));
 
 import express from 'express';
 import request from 'supertest';
-import entityExtrasRoutes from './entity-extras.routes';
-import { errorHandler } from '../middleware/error';
-import { forbidden } from '../lib/errors';
+import entityExtrasRoutes from './entity-extras.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { forbidden } from '../lib/errors.js';
 
 const app = express().use(express.json()).use('/api', entityExtrasRoutes).use(errorHandler);
 

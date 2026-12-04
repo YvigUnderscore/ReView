@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, ProjectStatus, TaskType, Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logAudit } from './AuditService';
-import { softDeleteProject, restoreProject, purgeProject } from '../lib/trash';
-import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails';
-import { avatarUrl } from '../lib/userView';
-import { getNumericSetting, SETTING_KEYS } from '../lib/settings';
+import { Role, ProjectStatus, TaskType, Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logAudit } from './AuditService.js';
+import { softDeleteProject, restoreProject, purgeProject } from '../lib/trash.js';
+import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
+import { avatarUrl } from '../lib/userView.js';
+import { getNumericSetting, SETTING_KEYS } from '../lib/settings.js';
 import {
   getStudioProjectDefaults,
   overriddenSections,
@@ -19,14 +19,14 @@ import {
   type ProjectSettingsOverride,
   type ProjectSettingsPatch,
   type SettingsSection,
-} from '../lib/projectSettings';
-import * as DepartmentService from './DepartmentService';
-import { slugify } from '../lib/slug';
-import { getProjectStorageUsage } from '../lib/projectQuota';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { parseShotsCsv, toShotsCsv } from '../lib/projectCsv';
-import { notFound, badRequest } from '../lib/errors';
-import { type PaginationParams, type Paginated, pageArgs, paginate, orderByFrom } from '../lib/pagination';
+} from '../lib/projectSettings.js';
+import * as DepartmentService from './DepartmentService.js';
+import { slugify } from '../lib/slug.js';
+import { getProjectStorageUsage } from '../lib/projectQuota.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { parseShotsCsv, toShotsCsv } from '../lib/projectCsv.js';
+import { notFound, badRequest } from '../lib/errors.js';
+import { type PaginationParams, type Paginated, pageArgs, paginate, orderByFrom } from '../lib/pagination.js';
 
 /**
  * Project business logic (list with thumbnails, CRUD, members, settings, trash, activity). The routes only

@@ -21,19 +21,19 @@ const { prismaMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: prismaMock }));
-vi.mock('../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
-vi.mock('./SocketService', () => ({ emitToUser: vi.fn() }));
-vi.mock('./PushService', () => ({ sendToUser: vi.fn() }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
+vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
+vi.mock('./SocketService.js', () => ({ emitToUser: vi.fn() }));
+vi.mock('./PushService.js', () => ({ sendToUser: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({
   resolveUserLocale: vi.fn(() => Promise.resolve('en')),
   getDefaultLocale: vi.fn(() => Promise.resolve('en')),
 }));
 
-import { notify } from './NotificationService';
-import { emitToUser } from './SocketService';
-import { sendToUser } from './PushService';
-import { resolveUserLocale } from '../lib/settings';
+import { notify } from './NotificationService.js';
+import { emitToUser } from './SocketService.js';
+import { sendToUser } from './PushService.js';
+import { resolveUserLocale } from '../lib/settings.js';
 
 const PREFS_ALL_OFF = { notifications: { reviewDecision: { inApp: false, push: false } } };
 

@@ -15,20 +15,20 @@ const h = vi.hoisted(() => ({
   emitToProject: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: h.db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: h.db }));
+vi.mock('../lib/storage.js', () => ({
   storage: h.storage,
   StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
 }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: h.checkProjectAccess }));
-vi.mock('../lib/pipeline', () => ({ resolveProjectIdForVersion: h.resolveProjectIdForVersion }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: h.checkProjectAccess }));
+vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForVersion: h.resolveProjectIdForVersion }));
+vi.mock('../lib/projectRoles.js', () => ({
   assertCanContribute: h.assertCanContribute,
   isProjectManager: h.isProjectManager,
 }));
-vi.mock('../lib/trash', () => h.trash);
-vi.mock('./AuditService', () => ({ logAudit: h.logAudit }));
-vi.mock('./SocketService', () => ({ emitToProject: h.emitToProject }));
+vi.mock('../lib/trash.js', () => h.trash);
+vi.mock('./AuditService.js', () => ({ logAudit: h.logAudit }));
+vi.mock('./SocketService.js', () => ({ emitToProject: h.emitToProject }));
 
 import {
   assertMediaManage,
@@ -37,7 +37,7 @@ import {
   setAutoThumbnail,
   setThumbnail,
   trash,
-} from './MediaManageService';
+} from './MediaManageService.js';
 
 const artist = { id: 7, role: 'ARTIST' as const };
 const supervisor = { id: 2, role: 'SUPERVISOR' as const };

@@ -17,7 +17,7 @@ import {
   serializeCube,
   SRGB_TEXTURE,
   viewKind,
-} from './ocioBake';
+} from './ocioBake.js';
 
 const near = (a: number, b: number, eps = 1e-4) => expect(Math.abs(a - b)).toBeLessThan(eps);
 

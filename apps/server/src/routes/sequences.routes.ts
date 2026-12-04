@@ -3,22 +3,22 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForSequence } from '../lib/pipeline';
-import { pipelineOverrideSchema } from '../lib/projectSettings';
-import { softDeleteSequence, restoreSequence, purgeSequence } from '../lib/trash';
-import { mountTrashRoutes } from './trashRoutes';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { badRequest, notFound } from '../lib/errors';
-import { assertLocalCreationAllowed } from '../services/shotgrid/ShotgridGuardService';
-import { MAX_PAGE_SIZE, paginate, pageArgs, paginationQuery, readPagination } from '../lib/pagination';
-import * as SequenceService from '../services/SequenceService';
-import { CARD_ASSIGNEE_SELECT, awaitingReviewBySequence, signAssignees } from '../lib/entityCardData';
-import * as EntityVisitService from '../services/EntityVisitService';
+import { Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { resolveProjectIdForSequence } from '../lib/pipeline.js';
+import { pipelineOverrideSchema } from '../lib/projectSettings.js';
+import { softDeleteSequence, restoreSequence, purgeSequence } from '../lib/trash.js';
+import { mountTrashRoutes } from './trashRoutes.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertLocalCreationAllowed } from '../services/shotgrid/ShotgridGuardService.js';
+import { MAX_PAGE_SIZE, paginate, pageArgs, paginationQuery, readPagination } from '../lib/pagination.js';
+import * as SequenceService from '../services/SequenceService.js';
+import { CARD_ASSIGNEE_SELECT, awaitingReviewBySequence, signAssignees } from '../lib/entityCardData.js';
+import * as EntityVisitService from '../services/EntityVisitService.js';
 
 const router = Router();
 router.use(authenticate);

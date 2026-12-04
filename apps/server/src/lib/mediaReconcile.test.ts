@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus } from '../generated/prisma/client';
+import { MediaStatus } from '../generated/prisma/client.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -13,11 +13,11 @@ const mocks = vi.hoisted(() => ({
   findMany: vi.fn<() => Promise<{ id: number; createdAt: Date; metadata: unknown }[]>>(),
   updateMany: vi.fn<(args: unknown) => Promise<{ count: number }>>(),
 }));
-vi.mock('./queues', () => ({ mediaQueue: { getJobs: mocks.getJobs } }));
-vi.mock('./prisma', () => ({
+vi.mock('./queues.js', () => ({ mediaQueue: { getJobs: mocks.getJobs } }));
+vi.mock('./prisma.js', () => ({
   prisma: { mediaObject: { findMany: mocks.findMany, updateMany: mocks.updateMany } },
 }));
-vi.mock('./logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
 import {
   liveMediaJobIds,
@@ -26,7 +26,7 @@ import {
   reconcileAction,
   reconcileFailureMessage,
   reconcileStuckMedia,
-} from './mediaReconcile';
+} from './mediaReconcile.js';
 
 afterEach(() => {
   mocks.getJobs.mockReset();

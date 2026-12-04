@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { commentTaskBody, TASK_DESCRIPTION_MAX, taskDescriptionField } from './taskPayload';
+import { commentTaskBody, TASK_DESCRIPTION_MAX, taskDescriptionField } from './taskPayload.js';
 
 describe('taskDescriptionField', () => {
   it('accepts a brief up to the limit and refuses one character more', () => {

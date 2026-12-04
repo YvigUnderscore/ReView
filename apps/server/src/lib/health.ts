@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from './prisma';
-import { getRedis } from './redis';
-import { storage } from './storage';
+import { prisma } from './prisma.js';
+import { getRedis } from './redis.js';
+import { storage } from './storage.js';
 
 /**
  * Health probe mechanics: timeouts, parallel execution, memoisation.

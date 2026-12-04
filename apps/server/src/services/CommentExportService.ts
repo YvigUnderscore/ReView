@@ -1,26 +1,26 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CommentState, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { htmlToText } from '../lib/mailText';
+import { CommentState, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { htmlToText } from '../lib/mailText.js';
 import {
   resolveProjectIdForMedia,
   resolveProjectIdForShot,
   resolveProjectIdForVersion,
-} from '../lib/pipeline';
-import { displayName } from '../lib/userView';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { resolveUserLocale } from '../lib/settings';
-import { t } from '../i18n';
-import { toNotesCsv, flattenNoteText, type NoteCsvRow } from '../lib/notesCsv';
-import { toEdl, timecodeAt, type EdlClip, type EdlColor } from '../lib/notesEdl';
-import { toOtio, type OtioClip, type OtioColor } from '../lib/notesOtio';
-import { renderNotesSheet, type SheetNote } from '../lib/notesSheetHtml';
-import { annotationToSvg } from '../lib/annotationSvg';
-import { collectClips, type ClipContext } from './CommentExportScope';
-import { createSheetImages, sheetLabels } from './CommentExportSheet';
+} from '../lib/pipeline.js';
+import { displayName } from '../lib/userView.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { resolveUserLocale } from '../lib/settings.js';
+import { t } from '../i18n/index.js';
+import { toNotesCsv, flattenNoteText, type NoteCsvRow } from '../lib/notesCsv.js';
+import { toEdl, timecodeAt, type EdlClip, type EdlColor } from '../lib/notesEdl.js';
+import { toOtio, type OtioClip, type OtioColor } from '../lib/notesOtio.js';
+import { renderNotesSheet, type SheetNote } from '../lib/notesSheetHtml.js';
+import { annotationToSvg } from '../lib/annotationSvg.js';
+import { collectClips, type ClipContext } from './CommentExportScope.js';
+import { createSheetImages, sheetLabels } from './CommentExportSheet.js';
 
 /**
  * Export of review notes outside the application (CSV, EDL, OTIO, printable sheet).

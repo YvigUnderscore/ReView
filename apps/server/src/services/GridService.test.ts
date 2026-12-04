@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     shot: { findMany: vi.fn(), count: vi.fn() },
     task: { findMany: vi.fn() },
@@ -24,10 +24,10 @@ import {
   type GridDepartment,
   type GridShotRow,
   type GridTaskRow,
-} from './GridService';
-import { prisma } from '../lib/prisma';
-import { decodeCursor } from '../lib/pagination';
-import { TaskStatus } from '../generated/prisma/client';
+} from './GridService.js';
+import { prisma } from '../lib/prisma.js';
+import { decodeCursor } from '../lib/pagination.js';
+import { TaskStatus } from '../generated/prisma/client.js';
 
 const departments: GridDepartment[] = [
   { id: 1, key: 'anim', name: 'Animation', color: '#22C55E', order: 0 },

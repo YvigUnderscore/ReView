@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 
 const { db } = vi.hoisted(() => ({
   db: {
@@ -15,20 +15,24 @@ const { db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/settings', () => ({ getNumericSetting: vi.fn(), getLiveSyncHz: vi.fn(), SETTING_KEYS: {} }));
-vi.mock('../lib/trash', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
-vi.mock('../middleware/rbac', () => ({ checkProjectAccess: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({
+  getNumericSetting: vi.fn(),
+  getLiveSyncHz: vi.fn(),
+  SETTING_KEYS: {},
+}));
+vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
+vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
-import { assertMediaManage } from './MediaService';
-import { checkProjectAccess } from '../middleware/rbac';
+import { assertMediaManage } from './MediaService.js';
+import { checkProjectAccess } from '../middleware/rbac.js';
 
 const PROJECT = 42;
 /** Media uploaded by user 7 before their demotion. */

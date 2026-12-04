@@ -9,7 +9,7 @@ import {
   compareVersions,
   acesDisplayName,
   DEFAULT_ACES_VERSION,
-} from './ocioAces';
+} from './ocioAces.js';
 
 describe('ocioAces — parsing of ACES assets (39.B)', () => {
   it('parses a studio-config asset', () => {

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { sgMediaName } from '../../lib/mediaNaming';
-import type { SyncJournal } from './ShotgridSyncJournal';
+import { prisma } from '../../lib/prisma.js';
+import { sgMediaName } from '../../lib/mediaNaming.js';
+import type { SyncJournal } from './ShotgridSyncJournal.js';
 
 /**
  * Realignment of media names already imported.

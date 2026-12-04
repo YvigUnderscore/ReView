@@ -9,24 +9,24 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn() }, auditLog: { create: vi.fn().mockResolvedValue({}) } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/sessions', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/sessions.js', () => ({
   createSession: vi.fn().mockResolvedValue('sid-1'),
   isSessionActive: vi.fn().mockResolvedValue(true),
   touchSession: vi.fn(),
 }));
-vi.mock('../lib/oidcConfig', () => ({ isPasswordLoginBlocked: vi.fn().mockResolvedValue(false) }));
-vi.mock('../lib/userView', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/oidcConfig.js', () => ({ isPasswordLoginBlocked: vi.fn().mockResolvedValue(false) }));
+vi.mock('../lib/userView.js', () => ({ toSessionUser: vi.fn(async (u: { id: number }) => ({ id: u.id })) }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: vi.fn(),
 }));
 
 import express from 'express';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
-import authRoutes from './auth.routes';
-import { errorHandler } from '../middleware/error';
+import authRoutes from './auth.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/auth', authRoutes).use(errorHandler);
 

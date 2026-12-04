@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind } from '../generated/prisma/client';
+import { MediaKind } from '../generated/prisma/client.js';
 import { describe, expect, it } from 'vitest';
 
-import { jobKindFor, spatialThumbSource } from './mediaJobKind';
+import { jobKindFor, spatialThumbSource } from './mediaJobKind.js';
 
 describe('jobKindFor', () => {
   it('routes each media family to its job on the media queue', () => {

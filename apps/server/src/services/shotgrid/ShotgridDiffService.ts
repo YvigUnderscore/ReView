@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../../lib/prisma';
-import { openConnection, type ConnectionContext } from './ShotgridConfigService';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard';
-import { asDate, asNumber, asString, plainName, type SgRecord } from './shotgridMapper';
-import { mapSgToLocal } from './shotgridLinks';
-import { sgDeepLink } from './shotgridSettings';
+import { prisma } from '../../lib/prisma.js';
+import { openConnection, type ConnectionContext } from './ShotgridConfigService.js';
+import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { asDate, asNumber, asString, plainName, type SgRecord } from './shotgridMapper.js';
+import { mapSgToLocal } from './shotgridLinks.js';
+import { sgDeepLink } from './shotgridSettings.js';
 
 /**
  * ReView <-> ShotGrid comparison.

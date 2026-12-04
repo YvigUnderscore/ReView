@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { logger } from '../lib/logger';
+import { logger } from '../lib/logger.js';
 import {
   getRedis,
   INSTANCE_ID,
@@ -11,7 +11,7 @@ import {
   redisNullableStrings,
   redisStrings,
   subscribeRedis,
-} from '../lib/redis';
+} from '../lib/redis.js';
 
 /**
  * Live review room (33.B) — **shared** state (Redis) of the synchronised sessions.

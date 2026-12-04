@@ -3,17 +3,17 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { WatchTargetType } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
+import { WatchTargetType } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
 import {
   resolveProjectIdForShot,
   resolveProjectIdForAsset,
   resolveProjectIdForVersion,
-} from '../lib/pipeline';
-import { notFound } from '../lib/errors';
-import * as WatchService from '../services/WatchService';
+} from '../lib/pipeline.js';
+import { notFound } from '../lib/errors.js';
+import * as WatchService from '../services/WatchService.js';
 
 const router = Router();
 router.use(authenticate);

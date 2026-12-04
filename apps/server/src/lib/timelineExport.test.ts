@@ -10,7 +10,7 @@ import {
   normalizeArgs,
   placeholderFilter,
   placeholderInputs,
-} from './timelineExport';
+} from './timelineExport.js';
 
 const PROFILE = { width: 1920, height: 1080, fps: 24 };
 

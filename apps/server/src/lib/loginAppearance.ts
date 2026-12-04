@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { prisma } from './prisma';
-import { storage } from './storage';
-import { imageTypeFromKey } from './uploadContentType';
+import { prisma } from './prisma.js';
+import { storage } from './storage.js';
+import { imageTypeFromKey } from './uploadContentType.js';
 
 /**
  * Styling of the login page — set by the admin, applied before any authentication. Background image (S3 key),

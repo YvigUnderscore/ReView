@@ -10,10 +10,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * `undefined` and sending continued without it: a silent failure, doubled by a degraded AUTH. And
  * plaintext dialogue must only be possible through an explicit setting, never by default.
  */
-vi.mock('./prisma', () => ({
+vi.mock('./prisma.js', () => ({
   prisma: { setting: { findUnique: vi.fn(), upsert: vi.fn() } },
 }));
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   env: {
     SMTP_HOST: undefined,
     SMTP_PASS: undefined,
@@ -23,16 +23,16 @@ vi.mock('../config/env', () => ({
     SMTP_FROM: 'ReView <no-reply@test>',
   },
 }));
-vi.mock('./crypto', () => ({
+vi.mock('./crypto.js', () => ({
   encryptSecret: vi.fn((v: string) => `enc(${v})`),
   decryptSecret: vi.fn(() => 'motdepasse'),
 }));
-vi.mock('./logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
+vi.mock('./logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
-import { prisma } from './prisma';
-import { decryptSecret } from './crypto';
-import { logger } from './logger';
-import { getEffectiveConfig, getPublicConfig, setConfig } from './smtpSettings';
+import { prisma } from './prisma.js';
+import { decryptSecret } from './crypto.js';
+import { logger } from './logger.js';
+import { getEffectiveConfig, getPublicConfig, setConfig } from './smtpSettings.js';
 
 /** `Setting` row as the service reads it. */
 const stored = (value: Record<string, unknown>) =>
@@ -63,7 +63,7 @@ describe('unreadable password (A3-03 / A3-08)', () => {
   it('decrypts nothing when the environment imposes the password', async () => {
     stored({ host: 'smtp.studio', passwordEnc: 'illisible' });
     vi.mocked(decryptSecret).mockReturnValue(null);
-    const { env } = await import('../config/env');
+    const { env } = await import('../config/env.js');
     env.SMTP_PASS = 'depuis-l-environnement';
     try {
       expect((await getEffectiveConfig())?.pass).toBe('depuis-l-environnement');
@@ -115,7 +115,7 @@ describe('unreadable password visible to the administrator (A3-03)', () => {
   it('does not report it when the environment imposes the password', async () => {
     stored({ host: 'smtp.studio', passwordEnc: 'illisible' });
     vi.mocked(decryptSecret).mockReturnValue(null);
-    const { env } = await import('../config/env');
+    const { env } = await import('../config/env.js');
     env.SMTP_PASS = 'depuis-l-environnement';
     try {
       expect((await getPublicConfig()).passwordUnreadable).toBe(false);

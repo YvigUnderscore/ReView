@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { canEditVersionTransform } from './versionPermissions';
+import { canEditVersionTransform } from './versionPermissions.js';
 
 /**
  * Truth table of the right to edit a version's transform. It has a visible consequence: the 3D

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { EntityType, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
+import type { EntityType, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
 import {
   resolveProjectIdForAsset,
   resolveProjectIdForSequence,
   resolveProjectIdForShot,
-} from '../lib/pipeline';
-import { resolveFavorites, type FavoriteView } from '../lib/favoriteEntities';
+} from '../lib/pipeline.js';
+import { resolveFavorites, type FavoriteView } from '../lib/favoriteEntities.js';
 
 /**
  * Sidebar favorites of a user. Access to the entity's project is asserted by the route (it holds the

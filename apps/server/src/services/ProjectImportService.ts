@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { conflict, notFound } from '../lib/errors';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { parseProjectCsv, type CsvIssue } from '../lib/projectCsvParse';
-import { CSV_FIELDS, type ColumnOverride, type CsvField } from '../lib/projectCsvColumns';
-import { logAudit } from './AuditService';
-import * as DepartmentService from './DepartmentService';
-import * as PipelineStatusService from './PipelineStatusService';
+import { Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { conflict, notFound } from '../lib/errors.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { parseProjectCsv, type CsvIssue } from '../lib/projectCsvParse.js';
+import { CSV_FIELDS, type ColumnOverride, type CsvField } from '../lib/projectCsvColumns.js';
+import { logAudit } from './AuditService.js';
+import * as DepartmentService from './DepartmentService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
 import {
   buildPlan,
   type ImportContext,
@@ -17,7 +17,7 @@ import {
   type ImportPlan,
   type RowOutcome,
   type ShotRef,
-} from './ProjectImportPlan';
+} from './ProjectImportPlan.js';
 
 /**
  * A studio's entry into ReView through a CSV file.

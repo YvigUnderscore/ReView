@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, Prisma, type Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService';
-import { logAudit } from './AuditService';
-import { badRequest, notFound } from '../lib/errors';
-import { discardUploadObjects } from '../lib/staleUploads';
-import { ignoreFailure } from '../lib/ignoreFailure';
+import { MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService.js';
+import { logAudit } from './AuditService.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { discardUploadObjects } from '../lib/staleUploads.js';
+import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 type SessionUser = { id: number; role: Role };
 

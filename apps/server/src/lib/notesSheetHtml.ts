@@ -13,7 +13,7 @@
  * it is a standalone document, not a surface of the application, and it must print properly on white paper.
  */
 
-import { escapeHtml } from './html';
+import { escapeHtml } from './html.js';
 
 /**
  * Illustration image of a note. Two cases: a whole image (media thumbnail) or a tile of the timeline sprite — the

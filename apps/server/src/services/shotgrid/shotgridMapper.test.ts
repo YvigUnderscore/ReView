@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { AssetType, TaskStatus, TaskType } from '../../generated/prisma/client';
+import { AssetType, TaskStatus, TaskType } from '../../generated/prisma/client.js';
 import {
   asDate,
   asEntityRef,
@@ -24,7 +24,7 @@ import {
   sgStepToTaskType,
   toSgDate,
   workdaysToMinutes,
-} from './shotgridMapper';
+} from './shotgridMapper.js';
 
 describe('shotgridMapper: status colours', () => {
   it('converts ShotGrid decimal RGB to hexadecimal', () => {

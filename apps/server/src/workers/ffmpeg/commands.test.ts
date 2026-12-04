@@ -77,14 +77,14 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('fluent-ffmpeg', () => ({ default: (input?: string) => new h.FakeCommand(input) }));
-vi.mock('../../config/env', () => ({ env: h.env }));
-vi.mock('../../lib/burnin', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../lib/burnin')>()),
+vi.mock('../../config/env.js', () => ({ env: h.env }));
+vi.mock('../../lib/burnin.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/burnin.js')>()),
   buildBurninFilters: () => ['drawtext=burn'],
 }));
-vi.mock('../../lib/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
-import { FfmpegTimeoutError } from '../../lib/ffmpegTimeout';
+import { FfmpegTimeoutError } from '../../lib/ffmpegTimeout.js';
 import {
   applyVideoChain,
   buildClientDerivative,
@@ -99,7 +99,7 @@ import {
   transcodeProxy,
   withEncoderFallback,
   type BurninJob,
-} from './commands';
+} from './commands.js';
 
 const run = { label: 'step', timeoutMs: 1_000 };
 const last = () => h.commands.at(-1)!;

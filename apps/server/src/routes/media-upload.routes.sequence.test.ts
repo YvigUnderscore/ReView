@@ -5,14 +5,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { completeSequence } = vi.hoisted(() => ({ completeSequence: vi.fn() }));
 
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: { user?: unknown }, _res: unknown, next: () => void) => {
     req.user = { id: 7, role: 'ARTIST', email: 'a@b.c' };
     next();
   },
 }));
-vi.mock('../services/ImageSequenceService', () => ({
+vi.mock('../services/ImageSequenceService.js', () => ({
   completeSequence,
   initSequence: vi.fn(),
   frameUploadUrls: vi.fn(),
@@ -20,18 +20,18 @@ vi.mock('../services/ImageSequenceService', () => ({
   // Bound read when the router's Zod schemas are built, not at call time.
   FRAME_URL_BATCH_MAX: 64,
 }));
-vi.mock('../services/MediaUploadService', () => ({
+vi.mock('../services/MediaUploadService.js', () => ({
   initMultipart: vi.fn(),
   partUploadUrls: vi.fn(),
   completeMultipart: vi.fn(),
   abortUpload: vi.fn(),
 }));
-vi.mock('../services/MediaService', () => ({ createUpload: vi.fn() }));
+vi.mock('../services/MediaService.js', () => ({ createUpload: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import uploadRoutes from './media-upload.routes';
-import { errorHandler } from '../middleware/error';
+import uploadRoutes from './media-upload.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/media', uploadRoutes).use(errorHandler);
 

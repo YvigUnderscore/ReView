@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Actor, RbacFixture } from './rbacFixture';
+import type { Actor, RbacFixture } from './rbacFixture.js';
 
 /**
  * Authorization matrix: declarative table of `[method, path, role, expected]` rows.

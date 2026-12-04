@@ -22,8 +22,8 @@ const { db, caller } = vi.hoisted(() => {
   };
 });
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('../../lib/storage', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../../lib/storage.js', () => ({
   storage: {
     getPresignedGetUrl: vi.fn((key: string, ttl?: number) =>
       Promise.resolve(`https://minio/${key}?ttl=${ttl}`),
@@ -33,14 +33,14 @@ vi.mock('../../lib/storage', () => ({
 }));
 // `mediaSourceKey` remains the real one: it decides which file gets served. Only the heavy
 // MediaService dependencies (files, socket, audit) are stubbed.
-vi.mock('../../lib/queues', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
-vi.mock('../../services/SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('../../services/AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('../../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
+vi.mock('../../services/SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('../../services/AuditService.js', () => ({ logAudit: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import mediaRoutes from './media.routes';
-import { errorHandler } from '../../middleware/error';
+import mediaRoutes from './media.routes.js';
+import { errorHandler } from '../../middleware/error.js';
 
 const app = express()
   .use((req: Request, _res: Response, next: NextFunction) => {

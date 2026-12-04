@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { USD_PURPOSES } from './blenderUsd';
+import { USD_PURPOSES } from './blenderUsd.js';
 
 /**
  * Schema of the "ReView override" (Phase 46, 46.D) — server mirror of the front-end type `v2/pages/review/three/sceneOverride.ts`. Any change must touch both.

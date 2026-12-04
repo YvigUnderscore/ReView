@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     mediaObject: {
       findFirst: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock('../lib/prisma', () => ({
     },
   },
 }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: {
     abortMultipartUpload: vi.fn().mockResolvedValue(undefined),
     deleteObject: vi.fn().mockResolvedValue(undefined),
@@ -24,17 +24,17 @@ vi.mock('../lib/storage', () => ({
     copyObject: vi.fn().mockResolvedValue(undefined),
   },
 }));
-vi.mock('./MediaService', () => ({
+vi.mock('./MediaService.js', () => ({
   createUpload: vi.fn(),
   mediaSourceKey: vi.fn(),
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 
-import { abortUpload, initMultipart, partSizeFor, MULTIPART_PART_SIZE } from './MediaUploadService';
-import { createUpload } from './MediaService';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { Role } from '../generated/prisma/client';
+import { abortUpload, initMultipart, partSizeFor, MULTIPART_PART_SIZE } from './MediaUploadService.js';
+import { createUpload } from './MediaService.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { Role } from '../generated/prisma/client.js';
 
 const findFirst = vi.mocked(prisma.mediaObject.findFirst);
 const remove = vi.mocked(prisma.mediaObject.delete);

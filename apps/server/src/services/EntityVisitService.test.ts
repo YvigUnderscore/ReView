@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     entityVisit: { findMany: vi.fn(), upsert: vi.fn() },
     shot: { findMany: vi.fn() },
@@ -12,8 +12,8 @@ vi.mock('../lib/prisma', () => ({
     $executeRaw: vi.fn(),
   },
 }));
-vi.mock('../lib/entityFreshness', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../lib/entityFreshness')>();
+vi.mock('../lib/entityFreshness.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/entityFreshness.js')>();
   return { ...real, activityByShot: vi.fn(), activityBySequence: vi.fn(), activityByAsset: vi.fn() };
 });
 
@@ -25,9 +25,9 @@ import {
   unseenByShot,
   visitableIdsOfProject,
   visitedAtFor,
-} from './EntityVisitService';
-import { prisma } from '../lib/prisma';
-import { activityByAsset, activityBySequence, activityByShot } from '../lib/entityFreshness';
+} from './EntityVisitService.js';
+import { prisma } from '../lib/prisma.js';
+import { activityByAsset, activityBySequence, activityByShot } from '../lib/entityFreshness.js';
 
 const d = (iso: string) => new Date(iso);
 

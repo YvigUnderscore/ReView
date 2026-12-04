@@ -34,15 +34,15 @@ const { markVisited, markManyVisited, visitableIdsOfProject } = vi.hoisted(() =>
   visitableIdsOfProject: vi.fn(),
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = caller.user;
     next();
   },
 }));
-vi.mock('../services/EntityVisitService', () => ({
+vi.mock('../services/EntityVisitService.js', () => ({
   markVisited,
   markManyVisited,
   visitableIdsOfProject,
@@ -50,8 +50,8 @@ vi.mock('../services/EntityVisitService', () => ({
 
 import express from 'express';
 import request from 'supertest';
-import visitsRoutes from './visits.routes';
-import { errorHandler } from '../middleware/error';
+import visitsRoutes from './visits.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express().use(express.json()).use('/api/visits', visitsRoutes).use(errorHandler);
 

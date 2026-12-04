@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { AssetType } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
+import { AssetType } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
 import {
   firstMediaThumbKeyForAsset,
   firstMediaThumbKeysForAssets,
   effectiveThumbnailUrl,
-} from '../lib/thumbnails';
-import { type PaginationParams, pageArgs, paginateCursor, withCursor } from '../lib/pagination';
-import { CARD_ASSIGNEE_SELECT, awaitingReviewByAsset, signAssignees } from '../lib/entityCardData';
-import { unseenByAsset } from './EntityVisitService';
-import * as PipelineStatusService from './PipelineStatusService';
-import { enqueuePush } from './shotgrid/ShotgridPushService';
-import { emitToProject } from './SocketService';
+} from '../lib/thumbnails.js';
+import { type PaginationParams, pageArgs, paginateCursor, withCursor } from '../lib/pagination.js';
+import { CARD_ASSIGNEE_SELECT, awaitingReviewByAsset, signAssignees } from '../lib/entityCardData.js';
+import { unseenByAsset } from './EntityVisitService.js';
+import * as PipelineStatusService from './PipelineStatusService.js';
+import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { emitToProject } from './SocketService.js';
 
 /** Business logic of assets. Project access (RBAC) is asserted in the route (10.D8). */
 

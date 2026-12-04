@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/client.js';
 import type { Request, Response, NextFunction } from 'express';
 
 /**
@@ -24,15 +24,15 @@ const { db, services } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../middleware/auth', async () => ({
-  ...(await import('../middleware/authUser')),
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../middleware/auth.js', async () => ({
+  ...(await import('../middleware/authUser.js')),
   authenticate: (req: Request, _res: Response, next: NextFunction) => {
     req.user = { id: 1, role: Role.ADMIN } as Request['user'];
     next();
   },
 }));
-vi.mock('../middleware/rbac', () => {
+vi.mock('../middleware/rbac.js', () => {
   const pass = (_req: Request, _res: Response, next: NextFunction) => next();
   return {
     requireRole: () => pass,
@@ -41,14 +41,14 @@ vi.mock('../middleware/rbac', () => {
     assertProjectAccess: vi.fn(async () => undefined),
   };
 });
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForShot: vi.fn(async () => 42),
   resolveProjectIdForSequence: vi.fn(async () => 42),
   resolveProjectIdForAsset: vi.fn(async () => 42),
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn(async () => undefined) }));
-vi.mock('../lib/projectRoles', () => ({ effectiveProjectRole: vi.fn(async () => Role.ADMIN) }));
-vi.mock('../lib/trash', () => ({
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn(async () => undefined) }));
+vi.mock('../lib/projectRoles.js', () => ({ effectiveProjectRole: vi.fn(async () => Role.ADMIN) }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteShot: vi.fn(),
   restoreShot: vi.fn(),
   purgeShot: vi.fn(),
@@ -59,27 +59,27 @@ vi.mock('../lib/trash', () => ({
   restoreAsset: vi.fn(),
   purgeAsset: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeyForAsset: vi.fn(async () => null),
   firstMediaThumbKeysForAssets: vi.fn(async () => new Map()),
   effectiveThumbnailUrl: vi.fn(async () => null),
 }));
-vi.mock('../services/ShotService', () => ({ update: services.shotUpdate }));
-vi.mock('../services/AssetService', () => ({ update: services.assetUpdate }));
-vi.mock('../services/ProjectService', () => ({ updateProject: services.projectUpdate }));
-vi.mock('../services/SequenceService', () => ({ update: services.sequenceUpdate }));
-vi.mock('../services/PipelineLatestService', () => ({}));
-vi.mock('../services/PipelineStatusService', () => ({ assertBelongsToProject: vi.fn() }));
-vi.mock('../services/shotgrid/ShotgridGuardService', () => ({ assertLocalCreationAllowed: vi.fn() }));
-vi.mock('../services/shotgrid/ShotgridPushService', () => ({ enqueuePush: vi.fn() }));
+vi.mock('../services/ShotService.js', () => ({ update: services.shotUpdate }));
+vi.mock('../services/AssetService.js', () => ({ update: services.assetUpdate }));
+vi.mock('../services/ProjectService.js', () => ({ updateProject: services.projectUpdate }));
+vi.mock('../services/SequenceService.js', () => ({ update: services.sequenceUpdate }));
+vi.mock('../services/PipelineLatestService.js', () => ({}));
+vi.mock('../services/PipelineStatusService.js', () => ({ assertBelongsToProject: vi.fn() }));
+vi.mock('../services/shotgrid/ShotgridGuardService.js', () => ({ assertLocalCreationAllowed: vi.fn() }));
+vi.mock('../services/shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
 
 import express from 'express';
 import request from 'supertest';
-import shotsRoutes from './shots.routes';
-import assetsRoutes from './assets.routes';
-import sequencesRoutes from './sequences.routes';
-import projectsRoutes from './projects.routes';
-import { errorHandler } from '../middleware/error';
+import shotsRoutes from './shots.routes.js';
+import assetsRoutes from './assets.routes.js';
+import sequencesRoutes from './sequences.routes.js';
+import projectsRoutes from './projects.routes.js';
+import { errorHandler } from '../middleware/error.js';
 
 const app = express()
   .use(express.json())

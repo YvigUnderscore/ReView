@@ -7,14 +7,16 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn(), update: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/settings', () => ({ getSourceUrl: vi.fn().mockResolvedValue('https://example.test/src') }));
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/settings.js', () => ({
+  getSourceUrl: vi.fn().mockResolvedValue('https://example.test/src'),
+}));
 
 import express from 'express';
 import request from 'supertest';
-import unsubscribeRoutes from './unsubscribe.routes';
-import { errorHandler } from '../middleware/error';
-import { signUnsubscribe } from '../lib/unsubscribe';
+import unsubscribeRoutes from './unsubscribe.routes.js';
+import { errorHandler } from '../middleware/error.js';
+import { signUnsubscribe } from '../lib/unsubscribe.js';
 
 const app = express()
   .use(express.json())

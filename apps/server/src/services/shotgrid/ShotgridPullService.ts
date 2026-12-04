@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { PipelineStatus } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import type { ConnectionContext } from './ShotgridConfigService';
-import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard';
+import type { PipelineStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import type { ConnectionContext } from './ShotgridConfigService.js';
+import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard.js';
 import {
   asDate,
   asEntityRef,
@@ -18,7 +18,7 @@ import {
   sgDisplayName,
   sgStepToTaskType,
   type SgRecord,
-} from './shotgridMapper';
+} from './shotgridMapper.js';
 import {
   findByLocal,
   findBySg,
@@ -30,16 +30,21 @@ import {
   type SequenceLinkData,
   type ShotLinkData,
   type TaskLinkData,
-} from './shotgridLinks';
-import { syncThumbnail } from './ShotgridThumbnails';
-import { sgIdsOfType } from './ShotgridSyncPasses';
-import type { SyncJournal } from './ShotgridSyncJournal';
-import { can } from './shotgridSettings';
-import { enqueuePush } from './ShotgridPushService';
-import { emitToProject } from '../SocketService';
-import { isReplayable, TOUCHED_EVENT_NAME, type TouchedEntities, type TouchedKind } from './ShotgridTouched';
-import { resolveForTask, type TaskDepartment } from '../DepartmentService';
-import { ignoreFailure } from '../../lib/ignoreFailure';
+} from './shotgridLinks.js';
+import { syncThumbnail } from './ShotgridThumbnails.js';
+import { sgIdsOfType } from './ShotgridSyncPasses.js';
+import type { SyncJournal } from './ShotgridSyncJournal.js';
+import { can } from './shotgridSettings.js';
+import { enqueuePush } from './ShotgridPushService.js';
+import { emitToProject } from '../SocketService.js';
+import {
+  isReplayable,
+  TOUCHED_EVENT_NAME,
+  type TouchedEntities,
+  type TouchedKind,
+} from './ShotgridTouched.js';
+import { resolveForTask, type TaskDepartment } from '../DepartmentService.js';
+import { ignoreFailure } from '../../lib/ignoreFailure.js';
 
 /**
  * Import of the production hierarchy from ShotGrid.

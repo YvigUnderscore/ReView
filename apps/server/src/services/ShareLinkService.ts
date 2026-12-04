@@ -3,11 +3,11 @@
 
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { ShareScope, type MediaKind, type SharePermission } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logAudit } from './AuditService';
-import { publishedMediaWhere } from './ClientShareService';
-import { badRequest, notFound } from '../lib/errors';
+import { ShareScope, type MediaKind, type SharePermission } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logAudit } from './AuditService.js';
+import { publishedMediaWhere } from './ClientShareService.js';
+import { badRequest, notFound } from '../lib/errors.js';
 
 /**
  * The studio side of sharing: create, list and revoke links, and offer what is needed to choose their scope.

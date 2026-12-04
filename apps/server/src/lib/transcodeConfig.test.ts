@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { selectRenditions, type TranscodeConfig } from './transcodeConfig';
+import { selectRenditions, type TranscodeConfig } from './transcodeConfig.js';
 
 const config: TranscodeConfig = {
   enabled: true,

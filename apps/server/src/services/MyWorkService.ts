@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { paginate, pageArgs, type Paginated, type PaginationParams } from '../lib/pagination';
+import type { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { paginate, pageArgs, type Paginated, type PaginationParams } from '../lib/pagination.js';
 import {
   commentFeedWhere,
   myOpenTasksWhere,
   myRetakesWhere,
   taskOfProject,
   type SessionUser,
-} from '../lib/homeScope';
+} from '../lib/homeScope.js';
 
 /**
  * Cross-cutting views of "what awaits me": my tasks and the latest comments of my scope.

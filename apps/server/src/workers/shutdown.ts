@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown';
-import { logger } from '../lib/logger';
+import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Shutdown of a BullMQ queue consumer.

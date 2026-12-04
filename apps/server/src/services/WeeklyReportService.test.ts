@@ -3,11 +3,11 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../lib/mailer', () => ({ isMailerConfigured: () => false, sendMail: vi.fn() }));
-vi.mock('../config/env', () => ({ env: { APP_URL: 'https://review.studio' } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../lib/mailer.js', () => ({ isMailerConfigured: () => false, sendMail: vi.fn() }));
+vi.mock('../config/env.js', () => ({ env: { APP_URL: 'https://review.studio' } }));
 
-import { renderWeeklyReportHtml, sendWeeklyReports, type ProjectWeekly } from './WeeklyReportService';
+import { renderWeeklyReportHtml, sendWeeklyReports, type ProjectWeekly } from './WeeklyReportService.js';
 
 const projects: ProjectWeekly[] = [
   {

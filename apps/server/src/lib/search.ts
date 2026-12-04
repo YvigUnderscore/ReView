@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, MediaKind, MediaStatus, Prisma } from '../generated/prisma/client';
-import { prisma } from './prisma';
-import { bestScore, rankBy } from './searchRank';
-import { searchComments, type CommentHit } from './searchComments';
-import { EXTRA_LIMITS, searchExtras, type Contains, type ExtraResults } from './searchExtras';
+import { Role, MediaKind, MediaStatus, Prisma } from '../generated/prisma/client.js';
+import { prisma } from './prisma.js';
+import { bestScore, rankBy } from './searchRank.js';
+import { searchComments, type CommentHit } from './searchComments.js';
+import { EXTRA_LIMITS, searchExtras, type Contains, type ExtraResults } from './searchExtras.js';
 
 /**
  * Multi-entity global search (Ctrl+K palette).

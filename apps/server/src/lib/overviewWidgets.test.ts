@@ -9,14 +9,14 @@ import {
   OVERVIEW_ROWS,
   OVERVIEW_WIDGETS,
   overviewLayoutSchema,
-} from './overviewWidgets';
+} from './overviewWidgets.js';
 
 /**
  * The registry lives in two copies (one package cannot import the sources of the other). This test is the only guard:
  * a copy amended without the other would give a screen offering a block the server refuses to save, or the reverse — and
  * the refusal lands on the person composing their page, at the moment they compose it.
  */
-const FRONT = path.join(__dirname, '..', '..', '..', 'web', 'src', 'v2');
+const FRONT = path.join(import.meta.dirname, '..', '..', '..', 'web', 'src', 'v2');
 const FRONT_COPY = path.join(FRONT, 'pages', 'project', 'overview', 'overviewWidgets.ts');
 // The overview uses the shared widget sizing model since the frontend dropped its own copy.
 const FRONT_SIZING = path.join(FRONT, 'components', 'widgets', 'widgetSizing.ts');

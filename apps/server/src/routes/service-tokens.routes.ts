@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { badRequest } from '../lib/errors';
-import * as ApiTokenService from '../services/ApiTokenService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { badRequest } from '../lib/errors.js';
+import * as ApiTokenService from '../services/ApiTokenService.js';
 
 /**
  * Service tokens (API v1): machine identities for a render farm, a pipeline daemon or a bot. Reserved to

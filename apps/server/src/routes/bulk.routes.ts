@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { TaskStatus, VersionStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import * as BulkService from '../services/BulkService';
-import * as AssignmentService from '../services/AssignmentService';
-import * as ReviewDecisionService from '../services/ReviewDecisionService';
-import { DELETE_DOMAINS } from '../services/BulkService';
+import { TaskStatus, VersionStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import * as BulkService from '../services/BulkService.js';
+import * as AssignmentService from '../services/AssignmentService.js';
+import * as ReviewDecisionService from '../services/ReviewDecisionService.js';
+import { DELETE_DOMAINS } from '../services/BulkService.js';
 
 /**
  * Bulk actions (13.C). Thin router: validates (Zod, max 200 ids) then delegates to `BulkService`,

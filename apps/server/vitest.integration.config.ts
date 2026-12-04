@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { defineConfig } from 'vitest/config';
-import { loadItestDatabaseUrl } from './src/integration/itestEnv';
+import { loadItestDatabaseUrl } from './src/integration/itestEnv.js';
 
 /**
  * Integration tests: require Postgres/Redis/MinIO (see the dedicated CI job).

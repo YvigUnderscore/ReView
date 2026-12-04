@@ -3,11 +3,11 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import * as DashboardService from '../services/DashboardService';
-import * as MyWorkService from '../services/MyWorkService';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import * as DashboardService from '../services/DashboardService.js';
+import * as MyWorkService from '../services/MyWorkService.js';
 
 const router = Router();
 router.use(authenticate);

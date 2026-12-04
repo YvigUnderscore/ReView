@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     sequence: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn() },
     // "Waiting for review" badge of the shots: a grouped SQL aggregate for the sheet.
@@ -12,7 +12,7 @@ vi.mock('../lib/prisma', () => ({
   },
 }));
 
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/thumbnails.js', () => ({
   effectiveThumbnailUrl: vi.fn((key: string | null, fallback: string | null) =>
     Promise.resolve(key ? `url:${key}` : fallback ? `url:${fallback}` : null),
   ),
@@ -24,18 +24,18 @@ vi.mock('../lib/thumbnails', () => ({
   firstMediaThumbKeyForSequence: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`url:${key}`)) },
 }));
 
-import { createBulk, getDetail, signSequenceThumbnails } from './SequenceService';
-import { prisma } from '../lib/prisma';
+import { createBulk, getDetail, signSequenceThumbnails } from './SequenceService.js';
+import { prisma } from '../lib/prisma.js';
 import {
   firstMediaThumbKeyForSequence,
   firstMediaThumbKeysForAssets,
   firstMediaThumbKeysForSequences,
   firstMediaThumbKeysForShots,
-} from '../lib/thumbnails';
+} from '../lib/thumbnails.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

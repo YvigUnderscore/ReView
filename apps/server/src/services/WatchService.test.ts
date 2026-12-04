@@ -3,18 +3,18 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     watch: { findMany: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn() },
     mediaObject: { findUnique: vi.fn() },
     version: { findUnique: vi.fn() },
   },
 }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
 
-import { setWatch, notifyWatchers } from './WatchService';
-import { prisma } from '../lib/prisma';
-import { notify } from './NotificationService';
+import { setWatch, notifyWatchers } from './WatchService.js';
+import { prisma } from '../lib/prisma.js';
+import { notify } from './NotificationService.js';
 
 beforeEach(() => {
   vi.clearAllMocks();

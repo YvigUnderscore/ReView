@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role, WatchTargetType } from '../generated/prisma/client';
+import { Role, WatchTargetType } from '../generated/prisma/client.js';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     version: { findFirst: vi.fn() },
     mediaObject: { findFirst: vi.fn() },
@@ -19,33 +19,35 @@ vi.mock('../lib/prisma', () => ({
     $transaction: vi.fn(async (ops: unknown[]) => ops),
   },
 }));
-vi.mock('../lib/projectGuard', () => ({ assertProjectWritable: vi.fn() }));
-vi.mock('../lib/projectRoles', () => ({
+vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: vi.fn() }));
+vi.mock('../lib/projectRoles.js', () => ({
   isProjectManager: vi.fn(async () => true),
   canContribute: (role: Role) => role !== Role.CLIENT,
   effectiveProjectRole: vi.fn(async (_id: number, role: Role) => role),
 }));
-vi.mock('../lib/projectSettings', async (importOriginal) => ({
+vi.mock('../lib/projectSettings.js', async (importOriginal) => ({
   // `checkReviewNote` IS the rule: mocking it would only test the mock.
-  ...(await importOriginal<typeof import('../lib/projectSettings')>()),
+  ...(await importOriginal<typeof import('../lib/projectSettings.js')>()),
   resolveProjectSettingsById: vi.fn(),
 }));
-vi.mock('./SocketService', () => ({ emitToProject: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./NotificationService', () => ({ notify: vi.fn() }));
-vi.mock('./WatchService', () => ({ setWatch: vi.fn() }));
-vi.mock('./ApiEventService', () => ({ publish: vi.fn() }));
+vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./NotificationService.js', () => ({ notify: vi.fn() }));
+vi.mock('./WatchService.js', () => ({ setWatch: vi.fn() }));
+vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
 // The photo is signed by the service: the test checks the rendered shape, not the signature.
-vi.mock('../lib/userView', () => ({ avatarUrl: vi.fn(async (key: string | null) => key && `url:${key}`) }));
+vi.mock('../lib/userView.js', () => ({
+  avatarUrl: vi.fn(async (key: string | null) => key && `url:${key}`),
+}));
 
-import { listReviewers, setReviewers, updateNote } from './ReviewAssignmentService';
-import { prisma } from '../lib/prisma';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { isProjectManager } from '../lib/projectRoles';
-import { emitToProject } from './SocketService';
-import { logAudit } from './AuditService';
-import { notify } from './NotificationService';
-import { setWatch } from './WatchService';
+import { listReviewers, setReviewers, updateNote } from './ReviewAssignmentService.js';
+import { prisma } from '../lib/prisma.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { isProjectManager } from '../lib/projectRoles.js';
+import { emitToProject } from './SocketService.js';
+import { logAudit } from './AuditService.js';
+import { notify } from './NotificationService.js';
+import { setWatch } from './WatchService.js';
 
 const person = (id: number, name: string) => ({
   id,

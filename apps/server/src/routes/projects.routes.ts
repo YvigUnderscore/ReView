@@ -3,14 +3,14 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role, ProjectStatus } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole, requireProjectAccess, requireProjectManage } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { effectiveProjectRole } from '../lib/projectRoles';
-import { paginationQuery, readPagination } from '../lib/pagination';
-import { projectSettingsSchema } from '../lib/projectSettings';
-import * as ProjectService from '../services/ProjectService';
+import { Role, ProjectStatus } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole, requireProjectAccess, requireProjectManage } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { effectiveProjectRole } from '../lib/projectRoles.js';
+import { paginationQuery, readPagination } from '../lib/pagination.js';
+import { projectSettingsSchema } from '../lib/projectSettings.js';
+import * as ProjectService from '../services/ProjectService.js';
 
 const router = Router();
 router.use(authenticate);

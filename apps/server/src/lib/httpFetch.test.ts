@@ -6,8 +6,8 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
 
 import { lookup } from 'node:dns/promises';
-import { fetchAllowlisted, readCappedBody } from './httpFetch';
-import { OutboundBlockedError, OutboundTimeoutError, OutboundTooLargeError } from './safeFetch';
+import { fetchAllowlisted, readCappedBody } from './httpFetch.js';
+import { OutboundBlockedError, OutboundTimeoutError, OutboundTooLargeError } from './safeFetch.js';
 
 /**
  * `fetchAllowlisted` exists for one reason: a host allow-list checked once on the starting URL says nothing about the

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { parseOcioDisplays, isValidDisplayView } from './ocioDisplays';
+import { parseOcioDisplays, isValidDisplayView } from './ocioDisplays.js';
 
 const SAMPLE = `ocio_profile_version: 2
 

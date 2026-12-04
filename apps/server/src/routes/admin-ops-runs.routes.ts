@@ -3,18 +3,18 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate, requireUser } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { identityRateKey, rateLimit } from '../middleware/rateLimit';
-import { badRequest, conflict, notFound } from '../lib/errors';
-import { BACKUP_STAMP, RUN_ID, VERSION_TAG, buildOrder, newRunId, type OpsKind } from '../lib/opsOrder';
-import { logAudit } from '../services/AuditService';
-import * as ApiTokenService from '../services/ApiTokenService';
-import * as OpsSpoolService from '../services/OpsSpoolService';
-import * as ReleaseService from '../services/ReleaseService';
-import { env } from '../config/env';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { identityRateKey, rateLimit } from '../middleware/rateLimit.js';
+import { badRequest, conflict, notFound } from '../lib/errors.js';
+import { BACKUP_STAMP, RUN_ID, VERSION_TAG, buildOrder, newRunId, type OpsKind } from '../lib/opsOrder.js';
+import { logAudit } from '../services/AuditService.js';
+import * as ApiTokenService from '../services/ApiTokenService.js';
+import * as OpsSpoolService from '../services/OpsSpoolService.js';
+import * as ReleaseService from '../services/ReleaseService.js';
+import { env } from '../config/env.js';
 
 /**
  * Orders an operation and follows its progress.

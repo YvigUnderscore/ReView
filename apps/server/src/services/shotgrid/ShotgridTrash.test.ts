@@ -14,9 +14,9 @@ const { db, linkMap } = vi.hoisted(() => ({
   linkMap: { mapSgToLocal: vi.fn(), removeLink: vi.fn() },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: db }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./shotgridLinks.js', () => ({
   mapSgToLocal: (...a: unknown[]) => linkMap.mapSgToLocal(...a),
   removeLink: (...a: unknown[]) => linkMap.removeLink(...a),
   findByLocal: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock('./shotgridLinks', () => ({
   upsertLink: vi.fn(),
 }));
 
-import { confirmGone, trashRemoved, type PullContext } from './ShotgridPullService';
+import { confirmGone, trashRemoved, type PullContext } from './ShotgridPullService.js';
 
 const findById = vi.fn();
 

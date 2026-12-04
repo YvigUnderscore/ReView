@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { notFound } from '../lib/errors';
-import { toPublicUser } from '../lib/userView';
-import { getOnlineUserIds } from './PresenceService';
-import { redactAuditMetadata } from './AuditService';
+import { prisma } from '../lib/prisma.js';
+import { notFound } from '../lib/errors.js';
+import { toPublicUser } from '../lib/userView.js';
+import { getOnlineUserIds } from './PresenceService.js';
+import { redactAuditMetadata } from './AuditService.js';
 
 /**
  * Detailed record of an account for administration: full profile, projects (memberships + effective

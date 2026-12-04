@@ -3,15 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { readPagination, pageArgs, paginate } from '../../lib/pagination';
-import { commentSelect, toComment } from '../../lib/v1Resources';
-import * as CommentService from '../../services/CommentService';
-import * as ApiEventService from '../../services/ApiEventService';
-import { idParam, requireMediaProject, requireVersionProject, readQuery } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { readPagination, pageArgs, paginate } from '../../lib/pagination.js';
+import { commentSelect, toComment } from '../../lib/v1Resources.js';
+import * as CommentService from '../../services/CommentService.js';
+import * as ApiEventService from '../../services/ApiEventService.js';
+import { idParam, requireMediaProject, requireVersionProject, readQuery } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Review comments (API v1): read and post.

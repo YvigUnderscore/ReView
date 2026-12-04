@@ -3,14 +3,14 @@
 
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { authenticate, requireUser } from '../middleware/auth';
-import { assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { resolveProjectIdForAsset } from '../lib/pipeline';
-import { assertProjectWritable } from '../lib/projectGuard';
-import { assertCanContribute } from '../lib/projectRoles';
-import { emitToProject } from '../services/SocketService';
-import { notFound } from '../lib/errors';
+import { authenticate, requireUser } from '../middleware/auth.js';
+import { assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { resolveProjectIdForAsset } from '../lib/pipeline.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import { assertCanContribute } from '../lib/projectRoles.js';
+import { emitToProject } from '../services/SocketService.js';
+import { notFound } from '../lib/errors.js';
 import {
   boardDocumentSchema,
   fileIdSchema,
@@ -19,7 +19,7 @@ import {
   writeBoard,
   type BoardDocument,
   type BoardScope,
-} from '../services/BoardService';
+} from '../services/BoardService.js';
 
 /**
  * Mood and reference boards (9.B): one board per project and one board per asset (Excalidraw).

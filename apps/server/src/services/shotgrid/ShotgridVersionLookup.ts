@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard';
-import type { ShotgridClient } from './ShotgridClient';
-import { logger } from '../../lib/logger';
+import { belongsToProject, projectFilter, type ProjectScope } from './shotgridProjectGuard.js';
+import type { ShotgridClient } from './ShotgridClient.js';
+import { logger } from '../../lib/logger.js';
 
 /**
  * Does a Version already carrying this code exist on the site?

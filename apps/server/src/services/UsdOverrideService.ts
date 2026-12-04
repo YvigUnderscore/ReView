@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { badRequest, notFound } from '../lib/errors';
-import { assertWritable } from '../lib/publishLock';
-import { isEmptySceneOverride, type SceneOverride } from '../lib/sceneOverride';
-import { assertMediaManage } from './MediaService';
-import { logAudit } from './AuditService';
+import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, notFound } from '../lib/errors.js';
+import { assertWritable } from '../lib/publishLock.js';
+import { isEmptySceneOverride, type SceneOverride } from '../lib/sceneOverride.js';
+import { assertMediaManage } from './MediaService.js';
+import { logAudit } from './AuditService.js';
 
 /**
  * Base override of a 3D scene (Phase 46, 46.D) — `metadata.usdOverride`.

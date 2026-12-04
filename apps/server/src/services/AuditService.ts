@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { displayName, initials, avatarUrl } from '../lib/userView';
-import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination';
+import { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { displayName, initials, avatarUrl } from '../lib/userView.js';
+import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination.js';
 
 /**
  * Audit log (Phase 21): writing (`logAudit`) and paginated reading (`list`).

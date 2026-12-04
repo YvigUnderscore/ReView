@@ -20,20 +20,20 @@ const { db, scope, sheet, projectSettings } = vi.hoisted(() => ({
   projectSettings: { resolveProjectSettingsById: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('../lib/pipeline', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('../lib/pipeline.js', () => ({
   resolveProjectIdForMedia: vi.fn().mockResolvedValue(5),
   resolveProjectIdForVersion: vi.fn().mockResolvedValue(5),
   resolveProjectIdForShot: vi.fn().mockResolvedValue(5),
 }));
-vi.mock('./CommentExportScope', () => scope);
-vi.mock('./CommentExportSheet', () => sheet);
-vi.mock('../lib/projectSettings', () => projectSettings);
-vi.mock('../lib/settings', () => ({ resolveUserLocale: vi.fn().mockResolvedValue('en') }));
-vi.mock('../lib/storage', () => ({ storage: { getObjectBuffer: vi.fn() } }));
+vi.mock('./CommentExportScope.js', () => scope);
+vi.mock('./CommentExportSheet.js', () => sheet);
+vi.mock('../lib/projectSettings.js', () => projectSettings);
+vi.mock('../lib/settings.js', () => ({ resolveUserLocale: vi.fn().mockResolvedValue('en') }));
+vi.mock('../lib/storage.js', () => ({ storage: { getObjectBuffer: vi.fn() } }));
 
-import { Role } from '../generated/prisma/client';
-import { exportNotes, orderThread } from './CommentExportService';
+import { Role } from '../generated/prisma/client.js';
+import { exportNotes, orderThread } from './CommentExportService.js';
 
 const clip = {
   mediaId: 7,

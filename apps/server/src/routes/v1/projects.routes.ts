@@ -3,13 +3,13 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { ProjectStatus } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { isGlobalManager } from '../../lib/projectRoles';
-import { readPagination, pageArgs, paginate } from '../../lib/pagination';
-import { resolveProjectSettingsById } from '../../lib/projectSettings';
+import { ProjectStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { isGlobalManager } from '../../lib/projectRoles.js';
+import { readPagination, pageArgs, paginate } from '../../lib/pagination.js';
+import { resolveProjectSettingsById } from '../../lib/projectSettings.js';
 import {
   projectSelect,
   sequenceSelect,
@@ -17,11 +17,11 @@ import {
   toProject,
   toSequence,
   toShot,
-} from '../../lib/v1Resources';
-import * as Ensure from '../../services/PipelineEnsureService';
-import * as Resolve from '../../services/PipelineResolveService';
-import { requireProject, refParam, actorOf, listQuery } from './helpers';
-import { requireUser } from '../../middleware/auth';
+} from '../../lib/v1Resources.js';
+import * as Ensure from '../../services/PipelineEnsureService.js';
+import * as Resolve from '../../services/PipelineResolveService.js';
+import { requireProject, refParam, actorOf, listQuery } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Projects and the shooting hierarchy (API v1): the project, its sequences, its shots.

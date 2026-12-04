@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, TaskStatus } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
+import { Prisma, TaskStatus } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
 import {
   FAMILY_OF_ENUM,
   TASK_OPEN_FILTER,
@@ -11,7 +11,7 @@ import {
   statusRefOf,
   type Family,
   type FamilyOrInactive,
-} from '../lib/statusFamily';
+} from '../lib/statusFamily.js';
 
 /**
  * Production steering (C6): four questions, and nothing else.

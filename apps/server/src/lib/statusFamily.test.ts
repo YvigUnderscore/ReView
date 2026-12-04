@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { TaskStatus } from '../generated/prisma/client';
+import { TaskStatus } from '../generated/prisma/client.js';
 import {
   FAMILY_OF_ENUM,
   FAMILY_PRIORITY,
@@ -12,7 +12,7 @@ import {
   familyOf,
   statusRefOf,
   taskPriority,
-} from './statusFamily';
+} from './statusFamily.js';
 
 describe('statusFamily — fallback to the frozen enum', () => {
   it('maps the six historical statuses when no custom status is set', () => {

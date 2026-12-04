@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Prisma, Role } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { logger } from '../lib/logger';
-import { isMailerConfigured, sendMail } from '../lib/mailer';
-import { unsubscribeUrl } from '../lib/unsubscribe';
-import { mailLayout, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from '../lib/mailTemplate';
-import { resolveUserLocale } from '../lib/settings';
-import { formatTag, t, type Locale } from '../i18n';
-import { displayName } from '../lib/userView';
-import { env } from '../config/env';
-import { escapeHtml as esc } from '../lib/html';
+import { Prisma, Role } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../lib/logger.js';
+import { isMailerConfigured, sendMail } from '../lib/mailer.js';
+import { unsubscribeUrl } from '../lib/unsubscribe.js';
+import { mailLayout, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from '../lib/mailTemplate.js';
+import { resolveUserLocale } from '../lib/settings.js';
+import { formatTag, t, type Locale } from '../i18n/index.js';
+import { displayName } from '../lib/userView.js';
+import { env } from '../config/env.js';
+import { escapeHtml as esc } from '../lib/html.js';
 
 /**
  * Weekly activity report (43.B, issue #124): studio summary per project (published versions, decisions, open notes)

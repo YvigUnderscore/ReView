@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { isInterlaced, parseFrameRate, parseFrameRateFraction, parseProbeOutput, probeArgs } from './ffprobe';
+import {
+  isInterlaced,
+  parseFrameRate,
+  parseFrameRateFraction,
+  parseProbeOutput,
+  probeArgs,
+} from './ffprobe.js';
 
 const sample = (over: Record<string, unknown> = {}) =>
   JSON.stringify({

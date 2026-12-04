@@ -19,17 +19,17 @@ const { prismaMock, loggerMock } = vi.hoisted(() => ({
   loggerMock: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: prismaMock }));
-vi.mock('../lib/logger', () => ({ logger: loggerMock }));
-vi.mock('./SocketService', () => ({ emitToUser: vi.fn() }));
-vi.mock('./PushService', () => ({ sendToUser: vi.fn() }));
-vi.mock('../lib/settings', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
+vi.mock('../lib/logger.js', () => ({ logger: loggerMock }));
+vi.mock('./SocketService.js', () => ({ emitToUser: vi.fn() }));
+vi.mock('./PushService.js', () => ({ sendToUser: vi.fn() }));
+vi.mock('../lib/settings.js', () => ({
   resolveUserLocale: vi.fn(() => Promise.resolve('en')),
   getDefaultLocale: vi.fn(() => Promise.resolve('en')),
 }));
 
 import { lookup } from 'node:dns/promises';
-import { sendDiscord } from './NotificationService';
+import { sendDiscord } from './NotificationService.js';
 
 const WEBHOOK = 'https://discord.com/api/webhooks/1/JETON';
 const PUBLIC_ADDRESS = [{ address: '93.184.216.34', family: 4 }];

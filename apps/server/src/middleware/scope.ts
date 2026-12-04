@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Request, Response, NextFunction } from 'express';
-import { hasScope, type Scope } from '../lib/apiScopes';
-import { isApiTokenFormat } from '../lib/apiTokens';
-import { forbidden, unauthorized } from '../lib/errors';
+import { hasScope, type Scope } from '../lib/apiScopes.js';
+import { isApiTokenFormat } from '../lib/apiTokens.js';
+import { forbidden, unauthorized } from '../lib/errors.js';
 
 /**
  * Scope check for the v1 API: each route declares the scope it requires.

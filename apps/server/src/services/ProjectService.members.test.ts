@@ -13,26 +13,26 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * The case that matters is not the arrival but the ROLE CHANGE of a member already there: the `upsert`
  * covered both without distinguishing them, hence never saying from which role.
  */
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     projectMembership: { findUnique: vi.fn(), upsert: vi.fn(), delete: vi.fn() },
   },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteProject: vi.fn(),
   restoreProject: vi.fn(),
   purgeProject: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({
+vi.mock('../lib/thumbnails.js', () => ({
   effectiveThumbnailUrl: vi.fn(),
   firstMediaThumbKeysForProjects: vi.fn(),
 }));
-vi.mock('./DepartmentService', () => ({ syncFromSettings: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ syncFromSettings: vi.fn() }));
 
-import { addMember, removeMember } from './ProjectService';
-import { prisma } from '../lib/prisma';
-import { logAudit } from './AuditService';
+import { addMember, removeMember } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
+import { logAudit } from './AuditService.js';
 
 const SUPERVISOR = { id: 5, role: 'SUPERVISOR' as const };
 const audited = vi.mocked(logAudit);

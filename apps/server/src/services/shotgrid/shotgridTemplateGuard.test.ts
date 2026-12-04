@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { assertNotTemplateProject, looksLikeTemplate, writeAllowedOn } from './shotgridTemplateGuard';
+import { assertNotTemplateProject, looksLikeTemplate, writeAllowedOn } from './shotgridTemplateGuard.js';
 
 /**
  * A template project serves as the template for all future projects: writing into it does not break one project, it breaks them all, and nobody links the two for a long time.

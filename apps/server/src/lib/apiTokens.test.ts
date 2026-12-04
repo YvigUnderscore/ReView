@@ -7,7 +7,7 @@ import type { NextFunction, Request, Response } from 'express';
 const { db } = vi.hoisted(() => ({
   db: { apiToken: { findUnique: vi.fn(), update: vi.fn() } },
 }));
-vi.mock('./prisma', () => ({ prisma: db }));
+vi.mock('./prisma.js', () => ({ prisma: db }));
 
 import {
   API_TOKEN_PREFIX,
@@ -16,7 +16,7 @@ import {
   hashApiToken,
   isApiTokenFormat,
   isWriteMethod,
-} from './apiTokens';
+} from './apiTokens.js';
 
 describe('apiTokens', () => {
   it('generates a 40-hex rvk_ token with its sha256 hash', () => {

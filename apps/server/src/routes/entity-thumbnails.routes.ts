@@ -3,12 +3,12 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { Role } from '../generated/prisma/client';
-import { authenticate } from '../middleware/auth';
-import { requireRole, assertProjectAccess } from '../middleware/rbac';
-import { validate } from '../middleware/validate';
-import { assertProjectWritable } from '../lib/projectGuard';
-import * as EntityThumbnailService from '../services/EntityThumbnailService';
+import { Role } from '../generated/prisma/client.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireRole, assertProjectAccess } from '../middleware/rbac.js';
+import { validate } from '../middleware/validate.js';
+import { assertProjectWritable } from '../lib/projectGuard.js';
+import * as EntityThumbnailService from '../services/EntityThumbnailService.js';
 
 /**
  * Thumbnail of a sequence, a shot or an asset (C3), mounted on `/api`.

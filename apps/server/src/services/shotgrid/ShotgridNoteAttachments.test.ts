@@ -3,11 +3,11 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../lib/prisma', () => ({ prisma: {} }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
-vi.mock('../../lib/storage', () => ({ storage: {} }));
+vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
+vi.mock('../../lib/storage.js', () => ({ storage: {} }));
 
-import { asRefs, guessType, sanitize, storedContentType } from './ShotgridNoteAttachments';
+import { asRefs, guessType, sanitize, storedContentType } from './ShotgridNoteAttachments.js';
 
 /**
  * The `Content-Type` comes from the ShotGrid site: it is no more reliable than a browser's. The attachment is served from the application's origin:

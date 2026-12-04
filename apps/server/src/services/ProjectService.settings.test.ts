@@ -5,26 +5,26 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Only the database is faked: the functions of `lib/projectSettings` remain real — it is their composition
 // with the write that is verified here.
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: {
     project: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     department: { count: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
     setting: { findUnique: vi.fn() },
   },
 }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/trash', () => ({
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('../lib/trash.js', () => ({
   softDeleteProject: vi.fn(),
   restoreProject: vi.fn(),
   purgeProject: vi.fn(),
 }));
-vi.mock('../lib/thumbnails', () => ({ effectiveThumbnailUrl: vi.fn() }));
-vi.mock('./DepartmentService', () => ({ syncFromSettings: vi.fn() }));
+vi.mock('../lib/thumbnails.js', () => ({ effectiveThumbnailUrl: vi.fn() }));
+vi.mock('./DepartmentService.js', () => ({ syncFromSettings: vi.fn() }));
 
-import { getSettings, getSettingsOverride, patchSettings, updateSettings } from './ProjectService';
-import { prisma } from '../lib/prisma';
-import * as DepartmentService from './DepartmentService';
-import { STUDIO_DEFAULTS_KEY, type ProjectSettings } from '../lib/projectSettings';
+import { getSettings, getSettingsOverride, patchSettings, updateSettings } from './ProjectService.js';
+import { prisma } from '../lib/prisma.js';
+import * as DepartmentService from './DepartmentService.js';
+import { STUDIO_DEFAULTS_KEY, type ProjectSettings } from '../lib/projectSettings.js';
 
 const STUDIO: ProjectSettings = {
   departments: [{ key: 'ANIM', name: 'Animation' }],

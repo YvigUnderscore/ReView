@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MediaStatus, Prisma, Role } from '../generated/prisma/client';
-import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily';
+import { MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
+import { TASK_BLOCKED_FILTER, TASK_OPEN_FILTER } from './statusFamily.js';
 
 /**
  * Scopes of "what awaits me": the single definition of each of the four counters of the Home page.

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest';
-import { describeRouter } from '../../lib/openapiRoutes';
-import publishRoutes from './publish.routes';
+import { describeRouter } from '../../lib/openapiRoutes.js';
+import publishRoutes from './publish.routes.js';
 
 /**
  * Input contract of `POST /api/v1/publish` for the `usd` field. The schema is read from the router

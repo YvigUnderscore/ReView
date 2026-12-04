@@ -3,14 +3,14 @@
 
 import type { Request } from 'express';
 import { z } from 'zod';
-import { MediaStatus, type Prisma } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { notFound } from '../../lib/errors';
-import { pickMostAdvanced } from '../../lib/pipelineOrder';
-import { resolveProjectSettingsById } from '../../lib/projectSettings';
-import { versionSelect, mediaSelect, toVersion, toMedia } from '../../lib/v1Resources';
-import { DEFAULT_URL_TTL, toMediaWithUrl } from './mediaAccess';
-import { requireUser } from '../../middleware/auth';
+import { MediaStatus, type Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { notFound } from '../../lib/errors.js';
+import { pickMostAdvanced } from '../../lib/pipelineOrder.js';
+import { resolveProjectSettingsById } from '../../lib/projectSettings.js';
+import { versionSelect, mediaSelect, toVersion, toMedia } from '../../lib/v1Resources.js';
+import { DEFAULT_URL_TTL, toMediaWithUrl } from './mediaAccess.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * "What is the latest version?": the question every DCC script asks before opening a shot, which

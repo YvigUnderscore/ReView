@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import jwt from 'jsonwebtoken';
-import type { ShareLink } from '../generated/prisma/client';
-import { env } from '../config/env';
-import { JWT_ALGORITHM, JWT_VERIFY_OPTIONS } from './jwt';
+import type { ShareLink } from '../generated/prisma/client.js';
+import { env } from '../config/env.js';
+import { JWT_ALGORITHM, JWT_VERIFY_OPTIONS } from './jwt.js';
 
 /**
  * Client share session (35.C): after the initial `GET /api/client/:token` (which counts the view and applies password/limit), the server issues a short-lived

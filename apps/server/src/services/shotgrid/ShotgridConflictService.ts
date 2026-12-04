@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ShotgridSyncLog } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { logger } from '../../lib/logger';
-import { enqueuePush } from './ShotgridPushService';
-import { runSync } from './ShotgridSyncService';
-import { can, parseSettings } from './shotgridSettings';
+import type { ShotgridSyncLog } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { logger } from '../../lib/logger.js';
+import { enqueuePush } from './ShotgridPushService.js';
+import { runSync } from './ShotgridSyncService.js';
+import { can, parseSettings } from './shotgridSettings.js';
 
 /**
  * Arbitration of a conflict.

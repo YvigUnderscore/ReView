@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '../lib/prisma';
-import { badRequest, conflict, notFound } from '../lib/errors';
+import { prisma } from '../lib/prisma.js';
+import { badRequest, conflict, notFound } from '../lib/errors.js';
 import {
   effectiveThumbnailUrl,
   firstMediaThumbKeyForEpisode,
   firstMediaThumbKeysForEpisodes,
   firstMediaThumbKeysForShots,
-} from '../lib/thumbnails';
-import { pageArgs, paginate, type PaginationParams } from '../lib/pagination';
+} from '../lib/thumbnails.js';
+import { pageArgs, paginate, type PaginationParams } from '../lib/pagination.js';
 
 /**
  * The Episode level — business logic.

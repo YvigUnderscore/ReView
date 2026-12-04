@@ -3,19 +3,19 @@
 
 import { Router, type Request, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { TaskStatus, TaskType } from '../../generated/prisma/client';
-import { prisma } from '../../lib/prisma';
-import { validate } from '../../middleware/validate';
-import { requireScope } from '../../middleware/scope';
-import { notFound } from '../../lib/errors';
-import { assertProjectWritable } from '../../lib/projectGuard';
-import { assertCanContribute } from '../../lib/projectRoles';
-import { taskSelect, versionSelect, toTask, toVersion } from '../../lib/v1Resources';
-import * as Ensure from '../../services/PipelineEnsureService';
-import * as ApiEventService from '../../services/ApiEventService';
-import * as TaskService from '../../services/TaskService';
-import { idParam, actorOf, requireShotProject, requireAssetProject, requireTaskProject } from './helpers';
-import { requireUser } from '../../middleware/auth';
+import { TaskStatus, TaskType } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { validate } from '../../middleware/validate.js';
+import { requireScope } from '../../middleware/scope.js';
+import { notFound } from '../../lib/errors.js';
+import { assertProjectWritable } from '../../lib/projectGuard.js';
+import { assertCanContribute } from '../../lib/projectRoles.js';
+import { taskSelect, versionSelect, toTask, toVersion } from '../../lib/v1Resources.js';
+import * as Ensure from '../../services/PipelineEnsureService.js';
+import * as ApiEventService from '../../services/ApiEventService.js';
+import * as TaskService from '../../services/TaskService.js';
+import { idParam, actorOf, requireShotProject, requireAssetProject, requireTaskProject } from './helpers.js';
+import { requireUser } from '../../middleware/auth.js';
 
 /**
  * Tasks in API v1: those of a shot or asset owner, then the task itself and its versions. A shot and

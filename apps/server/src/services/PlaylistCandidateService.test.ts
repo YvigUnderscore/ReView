@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({ prisma: { version: { findMany: vi.fn() } } }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: { version: { findMany: vi.fn() } } }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 
-import { list } from './PlaylistCandidateService';
-import { prisma } from '../lib/prisma';
+import { list } from './PlaylistCandidateService.js';
+import { prisma } from '../lib/prisma.js';
 
 const version = (over: Record<string, unknown> = {}) => ({
   id: 1,

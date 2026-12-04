@@ -3,16 +3,16 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma', () => ({
+vi.mock('../lib/prisma.js', () => ({
   prisma: { mediaObject: { findUnique: vi.fn(), update: vi.fn() } },
 }));
-vi.mock('./MediaService', () => ({ assertMediaManage: vi.fn() }));
-vi.mock('../lib/queues', () => ({ enqueueMediaJob: vi.fn() }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
+vi.mock('./MediaService.js', () => ({ assertMediaManage: vi.fn() }));
+vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 
-import { recomposeUsd } from './UsdRecomposeService';
-import { prisma } from '../lib/prisma';
-import { enqueueMediaJob } from '../lib/queues';
+import { recomposeUsd } from './UsdRecomposeService.js';
+import { prisma } from '../lib/prisma.js';
+import { enqueueMediaJob } from '../lib/queues.js';
 
 const USER = { id: 5, role: 'ADMIN' as never };
 

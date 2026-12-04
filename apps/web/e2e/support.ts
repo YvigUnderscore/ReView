@@ -185,9 +185,12 @@ export async function openSeededReview(page: Page, project: string, mediaName: s
     .click();
   await expect(page).toHaveURL(/\/tasks\/\d+/);
 
-  await page
-    .locator('.border-dashed input[type="file"]')
-    .first()
+  // The task page's own drop zone, once shown: the URL changes before the page renders, and the
+  // previous page's dashed drop zone would take the file and then unmount.
+  const dropZone = page.getByRole('button', { name: 'Drop files here to create the next version' });
+  await expect(dropZone).toBeVisible();
+  await dropZone
+    .locator('input[type="file"]')
     .setInputFiles({ name: mediaName, mimeType: 'model/gltf-binary', buffer: GLB_FIXTURE });
   const mediaLink = page.getByRole('link', { name: new RegExp(mediaName) });
   await expect(mediaLink.first()).toBeVisible({ timeout: 30_000 });

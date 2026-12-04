@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MediaObject } from '../generated/prisma/client';
-import { prisma } from '../lib/prisma';
-import { storage } from '../lib/storage';
-import { mediaViewKey } from './MediaService';
-import { findWithUrl } from './HdriService';
-import { resolveProjectSettingsById } from '../lib/projectSettings';
-import { resolveDeliveryAspect } from '../lib/deliveryAspect';
+import type { MediaObject } from '../generated/prisma/client.js';
+import { prisma } from '../lib/prisma.js';
+import { storage } from '../lib/storage.js';
+import { mediaViewKey } from './MediaService.js';
+import { findWithUrl } from './HdriService.js';
+import { resolveProjectSettingsById } from '../lib/projectSettings.js';
+import { resolveDeliveryAspect } from '../lib/deliveryAspect.js';
 
 /**
  * What a guest receives to open ONE media of the link: extracted from `client.routes.ts`, where there was no

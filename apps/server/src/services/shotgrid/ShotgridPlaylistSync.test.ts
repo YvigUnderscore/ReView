@@ -9,17 +9,17 @@ const { playlist, links } = vi.hoisted(() => ({
   links: { findByLocal: vi.fn(), upsertLink: vi.fn(), mapLocalToSg: vi.fn() },
 }));
 
-vi.mock('../../lib/prisma', () => ({ prisma: { playlist } }));
-vi.mock('../../lib/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('./shotgridLinks', () => ({
+vi.mock('../../lib/prisma.js', () => ({ prisma: { playlist } }));
+vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('./shotgridLinks.js', () => ({
   findByLocal: (...args: unknown[]) => links.findByLocal(...args),
   upsertLink: (...args: unknown[]) => links.upsertLink(...args),
   mapLocalToSg: (...args: unknown[]) => links.mapLocalToSg(...args),
   mapSgToLocal: vi.fn(),
 }));
 
-import { mergePlaylistVersions, pushPlaylist, type PlaylistPushContext } from './ShotgridPlaylistSync';
-import type { SgRecord } from './shotgridMapper';
+import { mergePlaylistVersions, pushPlaylist, type PlaylistPushContext } from './ShotgridPlaylistSync.js';
+import type { SgRecord } from './shotgridMapper.js';
 
 type MockedClient = { findById: ReturnType<typeof vi.fn> };
 type MockedWriter = { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };

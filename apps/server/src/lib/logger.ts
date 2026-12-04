@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { createRequire } from 'node:module';
 import pino, { type LoggerOptions } from 'pino';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 /**
  * The single structured logger of the application (backend + workers).
@@ -66,7 +67,9 @@ export function prettyTransport(
   };
 }
 
-/** Is the package resolvable from this module? `require.resolve` does not execute it. */
+/** Is the package resolvable from this module? `require.resolve` does not execute it (ESM has no
+ * synchronous equivalent, hence createRequire). */
+const require = createRequire(import.meta.url);
 const isInstalled = (name: string): boolean => {
   try {
     require.resolve(name);

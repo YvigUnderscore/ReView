@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis';
-import { QUEUE_NAMES, type MaintenanceJobData } from '../lib/queues';
-import { logger } from '../lib/logger';
-import { getNumericSetting, SETTING_KEYS } from '../lib/settings';
-import { purgeExpiredTrash } from '../lib/trash';
-import { purgeStaleUploads } from '../lib/staleUploads';
-import { purgeObsoleteDerived } from '../lib/derivedPurge';
-import { purgeIdempotencyRecords } from '../lib/idempotency';
-import { sweepRetention } from '../services/RetentionService';
-import { reconcileStuckMedia } from '../lib/mediaReconcile';
-import { sendDailyDigests } from '../services/DigestService';
-import { sendWeeklyReports } from '../services/WeeklyReportService';
-import { registerWorkerShutdown } from './shutdown';
+import { redisConnectionOptions } from '../lib/redis.js';
+import { QUEUE_NAMES, type MaintenanceJobData } from '../lib/queues.js';
+import { logger } from '../lib/logger.js';
+import { getNumericSetting, SETTING_KEYS } from '../lib/settings.js';
+import { purgeExpiredTrash } from '../lib/trash.js';
+import { purgeStaleUploads } from '../lib/staleUploads.js';
+import { purgeObsoleteDerived } from '../lib/derivedPurge.js';
+import { purgeIdempotencyRecords } from '../lib/idempotency.js';
+import { sweepRetention } from '../services/RetentionService.js';
+import { reconcileStuckMedia } from '../lib/mediaReconcile.js';
+import { sendDailyDigests } from '../services/DigestService.js';
+import { sendWeeklyReports } from '../services/WeeklyReportService.js';
+import { registerWorkerShutdown } from './shutdown.js';
 
 /**
  * Periodic maintenance — daily digest, weekly report, purges.

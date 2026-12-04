@@ -15,19 +15,19 @@ const { db } = vi.hoisted(() => ({
   db: { user: { findUnique: vi.fn(), update: vi.fn() } },
 }));
 
-vi.mock('../lib/prisma', () => ({ prisma: db }));
-vi.mock('./AuditService', () => ({ logAudit: vi.fn() }));
-vi.mock('./InvitationService', () => ({ sendInvitation: vi.fn() }));
-vi.mock('../lib/storage', () => ({
+vi.mock('../lib/prisma.js', () => ({ prisma: db }));
+vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
+vi.mock('./InvitationService.js', () => ({ sendInvitation: vi.fn() }));
+vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn() },
   StorageService: { avatarKey: vi.fn() },
 }));
-vi.mock('./PresenceService', () => ({ getOnlineUserIds: vi.fn(() => []) }));
-vi.mock('../lib/userCache', () => ({ invalidateAuthUser: vi.fn() }));
-vi.mock('../lib/sessions', () => ({ revokeAllCredentials: vi.fn() }));
-vi.mock('../lib/userView', () => ({ toPublicUser: vi.fn() }));
+vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: vi.fn(() => []) }));
+vi.mock('../lib/userCache.js', () => ({ invalidateAuthUser: vi.fn() }));
+vi.mock('../lib/sessions.js', () => ({ revokeAllCredentials: vi.fn() }));
+vi.mock('../lib/userView.js', () => ({ toPublicUser: vi.fn() }));
 
-import { preferencesPatchSchema, updatePreferences } from './UserService';
+import { preferencesPatchSchema, updatePreferences } from './UserService.js';
 
 const accepts = (value: unknown) => preferencesPatchSchema.safeParse({ k: value }).success;
 
