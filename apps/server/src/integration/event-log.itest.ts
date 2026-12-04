@@ -70,7 +70,8 @@ describe('event log — commit order', () => {
             operationId: null,
           });
           // Hold the transaction open a little after appending, in an order unrelated to `seq`.
-          await sql`select pg_sleep(${((index * 7) % 5) / 1000})`.execute(db);
+          // `select 1 from`: Prisma's raw query cannot read the `void` that `pg_sleep` returns.
+          await sql`select 1 from pg_sleep(${((index * 7) % 5) / 1000})`.execute(db);
           return appended;
         });
         committed.push(seq);
