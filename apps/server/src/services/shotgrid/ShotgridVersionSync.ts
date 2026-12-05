@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { versionParentIds } from '../../lib/versionParent.js';
-import { resolveVersionStack, type VersionParentInput } from '../../lib/versionStack.js';
+import { resolveVersionStack, stackDepartmentId, type VersionParentInput } from '../../lib/versionStack.js';
 import { logger } from '../../lib/logger.js';
 import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
 import { storage, StorageService } from '../../lib/storage.js';
@@ -305,10 +305,12 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
     deletedAt: null,
   };
 
-  // An asset version keeps the department it was given (its `main` lives in that department's folder).
-  const stackParent: VersionParentInput =
-    parent.taskId != null ? parent : { ...parent, departmentId: existing?.departmentId ?? null };
   const version = await prisma.$transaction(async (tx) => {
+    // An asset version keeps its department: the one whose folder holds its `main`.
+    const stackParent: VersionParentInput =
+      parent.taskId != null || !existing
+        ? parent
+        : { ...parent, departmentId: await stackDepartmentId(tx, existing.mediaId) };
     const mediaId = await resolveVersionStack(tx, stackParent, existing?.mediaId ?? null);
     return existing
       ? tx.version.update({ where: { id: existing.id }, data: { ...data, mediaId } })

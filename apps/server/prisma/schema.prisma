@@ -188,7 +188,6 @@ model Department {
   updatedAt DateTime  @updatedAt
 
   tasks           Task[]
-  versions        Version[]
   members         User[]                @relation("UserDepartments")
   assets          Asset[]               @relation("AssetDepartments")
   shots           Shot[]                @relation("ShotDepartments")
@@ -929,11 +928,6 @@ model Version {
   author   User? @relation("VersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorId Int?
 
-  // Département de la version (B1) : hérité de sa tâche à la création, corrigeable à la
-  // main. Une version rattachée directement à un asset n'a pas de tâche d'où l'hériter.
-  departmentRef Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  departmentId  Int?
-
   media MediaFile[]
 
   // Décision de review courante (Phase 31) — dénormalisée depuis le dernier ReviewDecision.
@@ -968,7 +962,6 @@ model Version {
   // pas, même après suppression — `VersionService.autoName` compte déjà les versions
   // supprimées pour cette raison, et `ensureVersion` sait répondre `VERSION_IN_TRASH`.
   @@unique([mediaId, name])
-  @@index([departmentId])
   // Historique d'une tâche/d'un asset : versions vivantes, de la plus récente à la plus
   // ancienne (VersionService.list).
   @@index([mediaId, deletedAt, createdAt])

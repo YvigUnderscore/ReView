@@ -37,3 +37,19 @@ export async function resolveVersionStack(
   if (mediaId == null) throw new Error(`No version stack for ${JSON.stringify(parent)}`);
   return mediaId;
 }
+
+/**
+ * The department of the folder holding a version stack (`main` of an asset's department), or null.
+ * A version's department is where its media sits: `Version.departmentId` is gone (phase 2b step 6d).
+ */
+export async function stackDepartmentId(
+  tx: Prisma.TransactionClient,
+  mediaId: number,
+): Promise<number | null> {
+  const rows = await tx.$queryRaw<{ departmentId: number | null }[]>`
+    SELECT l."department_id" AS "departmentId"
+      FROM "media" m
+      JOIN "pipeline_folder_label" l ON l."folder_id" = m."folder_id" AND l."kind" = 'DEPARTMENT'
+     WHERE m."id" = ${mediaId}`;
+  return rows[0]?.departmentId ?? null;
+}
