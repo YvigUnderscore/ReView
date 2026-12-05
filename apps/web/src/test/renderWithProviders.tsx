@@ -6,7 +6,7 @@ import { render, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
 import { onTestFinished } from 'vitest';
 import { useAuth, type AuthUser } from '../v2/stores/useAuth';

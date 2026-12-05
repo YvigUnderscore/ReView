@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TransformControls } from 'three/addons/controls/TransformControls.js';
 import type { ViewerSceneHandle } from '../../viewer/sceneHandle';
 import type { LayoutModeState } from '../../viewer/useLayoutMode';
@@ -66,10 +66,12 @@ export function useCameraSceneRig(opts: {
   const controlRef = useRef<TransformControls | null>(null);
   const [mode, setMode] = useState<RigGizmoMode>('translate');
   const modeRef = useRef(mode);
-  modeRef.current = mode;
-  // "Latest value" copies read by the listeners/loops (avoids recreating the effects).
   const animRef = useRef(anim);
-  animRef.current = anim;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    modeRef.current = mode;
+    animRef.current = anim;
+  });
   const trajKeyRef = useRef('');
 
   // Mounting the camera object + gizmo into the scene (layout mode active).

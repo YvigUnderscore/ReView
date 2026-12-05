@@ -56,7 +56,7 @@ export default function WipeControl({ wipe }: { wipe: ReturnType<typeof useWipe>
     setAngle(nextAngle);
     setPos(wipePosFromPoint(pvx, pvy, nextAngle, rect.width, rect.height));
   };
-  const grab = (mode: 'move' | 'rotate') => (e: React.PointerEvent) => {
+  const grab = (mode: 'move' | 'rotate', e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
     dragging.current = { mode, pivot: [cx, cy] };
@@ -88,7 +88,7 @@ export default function WipeControl({ wipe }: { wipe: ReturnType<typeof useWipe>
       <div
         className={`${handle} h-8 w-8 cursor-ew-resize`}
         style={{ left: cx - 16, top: cy - 16 }}
-        onPointerDown={grab('move')}
+        onPointerDown={(e) => grab('move', e)}
         onPointerMove={onPointerMove}
         onPointerUp={release}
         onDoubleClick={() => {
@@ -103,7 +103,7 @@ export default function WipeControl({ wipe }: { wipe: ReturnType<typeof useWipe>
       <div
         className={`${handle} h-6 w-6 cursor-grab active:cursor-grabbing`}
         style={{ left: rotX - 12, top: rotY - 12 }}
-        onPointerDown={grab('rotate')}
+        onPointerDown={(e) => grab('rotate', e)}
         onPointerMove={onPointerMove}
         onPointerUp={release}
         title={t('review.wipe.rotate')}

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from '../../lib/apiClient';
@@ -56,16 +56,23 @@ export default function ReviewDecisionDialog({
   const history = historyQ.data ?? [];
   const current = history[0]?.status ?? null;
 
-  const [statusId, setStatusId] = useState<number | null>(null);
+  // The status the reviewer clicked; until then the pre-selection applies: current decision,
+  // otherwise the studio's default status (derived, so it follows the queries as they load).
+  const [pickedStatusId, setStatusId] = useState<number | null>(null);
+  const statusId = pickedStatusId ?? pickPreselectedStatus(current, statuses);
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Pre-selection: current decision, otherwise the studio's default status.
-  useEffect(() => {
-    if (!open) return;
-    setComment('');
-    setStatusId(pickPreselectedStatus(current, statuses));
-  }, [open, current, statuses]);
+  // Each opening starts from a clean form: adjusted during render when `open` flips, not in an
+  // effect, so the dialog never paints once with the previous answer.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setComment('');
+      setStatusId(null);
+    }
+  }
 
   const submit = async () => {
     if (statusId === null) return;

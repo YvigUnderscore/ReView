@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type * as THREE from 'three';
 import type { TransformControls } from 'three/addons/controls/TransformControls.js';
 import type { SplatTransform } from '../../reviewTypes';
@@ -52,13 +52,16 @@ export function useTransformGizmo(
   const settings = opts.settings ?? DEFAULT_GIZMO_SETTINGS.splat;
   const { ready, getSceneHandle } = viewer;
   const onChangeRef = useRef(opts.onChange);
-  onChangeRef.current = opts.onChange;
   const onCommitRef = useRef(opts.onCommit);
-  onCommitRef.current = opts.onCommit;
   const modeRef = useRef(mode);
-  modeRef.current = mode;
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    onChangeRef.current = opts.onChange;
+    onCommitRef.current = opts.onCommit;
+    modeRef.current = mode;
+    settingsRef.current = settings;
+  });
   const controlRef = useRef<TransformControls | null>(null);
 
   useEffect(() => {

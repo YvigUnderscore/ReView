@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -24,7 +24,7 @@ import { DEFAULT_REVIEW_ASPECT } from '../frameRect';
 import { mediaReviewAspect } from '../reviewAspect';
 import { createFlyControls, type FlyControls } from '../viewer/flyControls';
 import { useThumbnailCapture } from '../viewer/useThumbnailCapture';
-import { viewCapturer } from '../viewer/viewCapture';
+import { useViewCapture } from '../viewer/viewCapture';
 import { useRenderGate } from '../viewer/renderScheduler';
 import type { ViewerSceneHandle } from '../viewer/sceneHandle';
 import { useModelFraming } from './useModelFraming';
@@ -85,9 +85,12 @@ export function useModel3DThree(data: MediaResp | null, glbSrc: string | null) {
   // — see `reviewAspect`): the camera keeps it whatever the screen, the view being extended to the
   // whole container (Phase 25, see resizeRendererCamera).
   const frameAspectRef = useRef<number>(DEFAULT_REVIEW_ASPECT);
-  frameAspectRef.current = mediaReviewAspect(data).value;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    frameAspectRef.current = mediaReviewAspect(data).value;
+  });
   // View capture for the Export panel: a render dedicated to the delivery frame, without the floor grid.
-  const captureView = viewCapturer(
+  const captureView = useViewCapture(
     () => runtimeRef.current?.scene,
     () => frameAspectRef.current,
     gate.invalidate,
