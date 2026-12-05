@@ -2,7 +2,7 @@
 
 *Take, verify and restore an incremental backup of the only two things that hold state — PostgreSQL and MinIO.*
 
-> Updated: 2026-10-08
+> Updated: 2026-12-05
 
 Two services hold all persistent state: **PostgreSQL** (metadata) and **MinIO** (media objects).
 They must be backed up **together** — the database stores MinIO object keys, and a restore that
@@ -310,6 +310,31 @@ Restoring the dump loses everything written since the update started, so it is t
 used only when the previous version refuses to run on the migrated schema. `--no-backup` skips
 the whole safety net and is exactly as dangerous as it sounds. See
 [Updating](../getting-started/updating.md).
+
+### A volume from an older PostgreSQL major
+
+The stack runs PostgreSQL 18, and its `pgdata` volume is mounted at `/var/lib/postgresql` (the
+image keeps the data in `18/docker` below it). A volume written by PostgreSQL 16 or 17 is **not
+upgraded automatically**: the `postgres` container refuses to start, prints why, and leaves the
+old files untouched. No automatic path is provided, because no installation ran an older major.
+To carry such data over, restore a dump into a fresh volume:
+
+```bash
+# 1. On the previous release: take a backup, then prove the dump restores.
+bash scripts/backup.sh
+bash scripts/restore.sh verify backups/<backup id>
+# 2. Move to the new release. Removing the volume is the step that cannot be undone:
+#    the verified dump is now the only copy of the database.
+docker compose down
+docker volume rm <project>_pgdata          # `docker volume ls` shows the exact name
+docker compose up -d postgres
+# 3. Load the dump into PostgreSQL 18, then start the rest of the stack.
+bash scripts/restore.sh db backups/<backup id>/db.dump
+docker compose up -d
+```
+
+On an instance created by `scripts/install.sh`, `pgdata` is bound to `DATA_ROOT/postgres`:
+move that folder aside instead of removing the volume, and create an empty one in its place.
 
 ## Related pages
 

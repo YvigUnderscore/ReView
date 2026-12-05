@@ -2,7 +2,7 @@
 
 *What `validate.sh` and CI check, in what order, and the ratchets that may only ever tighten.*
 
-> Updated: 2026-12-03
+> Updated: 2026-12-05
 
 `scripts/validate.sh` is the single answer to "is this committable?". It is a **protected
 principle** of the repository: it may be extended, never weakened. No skipping a step, no
@@ -165,7 +165,7 @@ slowest part, not the whole suite three times over.
 | Job | What it runs |
 |---|---|
 | `validate.sh --part=checks` | `bash scripts/validate.sh --part=checks`, placeholder environment, no service |
-| `validate.sh --part=backend --with-integration` | Drift check, backend unit and integration tests, against `postgres:16`, `redis:7` and a MinIO container |
+| `validate.sh --part=backend --with-integration` | Drift check, backend unit and integration tests, against `postgres:18` (the image of `docker-compose.yml`), `redis:7` and a MinIO container |
 | `validate.sh --part=frontend` | Frontend unit tests, placeholder environment, no service |
 | `validate.sh --part=e2e` | Playwright smoke against the same services, on the app's own database |
 | `Client Python` | ruff, compileall and unittest in `clients/python` |
