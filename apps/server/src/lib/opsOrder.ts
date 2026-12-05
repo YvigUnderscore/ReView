@@ -45,9 +45,6 @@ export const RUN_STATES = [
 ] as const;
 export type RunState = (typeof RUN_STATES)[number];
 
-/** Milestones emitted by `scripts/update.sh` (`OPS_PHASE=`). */
-export const RUN_PHASES = ['queued', 'precheck', 'backup', 'switch', 'health', 'rollback', 'done'] as const;
-
 /**
  * Beyond this milestone, the switchover is committed: cancelling undoes nothing and would leave the stack in a state
  * nobody can describe. The agent also refuses on its side.

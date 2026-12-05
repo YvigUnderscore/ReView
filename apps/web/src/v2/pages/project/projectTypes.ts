@@ -9,15 +9,11 @@ import type { EntityCardExtras } from '../../types/entities';
 // API entities: canonical definitions in types/api (10.E2), named re-exports of the project domain.
 export type {
   Nomenclature,
-  Department,
-  DepartmentSummary,
   ProjectSettings,
-  Task,
   AssetRef,
   Membership as Member,
   SequenceSummary as Sequence,
   ShotSummary as Shot,
-  Asset,
 } from '../../types/api';
 
 /**

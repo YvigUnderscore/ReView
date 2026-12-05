@@ -26,9 +26,6 @@ import { badRequest } from './errors.js';
  * each department `main`, and one more positional segment would make `.../modeling/main` indistinguishable from `.../anim/v003`.
  */
 
-/** Branch keywords, reserved in second position. */
-export const PATH_KEYWORDS = ['shots', 'assets'] as const;
-
 export type PipelineEntityKind = 'project' | 'sequence' | 'shot' | 'asset' | 'task' | 'version';
 
 export interface PipelinePath {

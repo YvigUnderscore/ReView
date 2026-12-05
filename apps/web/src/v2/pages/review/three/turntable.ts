@@ -6,10 +6,6 @@ import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export type TurntableAxis = 'x' | 'y' | 'z';
 
-/** Speed bounds of the turntable (degrees/second). */
-export const TURNTABLE_SPEED_MIN = 1;
-export const TURNTABLE_SPEED_MAX = 180;
-
 /**
  * One turntable step (39.D): makes the **camera** orbit around `controls.target` around the chosen
  * world axis, by an angle `deltaRad`. Touches neither the model nor `camera.up` (kept vertical →

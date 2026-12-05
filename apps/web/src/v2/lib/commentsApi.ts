@@ -59,9 +59,3 @@ export function useSetCommentVisibility(mediaObjectId: number) {
     ({ id, isVisibleToClient }) => api.patch(`/api/comments/${id}`, { isVisibleToClient }),
   );
 }
-
-export function useAssignComment(mediaObjectId: number) {
-  return useCommentMutation<{ id: number; assigneeId: number | null }>(mediaObjectId, ({ id, assigneeId }) =>
-    api.patch(`/api/comments/${id}`, { assigneeId }),
-  );
-}

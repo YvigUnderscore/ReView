@@ -27,8 +27,6 @@ export const OVERVIEW_WIDGETS = [
   'retakes',
 ] as const;
 
-export type OverviewWidgetId = (typeof OVERVIEW_WIDGETS)[number];
-
 /** Top-level key of the preference bag where a person's layout lives. */
 export const OVERVIEW_PREFERENCE_KEY = 'projectOverview';
 
