@@ -271,21 +271,23 @@ export function describeJobQueueContract(adapterName: string, harness: JobQueueH
 
     it('waits for a running job on close, and aborts its signal on a forced close', async () => {
       const { jq, queue } = await open();
-      let release: () => void = () => undefined;
+      const gate: { release?: () => void } = {};
       const finished: string[] = [];
       const graceful = jq.work(
         queue,
         async (job) => {
-          await new Promise<void>((resolve) => (release = resolve));
+          await new Promise<void>((resolve) => (gate.release = resolve));
           finished.push(job.id);
         },
         { concurrency: 1 },
       );
       graceful.start();
       await jq.enqueue(queue, {});
-      await waitFor(async () => (await jq.counts(queue)).active === 1, 'the job to start');
+      // The handler itself, not the active count: a library marks the job active before it calls the
+      // handler, and releasing in between would release nothing.
+      await waitFor(() => gate.release !== undefined, 'the handler to start');
       const closing = graceful.close();
-      release();
+      gate.release?.();
       await closing;
       expect(finished).toHaveLength(1);
 
