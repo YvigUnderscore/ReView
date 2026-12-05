@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { getPresignedPutUrl } = vi.hoisted(() => ({
   getPresignedPutUrl: vi.fn((key: string) => Promise.resolve(`https://store.test/${key}`)),
 }));
-vi.mock('./storage.js', () => ({ storage: { getPresignedPutUrl } }));
+vi.mock('./blob-store/index.js', () => ({ blobStore: { getPresignedPutUrl } }));
 
 import { brandingUploadSchema, presignBrandingUpload } from './branding.js';
 

@@ -17,8 +17,8 @@ const { db, hdri } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
 }));
 vi.mock('./MediaService.js', () => ({
   mediaViewKey: vi.fn((media: { storageKey: string }) => media.storageKey),

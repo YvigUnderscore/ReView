@@ -32,9 +32,8 @@ const { db, share } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio/x?sig')) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio/x?sig')) },
 }));
 // The service stays REAL; only its repository accesses are stubbed: what is measured here is the
 // complete write chain of a guest (link permission, scope, validation of the blobs), not the fidelity

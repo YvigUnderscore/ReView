@@ -3,7 +3,8 @@
 
 import { MediaKind, Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { assertWritable } from '../lib/publishLock.js';
 import { assertMediaManage } from './MediaService.js';
@@ -106,15 +107,15 @@ export async function setSplatMask(user: SessionUser, id: number, dataBase64: st
   const buf = Buffer.from(dataBase64, 'base64');
   if (buf.length === 0 || buf.length > MAX_MASK_BYTES)
     throw badRequest('Mask is empty or too large', 'INVALID_MASK');
-  const key = StorageService.splatMaskKey(id);
-  await storage.putObject(key, buf, 'application/octet-stream');
+  const key = blobKeys.splatMaskKey(id);
+  await blobStore.putObject(key, buf, 'application/octet-stream');
   const metadata = {
     ...((media.metadata ?? {}) as object),
     splatMaskKey: key,
     splatMaskCount: count,
   } as Prisma.InputJsonObject;
   await prisma.mediaFile.update({ where: { id }, data: { metadata } });
-  return { splatMaskUrl: await storage.getPresignedGetUrl(key), splatMaskCount: count };
+  return { splatMaskUrl: await blobStore.getPresignedGetUrl(key), splatMaskCount: count };
 }
 
 /**
@@ -126,15 +127,15 @@ export async function setSplatSubsetOps(user: SessionUser, id: number, dataBase6
   const buf = Buffer.from(dataBase64, 'base64');
   if (buf.length === 0 || buf.length > MAX_MASK_BYTES)
     throw badRequest('Transforms are empty or too large', 'INVALID_SUBSET_OPS');
-  const key = StorageService.splatSubsetKey(id);
-  await storage.putObject(key, buf, 'application/octet-stream');
+  const key = blobKeys.splatSubsetKey(id);
+  await blobStore.putObject(key, buf, 'application/octet-stream');
   const metadata = {
     ...((media.metadata ?? {}) as object),
     splatSubsetKey: key,
     splatSubsetCount: count,
   } as Prisma.InputJsonObject;
   await prisma.mediaFile.update({ where: { id }, data: { metadata } });
-  return { splatSubsetUrl: await storage.getPresignedGetUrl(key), splatSubsetCount: count };
+  return { splatSubsetUrl: await blobStore.getPresignedGetUrl(key), splatSubsetCount: count };
 }
 
 /** Clears the subset transforms (metadata first, MinIO on a best-effort basis). */
@@ -150,7 +151,7 @@ export async function clearSplatSubsetOps(user: SessionUser, id: number) {
     where: { id },
     data: { metadata: meta as Prisma.InputJsonObject },
   });
-  if (key) await storage.deleteObject(key).catch(ignoreFailure('splat edit object cleanup failed', { key }));
+  if (key) await blobStore.remove({ key }).catch(ignoreFailure('splat edit object cleanup failed', { key }));
   return { splatSubsetUrl: null };
 }
 
@@ -167,6 +168,6 @@ export async function clearSplatMask(user: SessionUser, id: number) {
     where: { id },
     data: { metadata: meta as Prisma.InputJsonObject },
   });
-  if (key) await storage.deleteObject(key).catch(ignoreFailure('splat edit object cleanup failed', { key }));
+  if (key) await blobStore.remove({ key }).catch(ignoreFailure('splat edit object cleanup failed', { key }));
   return { splatMaskUrl: null };
 }

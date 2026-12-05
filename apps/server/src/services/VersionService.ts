@@ -5,7 +5,7 @@ import { MediaStatus, Role, VersionStatus } from '../generated/prisma/client.js'
 import { prisma } from '../lib/prisma.js';
 import { nextVersionName } from '../lib/versionNaming.js';
 import { resolveVersionStack, type VersionParentInput } from '../lib/versionStack.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import * as MediaService from './MediaService.js';
 import { softDeleteVersion, restoreVersion, purgeVersion } from '../lib/trash.js';
 import { logAudit } from './AuditService.js';
@@ -204,7 +204,7 @@ export async function getDetail(userId: number, id: number) {
   const media = await Promise.all(
     version.media.map(async ({ thumbnailKey, ...m }) => ({
       ...m,
-      thumbnailUrl: thumbnailKey ? await storage.getPresignedGetUrl(thumbnailKey) : null,
+      thumbnailUrl: thumbnailKey ? await blobStore.getPresignedGetUrl(thumbnailKey) : null,
     })),
   );
   return withParentId({ ...version, media });

@@ -7,9 +7,8 @@ vi.mock('../lib/prisma.js', () => ({
   prisma: { user: { findFirst: vi.fn(), update: vi.fn() } },
 }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: class {},
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
 

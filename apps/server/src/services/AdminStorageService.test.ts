@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   findMany: vi.fn<() => Promise<{ id: number; slug: string; name: string; deletedAt: Date | null }[]>>(),
 }));
 vi.mock('../lib/prisma.js', () => ({ prisma: { project: { findMany: mocks.findMany } } }));
-vi.mock('../lib/storage.js', () => ({ storage: { iterateObjects: mocks.iterateObjects } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { iterateObjects: mocks.iterateObjects } }));
 
 import {
   classifyKey,

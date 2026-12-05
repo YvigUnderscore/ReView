@@ -6,8 +6,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('./prisma.js', () => ({
   prisma: { mediaFile: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
 }));
-vi.mock('./storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
 }));
 
 import { Prisma } from '../generated/prisma/client.js';
@@ -20,7 +20,7 @@ import {
   firstMediaThumbKeysForProjects,
 } from './thumbnails.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 
 const findMany = vi.mocked(prisma.mediaFile.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);
@@ -58,7 +58,7 @@ describe('effectiveThumbnailUrl', () => {
 
   it('signs nothing when the entity has no image', async () => {
     await expect(effectiveThumbnailUrl(null, null)).resolves.toBeNull();
-    expect(storage.getPresignedGetUrl).not.toHaveBeenCalled();
+    expect(blobStore.getPresignedGetUrl).not.toHaveBeenCalled();
   });
 });
 

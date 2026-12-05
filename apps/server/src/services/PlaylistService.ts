@@ -4,7 +4,7 @@
 import { Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, conflict, forbidden, notFound } from '../lib/errors.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { effectiveThumbnailUrl } from '../lib/thumbnails.js';
 import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { enqueuePush } from './shotgrid/ShotgridPushService.js';
@@ -205,7 +205,7 @@ export async function getDetail(user: SessionUser, id: number) {
                 kind: first.kind,
                 originalName: first.originalName,
                 thumbnailUrl: first.thumbnailKey
-                  ? await storage.getPresignedGetUrl(first.thumbnailKey)
+                  ? await blobStore.getPresignedGetUrl(first.thumbnailKey)
                   : null,
               }
             : null,

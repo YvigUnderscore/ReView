@@ -37,7 +37,7 @@ vi.mock('../lib/versionParent.js', async (importOriginal) => ({
 }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { getPresignedGetUrl: vi.fn() } }));
 vi.mock('./MediaService.js', () => ({ publish: vi.fn(), syncVersionPublication: vi.fn() }));
 vi.mock('../lib/trash.js', () => ({
   softDeleteVersion: vi.fn(),

@@ -26,9 +26,8 @@ const { db, share } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('../services/ClientShareService.js', () => ({
   loadShare: vi.fn(() => Promise.resolve(share)),

@@ -27,9 +27,8 @@ const { db, logAudit } = vi.hoisted(() => ({
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('./AuditService.js', () => ({ logAudit }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(), getPresignedPutUrl: vi.fn(), forgetPresignedUrl: vi.fn() },
-  StorageService: { departmentImageKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(), getPresignedPutUrl: vi.fn(), forgetPresignedUrl: vi.fn() },
 }));
 
 import { setMemberDepartments } from './DepartmentService.js';

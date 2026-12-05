@@ -3,9 +3,8 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('./storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: class {},
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 
 import {

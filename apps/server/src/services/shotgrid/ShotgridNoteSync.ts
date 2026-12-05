@@ -11,7 +11,7 @@ import { escapeHtml } from '../../lib/html.js';
 import { mediaSourceKey } from '../MediaService.js';
 import { logger } from '../../lib/logger.js';
 import { env } from '../../config/env.js';
-import { storage } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
 import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
 import { asDate, asEntityRef, asString, type SgRecord } from './shotgridMapper.js';
 import { findByLocal, mapSgToLocal, upsertLink } from './shotgridLinks.js';
@@ -439,7 +439,7 @@ async function renderAnnotatedFrame(comment: {
     const overlay = join(dir, 'overlay.svg');
     const output = join(dir, 'out.png');
     // After transcoding, the original is deleted and the proxy is authoritative: `mediaSourceKey` designates the file actually served.
-    await storage.downloadToFile(mediaSourceKey(comment.media), source);
+    await blobStore.downloadToFile(mediaSourceKey(comment.media), source);
     await writeFile(overlay, svg, 'utf8');
 
     const seek = comment.timestamp && comment.timestamp > 0 ? ['-ss', String(comment.timestamp)] : [];

@@ -4,7 +4,7 @@
 import { Worker } from 'bullmq';
 import { redisConnectionOptions } from '../lib/redis.js';
 import { QUEUE_NAMES, type StorageCleanupJobData } from '../lib/queues.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { logger } from '../lib/logger.js';
 import { registerWorkerShutdown } from './shutdown.js';
 
@@ -20,10 +20,10 @@ export const storageCleanupWorker = new Worker<StorageCleanupJobData, void, stri
   QUEUE_NAMES.STORAGE_CLEANUP,
   async (job) => {
     for (const key of job.data.keys ?? []) {
-      await storage.deleteObject(key);
+      await blobStore.remove({ key });
     }
     for (const prefix of job.data.prefixes ?? []) {
-      await storage.deletePrefix(prefix);
+      await blobStore.remove({ prefix });
     }
   },
   { connection: redisConnectionOptions, autorun: false, concurrency: 2 },

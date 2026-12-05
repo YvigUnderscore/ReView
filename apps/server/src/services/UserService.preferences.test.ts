@@ -18,9 +18,8 @@ const { db } = vi.hoisted(() => ({
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 vi.mock('./InvitationService.js', () => ({ sendInvitation: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: { avatarKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: vi.fn(() => []) }));
 vi.mock('../lib/userCache.js', () => ({ invalidateAuthUser: vi.fn() }));

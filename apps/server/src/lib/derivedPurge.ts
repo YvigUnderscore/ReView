@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { logger } from './logger.js';
 import { ignoreFailure } from './ignoreFailure.js';
 import {
@@ -143,12 +143,12 @@ async function purgeOneMedia(m: { id: number; metadata: unknown }): Promise<bool
   // The two deletions are independent: awaiting one after the other doubled the MinIO latency per media
   // for no ordering benefit.
   await Promise.all([
-    storage
-      .deletePrefix(`derived/${m.id}/hls/`)
+    blobStore
+      .remove({ prefix: `derived/${m.id}/hls/` })
       .catch(ignoreFailure('HLS rendition purge failed', { mediaId: m.id })),
     sprite?.key
-      ? storage
-          .deleteObject(sprite.key)
+      ? blobStore
+          .remove({ key: sprite.key })
           .catch(ignoreFailure('timeline sprite purge failed', { mediaId: m.id }))
       : Promise.resolve(),
   ]);

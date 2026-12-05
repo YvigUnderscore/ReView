@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { z } from 'zod';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 
 /**
  * Studio branding images (logo, login background, SSO button logo).
@@ -24,5 +24,5 @@ export async function presignBrandingUpload(
 ): Promise<{ key: string; url: string }> {
   const ext = contentType.includes('png') ? '.png' : contentType.includes('webp') ? '.webp' : '.jpg';
   const key = `branding/${prefix}-${Date.now()}${ext}`;
-  return { key, url: await storage.getPresignedPutUrl(key, contentType, 900) };
+  return { key, url: await blobStore.getPresignedPutUrl(key, contentType, 900) };
 }

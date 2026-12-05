@@ -12,7 +12,7 @@ import { isValidDiscordWebhook } from '../lib/sanitize.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { paginationQuery, readPagination } from '../lib/pagination.js';
 import * as AuditService from '../services/AuditService.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { imageTypeFromKey } from '../lib/uploadContentType.js';
 import { getLoginAppearance, loginBgUrl } from '../lib/loginAppearance.js';
 import {
@@ -37,7 +37,7 @@ router.get('/branding', async (_req, res) => {
     isDraftModeEnabled(),
   ]);
   const logoUrl = logoKey?.value
-    ? await storage.getPresignedGetUrl(logoKey.value, 3600, imageTypeFromKey(logoKey.value))
+    ? await blobStore.getPresignedGetUrl(logoKey.value, 3600, imageTypeFromKey(logoKey.value))
     : null;
   const { bgKey: _bgKey, ...loginPublic } = login;
   res.json({

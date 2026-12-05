@@ -3,7 +3,7 @@
 
 import { MediaKind, MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { announcePublication, createUpload } from './MediaService.js';
 import { logAudit } from './AuditService.js';
 import { enqueueMediaJob } from '../lib/queues.js';
@@ -231,7 +231,7 @@ export async function initSequence(user: SessionUser, input: InitSequenceInput) 
 /** Frames already present under the prefix (storage is authoritative, as ListParts is in multipart). */
 async function listUploadedFrameNames(prefix: string): Promise<string[]> {
   const names: string[] = [];
-  for await (const object of storage.iterateObjects(prefix)) {
+  for await (const object of blobStore.iterateObjects(prefix)) {
     if (object.size > 0) names.push(object.key.slice(prefix.length));
   }
   return names.sort((a, b) => a.localeCompare(b));
@@ -260,7 +260,7 @@ export async function frameUploadUrls(user: SessionUser, id: number, names: stri
         name,
         // Neutral type: the object is served from the application's origin, and the presigner does not sign
         // the header — it is the server that fixes the type, never the browser (see `lib/uploadContentType`).
-        url: await storage.getPresignedPutUrl(
+        url: await blobStore.getPresignedPutUrl(
           sequenceFrameKey(sequence.storagePrefix, name),
           'application/octet-stream',
         ),
@@ -295,7 +295,7 @@ export async function completeSequence(user: SessionUser, id: number, note?: str
   ]);
 
   const objects: { name: string; size: number }[] = [];
-  for await (const object of storage.iterateObjects(sequence.storagePrefix)) {
+  for await (const object of blobStore.iterateObjects(sequence.storagePrefix)) {
     if (object.size > 0)
       objects.push({ name: object.key.slice(sequence.storagePrefix.length), size: object.size });
   }
@@ -326,7 +326,7 @@ export async function completeSequence(user: SessionUser, id: number, note?: str
     prefix: sequence.storagePrefix,
     frames: frames.map((f) => ({ frame: f.frame, name: f.name, size: f.size })),
   };
-  await storage.putObject(media.storageKey, Buffer.from(JSON.stringify(manifest)), 'application/json');
+  await blobStore.putObject(media.storageKey, Buffer.from(JSON.stringify(manifest)), 'application/json');
 
   const metadata: SequenceMeta = { ...(media.metadata as SequenceMeta) };
   delete metadata.sequencePending;
@@ -392,7 +392,7 @@ async function assertFrameHeaders(
   const positions = new Set([0, Math.floor(frames.length / 2), frames.length - 1]);
   for (const index of [...positions].slice(0, HEADER_CHECK_POSITIONS)) {
     const frame = frames[index]!;
-    const header = await storage.getObjectHeader(sequenceFrameKey(prefix, frame.name), 32);
+    const header = await blobStore.getObjectHeader(sequenceFrameKey(prefix, frame.name), 32);
     if (!validateMediaHeader(MediaKind.IMAGE, header, extension, frame.size))
       throw badRequest(`« ${frame.name} » is not a readable ${extension} image`, 'INVALID_FILE');
   }
@@ -419,7 +419,7 @@ export async function listSequenceFrames(user: SessionUser, id: number) {
 
   const sequence = media.imageSequence;
   const objects: { name: string; size: number }[] = [];
-  for await (const object of storage.iterateObjects(sequence.storagePrefix)) {
+  for await (const object of blobStore.iterateObjects(sequence.storagePrefix)) {
     if (object.size > 0)
       objects.push({ name: object.key.slice(sequence.storagePrefix.length), size: object.size });
   }
@@ -434,7 +434,7 @@ export async function listSequenceFrames(user: SessionUser, id: number) {
       // application's origin (nginx exposes MinIO under `/<bucket>/…`) — rendered, they would run script with
       // the session token. No frame has any reason to be displayed by the
       // browser: they are downloaded.
-      url: await storage.getPresignedGetUrl(
+      url: await blobStore.getPresignedGetUrl(
         sequenceFrameKey(sequence.storagePrefix, o.name),
         FRAME_URL_TTL_SEC,
         OPAQUE_CONTENT_TYPE,

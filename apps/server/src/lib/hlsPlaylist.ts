@@ -23,7 +23,7 @@ export const HLS_URL_WINDOW_SEC = 15 * 60;
  * **This is the real revocation delay of an internal review broadcast in HLS**, and it must be read as such:
  * a segment URL is bound to nobody (the S3 signature covers only the bucket, key and date), so removing a
  * member from a project, unpublishing a media or putting it in the trash does not cut off segments already
- * handed out — they stay readable for up to two hours (2 h 10 with the `StorageService` signing slice).
+ * handed out — they stay readable for up to two hours (2 h 10 with the `BlobStore` signing slice).
  *
  * These two hours are **accepted, not endured**: for a VOD, hls.js loads the sub-playlist ONCE and never
  * reloads it. Shortening the TTL would therefore not shorten the leak of a link already copied — it would cut

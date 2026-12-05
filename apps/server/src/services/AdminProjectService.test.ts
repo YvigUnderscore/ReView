@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 // Pure functions under test: env/DB dependencies of the imports are stubbed out.
 vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
-vi.mock('../lib/storage.js', () => ({ storage: {} }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: {} }));
 
 import { buildHierarchy, hasPipelineOverride } from './AdminProjectService.js';
 import type { ProjectSettings } from '../lib/projectSettings.js';

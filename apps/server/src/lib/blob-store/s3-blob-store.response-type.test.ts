@@ -39,8 +39,8 @@ vi.mock('@aws-sdk/client-s3', () => {
 });
 vi.mock('@aws-sdk/s3-request-presigner', () => ({ getSignedUrl: signed }));
 vi.mock('node:fs', () => ({ createReadStream: vi.fn(() => 'flux'), createWriteStream: vi.fn() }));
-vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env.js', () => ({
+vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -53,14 +53,14 @@ vi.mock('../config/env.js', () => ({
   },
 }));
 
+import { blobStore } from './index.js';
 import {
-  storage,
   responseTypeFromKey,
   defaultGetTtl,
   DEFAULT_GET_TTL_SECONDS,
   STREAMED_GET_TTL_SECONDS,
-  PRESIGN_WINDOW_SECONDS,
-} from './storage.js';
+} from './read-policy.js';
+import { PRESIGN_WINDOW_SECONDS } from './s3-blob-store.js';
 
 /** Type forced on the response by the last signature actually computed. */
 const lastImposedType = () =>
@@ -117,31 +117,31 @@ describe('getPresignedGetUrl: forced type by default', () => {
   it('forces the type derived from the key for a sheet image uploaded by presigned PUT', async () => {
     // Without a forced type, the object was served with the `Content-Type` chosen by the uploader:
     // a PUT as `text/html` on a `.png` key came out as `text/html`.
-    await storage.getPresignedGetUrl('note-images/shot/12/1700-plan.png');
+    await blobStore.getPresignedGetUrl('note-images/shot/12/1700-plan.png');
     expect(lastImposedType()).toBe('image/png');
   });
 
   it('forces an opaque type for an HDRI, which no browser renders', async () => {
-    await storage.getPresignedGetUrl('hdri/studio.hdr');
+    await blobStore.getPresignedGetUrl('hdri/studio.hdr');
     expect(lastImposedType()).toBe('application/octet-stream');
   });
 
   it('forces an opaque type for an entity thumbnail uploaded as .svg', async () => {
-    await storage.getPresignedGetUrl('entity-thumbs/shot/3.svg');
+    await blobStore.getPresignedGetUrl('entity-thumbs/shot/3.svg');
     expect(lastImposedType()).toBe('application/octet-stream');
   });
 
   it("lets the caller's explicit type take precedence, allowlist included", async () => {
-    await storage.getPresignedGetUrl('comments/1/piece.bin', 3600, 'application/pdf');
+    await blobStore.getPresignedGetUrl('comments/1/piece.bin', 3600, 'application/pdf');
     expect(lastImposedType()).toBe('application/pdf');
-    await storage.getPresignedGetUrl('comments/1/piece.bin', 3600, 'image/svg+xml');
+    await blobStore.getPresignedGetUrl('comments/1/piece.bin', 3600, 'image/svg+xml');
     expect(lastImposedType()).toBe('application/octet-stream');
   });
 });
 
 describe('getPresignedGetUrl: default lifetime', () => {
   it('gives a quarter of an hour to content consumed in one block', async () => {
-    await storage.getPresignedGetUrl('derived/42/thumbnail.jpg');
+    await blobStore.getPresignedGetUrl('derived/42/thumbnail.jpg');
     expect(DEFAULT_GET_TTL_SECONDS).toBe(900);
     expect(lastExpiresIn()).toBe(DEFAULT_GET_TTL_SECONDS + PRESIGN_WINDOW_SECONDS);
   });
@@ -149,20 +149,20 @@ describe('getPresignedGetUrl: default lifetime', () => {
   it('keeps the historical hour for a stream read over time', async () => {
     // A presigned `<video src>` keeps requesting byte ranges for the whole playback: shortening it here
     // would cut the projection, not the leak.
-    await storage.getPresignedGetUrl('derived/9/proxy.mp4');
+    await blobStore.getPresignedGetUrl('derived/9/proxy.mp4');
     expect(lastExpiresIn()).toBe(STREAMED_GET_TTL_SECONDS + PRESIGN_WINDOW_SECONDS);
     expect(defaultGetTtl('derived/9/audio.mp3')).toBe(STREAMED_GET_TTL_SECONDS);
     expect(defaultGetTtl('derived/9/splat.spz')).toBe(DEFAULT_GET_TTL_SECONDS);
   });
 
   it('always honours an explicitly requested duration', async () => {
-    await storage.getPresignedGetUrl('derived/9/thumbnail.jpg', 60);
+    await blobStore.getPresignedGetUrl('derived/9/thumbnail.jpg', 60);
     expect(lastExpiresIn()).toBe(60 + PRESIGN_WINDOW_SECONDS);
   });
 
   it('signs only once when the default is explicitly requested again', async () => {
-    const implicite = await storage.getPresignedGetUrl('derived/43/thumbnail.jpg');
-    const explicite = await storage.getPresignedGetUrl(
+    const implicite = await blobStore.getPresignedGetUrl('derived/43/thumbnail.jpg');
+    const explicite = await blobStore.getPresignedGetUrl(
       'derived/43/thumbnail.jpg',
       DEFAULT_GET_TTL_SECONDS,
       'image/jpeg',

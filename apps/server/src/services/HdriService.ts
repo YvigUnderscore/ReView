@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
 
@@ -49,7 +49,7 @@ async function writeLibrary(entries: HdriEntry[]): Promise<void> {
 export async function listWithUrls(): Promise<(HdriEntry & { url: string })[]> {
   const entries = await readLibrary();
   return Promise.all(
-    entries.map(async (e) => ({ ...e, url: await storage.getPresignedGetUrl(e.storageKey) })),
+    entries.map(async (e) => ({ ...e, url: await blobStore.getPresignedGetUrl(e.storageKey) })),
   );
 }
 
@@ -61,7 +61,7 @@ export async function listWithUrls(): Promise<(HdriEntry & { url: string })[]> {
  */
 export async function findWithUrl(id: string): Promise<(HdriEntry & { url: string }) | null> {
   const entry = (await readLibrary()).find((e) => e.id === id);
-  return entry ? { ...entry, url: await storage.getPresignedGetUrl(entry.storageKey) } : null;
+  return entry ? { ...entry, url: await blobStore.getPresignedGetUrl(entry.storageKey) } : null;
 }
 
 /** Presigned upload URL for a new HDRI (admin): returns the key + the PUT URL. */
@@ -69,7 +69,7 @@ export async function presignUpload(format: HdriFormat): Promise<{ storageKey: s
   if (!HDRI_FORMATS.includes(format)) throw badRequest('Invalid HDRI format (hdr or exr)', 'BAD_FORMAT');
   const storageKey = `studio/hdris/${randomUUID()}.${format}`;
   const contentType = format === 'exr' ? 'image/x-exr' : 'image/vnd.radiance';
-  const uploadUrl = await storage.getPresignedPutUrl(storageKey, contentType);
+  const uploadUrl = await blobStore.getPresignedPutUrl(storageKey, contentType);
   return { storageKey, uploadUrl };
 }
 
@@ -94,7 +94,7 @@ export async function remove(id: string): Promise<void> {
   const target = entries.find((e) => e.id === id);
   if (!target) throw notFound('HDRI not found');
   await writeLibrary(entries.filter((e) => e.id !== id));
-  await storage
-    .deleteObject(target.storageKey)
+  await blobStore
+    .remove({ key: target.storageKey })
     .catch(ignoreFailure('HDRI object cleanup failed', { key: target.storageKey }));
 }

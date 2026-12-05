@@ -32,11 +32,11 @@ vi.mock('./EntityAssigneeService.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./EntityAssigneeService.js')>()),
   assertAssignable: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn().mockResolvedValue('https://minio/url'),
     getPresignedPutUrl: vi.fn().mockResolvedValue('https://minio/put'),
-    deleteObjects: vi.fn().mockResolvedValue([]),
+    remove: vi.fn().mockResolvedValue([]),
   },
 }));
 vi.mock('../lib/userView.js', () => ({
@@ -60,7 +60,7 @@ import {
   update,
 } from './CommentService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { notify } from './NotificationService.js';
 import { notifyWatchers } from './WatchService.js';
 import { assertAssignable } from './EntityAssigneeService.js';
@@ -499,7 +499,7 @@ describe('update: editable attachments (D5)', () => {
       attachments: [{ key: mine }, { key: fromShotgrid }],
     } as never);
     await update(author, 3, 1, { attachments: [{ key: fromShotgrid }] });
-    expect(storage.deleteObjects).toHaveBeenCalledWith([mine]);
+    expect(blobStore.remove).toHaveBeenCalledWith({ keys: [mine] });
   });
 
   it('does not touch storage for any other edit', async () => {
@@ -508,7 +508,7 @@ describe('update: editable attachments (D5)', () => {
       attachments: [{ key: mine }],
     } as never);
     await update(author, 3, 1, { content: 'texte seul' });
-    expect(storage.deleteObjects).not.toHaveBeenCalled();
+    expect(blobStore.remove).not.toHaveBeenCalledWith({ keys: expect.anything() });
   });
 });
 
@@ -554,10 +554,9 @@ describe('remove: storage purge', () => {
 
   it('erases the files of the comment AND of its replies', async () => {
     expect(await remove(author, 3, 1)).toBe(true);
-    expect(storage.deleteObjects).toHaveBeenCalledWith([
-      'comments/attachments/5/1-a.png',
-      'comments/attachments/5/2-b.png',
-    ]);
+    expect(blobStore.remove).toHaveBeenCalledWith({
+      keys: ['comments/attachments/5/1-a.png', 'comments/attachments/5/2-b.png'],
+    });
   });
 
   it('erases nothing before the row has gone', async () => {
@@ -566,7 +565,7 @@ describe('remove: storage purge', () => {
       order.push('delete');
       return Promise.resolve({}) as never;
     });
-    vi.mocked(storage.deleteObjects).mockImplementation(() => {
+    vi.mocked(blobStore.remove).mockImplementation(() => {
       order.push('storage');
       return Promise.resolve([]);
     });
@@ -575,7 +574,7 @@ describe('remove: storage purge', () => {
   });
 
   it('lets the deletion succeed if storage refuses', async () => {
-    vi.mocked(storage.deleteObjects).mockRejectedValueOnce(new Error('minio down'));
+    vi.mocked(blobStore.remove).mockRejectedValueOnce(new Error('minio down'));
     await expect(remove(author, 3, 1)).resolves.toBe(true);
   });
 });

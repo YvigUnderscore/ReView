@@ -24,7 +24,7 @@ vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeyForSequence: vi.fn(),
   effectiveThumbnailUrl: vi.fn(),
 }));
-vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { getPresignedGetUrl: vi.fn() } }));
 
 import { createBulk, getDetail } from './SequenceService.js';
 

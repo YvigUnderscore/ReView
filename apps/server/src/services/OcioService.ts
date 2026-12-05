@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import {
   acesDisplayName,
@@ -202,7 +202,7 @@ export async function listReleases(fetchFn: OutboundFetch = fetchAllowlisted): P
 export async function listInstalled(): Promise<(OcioEntry & { url: string })[]> {
   const entries = await readLibrary();
   return Promise.all(
-    entries.map(async (e) => ({ ...e, url: await storage.getPresignedGetUrl(e.storageKey) })),
+    entries.map(async (e) => ({ ...e, url: await blobStore.getPresignedGetUrl(e.storageKey) })),
   );
 }
 
@@ -221,7 +221,7 @@ export async function getConfigDisplays(id: string): Promise<OcioDisplay[]> {
   if (!entry) throw notFound('OCIO config not found');
   const cached = displaysCache.get(entry.storageKey);
   if (cached) return cached;
-  const stream = await storage.getObjectStream(entry.storageKey);
+  const stream = await blobStore.getObjectStream(entry.storageKey);
   const chunks: Buffer[] = [];
   for await (const c of stream) chunks.push(c as Buffer);
   const displays = parseOcioDisplays(Buffer.concat(chunks).toString('utf-8'));
@@ -256,8 +256,8 @@ export async function getLut(configId: string, display: string, view: string): P
   const key = lutStorageKey(configId, display, view);
   const base = { display, view, size: LUT_SIZE };
   try {
-    await storage.statObject(key);
-    return { ...base, url: await storage.getPresignedGetUrl(key), reason: null };
+    await blobStore.statObject(key);
+    return { ...base, url: await blobStore.getPresignedGetUrl(key), reason: null };
   } catch {
     // Not yet baked: we try the built-in fallback, otherwise it is the worker's business.
   }
@@ -265,8 +265,8 @@ export async function getLut(configId: string, display: string, view: string): P
   const lut = bakeBuiltinLut(display, view);
   if (lut) {
     const text = serializeCube(lut, `${display} / ${view}`, BUILTIN_SOURCE);
-    await storage.putObject(key, Buffer.from(text, 'utf-8'), 'text/plain; charset=utf-8');
-    return { ...base, url: await storage.getPresignedGetUrl(key), reason: null };
+    await blobStore.putObject(key, Buffer.from(text, 'utf-8'), 'text/plain; charset=utf-8');
+    return { ...base, url: await blobStore.getPresignedGetUrl(key), reason: null };
   }
 
   await enqueueOcioBake({ configId, display, view });
@@ -310,7 +310,7 @@ export async function install(
   const buf = await readCappedBody(dl, MAX_ASSET_BYTES, asset.downloadUrl);
 
   const storageKey = `studio/ocio/${randomUUID()}.ocio`;
-  await storage.putObject(storageKey, buf, 'text/plain; charset=utf-8');
+  await blobStore.putObject(storageKey, buf, 'text/plain; charset=utf-8');
 
   const makeDefault = isDefaultCandidate(asset.info) && !entries.some((e) => e.isDefault);
   const entry: OcioEntry = {
@@ -353,12 +353,12 @@ export async function remove(id: string): Promise<void> {
     rest = rest.map((e, i) => ({ ...e, isDefault: i === 0 }));
   }
   await writeLibrary(rest);
-  await storage
-    .deleteObject(target.storageKey)
+  await blobStore
+    .remove({ key: target.storageKey })
     .catch(ignoreFailure('OCIO config object cleanup failed', { key: target.storageKey }));
   // Baked LUTs no longer have an object: without this purge they would remain orphaned, and a reinstallation
   // of the same config (new id) would never touch them.
-  await storage
-    .deletePrefix(lutPrefix(id))
+  await blobStore
+    .remove({ prefix: lutPrefix(id) })
     .catch(ignoreFailure('OCIO LUT cleanup failed', { ocioConfigId: id }));
 }

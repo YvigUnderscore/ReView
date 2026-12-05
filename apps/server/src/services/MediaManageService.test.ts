@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
   db: { mediaFile: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() } },
-  storage: { putObject: vi.fn(), getPresignedGetUrl: vi.fn(), deleteObject: vi.fn() },
+  storage: { putObject: vi.fn(), getPresignedGetUrl: vi.fn(), remove: vi.fn() },
   checkProjectAccess: vi.fn(),
   resolveProjectIdForVersion: vi.fn(),
   assertCanContribute: vi.fn(),
@@ -16,9 +16,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: h.db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: h.storage,
-  StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: h.storage,
 }));
 vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: h.checkProjectAccess }));
 vi.mock('../lib/pipeline.js', () => ({ resolveProjectIdForVersion: h.resolveProjectIdForVersion }));
@@ -133,12 +132,12 @@ describe('setAutoThumbnail', () => {
     h.db.mediaFile.findUnique
       .mockResolvedValueOnce({ published: true, uploaderId: 7, versionId: 30, thumbnailKey: null })
       .mockResolvedValueOnce({ thumbnailKey: 'theirs' });
-    h.storage.deleteObject.mockResolvedValue(undefined);
+    h.storage.remove.mockResolvedValue([]);
     expect(await setAutoThumbnail(artist, 1, PNG)).toEqual({
       thumbnailUrl: 'https://s3/theirs',
       created: false,
     });
-    expect(h.storage.deleteObject).toHaveBeenCalledWith('derived/1/thumbnail.png');
+    expect(h.storage.remove).toHaveBeenCalledWith({ key: 'derived/1/thumbnail.png' });
   });
 
   it('a draft is invisible to anyone but its uploader, a foreign project is refused', async () => {

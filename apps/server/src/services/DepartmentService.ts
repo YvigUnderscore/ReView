@@ -4,7 +4,8 @@
 import { Prisma, type Department, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { logAudit } from './AuditService.js';
 import { isProjectManager } from '../lib/projectRoles.js';
 import { parseTaskPolicy, writableDepartments } from '../lib/taskDepartmentPolicy.js';
@@ -49,7 +50,7 @@ const ORDER_BY = [{ order: 'asc' as const }, { key: 'asc' as const }];
  * A department as the screens read it: its image already signed.
  *
  * Departments are counted in tens, never in thousands: signing the whole list costs less than a round trip
- * per displayed badge, and the cache of `StorageService` already memoizes identical URLs.
+ * per displayed badge, and the presign cache of the `BlobStore` already memoizes identical URLs.
  */
 export type DepartmentView = Department & { imageUrl: string | null };
 
@@ -57,7 +58,7 @@ async function withImages(departments: Department[]): Promise<DepartmentView[]> 
   return Promise.all(
     departments.map(async (d) => ({
       ...d,
-      imageUrl: d.imageKey ? await storage.getPresignedGetUrl(d.imageKey) : null,
+      imageUrl: d.imageKey ? await blobStore.getPresignedGetUrl(d.imageKey) : null,
     })),
   );
 }
@@ -77,8 +78,8 @@ export async function presignImage(id: number, contentType: string) {
   if (!ext) throw badRequest('Unsupported image type', 'BAD_CONTENT_TYPE');
   const department = await prisma.department.findUnique({ where: { id }, select: { id: true } });
   if (!department) throw notFound('Department not found');
-  const key = StorageService.departmentImageKey(id, ext);
-  return { url: await storage.getPresignedPutUrl(key, contentType, 900), key };
+  const key = blobKeys.departmentImageKey(id, ext);
+  return { url: await blobStore.getPresignedPutUrl(key, contentType, 900), key };
 }
 
 /**
@@ -91,7 +92,7 @@ export async function setImage(id: number, key: string | null): Promise<Departme
       throw badRequest('Image key does not match the department', 'BAD_KEY');
     // The key depends only on the identifier: replacing the image rewrites the same object, and the memoized
     // URL would otherwise serve the old one from the browser cache.
-    storage.forgetPresignedUrl(key);
+    blobStore.forgetPresignedUrl(key);
   }
   const updated = await prisma.department.update({ where: { id }, data: { imageKey: key } });
   return (await withImages([updated]))[0]!;

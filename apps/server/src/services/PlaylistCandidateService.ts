@@ -3,7 +3,7 @@
 
 import { type Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import {
   versionOwnAssetIs,
   versionParent,
@@ -139,7 +139,9 @@ export async function list(
               id: first.id,
               kind: first.kind,
               originalName: first.originalName,
-              thumbnailUrl: first.thumbnailKey ? await storage.getPresignedGetUrl(first.thumbnailKey) : null,
+              thumbnailUrl: first.thumbnailKey
+                ? await blobStore.getPresignedGetUrl(first.thumbnailKey)
+                : null,
             }
           : null,
       };

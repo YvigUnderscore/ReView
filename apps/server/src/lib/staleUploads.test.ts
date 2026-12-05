@@ -6,24 +6,23 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('./prisma.js', () => ({
   prisma: { mediaFile: { findMany: vi.fn(), deleteMany: vi.fn() } },
 }));
-vi.mock('./storage.js', () => ({
-  storage: { deleteObject: vi.fn(), deletePrefix: vi.fn(), abortMultipartUpload: vi.fn() },
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { remove: vi.fn(), abortMultipartUpload: vi.fn() },
 }));
 vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
 
 import { purgeStaleUploads, STALE_UPLOAD_HOURS } from './staleUploads.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 
 const findMany = vi.mocked(prisma.mediaFile.findMany);
 const deleteMany = vi.mocked(prisma.mediaFile.deleteMany);
-const abortMultipart = vi.mocked(storage.abortMultipartUpload);
+const abortMultipart = vi.mocked(blobStore.abortMultipartUpload);
 
 beforeEach(() => {
   vi.clearAllMocks();
   deleteMany.mockResolvedValue({ count: 0 });
-  vi.mocked(storage.deleteObject).mockResolvedValue(undefined);
-  vi.mocked(storage.deletePrefix).mockResolvedValue(undefined);
+  vi.mocked(blobStore.remove).mockResolvedValue([]);
   abortMultipart.mockResolvedValue(undefined);
 });
 
@@ -48,11 +47,11 @@ describe('purgeStaleUploads', () => {
     await expect(purgeStaleUploads()).resolves.toEqual({ purged: 2 });
 
     expect(deleteMany).toHaveBeenCalledWith({ where: { id: { in: [11, 12] } } });
-    expect(storage.deleteObject).toHaveBeenCalledWith('projects/demo/a.mov');
+    expect(blobStore.remove).toHaveBeenCalledWith({ key: 'projects/demo/a.mov' });
     // Empty key: nothing to delete on the object side, but the prefix is still attempted.
-    expect(storage.deleteObject).toHaveBeenCalledTimes(1);
-    expect(storage.deletePrefix).toHaveBeenCalledWith('derived/11/');
-    expect(storage.deletePrefix).toHaveBeenCalledWith('derived/12/');
+    expect(vi.mocked(blobStore.remove).mock.calls.filter(([t]) => 'key' in t)).toHaveLength(1);
+    expect(blobStore.remove).toHaveBeenCalledWith({ prefix: 'derived/11/' });
+    expect(blobStore.remove).toHaveBeenCalledWith({ prefix: 'derived/12/' });
   });
 
   it('only picks uploads older than the cutoff', async () => {
@@ -66,8 +65,7 @@ describe('purgeStaleUploads', () => {
 
   it('survives an unavailable MinIO: the row is still released', async () => {
     findMany.mockResolvedValue([{ id: 13, storageKey: 'k/x.mov' }] as never);
-    vi.mocked(storage.deleteObject).mockRejectedValue(new Error('MinIO down'));
-    vi.mocked(storage.deletePrefix).mockRejectedValue(new Error('MinIO down'));
+    vi.mocked(blobStore.remove).mockRejectedValue(new Error('MinIO down'));
 
     await expect(purgeStaleUploads()).resolves.toEqual({ purged: 1 });
     expect(deleteMany).toHaveBeenCalled();
@@ -95,8 +93,8 @@ describe('purgeStaleUploads', () => {
     expect(abortMultipart).toHaveBeenCalledWith('projects/demo/shots/sh0100/v01/21/master.mov', 'up-42');
     // One MinIO round trip instead of two, and it is the only one that frees anything.
     expect(abortMultipart).toHaveBeenCalledTimes(1);
-    expect(storage.deleteObject).not.toHaveBeenCalled();
-    expect(storage.deletePrefix).toHaveBeenCalledExactlyOnceWith('derived/21/');
+    expect(blobStore.remove).not.toHaveBeenCalledWith({ key: expect.anything() });
+    expect(blobStore.remove).toHaveBeenCalledExactlyOnceWith({ prefix: 'derived/21/' });
   });
 
   it('empties the frame prefix of a sequence that was cut off midway', async () => {
@@ -111,8 +109,8 @@ describe('purgeStaleUploads', () => {
 
     await expect(purgeStaleUploads()).resolves.toEqual({ purged: 1 });
 
-    expect(storage.deletePrefix).toHaveBeenCalledWith('projects/demo/shots/sh0200/v03/22/frames/');
-    expect(storage.deleteObject).toHaveBeenCalledWith('projects/demo/shots/sh0200/v03/22/sequence.json');
+    expect(blobStore.remove).toHaveBeenCalledWith({ prefix: 'projects/demo/shots/sh0200/v03/22/frames/' });
+    expect(blobStore.remove).toHaveBeenCalledWith({ key: 'projects/demo/shots/sh0200/v03/22/sequence.json' });
     expect(abortMultipart).not.toHaveBeenCalled();
   });
 

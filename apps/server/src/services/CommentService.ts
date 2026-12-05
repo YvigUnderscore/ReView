@@ -7,7 +7,7 @@ import { sanitizeHtml } from '../lib/sanitize.js';
 import { emitToProject } from './SocketService.js';
 import { notify, sendDiscord } from './NotificationService.js';
 import { toPublicUser, toPublicUserOrDeleted } from '../lib/userView.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import * as ReviewReferenceService from './ReviewReferenceService.js';
 import { notifyWatchers } from './WatchService.js';
 import { publish as publishApiEvent } from './ApiEventService.js';
@@ -86,7 +86,7 @@ async function resolveAttachments(attachments: unknown): Promise<unknown> {
   return Promise.all(
     (attachments as RawAttachment[]).map(async (a) => ({
       ...a,
-      url: a.key ? await storage.getPresignedGetUrl(a.key, 3600, a.contentType).catch(() => null) : null,
+      url: a.key ? await blobStore.getPresignedGetUrl(a.key, 3600, a.contentType).catch(() => null) : null,
     })),
   );
 }
@@ -104,7 +104,7 @@ export async function publicAttachments(
     (attachments as RawAttachment[]).map(async (a) => ({
       name: a.name,
       contentType: a.contentType,
-      url: a.key ? await storage.getPresignedGetUrl(a.key, 3600, a.contentType).catch(() => null) : null,
+      url: a.key ? await blobStore.getPresignedGetUrl(a.key, 3600, a.contentType).catch(() => null) : null,
     })),
   );
 }
@@ -190,7 +190,7 @@ export async function listMontage(timelineId: number, p: PaginationParams): Prom
 export async function presignAttachment(userId: number, filename: string, contentType: string) {
   const safe = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
   const key = `comments/attachments/${userId}/${Date.now()}-${safe}`;
-  const url = await storage.getPresignedPutUrl(key, contentType, 900);
+  const url = await blobStore.getPresignedPutUrl(key, contentType, 900);
   return { url, key };
 }
 
@@ -295,7 +295,7 @@ export async function create(user: SessionUser, projectId: number, body: CreateC
   // which carries ownership, and the purge that re-reads it will collect the blobs like the rest.
   await assertSplatEditBlobs(annotation, {
     attachedKeys: attachments.map((a) => a.key),
-    stat: (key) => storage.statObject(key),
+    stat: (key) => blobStore.statObject(key),
   });
 
   const comment = await prisma.comment.create({
@@ -571,7 +571,7 @@ export async function update(user: SessionUser, projectId: number, id: number, b
   if (annotation !== undefined)
     await assertSplatEditBlobs(annotation, {
       attachedKeys: attachments ? attachments.map((a) => a.key) : attachmentKeys(existing.attachments),
-      stat: (key) => storage.statObject(key),
+      stat: (key) => blobStore.statObject(key),
     });
   if ((body.isVisibleToClient !== undefined || body.assigneeId !== undefined) && !manager)
     throw forbidden('Supervisors and administrators only');
@@ -633,7 +633,7 @@ const jsonAttachments = (refs: AttachmentRef[]): Prisma.InputJsonValue =>
 /** MinIO objects left orphaned — a storage failure must not make the write fail. */
 async function purgeAttachments(keys: string[]): Promise<void> {
   if (keys.length === 0) return;
-  await storage.deleteObjects(keys).catch(ignoreFailure('attachment cleanup failed', { keys }));
+  await blobStore.remove({ keys }).catch(ignoreFailure('attachment cleanup failed', { keys }));
 }
 
 /** Deletes a comment (author or supervisor/admin). `false` if not found. */

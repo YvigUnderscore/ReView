@@ -3,7 +3,7 @@
 
 import type { MediaFile } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { mediaViewKey } from './MediaService.js';
 import { findWithUrl } from './HdriService.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
@@ -67,15 +67,15 @@ export async function buildClientMediaSource(media: MediaFile, projectId: number
   const clientKey = str(meta.clientProxyKey);
   const [url, glbUrl, splatMaskUrl, splatSubsetUrl, project, projectSettings, deliveryAspect, hdri] =
     await Promise.all([
-      storage.getPresignedGetUrl(clientKey ?? mediaViewKey(media)),
+      blobStore.getPresignedGetUrl(clientKey ?? mediaViewKey(media)),
       // The GLB derivative belongs to the same media, hence to the same scope: a .fbx, .obj or .usd is
       // readable by no browser.
-      str(meta.glbKey) ? storage.getPresignedGetUrl(meta.glbKey as string) : Promise.resolve(null),
+      str(meta.glbKey) ? blobStore.getPresignedGetUrl(meta.glbKey as string) : Promise.resolve(null),
       str(meta.splatMaskKey)
-        ? storage.getPresignedGetUrl(meta.splatMaskKey as string)
+        ? blobStore.getPresignedGetUrl(meta.splatMaskKey as string)
         : Promise.resolve(null),
       str(meta.splatSubsetKey)
-        ? storage.getPresignedGetUrl(meta.splatSubsetKey as string)
+        ? blobStore.getPresignedGetUrl(meta.splatSubsetKey as string)
         : Promise.resolve(null),
       prisma.project.findUnique({ where: { id: projectId }, select: { startFrame: true } }),
       resolveProjectSettingsById(projectId),

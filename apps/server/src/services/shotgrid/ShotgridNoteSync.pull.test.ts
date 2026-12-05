@@ -17,7 +17,7 @@ vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), 
 vi.mock('../../lib/annotationSvg.js', () => ({ annotationToSvg: vi.fn(() => null) }));
 vi.mock('../../config/env.js', () => ({ env: { APP_URL: null } }));
 vi.mock('../MediaService.js', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
-vi.mock('../../lib/storage.js', () => ({ storage: {} }));
+vi.mock('../../lib/blob-store/index.js', () => ({ blobStore: {} }));
 vi.mock('./ShotgridNoteAttachments.js', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
 vi.mock('./ShotgridPullService.js', () => ({
   touch: (...args: unknown[]) => touch(...args),

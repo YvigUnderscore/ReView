@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { prisma } from './prisma.js';
 import { encryptSecret, decryptSecret } from './crypto.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { imageTypeFromKey } from './uploadContentType.js';
 import { badRequest } from './errors.js';
 
@@ -79,7 +79,7 @@ export async function isPasswordLoginBlocked(): Promise<boolean> {
 /** Presigned URL of the SSO logo (1 h), `null` if no logo is configured. */
 export async function getOidcLogoUrl(logoKey: string): Promise<string | null> {
   if (!logoKey) return null;
-  return storage.getPresignedGetUrl(logoKey, 3600, imageTypeFromKey(logoKey));
+  return blobStore.getPresignedGetUrl(logoKey, 3600, imageTypeFromKey(logoKey));
 }
 
 /** Effective config (secret decrypted) — server-side use only. */

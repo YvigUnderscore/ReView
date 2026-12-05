@@ -7,7 +7,7 @@ import { versionParent, versionParentSelect } from '../../lib/versionParent.js';
 import { logger } from '../../lib/logger.js';
 import { env } from '../../config/env.js';
 import { shotgridQueue } from '../../lib/queues.js';
-import { storage } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
 import { mediaSourceKey } from '../MediaService.js';
 import { clientForSiteRecord } from './ShotgridConfigService.js';
 import { writerFor, type ShotgridWriter } from './ShotgridWriter.js';
@@ -651,7 +651,7 @@ async function uploadThumbnail(
 ): Promise<void> {
   if (!media.thumbnailKey) return;
   try {
-    const buffer = await storage.getObjectBuffer(media.thumbnailKey);
+    const buffer = await blobStore.getObjectBuffer(media.thumbnailKey);
     await ctx.writer.upload('Version', sgVersionId, 'image', buffer, `thumb-${media.id}.webp`, 'image/webp');
   } catch (err) {
     logger.warn({ err, mediaId: media.id }, 'Thumbnail not sent to ShotGrid');
@@ -683,7 +683,7 @@ async function uploadMasterMedia(
     return;
   }
   try {
-    const buffer = await storage.getObjectBuffer(mediaSourceKey(media));
+    const buffer = await blobStore.getObjectBuffer(mediaSourceKey(media));
     // `sg_uploaded_movie` accepts images and videos: it is what triggers ShotGrid's transcoding and feeds its player.
     await ctx.writer.upload(
       'Version',

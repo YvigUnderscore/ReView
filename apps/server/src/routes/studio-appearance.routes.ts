@@ -8,7 +8,7 @@ import { authenticate, requireUser } from '../middleware/auth.js';
 import { requireRole } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
 import * as AuditService from '../services/AuditService.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { imageTypeFromKey } from '../lib/uploadContentType.js';
 import { brandingUploadSchema, presignBrandingUpload } from '../lib/branding.js';
 import { getWatermarkConfig, setWatermarkConfig, watermarkConfigSchema } from '../lib/watermarkConfig.js';
@@ -31,7 +31,7 @@ router.get('/logo', async (_req, res) => {
   const setting = await prisma.setting.findUnique({ where: { key: 'studio_logo_key' } });
   res.json({
     url: setting?.value
-      ? await storage.getPresignedGetUrl(setting.value, 3600, imageTypeFromKey(setting.value))
+      ? await blobStore.getPresignedGetUrl(setting.value, 3600, imageTypeFromKey(setting.value))
       : null,
   });
 });

@@ -8,7 +8,7 @@ import { resolveProjectSettingsById, type Department } from '../lib/projectSetti
 import { buildItems, diffItems, totalDuration, type PickRow, type ShotRow } from '../lib/timelineBuild.js';
 import { masterKey } from '../lib/timelineExport.js';
 import { latestForShots, type LatestPick } from './PipelineLatestService.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { emitToProject } from './SocketService.js';
 import { enqueueTimelineExport, timelineExportJobId, timelineExportQueue } from '../lib/queues.js';
 
@@ -220,7 +220,7 @@ export async function resolve(timelineId: number): Promise<TimelineView> {
     kinds.set(pick.media.id, pick.media.kind);
     thumbs.set(
       pick.media.id,
-      pick.media.thumbnailKey ? await storage.getPresignedGetUrl(pick.media.thumbnailKey) : null,
+      pick.media.thumbnailKey ? await blobStore.getPresignedGetUrl(pick.media.thumbnailKey) : null,
     );
   }
   const nameOf = (key: string | null) =>
@@ -387,8 +387,8 @@ export async function exportState(timelineId: number): Promise<ExportState> {
   const job = await timelineExportQueue.getJob(timelineExportJobId(timelineId));
   const state = job ? await job.getState() : null;
   try {
-    const stat = await storage.statObject(key);
-    return { ready: true, url: await storage.getPresignedGetUrl(key), size: stat.size, state };
+    const stat = await blobStore.statObject(key);
+    return { ready: true, url: await blobStore.getPresignedGetUrl(key), size: stat.size, state };
   } catch {
     // Object absent: no export has yet succeeded for this timeline.
     return { ready: false, url: null, size: null, state };

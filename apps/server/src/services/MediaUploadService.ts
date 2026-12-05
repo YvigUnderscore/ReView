@@ -4,7 +4,7 @@
 import { MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { versionUnderShotOrAsset } from '../lib/versionParent.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService.js';
 import { logAudit } from './AuditService.js';
 import { badRequest, notFound } from '../lib/errors.js';
@@ -70,7 +70,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
     const meta = (pending?.metadata ?? {}) as Meta;
     if (pending && typeof meta.multipartUploadId === 'string') {
       try {
-        const uploadedParts = await storage.listUploadedParts(pending.storageKey, meta.multipartUploadId);
+        const uploadedParts = await blobStore.listUploadedParts(pending.storageKey, meta.multipartUploadId);
         return {
           mediaObjectId: pending.id,
           // The split of the initial upload is authoritative: recomputing it would change the part boundaries
@@ -86,7 +86,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
         // and the multipart is then still alive — the row gone, its `uploadId` would be nowhere and its parts
         // would stay on disk forever. If the upload has really disappeared, the abort fails and costs
         // nothing.
-        await storage
+        await blobStore
           .abortMultipartUpload(pending.storageKey, meta.multipartUploadId)
           .catch(ignoreFailure('multipart abort failed', { mediaId: pending.id }));
         await prisma.mediaFile
@@ -112,13 +112,13 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
     });
     if (twin && (twin.metadata as Meta).sourceDeleted !== true) {
       const sourceKey = mediaSourceKey(twin);
-      const exists = await storage
+      const exists = await blobStore
         .statObject(sourceKey)
         .then((s) => s.size === input.size)
         .catch(() => false);
       if (exists) {
         const created = await createUpload(user, input);
-        await storage.copyObject(sourceKey, created.storageKey);
+        await blobStore.copyObject(sourceKey, created.storageKey);
         await prisma.mediaFile.update({
           where: { id: created.mediaObjectId },
           data: {
@@ -145,7 +145,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
 
   const created = await createUpload(user, input);
   const media = await prisma.mediaFile.findUnique({ where: { id: created.mediaObjectId } });
-  const uploadId = await storage.createMultipartUpload(created.storageKey, input.contentType);
+  const uploadId = await blobStore.createMultipartUpload(created.storageKey, input.contentType);
   const partSize = partSizeFor(input.size);
   await prisma.mediaFile.update({
     where: { id: created.mediaObjectId },
@@ -178,7 +178,7 @@ async function loadOwnMultipart(user: SessionUser, id: number) {
 
 export async function getPartUrls(user: SessionUser, id: number, partNumbers: number[]) {
   const { media, uploadId } = await loadOwnMultipart(user, id);
-  return { urls: await storage.getPresignedPartUrls(media.storageKey, uploadId, partNumbers) };
+  return { urls: await blobStore.getPresignedPartUrls(media.storageKey, uploadId, partNumbers) };
 }
 
 export async function completeMultipart(
@@ -187,7 +187,7 @@ export async function completeMultipart(
   parts: { partNumber: number; etag: string }[],
 ) {
   const { media, uploadId } = await loadOwnMultipart(user, id);
-  await storage.completeMultipartUpload(media.storageKey, uploadId, parts);
+  await blobStore.completeMultipartUpload(media.storageKey, uploadId, parts);
   const meta = { ...(media.metadata as Meta) };
   delete meta.multipartUploadId;
   delete meta.multipartPartSize;

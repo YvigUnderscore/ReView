@@ -23,13 +23,12 @@ const { db, caller } = vi.hoisted(() => {
 });
 
 vi.mock('../../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../../lib/storage.js', () => ({
-  storage: {
+vi.mock('../../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn((key: string, ttl?: number) =>
       Promise.resolve(`https://minio/${key}?ttl=${ttl}`),
     ),
   },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
 // `mediaSourceKey` remains the real one: it decides which file gets served. Only the heavy
 // MediaService dependencies (files, socket, audit) are stubbed.

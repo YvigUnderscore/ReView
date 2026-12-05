@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { storage, StorageService } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
+import { blobKeys } from '../../lib/blob-store/keys.js';
 import * as EntityThumbnailService from '../EntityThumbnailService.js';
 import type { ThumbnailHolder } from '../EntityThumbnailService.js';
 import { asString } from './shotgridMapper.js';
@@ -95,8 +96,8 @@ export async function syncThumbnail(ctx: PullContext, params: ThumbnailSyncParam
      * Thumbnail removed from the site. We remove ONLY the one that came from there — the guard above has already set the others aside.
      */
     if (previous && params.currentKey) {
-      await storage
-        .deleteObject(params.currentKey)
+      await blobStore
+        .remove({ key: params.currentKey })
         .catch(ignoreFailure('[shotgrid] previous thumbnail cleanup failed', { key: params.currentKey }));
       await EntityThumbnailService.set(params.holder, params.localId, null);
       ctx.journal.count('thumbnails', 'updated');
@@ -156,15 +157,15 @@ async function fetchAndStore(ctx: PullContext, params: ThumbnailSyncParams, url:
   const kind = EXTENSIONS[announced];
   if (!kind || total === 0) return false;
 
-  const key = StorageService.entityThumbnailKey(params.holder, params.localId, kind.ext);
-  await storage.putObject(key, Buffer.concat(chunks), kind.contentType);
+  const key = blobKeys.entityThumbnailKey(params.holder, params.localId, kind.ext);
+  await blobStore.putObject(key, Buffer.concat(chunks), kind.contentType);
   /**
    * The key depends only on the entity and the extension: replacing a JPEG with a JPEG rewrites the same object. A change of extension, on the other hand, would leave the old
    * file in the bucket with nothing designating it any more.
    */
   if (params.currentKey && params.currentKey !== key) {
-    await storage
-      .deleteObject(params.currentKey)
+    await blobStore
+      .remove({ key: params.currentKey })
       .catch(ignoreFailure('[shotgrid] previous thumbnail cleanup failed', { key: params.currentKey }));
   }
   await EntityThumbnailService.set(params.holder, params.localId, key);

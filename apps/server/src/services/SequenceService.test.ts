@@ -24,8 +24,8 @@ vi.mock('../lib/thumbnails.js', () => ({
   firstMediaThumbKeyForSequence: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`url:${key}`)) },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`url:${key}`)) },
 }));
 
 import { createBulk, getDetail, signSequenceThumbnails } from './SequenceService.js';

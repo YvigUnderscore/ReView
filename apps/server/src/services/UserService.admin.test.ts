@@ -20,9 +20,8 @@ vi.mock('../lib/userCache.js', () => ({ invalidateAuthUser: vi.fn() }));
 vi.mock('../lib/sessions.js', () => ({ revokeAllCredentials: vi.fn() }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 vi.mock('./InvitationService.js', () => ({ assertCanInvite: vi.fn(), sendInvitation: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: class {},
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
 vi.mock('../lib/userView.js', () => ({ toPublicUser: (u: unknown) => Promise.resolve(u) }));

@@ -9,7 +9,8 @@ import { prisma } from '../lib/prisma.js';
 import { invalidateAuthUser } from '../lib/userCache.js';
 import { logAudit } from './AuditService.js';
 import * as InvitationService from './InvitationService.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { getOnlineUserIds } from './PresenceService.js';
 import { toPublicUser } from '../lib/userView.js';
 import { normalizeEmail } from '../lib/email.js';
@@ -270,13 +271,13 @@ export async function setStatus(userId: number, status: UserStatus) {
 
 export async function presignAvatar(userId: number, contentType: string) {
   const ext = contentType.includes('png') ? '.png' : contentType.includes('webp') ? '.webp' : '.jpg';
-  const key = StorageService.avatarKey(userId, ext);
-  const url = await storage.getPresignedPutUrl(key, contentType, 900);
+  const key = blobKeys.avatarKey(userId, ext);
+  const url = await blobStore.getPresignedPutUrl(key, contentType, 900);
   return { url, key };
 }
 
 /**
- * Exact shape of an avatar key: `avatars/<id>.<ext>`, as `StorageService` builds it. The comparison is made on the CAPTURED
+ * Exact shape of an avatar key: `avatars/<id>.<ext>`, as `blobKeys.avatarKey` builds it. The comparison is made on the CAPTURED
  * identifier, never on a prefix: `'avatars/91.png'.startsWith('avatars/9')` is true, and that is how account 9 served the
  * avatar of account 91 (A1-04/A2-06). The two checks of the same kind (`DepartmentService.setImage`,
  * `EntityThumbnailService.set`) are, for their part, delimited.
