@@ -9,7 +9,7 @@ import { notFound } from '../lib/errors.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { assertProjectAccess, requireRole } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
-import { NOTE_KINDS, TEMPLATE_SCOPES } from '../services/EntityNoteService.js';
+import { TEMPLATE_SCOPES } from '../services/EntityNoteService.js';
 import * as EntityNoteService from '../services/EntityNoteService.js';
 import * as EntityAssigneeService from '../services/EntityAssigneeService.js';
 
@@ -159,9 +159,5 @@ router.delete('/note-templates/:id', auth, manage, validate({ params: idParam })
   await EntityNoteService.deleteTemplate(studioId, Number(req.params.id));
   res.status(204).end();
 });
-
-/** Known record types: used by the consistency check of the tests and by the API. */
-export const NOTE_SEGMENTS = Object.keys(SEGMENTS) as (keyof typeof SEGMENTS)[];
-export { NOTE_KINDS };
 
 export default router;

@@ -34,16 +34,6 @@ export const CSV_FIELDS = [
 
 export type CsvField = (typeof CSV_FIELDS)[number];
 
-/** Fields that describe the task carried by the row, not the shot. */
-export const TASK_FIELDS: readonly CsvField[] = [
-  'task',
-  'department',
-  'taskStatus',
-  'assignee',
-  'startDate',
-  'dueDate',
-];
-
 /**
  * Accepted synonyms, in their normalised form (lowercase, without accent or separator).
  * `sg_status_list` arrives here as `sgstatuslist`, "Échéance" as `echeance`.

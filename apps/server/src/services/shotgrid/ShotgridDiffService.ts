@@ -3,7 +3,7 @@
 
 import { prisma } from '../../lib/prisma.js';
 import { versionUnderShotOrAsset } from '../../lib/versionParent.js';
-import { openConnection, type ConnectionContext } from './ShotgridConfigService.js';
+import { openConnection } from './ShotgridConfigService.js';
 import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
 import { asDate, asNumber, asString, plainName, type SgRecord } from './shotgridMapper.js';
 import { mapSgToLocal } from './shotgridLinks.js';
@@ -347,5 +347,3 @@ export async function buildDiff(projectId: number): Promise<DiffReport> {
     truncated: entries.length > MAX_ENTRIES,
   };
 }
-
-export type { ConnectionContext };

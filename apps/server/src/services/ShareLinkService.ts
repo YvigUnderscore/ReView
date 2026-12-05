@@ -108,7 +108,7 @@ export async function resolveScope(projectId: number, input: ShareScopeInput): P
     return { ...empty, scope, versionId: version.id };
   }
 
-  if (scope === ShareScope.MEDIA) {
+  if (scope === ShareScope.FILES) {
     const asked = [...new Set(input.mediaIds ?? [])];
     if (asked.length === 0)
       throw badRequest('Select at least one media for this scope', 'SCOPE_TARGET_MISSING');

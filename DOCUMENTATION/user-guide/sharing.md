@@ -34,7 +34,7 @@ The scope then narrows that set.
 | `PROJECT` | *The whole project* | Every shareable media of the project. The default. |
 | `PLAYLIST` | *A single playlist* | Only media whose version is an item of that playlist |
 | `VERSION` | *A single version* | Only the media of that one version |
-| `MEDIA` | *Selected media* | An explicit list you tick, **200 maximum** |
+| `FILES` | *Selected media* | An explicit list you tick, **200 maximum** |
 
 The scope is not a display filter. It is re-applied on **every** read the client makes — the
 grid, the presigned file URL, the comment thread — so a client who was shown one shot cannot
@@ -50,11 +50,11 @@ at that moment:
 
 | Code | Meaning |
 |------|---------|
-| `SCOPE_TARGET_MISSING` | A scope was chosen without its target — a `PLAYLIST` link with no playlist, a `MEDIA` link with an empty selection |
+| `SCOPE_TARGET_MISSING` | A scope was chosen without its target — a `PLAYLIST` link with no playlist, a `FILES` link with an empty selection |
 | `SCOPE_TARGET_FOREIGN` | The playlist, version or media belongs to another project, or the selection contains something that is not published |
 | `SCOPE_SELECTION_TOO_LARGE` | More than 200 media in one selection |
 
-For a `MEDIA` link the picker lists the project's **published** media only, newest first, and
+For a `FILES` link the picker lists the project's **published** media only, newest first, and
 an unpublished one cannot be smuggled in: a selection is refused rather than quietly becoming
 visible on the day that media is published.
 
@@ -255,7 +255,7 @@ of a `PLAYLIST` scope.
 
 ### Getting one shot approved without opening the film
 
-Create a `VERSION`-scoped link, or a `MEDIA` link with the two takes you want compared. Both are
+Create a `VERSION`-scoped link, or a `FILES` link with the two takes you want compared. Both are
 permanent decisions of that link: the scope cannot be edited afterwards. If the review moves on,
 revoke and create a new one — links are cheap, and the audit log keeps the trace.
 
@@ -270,7 +270,7 @@ one person.
 
 ### The client asks to look at a 3D model or a splat
 
-Send them a `VERSION`- or `MEDIA`-scoped link. They get the same viewer the studio uses, in
+Send them a `VERSION`- or `FILES`-scoped link. They get the same viewer the studio uses, in
 read-only form, watermarked like everything else. There is nothing else to arrange — no export,
 no live session, no temporary account.
 

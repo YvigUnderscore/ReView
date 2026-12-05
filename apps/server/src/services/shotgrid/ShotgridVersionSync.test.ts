@@ -27,7 +27,10 @@ vi.mock('../../lib/prisma.js', () => ({
   prisma: { ...h.db, $transaction: (fn: (tx: unknown) => unknown) => fn(h.db) },
 }));
 // The stack lookup is SQL (covered by version-stack-writes.itest.ts).
-vi.mock('../../lib/versionStack.js', () => ({ resolveVersionStack: vi.fn(() => Promise.resolve(1)) }));
+vi.mock('../../lib/versionStack.js', () => ({
+  resolveVersionStack: vi.fn(() => Promise.resolve(1)),
+  stackDepartmentId: vi.fn(() => Promise.resolve(null)),
+}));
 vi.mock('../../lib/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));

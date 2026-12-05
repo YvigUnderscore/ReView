@@ -128,6 +128,12 @@ part_checks() {
   step "Documentation — préambules, liens, images et figures"
   node "$ROOT/scripts/check-docs.mjs"
 
+  # ---------- Dead code ----------
+  # Unused files, exports, types and dependencies across every workspace (knip.jsonc). Legacy
+  # debt sits in scripts/audit-baseline.json and may only go down; new findings fail.
+  step "Dead code — knip (unused files, exports, dependencies; ratchet)"
+  node "$ROOT/scripts/check-knip.mjs"
+
   # ---------- Outillage racine ----------
   # The root scripts (suite checks, ShotGrid simulator, i18n) are code
   # like any other: linted (via the backend's ESLint) and formatted like the rest.

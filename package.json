@@ -14,6 +14,7 @@
     "packages": "turbo run lint build --filter \"./packages/*\""
   },
   "devDependencies": {
+    "knip": "~6.49.0",
     "turbo": "^2.11.13"
   }
 }

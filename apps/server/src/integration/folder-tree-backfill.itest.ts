@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '../generated/prisma/client.js';
-import { loadItestDatabaseUrl, preContractDatabaseUrl } from './itestEnv.js';
+import { loadItestDatabaseUrl, snapshotDatabaseUrl } from './itestEnv.js';
 
 /**
  * The tree backfill (migration 20261204060000_core_folder_tree_backfill) on a stress project: the
@@ -23,7 +23,7 @@ import { loadItestDatabaseUrl, preContractDatabaseUrl } from './itestEnv.js';
  * columns.
  */
 
-const DATABASE_URL = preContractDatabaseUrl(loadItestDatabaseUrl());
+const DATABASE_URL = snapshotDatabaseUrl(loadItestDatabaseUrl(), 'pre_contract');
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 afterAll(() => prisma.$disconnect());
 

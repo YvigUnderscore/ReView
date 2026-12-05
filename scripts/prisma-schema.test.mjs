@@ -126,7 +126,15 @@ describe('garde-fous SQL invisibles de Prisma', () => {
   // CHECK: the XORs of the model. A row attached to both parents — or to neither —
   // appears in NO listing without being wrong for all that: it is invisible.
   // (`Version_parent_xor` left in phase 2b step 6c: a version's parent is its media.)
-  const checks = ['Task_parent_xor', 'Board_parent_xor', 'ShareLink_viewCount_non_negative'];
+  // Phase 2b step 6d (D5): a preference target type keeps the `<owner>.<type>` shape.
+  const checks = [
+    'Task_parent_xor',
+    'Board_parent_xor',
+    'ShareLink_viewCount_non_negative',
+    'Watch_targetType_format',
+    'Favorite_targetType_format',
+    'EntityVisit_targetType_format',
+  ];
   for (const name of checks) {
     it(`conserve la contrainte ${name}`, () => {
       expect(migrationSql).toContain(`ADD CONSTRAINT "${name}" CHECK`);

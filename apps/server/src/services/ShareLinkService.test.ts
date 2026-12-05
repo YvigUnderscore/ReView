@@ -58,7 +58,7 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
     await expect(resolveScope(7, { scope: ShareScope.VERSION })).rejects.toMatchObject({
       code: 'SCOPE_TARGET_MISSING',
     });
-    await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: [] })).rejects.toMatchObject({
+    await expect(resolveScope(7, { scope: ShareScope.FILES, mediaIds: [] })).rejects.toMatchObject({
       code: 'SCOPE_TARGET_MISSING',
     });
   });
@@ -75,8 +75,8 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
 
   it('de-duplicates the selection and keeps only the published media of the project', async () => {
     vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([{ id: 11 }, { id: 12 }] as never);
-    await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: [11, 12, 11] })).resolves.toMatchObject(
-      { scope: ShareScope.MEDIA, mediaIds: [11, 12] },
+    await expect(resolveScope(7, { scope: ShareScope.FILES, mediaIds: [11, 12, 11] })).resolves.toMatchObject(
+      { scope: ShareScope.FILES, mediaIds: [11, 12] },
     );
   });
 
@@ -84,14 +84,14 @@ describe('resolveScope: the target belongs to the project, or nothing', () => {
   // anyone having decided so: we refuse the creation rather than silently ignoring it.
   it('refuses the selection if a media is not shareable', async () => {
     vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([{ id: 11 }] as never);
-    await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: [11, 99] })).rejects.toMatchObject({
+    await expect(resolveScope(7, { scope: ShareScope.FILES, mediaIds: [11, 99] })).rejects.toMatchObject({
       code: 'SCOPE_TARGET_FOREIGN',
     });
   });
 
   it('refuses a selection that is no longer one', async () => {
     const tooMany = Array.from({ length: SHARE_SELECTION_LIMIT + 1 }, (_, i) => i + 1);
-    await expect(resolveScope(7, { scope: ShareScope.MEDIA, mediaIds: tooMany })).rejects.toMatchObject({
+    await expect(resolveScope(7, { scope: ShareScope.FILES, mediaIds: tooMany })).rejects.toMatchObject({
       code: 'SCOPE_SELECTION_TOO_LARGE',
     });
     expect(prisma.mediaFile.findMany).not.toHaveBeenCalled();

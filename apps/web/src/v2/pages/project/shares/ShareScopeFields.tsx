@@ -38,7 +38,7 @@ export default function ShareScopeFields({
   onChange: (next: ScopeState) => void;
 }) {
   const t = useT();
-  const needsCatalog = value.scope === 'VERSION' || value.scope === 'MEDIA';
+  const needsCatalog = value.scope === 'VERSION' || value.scope === 'FILES';
   const playlistsQ = usePlaylists(value.scope === 'PLAYLIST' ? projectId : 0);
   const candidatesQ = useCandidates(projectId, needsCatalog);
   const candidates = candidatesQ.data ?? [];
@@ -54,7 +54,7 @@ export default function ShareScopeFields({
           <option value="PROJECT">{t('shares.scope.project')}</option>
           <option value="PLAYLIST">{t('shares.scope.playlist')}</option>
           <option value="VERSION">{t('shares.scope.version')}</option>
-          <option value="MEDIA">{t('shares.scope.media')}</option>
+          <option value="FILES">{t('shares.scope.media')}</option>
         </Select>
       </div>
 
@@ -94,7 +94,7 @@ export default function ShareScopeFields({
         </div>
       )}
 
-      {value.scope === 'MEDIA' && (
+      {value.scope === 'FILES' && (
         <div>
           <Label htmlFor="share-media-list">{t('shares.scope.pick.media')}</Label>
           <div

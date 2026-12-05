@@ -24,8 +24,6 @@ import { useT } from '../../i18n';
  * Every modal in the app MUST go through this primitive (no hand-made overlay).
  */
 const Dialog = DialogPrimitive.Root;
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogClose = DialogPrimitive.Close;
 
 /**
  * A written description must be announced.
@@ -144,13 +142,4 @@ const DialogDescription = forwardRef<
 });
 DialogDescription.displayName = 'DialogDescription';
 
-export {
-  Dialog,
-  DialogTrigger,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-  DialogDescription,
-};
+export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription };

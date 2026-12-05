@@ -5,7 +5,7 @@
  * Tidying of what a share link opens: "review / sequences / shots / assets".
  *
  * **Pure** module: no query, no disk access. It receives the rows that `ClientShareService` has already filtered by scope
- * (`shareMediaWhere`) and tidies them. This is the only way to guarantee that a MEDIA-scope link does not name the neighbouring
+ * (`shareMediaWhere`) and tidies them. This is the only way to guarantee that a FILES-scope link does not name the neighbouring
  * shot: one can only tidy what has already gone through the filter, and never query the project's shot table.
  *
  * Second invariant: **a media tile exists only once**, in the `media` array of the response. The nodes carry only identifiers,

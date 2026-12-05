@@ -106,7 +106,7 @@ enum ShareScope {
   PROJECT
   PLAYLIST
   VERSION
-  MEDIA
+  FILES
 }
 
 enum UserStatus {
@@ -188,7 +188,6 @@ model Department {
   updatedAt DateTime  @updatedAt
 
   tasks           Task[]
-  versions        Version[]
   members         User[]                @relation("UserDepartments")
   assets          Asset[]               @relation("AssetDepartments")
   shots           Shot[]                @relation("ShotDepartments")
@@ -929,11 +928,6 @@ model Version {
   author   User? @relation("VersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorId Int?
 
-  // Département de la version (B1) : hérité de sa tâche à la création, corrigeable à la
-  // main. Une version rattachée directement à un asset n'a pas de tâche d'où l'hériter.
-  departmentRef Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  departmentId  Int?
-
   media MediaFile[]
 
   // Décision de review courante (Phase 31) — dénormalisée depuis le dernier ReviewDecision.
@@ -968,7 +962,6 @@ model Version {
   // pas, même après suppression — `VersionService.autoName` compte déjà les versions
   // supprimées pour cette raison, et `ensureVersion` sait répondre `VERSION_IN_TRASH`.
   @@unique([mediaId, name])
-  @@index([departmentId])
   // Historique d'une tâche/d'un asset : versions vivantes, de la plus récente à la plus
   // ancienne (VersionService.list).
   @@index([mediaId, deletedAt, createdAt])
@@ -1518,19 +1511,14 @@ model Notification {
   @@index([projectId])
 }
 
-// Suivi de notifications (32.G) : un utilisateur « suit » un shot, un asset ou une
-// version ; toute activité (commentaire racine, publication, décision) le notifie.
-enum WatchTargetType {
-  SHOT
-  ASSET
-  VERSION
-}
-
+// Notification follow (32.G): a user follows a shot, an asset or a version; any activity (root
+// comment, publication, decision) notifies them. Core target, no foreign key (D5).
 model Watch {
   id         Int             @id @default(autoincrement())
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     Int
-  targetType WatchTargetType
+  // `core.folder` (a shot or an asset), `core.version` or `<plugin>.<type>` (D5).
+  targetType String
   targetId   Int
   createdAt  DateTime        @default(now())
 
@@ -1538,35 +1526,14 @@ model Watch {
   @@index([targetType, targetId])
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// État « non consulté » (Phase 50, lot 9) : une carte s'allume quand l'entité a
-// bougé depuis que CETTE personne l'a ouverte pour la dernière fois.
-//
-// C'est l'exact pendant lecture de `Watch` : même forme, même façon de viser une
-// entité (couple type + id plutôt qu'une clé étrangère par niveau, parce que huit
-// niveaux feraient huit colonnes dont sept nulles). La différence est qu'on n'y
-// écrit pas une intention mais une date : « vu à ».
-//
-// Les huit valeurs de l'énumération sont posées d'emblée, même si toutes les listes
-// ne les servent pas encore : ajouter une valeur à un type énuméré Postgres demande
-// une migration de plus, et la forme du mécanisme est connue dès maintenant.
-// ─────────────────────────────────────────────────────────────────────────────
-enum VisitTargetType {
-  PROJECT
-  SEQUENCE
-  SHOT
-  ASSET
-  TASK
-  MEDIA
-  PLAYLIST
-  BOARD
-}
-
+// "Unseen" state (Phase 50, batch 9): a card lights up when the entity changed since THIS person
+// last opened it. Same target shape as `Watch`, but it stores a date, not an intention.
 model EntityVisit {
   id         Int             @id @default(autoincrement())
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     Int
-  targetType VisitTargetType
+  // `core.folder` (a sequence, a shot or an asset) or `<plugin>.<type>` (D5).
+  targetType String
   targetId   Int
   // Dernière ouverture par cette personne. Écrasée à chaque visite — on ne garde pas
   // l'historique : ce qu'on compare, c'est « la dernière fois », et une table qui
@@ -1605,22 +1572,16 @@ model AuditLog {
 // Favoris & documentation
 // ─────────────────────────────────────────────────────────────────────────────
 
-enum EntityType {
-  PROJECT
-  SEQUENCE
-  SHOT
-  ASSET
-}
-
 model Favorite {
   id        Int        @id @default(autoincrement())
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    Int
-  type      EntityType
-  entityId  Int
-  createdAt DateTime   @default(now())
+  // `core.project`, `core.folder` (a sequence, a shot or an asset) or `<plugin>.<type>` (D5).
+  targetType String
+  targetId   Int
+  createdAt  DateTime @default(now())
 
-  @@unique([userId, type, entityId])
+  @@unique([userId, targetType, targetId])
   @@index([userId])
 }
 

@@ -3,7 +3,7 @@
 
 import { CheckCheck } from 'lucide-react';
 import { Button } from '../ui/button';
-import { useMarkAllSeen, type VisitListTarget } from '../../lib/useVisits';
+import { useMarkAllSeen, type VisitTarget } from '../../lib/useVisits';
 import { useT } from '../../i18n';
 
 /**
@@ -21,7 +21,7 @@ export default function MarkAllSeenButton({
   projectId,
   unseenCount,
 }: {
-  target: VisitListTarget;
+  target: VisitTarget;
   projectId: number;
   unseenCount: number;
 }) {

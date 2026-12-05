@@ -22,7 +22,6 @@ import {
 } from './shotgridMapper.js';
 import {
   findByLocal,
-  findBySg,
   mapSgToLocal,
   removeLink,
   upsertLink,
@@ -1063,11 +1062,4 @@ async function retireTask(ctx: PullContext, localId: number, sgId: number): Prom
   return true;
 }
 
-export async function existsRemotely(ctx: PullContext, sgType: string, sgId: number): Promise<boolean> {
-  const record = await ctx.client.findById(sgType, sgId, ['id', 'project']);
-  if (!record) return false;
-  return belongsToProject(record, ctx.scope).ok;
-}
-
-export { findBySg };
 export type { PullContext };

@@ -9,10 +9,10 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import {
   adminDatabaseUrl,
-  CONTRACT_MIGRATION,
   databaseNameOf,
   loadItestDatabaseUrl,
-  preContractDatabaseUrl,
+  SNAPSHOT_DATABASES,
+  snapshotDatabaseUrl,
 } from './itestEnv.js';
 
 const run = promisify(execFile);
@@ -112,17 +112,17 @@ async function checkTreeDrift(url: string): Promise<void> {
 }
 
 /**
- * Builds the pre-contract database: every migration before {@link CONTRACT_MIGRATION}, applied by
+ * Builds a snapshot database (`itestEnv.ts`): every migration before `before`, applied by
  * `migrate deploy` from a copy of the migrations folder, named by a throwaway Prisma config. The
  * config reads its URL from `DATABASE_URL`, so no URL is written to disk.
  */
-async function migratePreContract(url: string): Promise<void> {
+async function migrateBefore(url: string, before: string): Promise<void> {
   const source = join(process.cwd(), 'prisma/migrations');
   const dir = await mkdtemp(join(tmpdir(), 'review-itest-'));
   try {
     const target = join(dir, 'migrations');
     for (const entry of await readdir(source)) {
-      if (entry !== 'migration_lock.toml' && entry.localeCompare(CONTRACT_MIGRATION) >= 0) continue;
+      if (entry !== 'migration_lock.toml' && entry.localeCompare(before) >= 0) continue;
       await cp(join(source, entry), join(target, entry), { recursive: true });
     }
     const config = join(dir, 'prisma.config.mjs');
@@ -146,9 +146,15 @@ export default async function setup(): Promise<() => Promise<void>> {
     DATABASE_URL: url,
   });
   say('  migrations appliquées, base vide');
-  const preContract = preContractDatabaseUrl(url);
-  await recreateDatabase(preContract, databaseNameOf(preContract));
-  await migratePreContract(preContract);
-  say(`  base « ${databaseNameOf(preContract)} » migrée jusqu'avant ${CONTRACT_MIGRATION}\n`);
+  // In parallel: each snapshot is its own database.
+  await Promise.all(
+    SNAPSHOT_DATABASES.map(async ({ name: snapshot, before }) => {
+      const snapshotUrl = snapshotDatabaseUrl(url, snapshot);
+      await recreateDatabase(snapshotUrl, databaseNameOf(snapshotUrl));
+      await migrateBefore(snapshotUrl, before);
+      say(`  base « ${databaseNameOf(snapshotUrl)} » migrée jusqu'avant ${before}`);
+    }),
+  );
+  say('');
   return () => checkTreeDrift(url);
 }

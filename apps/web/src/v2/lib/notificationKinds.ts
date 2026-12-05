@@ -27,9 +27,6 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export const NOTIFICATION_CHANNELS = ['inApp', 'push'] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
-/** Top-level key of the preferences bag where these settings live. */
-export const NOTIFICATION_SETTINGS_KEY = 'notifications';
-
 export type NotificationSettings = Partial<Record<NotificationKind, { inApp?: boolean; push?: boolean }>>;
 
 /**

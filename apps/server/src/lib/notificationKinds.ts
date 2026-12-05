@@ -66,8 +66,6 @@ export const notificationSettingsSchema = z
     message: 'Unknown notification kind',
   });
 
-export type NotificationSettings = Partial<Record<NotificationKind, { inApp?: boolean; push?: boolean }>>;
-
 /**
  * Is this channel open for this kind, for this recipient?
  *

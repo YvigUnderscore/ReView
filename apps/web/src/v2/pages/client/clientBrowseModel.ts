@@ -159,9 +159,6 @@ export type ClientSort = 'recent' | 'name' | 'production';
 
 export const CLIENT_SORTS: readonly ClientSort[] = ['recent', 'name', 'production'];
 
-export const isClientSort = (value: string | null): value is ClientSort =>
-  value !== null && (CLIENT_SORTS as readonly string[]).includes(value);
-
 /**
  * Free-text filter: file name, version name, task name and, most usefully, **code and name
  * of the shot or asset** carrying the media. Someone searching for "SH0240" types something

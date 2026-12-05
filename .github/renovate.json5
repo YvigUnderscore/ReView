@@ -94,5 +94,12 @@
       matchUpdateTypes: ['major'],
       enabled: false,
     },
+    {
+      // The stack baseline is PostgreSQL 18. Minor releases and digests still come through; a
+      // newer major is not even listed, so no pull request proposes one.
+      matchDatasources: ['docker'],
+      matchPackageNames: ['postgres'],
+      allowedVersions: '/^18\\./',
+    },
   ],
 }

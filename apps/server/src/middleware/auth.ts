@@ -81,4 +81,4 @@ export async function resolveAuthorization(
   };
 }
 
-export { requireUser, isAuthed, type AuthUser, type AuthedRequest } from './authUser.js';
+export { requireUser } from './authUser.js';

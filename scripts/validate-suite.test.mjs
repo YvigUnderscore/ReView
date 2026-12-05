@@ -26,6 +26,10 @@ describe('validate.sh — étapes du lot « vert veut dire que ça marche »', (
     expect(VALIDATE).toMatch(/node "\$ROOT\/scripts\/check-prisma-drift\.mjs"/);
   });
 
+  it('runs knip against the dead-code baseline', () => {
+    expect(VALIDATE).toMatch(/node "\$ROOT\/scripts\/check-knip\.mjs"/);
+  });
+
   it('mesure la couverture des deux paquets et la confronte à ses planchers', () => {
     expect(VALIDATE).toMatch(/check-coverage\.mjs" backend/);
     expect(VALIDATE).toMatch(/check-coverage\.mjs" frontend/);

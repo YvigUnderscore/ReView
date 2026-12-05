@@ -13,8 +13,14 @@ vi.mock('./prisma.js', () => ({
   },
 }));
 
-import { EntityType, Role } from '../generated/prisma/client.js';
-import { favoriteLabel, favoritePath, accessibleProjectIds, resolveFavorites } from './favoriteEntities.js';
+import { Role } from '../generated/prisma/client.js';
+import {
+  favoriteLabel,
+  favoritePath,
+  accessibleProjectIds,
+  resolveFavorites,
+  type FavoriteRow,
+} from './favoriteEntities.js';
 import { prisma } from './prisma.js';
 
 const mocks = {
@@ -32,19 +38,19 @@ beforeEach(() => {
 
 describe('favoritePath', () => {
   it('leads each family to its page, the sequence to the tab that expands it', () => {
-    expect(favoritePath(EntityType.PROJECT, 4, 4)).toBe('/projects/4');
-    expect(favoritePath(EntityType.SEQUENCE, 9, 4)).toBe('/projects/4?tab=sequences&seq=9');
-    expect(favoritePath(EntityType.SHOT, 12, 4)).toBe('/shots/12');
-    expect(favoritePath(EntityType.ASSET, 3, 4)).toBe('/assets/3');
+    expect(favoritePath('PROJECT', 4, 4)).toBe('/projects/4');
+    expect(favoritePath('SEQUENCE', 9, 4)).toBe('/projects/4?tab=sequences&seq=9');
+    expect(favoritePath('SHOT', 12, 4)).toBe('/shots/12');
+    expect(favoritePath('ASSET', 3, 4)).toBe('/assets/3');
   });
 });
 
 describe('favoriteLabel', () => {
   it('prefixes the code wherever the pipeline gives one', () => {
-    expect(favoriteLabel(EntityType.SHOT, { code: 'AAA_010', name: 'Chute' })).toBe('AAA_010 · Chute');
-    expect(favoriteLabel(EntityType.PROJECT, { name: 'Le Film' })).toBe('Le Film');
+    expect(favoriteLabel('SHOT', { code: 'AAA_010', name: 'Chute' })).toBe('AAA_010 · Chute');
+    expect(favoriteLabel('PROJECT', { name: 'Le Film' })).toBe('Le Film');
     // Empty code (partial import): better the bare name than an orphan separator.
-    expect(favoriteLabel(EntityType.SEQUENCE, { code: '', name: 'Séquence 1' })).toBe('Séquence 1');
+    expect(favoriteLabel('SEQUENCE', { code: '', name: 'Séquence 1' })).toBe('Séquence 1');
   });
 });
 
@@ -68,9 +74,9 @@ describe('accessibleProjectIds', () => {
 });
 
 describe('resolveFavorites', () => {
-  const rows = [
-    { id: 1, type: EntityType.SHOT, entityId: 12 },
-    { id: 2, type: EntityType.PROJECT, entityId: 5 },
+  const rows: FavoriteRow[] = [
+    { id: 1, type: 'SHOT', entityId: 12 },
+    { id: 2, type: 'PROJECT', entityId: 5 },
   ];
 
   const seed = () => {

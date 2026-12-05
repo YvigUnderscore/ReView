@@ -28,11 +28,6 @@ export async function openSubmenu(label: string | RegExp): Promise<void> {
   fireEvent.click(await screen.findByRole('menuitem', { name: label }));
 }
 
-/** Triggers a simple menu entry. */
-export async function clickMenuItem(label: string | RegExp): Promise<void> {
-  fireEvent.click(await screen.findByRole('menuitem', { name: label }));
-}
-
 /** Ticks an entry of a radio group (status, sort, display mode). */
 export async function clickMenuRadio(label: string | RegExp): Promise<void> {
   fireEvent.click(await screen.findByRole('menuitemradio', { name: label }));

@@ -55,7 +55,7 @@ export function isScopeReady(state: ScopeState): boolean {
       return state.playlistId != null;
     case 'VERSION':
       return state.versionId != null;
-    case 'MEDIA':
+    case 'FILES':
       return state.mediaIds.length > 0;
     default:
       return true;
@@ -69,8 +69,8 @@ export function scopePayload(state: ScopeState): Record<string, unknown> {
       return { scope: 'PLAYLIST', playlistId: state.playlistId };
     case 'VERSION':
       return { scope: 'VERSION', versionId: state.versionId };
-    case 'MEDIA':
-      return { scope: 'MEDIA', mediaIds: state.mediaIds };
+    case 'FILES':
+      return { scope: 'FILES', mediaIds: state.mediaIds };
     default:
       return { scope: 'PROJECT' };
   }
@@ -121,7 +121,7 @@ export function scopeBadge(
       return link.playlist?.name ?? labels.restricted;
     case 'VERSION':
       return link.version?.name ?? labels.restricted;
-    case 'MEDIA':
+    case 'FILES':
       return labels.selection(link.mediaIds.length);
     default:
       return labels.project;

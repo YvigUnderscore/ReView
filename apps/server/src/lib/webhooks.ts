@@ -39,9 +39,6 @@ export const WEBHOOK_EVENTS = [
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
-/** Public alias of the catalog, exposed by `/api/v1/schema` to integration clients. */
-export const API_EVENTS = WEBHOOK_EVENTS;
-
 export const isWebhookEvent = (value: string): value is WebhookEvent =>
   (WEBHOOK_EVENTS as readonly string[]).includes(value);
 

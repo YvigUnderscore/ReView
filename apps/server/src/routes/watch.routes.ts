@@ -3,7 +3,6 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { WatchTargetType } from '../generated/prisma/client.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { assertProjectAccess } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
@@ -28,21 +27,21 @@ router.put(
   '/',
   validate({
     body: z.object({
-      targetType: z.nativeEnum(WatchTargetType),
+      targetType: z.enum(WatchService.WATCH_TARGET_TYPES),
       targetId: z.number().int().positive(),
       watching: z.boolean(),
     }),
   }),
   async (req, res) => {
     const { targetType, targetId, watching } = req.body as {
-      targetType: WatchTargetType;
+      targetType: WatchService.WatchTargetType;
       targetId: number;
       watching: boolean;
     };
     const projectId =
-      targetType === WatchTargetType.SHOT
+      targetType === 'SHOT'
         ? await resolveProjectIdForShot(targetId)
-        : targetType === WatchTargetType.ASSET
+        : targetType === 'ASSET'
           ? await resolveProjectIdForAsset(targetId)
           : await resolveProjectIdForVersion(targetId);
     if (!projectId) throw notFound('Target not found');

@@ -289,7 +289,7 @@ owns it. If that person exists in your studio, ReView is ready for them.
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Node.js + Express 5 + TypeScript + Prisma + PostgreSQL 16 |
+| Backend | Node.js + Express 5 + TypeScript + Prisma + PostgreSQL 18 |
 | Frontend | React 19 + Vite 8 + Tailwind CSS + shadcn-style primitives |
 | Auth / Realtime | JWT (+ OIDC SSO, TOTP 2FA) / Socket.io |
 | Jobs | BullMQ + Redis. FFmpeg workers: multi-rendition HLS, thumbnails, 3D→GLB, USD chain (Blender + usd-core → `guc` → assimp) |
