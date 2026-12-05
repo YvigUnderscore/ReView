@@ -84,10 +84,12 @@ export function loadItestDatabaseUrl(): string {
  * - `pre_contract`: before phase 2b step 6c, which drops `Version.taskId` / `Version.assetId`;
  *   the tree backfill reads them (an instance upgraded from V2 runs the backfill first).
  * - `pre_targets`: before phase 2b step 6d, which moves the preference tables to core targets.
+ * - `pre_share_files`: before phase 2b step 6d, which renames the `MEDIA` share scope `FILES`.
  */
 export const SNAPSHOT_DATABASES = [
   { name: 'pre_contract', before: '20261205120000_core_drop_version_parent_columns' },
   { name: 'pre_targets', before: '20261205160000_core_preference_targets' },
+  { name: 'pre_share_files', before: '20261205180000_core_share_scope_files' },
 ] as const;
 
 export type SnapshotName = (typeof SNAPSHOT_DATABASES)[number]['name'];

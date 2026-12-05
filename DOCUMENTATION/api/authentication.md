@@ -434,7 +434,7 @@ curl -s -X POST "$REVIEW/api/share" \
         "password": "•••••",
         "maxViews": 20,
         "expiresInDays": 14,
-        "scope": "MEDIA",
+        "scope": "FILES",
         "mediaIds": [128, 129, 130]
       }'
 ```
@@ -442,7 +442,7 @@ curl -s -X POST "$REVIEW/api/share" \
 | Field | Values | Default |
 |-------|--------|---------|
 | `permission` | `VIEW`, `COMMENT` | `VIEW` |
-| `scope` | `PROJECT`, `PLAYLIST` (+ `playlistId`), `VERSION` (+ `versionId`), `MEDIA` (+ `mediaIds`, up to 200) | `PROJECT` |
+| `scope` | `PROJECT`, `PLAYLIST` (+ `playlistId`), `VERSION` (+ `versionId`), `FILES` (+ `mediaIds`, up to 200) | `PROJECT` |
 | `password` | 4–200 characters | none |
 | `maxViews` | 1–1 000 000 | unlimited |
 | `expiresInDays` | 1–3650 | never expires |
@@ -453,7 +453,7 @@ playlist, version or media that belongs to another project with `400 SCOPE_TARGE
 a share link can never reach outside the project it was created in.
 
 `GET /api/share?projectId=` lists a project's links, `GET /api/share/candidates?projectId=`
-lists the published media a `MEDIA` scope may point at, `POST /api/share/:id/email` mails the
+lists the published media a `FILES` scope may point at, `POST /api/share/:id/email` mails the
 link to up to **10** recipients with an optional note (≤ 1000 characters), and
 `DELETE /api/share/:id` revokes it.
 

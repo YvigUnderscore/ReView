@@ -106,7 +106,7 @@ enum ShareScope {
   PROJECT
   PLAYLIST
   VERSION
-  MEDIA
+  FILES
 }
 
 enum UserStatus {

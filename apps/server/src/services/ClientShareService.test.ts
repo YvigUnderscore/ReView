@@ -99,7 +99,7 @@ describe('shareMediaWhere: what the scope removes from the public filter', () =>
   });
 
   it('bounds a selection link to the chosen media', () => {
-    const where = shareMediaWhere({ ...base, scope: ShareScope.MEDIA, mediaIds: [11, 12] });
+    const where = shareMediaWhere({ ...base, scope: ShareScope.FILES, mediaIds: [11, 12] });
     expect(where.id).toEqual({ in: [11, 12] });
     expect(where.published).toBe(true);
   });
@@ -110,7 +110,7 @@ describe('shareMediaWhere: what the scope removes from the public filter', () =>
     for (const broken of [
       { ...base, scope: ShareScope.PLAYLIST },
       { ...base, scope: ShareScope.VERSION },
-      { ...base, scope: ShareScope.MEDIA },
+      { ...base, scope: ShareScope.FILES },
     ]) {
       expect(shareMediaWhere(broken)).toEqual({ id: { in: [] } });
     }
@@ -145,12 +145,12 @@ describe('sharePlaylistWhere: which playlists a link is allowed to name', () => 
 
   /**
    * The crucial point: listing "the playlists containing this version" would technically be within the scope
-   * of MEDIA, yet would reveal the existence of dailies the recipient never received. A scope that shows only
+   * of FILES, yet would reveal the existence of dailies the recipient never received. A scope that shows only
    * one shot names nothing.
    */
   it('names NO playlist for a version or selection link', () => {
     expect(sharePlaylistWhere({ ...base, scope: ShareScope.VERSION, versionId: 42 })).toBeNull();
-    expect(sharePlaylistWhere({ ...base, scope: ShareScope.MEDIA, mediaIds: [11] })).toBeNull();
+    expect(sharePlaylistWhere({ ...base, scope: ShareScope.FILES, mediaIds: [11] })).toBeNull();
   });
 
   it('does not fall back to all playlists when the target has disappeared', () => {

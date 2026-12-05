@@ -28,8 +28,8 @@ describe('isScopeReady', () => {
     expect(isScopeReady({ ...emptyScope, scope: 'PLAYLIST', playlistId: 3 })).toBe(true);
     expect(isScopeReady({ ...emptyScope, scope: 'VERSION' })).toBe(false);
     expect(isScopeReady({ ...emptyScope, scope: 'VERSION', versionId: 8 })).toBe(true);
-    expect(isScopeReady({ ...emptyScope, scope: 'MEDIA' })).toBe(false);
-    expect(isScopeReady({ ...emptyScope, scope: 'MEDIA', mediaIds: [1] })).toBe(true);
+    expect(isScopeReady({ ...emptyScope, scope: 'FILES' })).toBe(false);
+    expect(isScopeReady({ ...emptyScope, scope: 'FILES', mediaIds: [1] })).toBe(true);
   });
 });
 
@@ -40,7 +40,7 @@ describe('scopePayload', () => {
     const full = { scope: 'PLAYLIST' as const, playlistId: 3, versionId: 8, mediaIds: [1, 2] };
     expect(scopePayload(full)).toEqual({ scope: 'PLAYLIST', playlistId: 3 });
     expect(scopePayload({ ...full, scope: 'VERSION' })).toEqual({ scope: 'VERSION', versionId: 8 });
-    expect(scopePayload({ ...full, scope: 'MEDIA' })).toEqual({ scope: 'MEDIA', mediaIds: [1, 2] });
+    expect(scopePayload({ ...full, scope: 'FILES' })).toEqual({ scope: 'FILES', mediaIds: [1, 2] });
     expect(scopePayload({ ...full, scope: 'PROJECT' })).toEqual({ scope: 'PROJECT' });
   });
 });
@@ -100,7 +100,7 @@ describe('scopeBadge', () => {
   it('names the target rather than the scope', () => {
     expect(scopeBadge(link({ scope: 'PLAYLIST', playlist: { name: 'Reel 1' } }), labels)).toBe('Reel 1');
     expect(scopeBadge(link({ scope: 'VERSION', version: { name: 'V04' } }), labels)).toBe('V04');
-    expect(scopeBadge(link({ scope: 'MEDIA', mediaIds: [1, 2, 3] }), labels)).toBe('3 media');
+    expect(scopeBadge(link({ scope: 'FILES', mediaIds: [1, 2, 3] }), labels)).toBe('3 media');
     expect(scopeBadge(link({}), labels)).toBe('Whole project');
   });
 
