@@ -402,6 +402,9 @@ export function createPgBossJobQueue(options: PgBossJobQueueOptions): JobQueue {
             },
           });
         } catch (reason) {
+          // An aborted run is not settled here: pg-boss fails an expired run itself, and a run cut by a
+          // forced shutdown is failed once its heartbeat stops. Settling it too would race them.
+          if (local.signal.aborted) return;
           const error = toError(reason);
           // Settled here, on this attempt's claim, so the listeners see the stored outcome; pg-boss
           // discards what the handler returns for a job it no longer holds.
@@ -414,6 +417,7 @@ export function createPgBossJobQueue(options: PgBossJobQueueOptions): JobQueue {
           job.signal.removeEventListener('abort', follow);
           running.delete(local);
         }
+        if (local.signal.aborted) return;
         const { affected } = await boss.complete(queue, job);
         if (affected > 0) for (const listener of completedListeners) listener(record(job.retryCount + 1));
       }

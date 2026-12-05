@@ -116,12 +116,13 @@ async function startWorker(
   fake: FakeBoss,
   handler: Parameters<typeof jq.work>[1],
 ) {
+  const before = fake.work.mock.calls.length;
   const worker = jq.work(QUEUE.name, handler, { concurrency: 3 });
   worker.start();
   await vi.waitFor(() => {
-    expect(fake.work).toHaveBeenCalled();
+    expect(fake.work.mock.calls.length).toBe(before + 1);
   });
-  const call = fake.work.mock.calls[0] as unknown as [
+  const call = fake.work.mock.calls.at(-1) as unknown as [
     string,
     Record<string, unknown>,
     (jobs: unknown[]) => Promise<void>,
@@ -357,6 +358,16 @@ describe('createPgBossJobQueue', () => {
       });
       await batch([job]);
       expect(signal?.aborted).toBe(true);
+      // An aborted run is left to pg-boss, which fails it itself.
+      expect(fake.complete).not.toHaveBeenCalled();
+
+      const failing = fakeJob();
+      const { batch: failed } = await startWorker(jq, fake, () => {
+        failing.controller.abort(new Error('expired'));
+        return Promise.reject(new Error('killed'));
+      });
+      await failed([failing.job]);
+      expect(fake.fail).not.toHaveBeenCalled();
 
       const second = fakeJob();
       const { batch: again } = await startWorker(jq, fake, (run) => {
