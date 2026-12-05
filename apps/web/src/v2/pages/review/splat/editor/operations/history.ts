@@ -56,8 +56,6 @@ export function createHistory() {
   };
 }
 
-export type EditHistory = ReturnType<typeof createHistory>;
-
 /**
  * React wrapper: same actions (stable identities), with a re-render after each mutation. The returned
  * object only changes when canUndo / canRedo change.
