@@ -8,8 +8,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * Storage client operations against a fake S3 client: each command is recorded with its name and input, so
  * the suite checks what is actually sent to MinIO (pagination, part ordering, CORS rules) without a server.
  */
-const { send, signed, envMock, writes, logger } = vi.hoisted(() => ({
+const { send, signed, envMock, writes, logger, clientConfigs } = vi.hoisted(() => ({
   send: vi.fn(),
+  clientConfigs: [] as Record<string, unknown>[],
   signed: vi.fn(),
   envMock: {
     S3_BUCKET: 'review',
@@ -34,6 +35,9 @@ vi.mock('@aws-sdk/client-s3', () => {
   return {
     S3Client: class {
       send = send;
+      constructor(config: Record<string, unknown>) {
+        clientConfigs.push(config);
+      }
     },
     CreateBucketCommand: command('CreateBucket'),
     HeadBucketCommand: command('HeadBucket'),
@@ -68,10 +72,12 @@ vi.mock('node:fs', async () => {
     ),
   };
 });
-vi.mock('./logger.js', () => ({ logger }));
-vi.mock('../config/env.js', () => ({ env: envMock }));
+vi.mock('../logger.js', () => ({ logger }));
+vi.mock('../../config/env.js', () => ({ env: envMock }));
 
-import { StorageService, storage } from './storage.js';
+import { blobStore } from './index.js';
+import { blobKeys } from './keys.js';
+import { S3BlobStore } from './s3-blob-store.js';
 
 type Sent = { name: string; input: Record<string, unknown> };
 const sent = (): Sent[] => send.mock.calls.map((c) => c[0] as Sent);
@@ -82,21 +88,52 @@ beforeEach(() => {
   signed.mockReset();
   vi.clearAllMocks();
   writes.length = 0;
-  envMock.CORS_ORIGIN = '*';
+});
+
+describe('client configuration', () => {
+  it('asks for payload checksums only where S3 requires one, on both clients', () => {
+    // Recorded when the module-level store was built: the internal client, then the signing one.
+    expect(clientConfigs.slice(0, 2)).toEqual([
+      expect.objectContaining({ endpoint: 'http://minio:9000', requestChecksumCalculation: 'WHEN_REQUIRED' }),
+      expect.objectContaining({
+        endpoint: 'http://localhost:9000',
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+      }),
+    ]);
+    for (const config of clientConfigs) expect(config.responseChecksumValidation).toBe('WHEN_REQUIRED');
+  });
+});
+
+describe('removal', () => {
+  it('one key goes through DeleteObject and a store failure is thrown', async () => {
+    send.mockResolvedValueOnce({});
+    await expect(blobStore.remove({ key: 'k/1' })).resolves.toEqual([]);
+    expect(named('DeleteObject')[0]!.input).toEqual({ Bucket: 'review', Key: 'k/1' });
+    send.mockRejectedValueOnce(new Error('AccessDenied'));
+    await expect(blobStore.remove({ key: 'k/2' })).rejects.toThrow('AccessDenied');
+  });
 });
 
 describe('bucket bootstrap', () => {
   it('ping is true when the bucket answers, false otherwise', async () => {
     send.mockResolvedValueOnce({});
-    expect(await storage.ping()).toBe(true);
+    expect(await blobStore.ping()).toBe(true);
     send.mockRejectedValueOnce(new Error('down'));
-    expect(await storage.ping()).toBe(false);
+    expect(await blobStore.ping()).toBe(false);
   });
 
   it('creates a missing bucket, then configures CORS from CORS_ORIGIN', async () => {
-    envMock.CORS_ORIGIN = 'https://a.example, https://b.example,';
+    const store = new S3BlobStore({
+      bucket: envMock.S3_BUCKET,
+      region: envMock.S3_REGION,
+      endpoint: envMock.S3_ENDPOINT,
+      forcePathStyle: true,
+      accessKeyId: envMock.S3_ACCESS_KEY,
+      secretAccessKey: envMock.S3_SECRET_KEY,
+      corsOrigin: 'https://a.example, https://b.example,',
+    });
     send.mockRejectedValueOnce(new Error('NotFound')).mockResolvedValue({});
-    await storage.ensureBucket();
+    await store.ensureBucket();
     expect(named('CreateBucket')).toHaveLength(1);
     const rules = (
       named('PutBucketCors')[0]!.input.CORSConfiguration as { CORSRules: { AllowedOrigins: string[] }[] }
@@ -106,7 +143,7 @@ describe('bucket bootstrap', () => {
 
   it('keeps an existing bucket and survives a CORS refusal', async () => {
     send.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('NotImplemented'));
-    await expect(storage.ensureBucket()).resolves.toBeUndefined();
+    await expect(blobStore.ensureBucket()).resolves.toBeUndefined();
     expect(named('CreateBucket')).toHaveLength(0);
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('NotImplemented'));
   });
@@ -115,13 +152,13 @@ describe('bucket bootstrap', () => {
 describe('multipart upload', () => {
   it('starts an upload with a sanitized content type', async () => {
     send.mockResolvedValueOnce({ UploadId: 'u-1' });
-    expect(await storage.createMultipartUpload('k', 'text/html')).toBe('u-1');
+    expect(await blobStore.createMultipartUpload('k', 'text/html')).toBe('u-1');
     expect(named('CreateMultipartUpload')[0]!.input.ContentType).not.toBe('text/html');
   });
 
   it('presigns one URL per part', async () => {
     signed.mockImplementation(async (_client, cmd: Sent) => `https://put/${cmd.input.PartNumber as number}`);
-    expect(await storage.getPresignedPartUrls('k', 'u', [1, 2])).toEqual([
+    expect(await blobStore.getPresignedPartUrls('k', 'u', [1, 2])).toEqual([
       { partNumber: 1, url: 'https://put/1' },
       { partNumber: 2, url: 'https://put/2' },
     ]);
@@ -135,7 +172,7 @@ describe('multipart upload', () => {
         NextPartNumberMarker: '1',
       })
       .mockResolvedValueOnce({ Parts: [{ PartNumber: 2, ETag: 'b' }], IsTruncated: false });
-    expect(await storage.listUploadedParts('k', 'u')).toEqual([
+    expect(await blobStore.listUploadedParts('k', 'u')).toEqual([
       { partNumber: 1, etag: 'a' },
       { partNumber: 2, etag: 'b' },
     ]);
@@ -144,7 +181,7 @@ describe('multipart upload', () => {
 
   it('completes with the parts sorted, and aborts', async () => {
     send.mockResolvedValue({});
-    await storage.completeMultipartUpload('k', 'u', [
+    await blobStore.completeMultipartUpload('k', 'u', [
       { partNumber: 2, etag: 'b' },
       { partNumber: 1, etag: 'a' },
     ]);
@@ -154,7 +191,7 @@ describe('multipart upload', () => {
         { PartNumber: 2, ETag: 'b' },
       ],
     });
-    await storage.abortMultipartUpload('k', 'u');
+    await blobStore.abortMultipartUpload('k', 'u');
     expect(named('AbortMultipartUpload')[0]!.input).toEqual({ Bucket: 'review', Key: 'k', UploadId: 'u' });
   });
 });
@@ -162,7 +199,7 @@ describe('multipart upload', () => {
 describe('object reads and writes', () => {
   it('presigns a PUT with a sanitized type', async () => {
     signed.mockResolvedValueOnce('https://put');
-    expect(await storage.getPresignedPutUrl('k', 'image/png', 60)).toBe('https://put');
+    expect(await blobStore.getPresignedPutUrl('k', 'image/png', 60)).toBe('https://put');
     expect(signed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: 'PutObject' }), {
       expiresIn: 60,
     });
@@ -170,7 +207,7 @@ describe('object reads and writes', () => {
 
   it('rewrites a stored content type in place', async () => {
     send.mockResolvedValue({});
-    await storage.setObjectContentType('a b/c.png', 'image/png');
+    await blobStore.setObjectContentType('a b/c.png', 'image/png');
     expect(named('CopyObject')[0]!.input).toMatchObject({
       Key: 'a b/c.png',
       CopySource: 'review/a%20b/c.png',
@@ -181,18 +218,18 @@ describe('object reads and writes', () => {
 
   it('reads a whole object and its header', async () => {
     send.mockResolvedValueOnce({ Body: Readable.from([Buffer.from('ab'), Buffer.from('cd')]) });
-    expect((await storage.getObjectBuffer('k')).toString()).toBe('abcd');
+    expect((await blobStore.getObjectBuffer('k')).toString()).toBe('abcd');
     send.mockResolvedValueOnce({ Body: Readable.from([Buffer.from('magic')]) });
-    expect((await storage.getObjectHeader('k', 8)).toString()).toBe('magic');
+    expect((await blobStore.getObjectHeader('k', 8)).toString()).toBe('magic');
     expect(named('GetObject')[1]!.input.Range).toBe('bytes=0-7');
   });
 
   it('downloads to a file and uploads a local file', async () => {
     send.mockResolvedValueOnce({ Body: Readable.from([Buffer.from('payload')]) });
-    await storage.downloadToFile('k', '/tmp/x');
+    await blobStore.downloadToFile('k', '/tmp/x');
     expect(writes.join('')).toBe('payload');
     send.mockResolvedValueOnce({});
-    await storage.uploadFile('derived/1/proxy.mp4', '/tmp/proxy.mp4', 'video/mp4');
+    await blobStore.uploadFile('derived/1/proxy.mp4', '/tmp/proxy.mp4', 'video/mp4');
     expect(named('PutObject')[0]!.input).toMatchObject({
       Body: 'stream:/tmp/proxy.mp4',
       ContentType: 'video/mp4',
@@ -201,8 +238,8 @@ describe('object reads and writes', () => {
 
   it('stats an object, defaulting a missing size to 0', async () => {
     send.mockResolvedValueOnce({ ContentLength: 12, ContentType: 'image/png' }).mockResolvedValueOnce({});
-    expect(await storage.statObject('k')).toEqual({ size: 12, contentType: 'image/png' });
-    expect(await storage.statObject('k')).toEqual({ size: 0, contentType: undefined });
+    expect(await blobStore.statObject('k')).toEqual({ size: 12, contentType: 'image/png' });
+    expect(await blobStore.statObject('k')).toEqual({ size: 0, contentType: undefined });
   });
 });
 
@@ -216,7 +253,7 @@ describe('listing and prefix deletion', () => {
       })
       .mockResolvedValueOnce({ Contents: [{ Key: 'b' }], IsTruncated: false });
     const seen: { key: string; size: number }[] = [];
-    for await (const o of storage.iterateObjects('p/')) seen.push(o);
+    for await (const o of blobStore.iterateObjects('p/')) seen.push(o);
     expect(seen).toEqual([
       { key: 'a', size: 1 },
       { key: 'b', size: 0 },
@@ -228,7 +265,7 @@ describe('listing and prefix deletion', () => {
       .mockResolvedValueOnce({ Contents: [{ Key: 'p/1' }], IsTruncated: true, NextContinuationToken: 't' })
       .mockResolvedValueOnce({}) // DeleteObjects
       .mockResolvedValueOnce({ Contents: [], IsTruncated: false });
-    await storage.deletePrefix('p/');
+    await blobStore.remove({ prefix: 'p/' });
     expect(named('DeleteObjects')).toHaveLength(1);
     expect(named('DeleteObjects')[0]!.input.Delete).toEqual({ Objects: [{ Key: 'p/1' }] });
     expect(named('ListObjectsV2')[1]!.input.ContinuationToken).toBe('t');
@@ -238,7 +275,7 @@ describe('listing and prefix deletion', () => {
 describe('key conventions', () => {
   it('builds the documented keys', () => {
     expect(
-      StorageService.mediaKey({
+      blobKeys.mediaKey({
         projectSlug: 'p',
         parentSegment: 'sq/sh',
         versionName: 'v001',
@@ -246,11 +283,11 @@ describe('key conventions', () => {
         filename: 'f.mov',
       }),
     ).toBe('projects/p/sq/sh/v001/4/f.mov');
-    expect(StorageService.thumbnailKey(4)).toBe('derived/4/thumbnail.webp');
-    expect(StorageService.splatMaskKey(4)).toBe('derived/4/splat-mask.bin');
-    expect(StorageService.splatSubsetKey(4)).toBe('derived/4/splat-subset.bin');
-    expect(StorageService.avatarKey(3, '.png')).toBe('avatars/3.png');
-    expect(StorageService.entityThumbnailKey('shot', 9, '.jpg')).toBe('entity-thumbs/shot/9.jpg');
-    expect(StorageService.departmentImageKey(2, '.webp')).toBe('entity-thumbs/department/2.webp');
+    expect(blobKeys.thumbnailKey(4)).toBe('derived/4/thumbnail.webp');
+    expect(blobKeys.splatMaskKey(4)).toBe('derived/4/splat-mask.bin');
+    expect(blobKeys.splatSubsetKey(4)).toBe('derived/4/splat-subset.bin');
+    expect(blobKeys.avatarKey(3, '.png')).toBe('avatars/3.png');
+    expect(blobKeys.entityThumbnailKey('shot', 9, '.jpg')).toBe('entity-thumbs/shot/9.jpg');
+    expect(blobKeys.departmentImageKey(2, '.webp')).toBe('entity-thumbs/department/2.webp');
   });
 });

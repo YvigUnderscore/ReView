@@ -11,7 +11,8 @@ import { versionParentIds } from '../../lib/versionParent.js';
 import { resolveVersionStack, stackDepartmentId, type VersionParentInput } from '../../lib/versionStack.js';
 import { logger } from '../../lib/logger.js';
 import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
-import { storage, StorageService } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
+import { blobKeys } from '../../lib/blob-store/keys.js';
 import { enqueueMediaJob } from '../../lib/queues.js';
 import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
 import {
@@ -458,7 +459,7 @@ export async function importVersionMedia(
       },
     },
   });
-  const storageKey = StorageService.mediaKey({
+  const storageKey = blobKeys.mediaKey({
     projectSlug: storageCtx.projectSlug,
     parentSegment: storageCtx.parentSegment,
     versionName: storageCtx.versionName,
@@ -484,7 +485,7 @@ export async function importVersionMedia(
       await prisma.mediaFile.delete({ where: { id: media.id } });
       return false;
     }
-    await storage.uploadFile(storageKey, tmpPath, contentType);
+    await blobStore.uploadFile(storageKey, tmpPath, contentType);
   } finally {
     rmSync(tmpPath, { force: true });
   }

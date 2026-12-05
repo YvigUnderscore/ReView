@@ -4,8 +4,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Role } from '../generated/prisma/client.js';
 
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn(async (key: string) => `https://minio/${key}?sig`),
     getPresignedPutUrl: vi.fn(async (key: string) => `https://minio/${key}?put`),
   },

@@ -13,8 +13,8 @@ vi.mock('../lib/prisma.js', () => ({
     department: { findMany: vi.fn() },
   },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 
 import { latestForShots, latestForAssets } from './PipelineLatestService.js';

@@ -4,7 +4,7 @@
 import { MediaStatus, type Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
 import { logger } from './logger.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { ignoreFailure } from './ignoreFailure.js';
 
 /** What is needed to know about an upload in order to erase the bytes it left in MinIO. */
@@ -38,22 +38,22 @@ export async function discardUploadObjects(media: AbandonedUpload): Promise<void
   const meta = media.metadata as Record<string, unknown> | null;
   const uploadId = meta?.multipartUploadId;
   if (media.imageSequence) {
-    await storage
-      .deletePrefix(media.imageSequence.storagePrefix)
+    await blobStore
+      .remove({ prefix: media.imageSequence.storagePrefix })
       .catch(ignoreFailure('stale sequence cleanup failed', { mediaId: media.id }));
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch(ignoreFailure('stale upload cleanup failed', { mediaId: media.id }));
   } else if (typeof uploadId === 'string') {
-    await storage
+    await blobStore
       .abortMultipartUpload(media.storageKey, uploadId)
       .catch(ignoreFailure('stale multipart abort failed', { mediaId: media.id }));
   } else if (media.storageKey) {
     // Key still empty: `createUpload` creates the row before knowing the identifier that
     // builds the key. There is then nothing to delete, and `DeleteObject ''` is a wasted
     // round trip to MinIO.
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch(ignoreFailure('stale upload cleanup failed', { mediaId: media.id }));
   }
 }
@@ -97,8 +97,8 @@ export async function purgeStaleUploads(hours = STALE_UPLOAD_HOURS): Promise<{ p
   await prisma.mediaFile.deleteMany({ where: { id: { in: stale.map((m) => m.id) } } });
   for (const media of stale) {
     await discardUploadObjects(media);
-    await storage
-      .deletePrefix(`derived/${media.id}/`)
+    await blobStore
+      .remove({ prefix: `derived/${media.id}/` })
       .catch(ignoreFailure('derived files cleanup failed', { mediaId: media.id }));
   }
   logger.info(

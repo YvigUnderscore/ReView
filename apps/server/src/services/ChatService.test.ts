@@ -22,9 +22,8 @@ vi.mock('../lib/prisma.js', () => ({
 vi.mock('./SocketService.js', () => ({ emitToUser: vi.fn() }));
 vi.mock('./PushService.js', () => ({ sendToUser: vi.fn() }));
 vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: class {},
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 
 import { Role } from '../generated/prisma/client.js';

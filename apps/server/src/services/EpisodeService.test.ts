@@ -38,7 +38,7 @@ const { db, thumbs, store } = vi.hoisted(() => ({
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('../lib/thumbnails.js', () => thumbs);
-vi.mock('../lib/storage.js', () => store);
+vi.mock('../lib/blob-store/index.js', () => store);
 
 import * as EpisodeService from './EpisodeService.js';
 import { AppError } from '../lib/errors.js';

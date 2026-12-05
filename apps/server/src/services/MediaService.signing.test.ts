@@ -6,9 +6,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../lib/prisma.js', () => ({
   prisma: { mediaFile: { findMany: vi.fn(), count: vi.fn() } },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
@@ -19,13 +18,13 @@ vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
 import { listPublished, listReviews } from './MediaService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
 import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
 const findMany = vi.mocked(prisma.mediaFile.findMany);
 const count = vi.mocked(prisma.mediaFile.count);
-const presign = vi.mocked(storage.getPresignedGetUrl);
+const presign = vi.mocked(blobStore.getPresignedGetUrl);
 const access = vi.mocked(checkProjectAccess);
 
 const artist = { id: 3, role: Role.ARTIST };
@@ -105,8 +104,8 @@ describe('MediaService: signing of lists yields to the loop (PERF-09)', () => {
         id: m.id,
         kind: m.kind,
         originalName: m.originalName,
-        thumbnailUrl: await storage.getPresignedGetUrl(m.thumbnailKey),
-        url: await storage.getPresignedGetUrl(m.storageKey),
+        thumbnailUrl: await blobStore.getPresignedGetUrl(m.thumbnailKey),
+        url: await blobStore.getPresignedGetUrl(m.storageKey),
       })),
     );
     expect(out.items).toEqual(expected);

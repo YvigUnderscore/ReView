@@ -3,13 +3,13 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { comment, version, links, storage, annotationToSvg } = vi.hoisted(() => ({
+const { comment, version, links, blobStore, annotationToSvg } = vi.hoisted(() => ({
   comment: { findUnique: vi.fn() },
   version: { findUnique: vi.fn() },
   links: { mapSgToLocal: vi.fn(), upsertLink: vi.fn(), findByLocal: vi.fn() },
   // The storage is the double that matters here: it is what the dead branch (`Comment.screenshotKey`) queried.
   // It must stay silent.
-  storage: { getObjectBuffer: vi.fn(), downloadToFile: vi.fn() },
+  blobStore: { getObjectBuffer: vi.fn(), downloadToFile: vi.fn() },
   annotationToSvg: vi.fn(() => null),
 }));
 
@@ -20,7 +20,7 @@ vi.mock('../../lib/logger.js', () => ({
 vi.mock('../../lib/annotationSvg.js', () => ({ annotationToSvg }));
 vi.mock('../../config/env.js', () => ({ env: { APP_URL: null } }));
 vi.mock('../MediaService.js', () => ({ mediaSourceKey: vi.fn(() => 'key') }));
-vi.mock('../../lib/storage.js', () => ({ storage }));
+vi.mock('../../lib/blob-store/index.js', () => ({ blobStore }));
 vi.mock('./ShotgridNoteAttachments.js', () => ({ importNoteAttachments: vi.fn(async () => 0) }));
 vi.mock('./ShotgridPullService.js', () => ({ touch: vi.fn(), confirmGone: vi.fn(async () => []) }));
 vi.mock('./shotgridSettings.js', () => ({ can: () => true }));
@@ -83,8 +83,8 @@ describe('pushComment: attachment of the annotated frame', () => {
 
     expect(uploadFile).not.toHaveBeenCalled();
     // No capture is looked up in MinIO: nobody reads a capture key any more.
-    expect(storage.getObjectBuffer).not.toHaveBeenCalled();
-    expect(storage.downloadToFile).not.toHaveBeenCalled();
+    expect(blobStore.getObjectBuffer).not.toHaveBeenCalled();
+    expect(blobStore.downloadToFile).not.toHaveBeenCalled();
   });
 
   it('sets the comment match on the created Note', async () => {

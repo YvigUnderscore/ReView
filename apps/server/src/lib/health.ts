@@ -3,7 +3,7 @@
 
 import { prisma } from './prisma.js';
 import { getRedis } from './redis.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 
 /**
  * Health probe mechanics: timeouts, parallel execution, memoisation.
@@ -108,6 +108,6 @@ export const dependencyProbes: Record<string, () => Promise<unknown>> = {
   database: () => prisma.$queryRaw`SELECT 1`,
   redis: () => getRedis().call('PING'),
   storage: async () => {
-    if (!(await storage.ping())) throw new Error('bucket unreachable');
+    if (!(await blobStore.ping())) throw new Error('bucket unreachable');
   },
 };

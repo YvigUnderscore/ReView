@@ -46,7 +46,7 @@ export type CardAssignee = Omit<RawCardAssignee, 'avatarKey'> & { avatarUrl: str
  *
  * A grid of two hundred shots carries two hundred times the same ten faces. Signing card by card would
  * request two hundred signatures for ten distinct objects; the key map deduplicates before signing, and
- * the `StorageService` cache does the rest.
+ * the `BlobStore` presign cache does the rest.
  */
 export async function signAssignees<T extends { assignees: RawCardAssignee[] }>(
   rows: T[],

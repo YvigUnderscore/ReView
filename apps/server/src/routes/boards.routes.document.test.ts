@@ -22,8 +22,8 @@ const { db, actor } = vi.hoisted(() => ({
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('../services/SocketService.js', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/get/${key}`)),
     getPresignedPutUrl: vi.fn((key: string) => Promise.resolve(`https://minio/put/${key}`)),
     forgetPresignedUrl: vi.fn(),

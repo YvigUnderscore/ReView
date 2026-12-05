@@ -36,8 +36,8 @@ vi.mock('@aws-sdk/client-s3', () => {
 });
 vi.mock('@aws-sdk/s3-request-presigner', () => ({ getSignedUrl: signed }));
 vi.mock('node:fs', () => ({ createReadStream: vi.fn(), createWriteStream: vi.fn() }));
-vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env.js', () => ({
+vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -50,7 +50,8 @@ vi.mock('../config/env.js', () => ({
   },
 }));
 
-import { storage, DELETE_OBJECTS_BATCH } from './storage.js';
+import { blobStore } from './index.js';
+import { DELETE_OBJECTS_BATCH } from './s3-blob-store.js';
 
 type DeleteInput = { Bucket: string; Delete: { Objects: { Key: string }[] } };
 const inputs = (): DeleteInput[] => send.mock.calls.map((call) => (call[0] as { input: DeleteInput }).input);
@@ -61,11 +62,11 @@ beforeEach(() => {
   signed.mockResolvedValue('https://signed.example/x');
 });
 
-describe('StorageService.deleteObjects: one call for a thousand keys', () => {
+describe('blobKeys.deleteObjects: one call for a thousand keys', () => {
   it('400 keys: ONE single round trip, in the order received', async () => {
     const keys = Array.from({ length: 400 }, (_, index) => `derived/${index}/proxy.mp4`);
 
-    await expect(storage.deleteObjects(keys)).resolves.toEqual([]);
+    await expect(blobStore.remove({ keys })).resolves.toEqual([]);
 
     expect(send).toHaveBeenCalledTimes(1);
     const [first] = inputs();
@@ -76,7 +77,7 @@ describe('StorageService.deleteObjects: one call for a thousand keys', () => {
   it('splits at the protocol cap (1,000 keys per command)', async () => {
     const keys = Array.from({ length: DELETE_OBJECTS_BATCH + 1 }, (_, index) => `k/${index}`);
 
-    await storage.deleteObjects(keys);
+    await blobStore.remove({ keys });
 
     expect(send).toHaveBeenCalledTimes(2);
     const [first, second] = inputs();
@@ -86,7 +87,7 @@ describe('StorageService.deleteObjects: one call for a thousand keys', () => {
   });
 
   it('liste vide : aucun aller-retour', async () => {
-    await expect(storage.deleteObjects([])).resolves.toEqual([]);
+    await expect(blobStore.remove({ keys: [] })).resolves.toEqual([]);
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -97,12 +98,12 @@ describe('StorageService.deleteObjects: one call for a thousand keys', () => {
   it('returns the keys refused by the storage, without throwing', async () => {
     send.mockResolvedValue({ Errors: [{ Key: 'k/2', Code: 'AccessDenied' }, { Code: 'NoKey' }] });
 
-    await expect(storage.deleteObjects(['k/1', 'k/2'])).resolves.toEqual(['k/2']);
+    await expect(blobStore.remove({ keys: ['k/1', 'k/2'] })).resolves.toEqual(['k/2']);
   });
 
   it('propagates a transport failure, like deleteObject', async () => {
     send.mockRejectedValue(new Error('MinIO down'));
-    await expect(storage.deleteObjects(['k/1'])).rejects.toThrow('MinIO down');
+    await expect(blobStore.remove({ keys: ['k/1'] })).rejects.toThrow('MinIO down');
   });
 
   /**
@@ -112,14 +113,14 @@ describe('StorageService.deleteObjects: one call for a thousand keys', () => {
    */
   it('forgets the presigned URLs of deleted keys', async () => {
     signed.mockResolvedValueOnce('https://signed.example/avant');
-    const before = await storage.getPresignedGetUrl('derived/9/thumbnail.webp');
+    const before = await blobStore.getPresignedGetUrl('derived/9/thumbnail.webp');
     expect(before).toBe('https://signed.example/avant');
 
     send.mockResolvedValue({});
-    await storage.deleteObjects(['derived/9/thumbnail.webp']);
+    await blobStore.remove({ keys: ['derived/9/thumbnail.webp'] });
 
     signed.mockResolvedValueOnce('https://signed.example/apres');
-    await expect(storage.getPresignedGetUrl('derived/9/thumbnail.webp')).resolves.toBe(
+    await expect(blobStore.getPresignedGetUrl('derived/9/thumbnail.webp')).resolves.toBe(
       'https://signed.example/apres',
     );
   });

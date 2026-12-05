@@ -20,8 +20,8 @@ const { db } = vi.hoisted(() => ({
 }));
 
 vi.mock('./prisma.js', () => ({ prisma: db }));
-vi.mock('./storage.js', () => ({
-  storage: { deleteObject: vi.fn(), deletePrefix: vi.fn() },
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { remove: vi.fn() },
 }));
 vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn() }));
 

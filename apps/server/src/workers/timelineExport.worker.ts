@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 
 import { jobQueue, QUEUE_NAMES, type TimelineExportJobData } from '../lib/queues.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { logger } from '../lib/logger.js';
 import {
   concatList,
@@ -232,7 +232,7 @@ async function buildSegment(
     return output;
   }
   const source = join(dir, `src${String(index).padStart(4, '0')}`);
-  await storage.downloadToFile(segment.storageKey, source);
+  await blobStore.downloadToFile(segment.storageKey, source);
   await encodeSource(
     source,
     output,
@@ -263,7 +263,7 @@ async function handle(timelineId: number, onProgress: (percent: number) => void)
     onProgress(90);
     const total = plan.segments.reduce((sum, s) => sum + s.duration, 0);
     await concatSegments(listFile, master, ffmpegTimeoutMs(total));
-    await storage.uploadFile(masterKey(timelineId), master, 'video/mp4');
+    await blobStore.uploadFile(masterKey(timelineId), master, 'video/mp4');
     onProgress(100);
     logger.info(`[timelineExport.worker] ✓ montage=${timelineId} (${plan.segments.length} plans)`);
   } finally {

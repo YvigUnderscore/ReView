@@ -37,9 +37,11 @@ vi.mock('../../lib/logger.js', () => ({
 vi.mock('../../lib/pipeline.js', () => ({
   resolveStorageContextForVersion: h.resolveStorageContextForVersion,
 }));
-vi.mock('../../lib/storage.js', () => ({
-  storage: { uploadFile: h.uploadFile },
-  StorageService: {
+vi.mock('../../lib/blob-store/index.js', () => ({
+  blobStore: { uploadFile: h.uploadFile },
+}));
+vi.mock('../../lib/blob-store/keys.js', () => ({
+  blobKeys: {
     mediaKey: (a: { projectSlug: string; mediaId: number; filename: string }) =>
       `projects/${a.projectSlug}/${a.mediaId}/${a.filename}`,
   },

@@ -21,7 +21,7 @@ vi.mock('../middleware/auth.js', async () => ({
 vi.mock('../middleware/rbac.js', () => ({
   requireRole: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
-vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { getPresignedGetUrl: vi.fn() } }));
 vi.mock('../services/AuditService.js', () => ({ logAudit: vi.fn(), list: vi.fn() }));
 vi.mock('../lib/loginAppearance.js', () => ({
   getLoginAppearance: vi.fn(() => Promise.resolve({ bgKey: null })),

@@ -4,7 +4,8 @@
 import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { validateMediaHeader, getExtension } from '../lib/fileSignatures.js';
 import { resolveProjectIdForVersion, resolveStorageContextForVersion } from '../lib/pipeline.js';
 import { checkNaming, resolveProjectSettingsById } from '../lib/projectSettings.js';
@@ -144,7 +145,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
       },
     },
   });
-  const storageKey = StorageService.mediaKey({
+  const storageKey = blobKeys.mediaKey({
     projectSlug: storageCtx.projectSlug,
     parentSegment: storageCtx.parentSegment,
     versionName: storageCtx.versionName,
@@ -153,7 +154,7 @@ export async function createUpload(user: SessionUser, input: CreateUploadInput) 
   });
   await prisma.mediaFile.update({ where: { id: media.id }, data: { storageKey } });
 
-  const uploadUrl = await storage.getPresignedPutUrl(storageKey, contentType);
+  const uploadUrl = await blobStore.getPresignedPutUrl(storageKey, contentType);
   // `published` is returned so the caller knows, without reading an admin setting that is
   // closed to it, whether "publish" is still a gesture to offer after upload.
   return { mediaObjectId: media.id, storageKey, uploadUrl, namingWarning, published: bornPublished };
@@ -192,15 +193,15 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   ]);
   const uploadNote = assertUploadNote(note, projectSettings.reviewRequest);
 
-  const stat = await storage.statObject(media.storageKey);
-  const header = await storage.getObjectHeader(media.storageKey, 32);
+  const stat = await blobStore.statObject(media.storageKey);
+  const header = await blobStore.getObjectHeader(media.storageKey, 32);
   const hintExt = getExtension(media.originalName);
   const detected = validateMediaHeader(media.kind, header, hintExt, stat.size);
 
   if (!detected) {
     await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
     throw badRequest('Invalid file type (magic-bytes check failed)', 'INVALID_FILE');
   }
@@ -211,8 +212,8 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   const maxFileSize = await getNumericSetting(SETTING_KEYS.MAX_FILE_SIZE);
   if (realSize > maxFileSize) {
     await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
     throw badRequest('File is too large', 'FILE_TOO_LARGE');
   }
@@ -220,8 +221,8 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
     await assertProjectQuota(projectId, realSize);
   } catch (err) {
     await prisma.mediaFile.update({ where: { id }, data: { status: MediaStatus.FAILED } });
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch(ignoreFailure('rejected upload cleanup failed', { mediaId: id }));
     throw err;
   }
@@ -230,7 +231,7 @@ export async function finalize(user: SessionUser, id: number, note?: string | nu
   // binding (the presigner only signs `host`), so the browser could have stored `text/html`.
   // Objects are served from the app origin, so reset it to an inert value before the media
   // becomes readable.
-  await storage
+  await blobStore
     .setObjectContentType(media.storageKey, stat.contentType ?? '')
     .catch((err) => logger.warn({ err, key: media.storageKey }, '[Media] content type not normalized'));
 
@@ -408,13 +409,13 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
     version,
     manager,
   ] = await Promise.all([
-    storage.getPresignedGetUrl(viewKey),
-    media.thumbnailKey ? storage.getPresignedGetUrl(media.thumbnailKey) : Promise.resolve(null),
-    proxyKey ? storage.getPresignedGetUrl(proxyKey) : Promise.resolve(null),
-    meta.glbKey ? storage.getPresignedGetUrl(meta.glbKey) : Promise.resolve(null),
-    meta.splatMaskKey ? storage.getPresignedGetUrl(meta.splatMaskKey) : Promise.resolve(null),
-    meta.splatSubsetKey ? storage.getPresignedGetUrl(meta.splatSubsetKey) : Promise.resolve(null),
-    meta.timelineSprite?.key ? storage.getPresignedGetUrl(meta.timelineSprite.key) : Promise.resolve(null),
+    blobStore.getPresignedGetUrl(viewKey),
+    media.thumbnailKey ? blobStore.getPresignedGetUrl(media.thumbnailKey) : Promise.resolve(null),
+    proxyKey ? blobStore.getPresignedGetUrl(proxyKey) : Promise.resolve(null),
+    meta.glbKey ? blobStore.getPresignedGetUrl(meta.glbKey) : Promise.resolve(null),
+    meta.splatMaskKey ? blobStore.getPresignedGetUrl(meta.splatMaskKey) : Promise.resolve(null),
+    meta.splatSubsetKey ? blobStore.getPresignedGetUrl(meta.splatSubsetKey) : Promise.resolve(null),
+    meta.timelineSprite?.key ? blobStore.getPresignedGetUrl(meta.timelineSprite.key) : Promise.resolve(null),
     prisma.project.findUnique({ where: { id: projectId }, select: { startFrame: true } }),
     // Project default HDRI lighting (39.F): replayed if the media has none of its own.
     resolveProjectSettingsById(projectId),
@@ -427,7 +428,7 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
       Promise.all(
         rows.map(async (r) => ({
           id: r.id,
-          url: await storage.getPresignedGetUrl(r.storageKey),
+          url: await blobStore.getPresignedGetUrl(r.storageKey),
           x: r.x,
           y: r.y,
           width: r.width,
@@ -456,7 +457,7 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
     url,
     // File as it was deposited: identical to `url` except for a production image, where `url`
     // is the JPEG proxy. This is the address "download" must follow.
-    downloadUrl: viewKey === sourceKey ? url : await storage.getPresignedGetUrl(sourceKey),
+    downloadUrl: viewKey === sourceKey ? url : await blobStore.getPresignedGetUrl(sourceKey),
     // Is the media served by a derivative rather than its original file? (For display of an
     // EXR/DPX/TIFF/TGA, what is on screen is not the reference file.)
     webProxy: viewKey !== sourceKey,
@@ -548,5 +549,5 @@ export async function getUrl(user: SessionUser, id: number, opts: { original?: b
   const projectId = await resolveProjectIdForVersion(media.versionId);
   if (!projectId || !(await checkProjectAccess(user.id, user.role, projectId)))
     throw forbidden('No access to this project');
-  return storage.getPresignedGetUrl(opts.original ? mediaSourceKey(media) : mediaViewKey(media));
+  return blobStore.getPresignedGetUrl(opts.original ? mediaSourceKey(media) : mediaViewKey(media));
 }

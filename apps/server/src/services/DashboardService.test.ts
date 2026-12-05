@@ -13,8 +13,8 @@ vi.mock('../lib/prisma.js', () => ({
     project: { count: vi.fn(), findMany: vi.fn() },
   },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 // The home page shows the same image as elsewhere: the project's thumbnail, otherwise that of its first
 // published media. The grouped election is tested in `lib/thumbnails`.

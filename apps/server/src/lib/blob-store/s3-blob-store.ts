@@ -23,9 +23,10 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createWriteStream, createReadStream } from 'node:fs';
-import { env } from '../config/env.js';
-import { logger } from './logger.js';
-import { OPAQUE_CONTENT_TYPE, safeUploadContentType } from './uploadContentType.js';
+import { logger } from '../logger.js';
+import { safeUploadContentType } from '../uploadContentType.js';
+import type { BlobListing, BlobRemoval, BlobStat, BlobStore, UploadedPart } from './port.js';
+import { defaultGetTtl, responseTypeFromKey } from './read-policy.js';
 
 /**
  * Width of the slice during which a presigned read URL does not change.
@@ -43,108 +44,41 @@ export const PRESIGN_WINDOW_SECONDS = 600;
 export const PRESIGN_CACHE_MAX = 5000;
 
 /**
- * Maximum number of keys a `DeleteObjects` call accepts (S3 protocol cap, enforced by MinIO). Beyond it, the
+ * Maximum number of keys a `DeleteObjects` call accepts (S3 protocol cap). Beyond it, the
  * list is split into slices of this size.
  */
 export const DELETE_OBJECTS_BATCH = 1000;
 
-/**
- * Response type derived from the EXTENSION of the storage key.
- *
- * The **stored** `Content-Type` is worthless when the object arrived through a presigned PUT: the presigner
- * only signs `host` (`X-Amz-SignedHeaders=host`), so the uploader sends whatever header it wants. Only the media
- * path corrected this type at finalization (`setObjectContentType`); the other presigned uploads (sheet image,
- * entity thumbnail, department image, HDRI) served the object WITHOUT a forced type, that is, with the uploader's
- * own. The key, for its part, is composed by the server from an already validated type: it is the only safe
- * source, as `lib/uploadContentType` says.
- *
- * Hence the rule, applied here once and for all rather than surface by surface: the key's extension decides the
- * type served, and **anything not recognized is rendered opaque**. No format the browser actively renders (HTML,
- * SVG, XML, JS) is reachable through this table: that is what makes it safe by construction.
- *
- * VFX formats (EXR, GLB, PLY, SPZ, USD, DPX, binary masks, `.cube` LUT) fall to `application/octet-stream`: none is
- * rendered by the browser, all are read by `arrayBuffer()`/`text()` on the viewer side, which does not look at the
- * type. It is already their stored type today, since `safeUploadContentType` brings them back to it on write.
- */
-const KEY_CONTENT_TYPES: Readonly<Record<string, string>> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.avif': 'image/avif',
-  '.bmp': 'image/bmp',
-  '.tif': 'image/tiff',
-  '.tiff': 'image/tiff',
-  '.mp4': 'video/mp4',
-  '.m4v': 'video/mp4',
-  '.webm': 'video/webm',
-  '.mov': 'video/quicktime',
-  '.mkv': 'video/x-matroska',
-  '.ts': 'video/mp2t',
-  '.m3u8': 'application/vnd.apple.mpegurl',
-  '.mp3': 'audio/mpeg',
-  '.m4a': 'audio/mp4',
-  '.ogg': 'audio/ogg',
-  '.wav': 'audio/wav',
-  '.pdf': 'application/pdf',
-};
-
-/** Type forced on reading a key, when no explicit type is supplied. */
-export function responseTypeFromKey(key: string): string {
-  const slash = key.lastIndexOf('/');
-  const dot = key.lastIndexOf('.');
-  // A dot in a folder name is not an extension; nor is a key without an extension.
-  if (dot <= slash + 1) return OPAQUE_CONTENT_TYPE;
-  return KEY_CONTENT_TYPES[key.slice(dot).toLowerCase()] ?? OPAQUE_CONTENT_TYPE;
+/** Connection settings of the S3 adapter (read from the environment by `blob-store/index.ts`). */
+export interface S3BlobStoreConfig {
+  bucket: string;
+  region: string;
+  /** Endpoint the server and the workers reach. */
+  endpoint: string;
+  /** Endpoint the browser reaches, used to sign presigned URLs; defaults to `endpoint`. */
+  publicEndpoint?: string | undefined;
+  forcePathStyle: boolean;
+  accessKeyId: string;
+  secretAccessKey: string;
+  /** Origins allowed by the bucket CORS rules: `*` or a comma-separated list. */
+  corsOrigin: string;
 }
 
 /**
- * Default lifetime of a presigned read: content consumed in one block.
- *
- * A presigned URL is bound to no one: the signature covers the bucket, the key and the date, nothing that ties it
- * to the account, the share link or the state of the media. Revoking a share, unpublishing or trashing therefore
- * does NOT cut a link already handed out: only its expiry does. The lifetime is the revocation, and it used to be one hour.
- *
- * Yet the overwhelming majority of these URLs are consumed within seconds of being issued (thumbnails, images, GLB,
- * splats, masks, HDRI, LUT, sprites) and reissued on every page mount (`staleTime` of 30 s on the TanStack Query side).
- * Fifteen minutes comfortably cover the gap between issuing and use, including a download triggered long after the
- * display: S3 only evaluates expiry at the START of the request, and a transfer started in time runs to completion.
- */
-export const DEFAULT_GET_TTL_SECONDS = 900;
-
-/**
- * Lifetime of a read **streamed over time** (video, audio).
- *
- * A presigned `<video src>` keeps requesting byte ranges for the whole playback: a short URL would cut the
- * projection in the middle, exactly when nobody can restart it. This content therefore keeps the historical hour.
- * This is the part of A3-05 that this batch does not close, and it must be said: a leaked video link stays readable
- * for up to 70 minutes. Closing it requires serving video behind a route that rechecks access on every request
- * (see `lib/mediaToken`), not shortening further.
- */
-export const STREAMED_GET_TTL_SECONDS = 3600;
-
-/** Default lifetime chosen from the nature of the content (see the two constants above). */
-export function defaultGetTtl(key: string): number {
-  const type = responseTypeFromKey(key);
-  return type.startsWith('video/') || type.startsWith('audio/')
-    ? STREAMED_GET_TTL_SECONDS
-    : DEFAULT_GET_TTL_SECONDS;
-}
-
-/**
- * Object storage abstraction (MinIO, S3-compatible).
+ * `BlobStore` adapter for any S3-compatible store: the only module that talks to the S3 SDK
+ * (`scripts/check-blob-store-boundary.mjs` enforces it).
  *
  * v2 principle: no file touches the filesystem of the application server.
- *  - Upload: presigned PUT URL: the browser writes directly to MinIO (non-blocking).
- *  - Serving: presigned GET URL: the browser reads directly from MinIO.
+ *  - Upload: presigned PUT URL: the browser writes directly to the store (non-blocking).
+ *  - Serving: presigned GET URL: the browser reads directly from the store.
  * The backend only handles headers (magic-byte validation at finalization).
  */
-class StorageService {
+export class S3BlobStore implements BlobStore {
   private client: S3Client;
   // Separate client signing with the public endpoint (as seen by the browser), often different from the internal endpoint.
   private publicClient: S3Client;
   private bucket: string;
+  private corsOrigin: string;
   /**
    * Presigned read URLs already computed for the current slice.
    * The promise is memoized: two concurrent lists requesting the same thumbnail
@@ -153,29 +87,26 @@ class StorageService {
   private presignCache = new Map<string, { objectKey: string; url: Promise<string> }>();
   private presignSlot = -1;
 
-  constructor() {
-    this.bucket = env.S3_BUCKET;
-    this.client = new S3Client({
-      region: env.S3_REGION,
-      endpoint: env.S3_ENDPOINT,
-      forcePathStyle: env.S3_FORCE_PATH_STYLE,
+  constructor(config: S3BlobStoreConfig) {
+    this.bucket = config.bucket;
+    this.corsOrigin = config.corsOrigin;
+    const common = {
+      region: config.region,
+      forcePathStyle: config.forcePathStyle,
       credentials: {
-        accessKeyId: env.S3_ACCESS_KEY,
-        secretAccessKey: env.S3_SECRET_KEY,
+        accessKeyId: config.accessKeyId,
+        secretAccessKey: config.secretAccessKey,
       },
-    });
-    this.publicClient = new S3Client({
-      region: env.S3_REGION,
-      endpoint: env.S3_PUBLIC_ENDPOINT ?? env.S3_ENDPOINT,
-      forcePathStyle: env.S3_FORCE_PATH_STYLE,
-      credentials: {
-        accessKeyId: env.S3_ACCESS_KEY,
-        secretAccessKey: env.S3_SECRET_KEY,
-      },
-    });
+      // The SDK default (`WHEN_SUPPORTED`) adds CRC checksums, and aws-chunked trailers on streamed
+      // uploads, that self-hosted S3 stores may reject; send a checksum only where S3 requires one.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
+    } as const;
+    this.client = new S3Client({ ...common, endpoint: config.endpoint });
+    this.publicClient = new S3Client({ ...common, endpoint: config.publicEndpoint ?? config.endpoint });
   }
 
-  /** Checks access to the bucket (MinIO health for the admin). */
+  /** Checks access to the bucket (store health for the admin). */
   async ping(): Promise<boolean> {
     try {
       await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
@@ -204,9 +135,10 @@ class StorageService {
    */
   private async ensureCors(): Promise<void> {
     const origins =
-      env.CORS_ORIGIN === '*'
+      this.corsOrigin === '*'
         ? ['*']
-        : env.CORS_ORIGIN.split(',')
+        : this.corsOrigin
+            .split(',')
             .map((o) => o.trim())
             .filter(Boolean);
     try {
@@ -233,7 +165,7 @@ class StorageService {
   }
 
   /**
-   * Presigned URL for direct browser to MinIO upload.
+   * Presigned URL for direct browser-to-store upload.
    *
    * The `Content-Type` comes from the client: it is brought back to a harmless value (see
    * `lib/uploadContentType`) because objects are served from the app's origin.
@@ -265,7 +197,7 @@ class StorageService {
     return res.UploadId!;
   }
 
-  /** Presigned PUT URLs for a batch of parts (browser to MinIO). */
+  /** Presigned PUT URLs for a batch of parts (browser to store). */
   async getPresignedPartUrls(
     key: string,
     uploadId: string,
@@ -290,8 +222,8 @@ class StorageService {
   }
 
   /** Parts already received (source of truth for resuming after a cut). */
-  async listUploadedParts(key: string, uploadId: string): Promise<{ partNumber: number; etag: string }[]> {
-    const out: { partNumber: number; etag: string }[] = [];
+  async listUploadedParts(key: string, uploadId: string): Promise<UploadedPart[]> {
+    const out: UploadedPart[] = [];
     let marker: string | undefined;
     do {
       const res = await this.client.send(
@@ -308,11 +240,7 @@ class StorageService {
     return out;
   }
 
-  async completeMultipartUpload(
-    key: string,
-    uploadId: string,
-    parts: { partNumber: number; etag: string }[],
-  ): Promise<void> {
+  async completeMultipartUpload(key: string, uploadId: string, parts: UploadedPart[]): Promise<void> {
     await this.client.send(
       new CompleteMultipartUploadCommand({
         Bucket: this.bucket,
@@ -461,7 +389,7 @@ class StorageService {
   }
 
   /**
-   * Server write to MinIO (avatars, derivatives generated by the workers).
+   * Server write to the store (avatars, derivatives generated by the workers).
    *
    * The type goes through the same allowlist as the other write paths: "server" does not mean "trusted". An attachment
    * or a media fetched from a ShotGrid site arrives here with the `Content-Type` announced by that site: `text/html` or
@@ -511,24 +439,34 @@ class StorageService {
     return Buffer.concat(chunks);
   }
 
-  /** Downloads a MinIO object to a local file (used by the workers). */
+  /** Downloads an object to a local file (used by the workers). */
   async downloadToFile(key: string, destPath: string): Promise<void> {
     const stream = await this.getObjectStream(key);
     await pipeline(stream, createWriteStream(destPath));
   }
 
-  /** Sends a local file to MinIO (derivatives generated by the workers). */
+  /** Sends a local file to the store (derivatives generated by the workers). */
   async uploadFile(key: string, srcPath: string, contentType: string): Promise<void> {
     await this.putObject(key, createReadStream(srcPath), contentType);
   }
 
   /** Object metadata (size, contentType). */
-  async statObject(key: string): Promise<{ size: number; contentType?: string }> {
+  async statObject(key: string): Promise<BlobStat> {
     const res = await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
     return { size: res.ContentLength ?? 0, contentType: res.ContentType };
   }
 
-  async deleteObject(key: string): Promise<void> {
+  async remove(target: BlobRemoval): Promise<string[]> {
+    if ('key' in target) {
+      await this.deleteObject(target.key);
+      return [];
+    }
+    if ('keys' in target) return this.deleteObjects(target.keys);
+    await this.deletePrefix(target.prefix);
+    return [];
+  }
+
+  private async deleteObject(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
     this.forgetPresignedUrl(key);
   }
@@ -537,13 +475,13 @@ class StorageService {
    * Bulk deletion (`DeleteObjects`), up to `DELETE_OBJECTS_BATCH` keys per call.
    *
    * Emptying the trash of two hundred media used to delete the objects one by one, in series, within the HTTP request:
-   * four hundred MinIO round trips where the protocol offers one. S3 caps the call at 1,000 keys, hence the splitting.
+   * four hundred store round trips where the protocol offers one. S3 caps the call at 1,000 keys, hence the splitting.
    *
    * Returns the keys the storage REFUSED (the `Errors` element of the response) rather than throwing: a partial deletion
    * is a normal event here, and the caller needs the exact list to queue a retry. A transport failure, on the other hand,
    * is propagated: it is the same rule as `deleteObject`.
    */
-  async deleteObjects(keys: string[]): Promise<string[]> {
+  private async deleteObjects(keys: readonly string[]): Promise<string[]> {
     if (keys.length === 0) return [];
     const refused: string[] = [];
     for (let i = 0; i < keys.length; i += DELETE_OBJECTS_BATCH) {
@@ -571,7 +509,7 @@ class StorageService {
   }
 
   /** Iterates all objects of the bucket (key + size): storage mapping (admin). */
-  async *iterateObjects(prefix?: string): AsyncGenerator<{ key: string; size: number }> {
+  async *iterateObjects(prefix?: string): AsyncGenerator<BlobListing> {
     let continuationToken: string | undefined;
     do {
       const list = await this.client.send(
@@ -587,7 +525,7 @@ class StorageService {
   }
 
   /** Deletes all objects under a prefix (e.g. a whole MediaObject or a Version). */
-  async deletePrefix(prefix: string): Promise<void> {
+  private async deletePrefix(prefix: string): Promise<void> {
     let continuationToken: string | undefined;
     do {
       const list = await this.client.send(
@@ -607,53 +545,4 @@ class StorageService {
     } while (continuationToken);
     this.forgetPresignedPrefix(prefix);
   }
-
-  // ── Key conventions ────────────────────────────────────────────────────
-  /**
-   * Readable media key (hierarchical slugs):
-   *   projects/{projectSlug}/{parentSegment}/{versionName}/{mediaId}/{filenameSain}
-   * The `mediaId` stays as a folder to guarantee uniqueness even with identical names.
-   */
-  static mediaKey(args: {
-    projectSlug: string;
-    parentSegment: string;
-    versionName: string;
-    mediaId: number;
-    filename: string;
-  }): string {
-    const { projectSlug, parentSegment, versionName, mediaId, filename } = args;
-    return `projects/${projectSlug}/${parentSegment}/${versionName}/${mediaId}/${filename}`;
-  }
-  static thumbnailKey(mediaId: number, ext = 'webp'): string {
-    return `derived/${mediaId}/thumbnail.${ext}`;
-  }
-  /** Non-destructive deletion mask of a splat (binary bitset): 10.G. */
-  static splatMaskKey(mediaId: number): string {
-    return `derived/${mediaId}/splat-mask.bin`;
-  }
-  /** Subset transforms of splats (delta + index binary ops): Phase 28. */
-  static splatSubsetKey(mediaId: number): string {
-    return `derived/${mediaId}/splat-subset.bin`;
-  }
-  static avatarKey(userId: number, ext: string): string {
-    return `avatars/${userId}${ext}`;
-  }
-  /**
-   * Thumbnail chosen by hand for a sequence, a shot or an asset (C3). The `thumbnailKey` column and the PATCH had existed
-   * for a long time, but nothing could produce the key: no entity had ever been able to carry an image.
-   */
-  static entityThumbnailKey(holder: 'sequence' | 'shot' | 'asset', id: number, ext: string): string {
-    return `entity-thumbs/${holder}/${id}${ext}`;
-  }
-
-  /**
-   * Image of a department. Same key shape, same reserved prefix: it depends only on the identifier and the extension,
-   * so replacing the image rewrites the same object, and the client cannot point a department elsewhere.
-   */
-  static departmentImageKey(id: number, ext: string): string {
-    return `entity-thumbs/department/${id}${ext}`;
-  }
 }
-
-export const storage = new StorageService();
-export { StorageService };

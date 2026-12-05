@@ -12,14 +12,14 @@ vi.mock('./prisma.js', () => ({
     mediaFile: { findMany: vi.fn(), update: vi.fn() },
   },
 }));
-vi.mock('./storage.js', () => ({
-  storage: { deletePrefix: vi.fn(), deleteObject: vi.fn() },
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { remove: vi.fn() },
 }));
 vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 import { purgeObsoleteDerived, selectObsoleteVersionIds, __testing } from './derivedPurge.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 
 const setting = vi.mocked(prisma.setting.findUnique);
 const taskFindMany = vi.mocked(prisma.task.findMany);
@@ -27,8 +27,7 @@ const assetFindMany = vi.mocked(prisma.asset.findMany);
 const versionFindMany = vi.mocked(prisma.version.findMany);
 const mediaFindMany = vi.mocked(prisma.mediaFile.findMany);
 const mediaUpdate = vi.mocked(prisma.mediaFile.update);
-const deletePrefix = vi.mocked(storage.deletePrefix);
-const deleteObject = vi.mocked(storage.deleteObject);
+const remove = vi.mocked(blobStore.remove);
 
 type Version = { id: number; taskId: number | null; assetId: number | null };
 
@@ -117,8 +116,7 @@ function wire(versions: Version[], mediaFor: (versionId: number) => number[] = (
 beforeEach(() => {
   vi.clearAllMocks();
   setting.mockResolvedValue({ key: 'derived_purge', value: '{"enabled":true,"keepVersions":3}' });
-  deletePrefix.mockResolvedValue(undefined);
-  deleteObject.mockResolvedValue(undefined);
+  remove.mockResolvedValue([]);
   mediaUpdate.mockResolvedValue({} as never);
 });
 
@@ -185,7 +183,7 @@ describe('purgeObsoleteDerived — strict equivalence with the global load (PERF
     expect(purged).toBe(20);
     expect(mediaUpdate).toHaveBeenCalledTimes(20);
     // Two MinIO calls per media, launched together rather than one after the other.
-    expect(deletePrefix).toHaveBeenCalledTimes(20);
+    expect(vi.mocked(remove).mock.calls.filter(([t]) => 'prefix' in t)).toHaveLength(20);
   });
 
   it('purge disabled: no query, not even the list of parents', async () => {
@@ -209,6 +207,6 @@ describe('purgeObsoleteDerived — strict equivalence with the global load (PERF
     const { purged } = await purgeObsoleteDerived();
     expect(purged).toBe(0);
     expect(mediaUpdate).not.toHaveBeenCalled();
-    expect(deletePrefix).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalledWith({ prefix: expect.anything() });
   });
 });

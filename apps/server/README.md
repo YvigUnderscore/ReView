@@ -74,7 +74,7 @@ Every variable, with its default and its production constraint:
 | `pnpm test` | Vitest unit tests |
 | `pnpm run test:integration` | Vitest integration tests (docker stack required) |
 | `pnpm run seed` | development seed (`dist/seed/prisma/seed.js` — build first) |
-| `pnpm run storage:smoke` | StorageService smoke test against MinIO |
+| `pnpm run storage:smoke` | `BlobStore` smoke test against the S3 store |
 | `pnpm run prisma:migrate` / `prisma:deploy` | `prisma migrate dev` / `prisma migrate deploy` |
 | `pnpm run prisma:studio` | database explorer |
 

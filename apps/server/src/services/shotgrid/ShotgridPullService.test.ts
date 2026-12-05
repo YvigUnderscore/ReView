@@ -7,7 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
 vi.mock('./ShotgridClient.js', () => ({ clientForSiteRecord: vi.fn() }));
 vi.mock('../../lib/queues.js', () => ({ shotgridQueue: { add: vi.fn() } }));
-vi.mock('../../lib/storage.js', () => ({ storage: {}, StorageService: {} }));
+vi.mock('../../lib/blob-store/index.js', () => ({ blobStore: {} }));
 
 import { arbitrate, descriptionPatch, isRealConflict, statusPatch } from './ShotgridPullService.js';
 import type { PullContext } from './ShotgridPullService.js';

@@ -10,8 +10,8 @@ vi.mock('./prisma.js', () => ({
     project: { findUnique: vi.fn(), delete: vi.fn() },
   },
 }));
-vi.mock('./storage.js', () => ({
-  storage: { deleteObject: vi.fn(), deleteObjects: vi.fn(), deletePrefix: vi.fn() },
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: { remove: vi.fn() },
 }));
 vi.mock('./queues.js', () => ({
   enqueueStorageCleanup: vi.fn(),
@@ -19,13 +19,12 @@ vi.mock('./queues.js', () => ({
 
 import { purgeMedia, purgeProject } from './trash.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { enqueueStorageCleanup } from './queues.js';
 
 const findUnique = vi.mocked(prisma.mediaFile.findUnique);
 const deleteMedia = vi.mocked(prisma.mediaFile.delete);
-const deleteObjects = vi.mocked(storage.deleteObjects);
-const deletePrefix = vi.mocked(storage.deletePrefix);
+const remove = vi.mocked(blobStore.remove);
 const projectFind = vi.mocked(prisma.project.findUnique);
 const projectDelete = vi.mocked(prisma.project.delete);
 const enqueue = vi.mocked(enqueueStorageCleanup);
@@ -36,8 +35,7 @@ describe('purge: invariant 10.D7 (DB first, storage after, orphans retried)', ()
   it('purgeMedia: deletes the DB row, then, if MinIO fails, queues a retry without throwing', async () => {
     findUnique.mockResolvedValue({ id: 1, storageKey: 'k/a.mp4', thumbnailKey: 'k/a.jpg' } as never);
     deleteMedia.mockResolvedValue({} as never);
-    deleteObjects.mockRejectedValue(new Error('MinIO down'));
-    deletePrefix.mockRejectedValue(new Error('MinIO down'));
+    remove.mockRejectedValue(new Error('MinIO down'));
     enqueue.mockResolvedValue(undefined);
 
     await expect(purgeMedia(1)).resolves.toBeUndefined();
@@ -54,12 +52,11 @@ describe('purge: invariant 10.D7 (DB first, storage after, orphans retried)', ()
   it('purgeMedia: also deletes the storage objects when MinIO responds (no retry)', async () => {
     findUnique.mockResolvedValue({ id: 2, storageKey: 'k/b.mp4', thumbnailKey: null } as never);
     deleteMedia.mockResolvedValue({} as never);
-    deleteObjects.mockResolvedValue([]);
-    deletePrefix.mockResolvedValue(undefined);
+    remove.mockResolvedValue([]);
 
     await purgeMedia(2);
 
-    expect(deleteObjects).toHaveBeenCalledWith(['k/b.mp4']);
+    expect(remove).toHaveBeenCalledWith({ keys: ['k/b.mp4'] });
     expect(enqueue).not.toHaveBeenCalled();
   });
 
@@ -73,18 +70,17 @@ describe('purge: invariant 10.D7 (DB first, storage after, orphans retried)', ()
   it("purgeMedia: also frees the media's derivatives", async () => {
     findUnique.mockResolvedValue({ id: 42, storageKey: 'k/c.mp4', thumbnailKey: null } as never);
     deleteMedia.mockResolvedValue({} as never);
-    deleteObjects.mockResolvedValue([]);
-    deletePrefix.mockResolvedValue(undefined);
+    remove.mockResolvedValue([]);
 
     await purgeMedia(42);
 
-    expect(deletePrefix).toHaveBeenCalledWith('derived/42/');
+    expect(remove).toHaveBeenCalledWith({ prefix: 'derived/42/' });
   });
 
   it('purgeProject: DB commit before deleting the prefixes; failed prefixes retried', async () => {
     projectFind.mockResolvedValue({ slug: 'demo' } as never);
     projectDelete.mockResolvedValue({} as never);
-    deletePrefix.mockRejectedValue(new Error('MinIO down'));
+    remove.mockRejectedValue(new Error('MinIO down'));
     enqueue.mockResolvedValue(undefined);
 
     await expect(purgeProject(7)).resolves.toBeUndefined();

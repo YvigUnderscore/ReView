@@ -3,7 +3,7 @@
 
 import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { versionTaskIs, versionUnderAssetIs } from './versionParent.js';
 
 /**
@@ -181,5 +181,5 @@ export async function effectiveThumbnailUrl(
   fallbackKey: string | null,
 ): Promise<string | null> {
   const key = explicitKey ?? fallbackKey;
-  return key ? storage.getPresignedGetUrl(key) : null;
+  return key ? blobStore.getPresignedGetUrl(key) : null;
 }

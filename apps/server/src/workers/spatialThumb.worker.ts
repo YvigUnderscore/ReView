@@ -8,7 +8,8 @@ import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 
 import { jobQueue, QUEUE_NAMES, type SpatialThumbJobData } from '../lib/queues.js';
 import { prisma } from '../lib/prisma.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { logger } from '../lib/logger.js';
 import { getExtension } from '../lib/fileSignatures.js';
 import { spatialThumbSource } from '../lib/mediaJobKind.js';
@@ -80,7 +81,7 @@ export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbO
       // there is nothing to render. Either way the media status is not our concern.
       if (!glbKey) return media.status === MediaStatus.PROCESSING ? 'pending' : 'unsupported';
       const glb = join(dir, 'model.glb');
-      await storage.downloadToFile(glbKey, glb);
+      await blobStore.downloadToFile(glbKey, glb);
       const result = await renderModelThumbnail(glb, png);
       if (!result.rendered) {
         logger.warn(`[spatialThumb.worker] media ${mediaId} not rendered (${result.reason})`);
@@ -88,7 +89,7 @@ export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbO
       }
     } else {
       const src = join(dir, `src${ext}`);
-      await storage.downloadToFile(media.storageKey, src);
+      await blobStore.downloadToFile(media.storageKey, src);
       const { size } = await stat(src);
       const read = await readSplatCloud(src, ext, size, SPLAT_THUMB_MAX_POINTS);
       if (!read.ok) {
@@ -103,15 +104,15 @@ export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbO
       await writeFile(png, buf);
     }
 
-    const key = StorageService.thumbnailKey(mediaId, 'png');
-    await storage.uploadFile(key, png, 'image/png');
+    const key = blobKeys.thumbnailKey(mediaId, 'png');
+    await blobStore.uploadFile(key, png, 'image/png');
     // Conditional write: a concurrent client capture may have won in the meantime.
     const { count } = await prisma.mediaFile.updateMany({
       where: { id: mediaId, thumbnailKey: null },
       data: { thumbnailKey: key },
     });
     if (count === 0) {
-      await storage.deleteObject(key).catch(ignoreFailure('[spatial-thumb] object cleanup failed', { key }));
+      await blobStore.remove({ key }).catch(ignoreFailure('[spatial-thumb] object cleanup failed', { key }));
       return 'raced';
     }
     return 'rendered';

@@ -4,7 +4,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { storage } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
 import { logger } from '../../lib/logger.js';
 import {
   bakeBuiltinLut,
@@ -45,7 +45,7 @@ export interface BakeReport {
 /** True if the object already exists in MinIO. */
 async function exists(key: string): Promise<boolean> {
   try {
-    await storage.statObject(key);
+    await blobStore.statObject(key);
     return true;
   } catch {
     return false;
@@ -75,7 +75,7 @@ export function builtinCube(display: string, view: string): string | null {
 
 /** Writes a `.cube` into MinIO (raw text: the viewer reads it via `fetch`). */
 async function put(key: string, text: string): Promise<void> {
-  await storage.putObject(key, Buffer.from(text, 'utf-8'), 'text/plain; charset=utf-8');
+  await blobStore.putObject(key, Buffer.from(text, 'utf-8'), 'text/plain; charset=utf-8');
 }
 
 /**
@@ -95,7 +95,7 @@ export async function runBake(req: BakeRequest): Promise<BakeReport> {
   if (withOcio) {
     dir = await mkdtemp(join(tmpdir(), 'review-ocio-'));
     configPath = join(dir, 'config.ocio');
-    await storage.downloadToFile(entry.storageKey, configPath);
+    await blobStore.downloadToFile(entry.storageKey, configPath);
   }
 
   const report: BakeReport = { configId: req.configId, baked: 0, reused: 0, skipped: [], method: 'none' };

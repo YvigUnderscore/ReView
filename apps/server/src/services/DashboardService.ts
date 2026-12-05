@@ -15,7 +15,7 @@ import {
   versionInProjects,
   type SessionUser,
 } from '../lib/homeScope.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 import { effectiveThumbnailUrl, firstMediaThumbKeysForProjects } from '../lib/thumbnails.js';
 
@@ -297,7 +297,7 @@ export async function getDashboard(user: SessionUser) {
       mediaId: c.media.id,
       kind: c.media.kind,
       name: c.media.originalName,
-      thumbnailUrl: c.media.thumbnailKey ? await storage.getPresignedGetUrl(c.media.thumbnailKey) : null,
+      thumbnailUrl: c.media.thumbnailKey ? await blobStore.getPresignedGetUrl(c.media.thumbnailKey) : null,
       location:
         loc(versionParent(c.media.version).task) || (versionParent(c.media.version).asset?.name ?? ''),
       versionName: c.media.version?.name ?? '',

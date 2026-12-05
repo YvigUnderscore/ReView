@@ -3,7 +3,8 @@
 
 import { prisma } from '../lib/prisma.js';
 import { badRequest, notFound } from '../lib/errors.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 
 /**
  * Thumbnail chosen by hand for a sequence, a shot or an asset (C3).
@@ -48,8 +49,8 @@ export async function resolveProject(holder: ThumbnailHolder, id: number): Promi
 export async function presign(holder: ThumbnailHolder, id: number, contentType: string) {
   const ext = EXTENSIONS[contentType];
   if (!ext) throw badRequest('Unsupported image type', 'BAD_CONTENT_TYPE');
-  const key = StorageService.entityThumbnailKey(holder, id, ext);
-  const url = await storage.getPresignedPutUrl(key, contentType, 900);
+  const key = blobKeys.entityThumbnailKey(holder, id, ext);
+  const url = await blobStore.getPresignedPutUrl(key, contentType, 900);
   return { url, key };
 }
 
@@ -67,7 +68,7 @@ export async function set(holder: ThumbnailHolder, id: number, key: string | nul
     // entity and the extension: replacing a thumbnail therefore rewrites the same
     // object. The memoized URL must be forgotten, otherwise the cards would keep serving the old image from
     // the browser cache (URL unchanged).
-    storage.forgetPresignedUrl(key);
+    blobStore.forgetPresignedUrl(key);
   }
   const data = { thumbnailKey: key };
   if (holder === 'sequence') await prisma.sequence.update({ where: { id }, data });

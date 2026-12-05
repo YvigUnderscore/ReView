@@ -15,8 +15,8 @@ const { db, latest } = vi.hoisted(() => ({
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('./PipelineLatestService.js', () => latest);
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn((k: string) => Promise.resolve(`url:${k}`)),
     statObject: vi.fn(),
   },

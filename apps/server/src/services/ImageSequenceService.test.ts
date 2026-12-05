@@ -24,8 +24,8 @@ vi.mock('../lib/prisma.js', () => ({
     $transaction: vi.fn(),
   },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     iterateObjects: async function* () {
       yield* objects;
     },
@@ -68,7 +68,7 @@ import {
   listSequenceFrames,
 } from './ImageSequenceService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { enqueueMediaJob } from '../lib/queues.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 
@@ -102,7 +102,7 @@ beforeEach(() => {
         })
       : Promise.all(arg as Promise<unknown>[]),
   );
-  vi.mocked(storage.getObjectHeader).mockResolvedValue(EXR_HEADER);
+  vi.mocked(blobStore.getObjectHeader).mockResolvedValue(EXR_HEADER);
 });
 
 describe('initSequence: refuse before the transfer', () => {
@@ -226,7 +226,7 @@ describe('completeSequence: what arrived is authoritative', () => {
   it('writes a manifest: the delivery stays readable without the database', async () => {
     objects.push({ key: `${PREFIX}plan.1001.exr`, size: 7 }, { key: `${PREFIX}plan.1002.exr`, size: 9 });
     await completeSequence(user, 42);
-    const [key, body] = vi.mocked(storage.putObject).mock.calls[0]!;
+    const [key, body] = vi.mocked(blobStore.putObject).mock.calls[0]!;
     expect(key).toBe('projects/demo/shots/sh0100/v01/42/sequence.json');
     const manifest = JSON.parse((body as Buffer).toString()) as {
       kind: string;
@@ -244,7 +244,7 @@ describe('completeSequence: what arrived is authoritative', () => {
 
   it('refuses a delivery that is not the announced format (PNGs renamed .exr)', async () => {
     objects.push({ key: `${PREFIX}plan.1001.exr`, size: 100 }, { key: `${PREFIX}plan.1002.exr`, size: 100 });
-    vi.mocked(storage.getObjectHeader).mockResolvedValue(Buffer.alloc(32));
+    vi.mocked(blobStore.getObjectHeader).mockResolvedValue(Buffer.alloc(32));
     await expect(completeSequence(user, 42)).rejects.toMatchObject({ code: 'INVALID_FILE' });
     expect(enqueueMediaJob).not.toHaveBeenCalled();
   });
@@ -266,7 +266,7 @@ describe('completeSequence: what arrived is authoritative', () => {
 
     // The same delivery goes through as soon as it is accompanied.
     objects.push({ key: `${PREFIX}plan.1002.exr`, size: 8 });
-    vi.mocked(storage.getObjectHeader).mockResolvedValue(EXR_HEADER);
+    vi.mocked(blobStore.getObjectHeader).mockResolvedValue(EXR_HEADER);
     await expect(completeSequence(user, 42, 'Regarder le grain du 1001')).resolves.toBeTruthy();
   });
 });
@@ -299,7 +299,7 @@ describe('listSequenceFrames: the original deliverable', () => {
   it('imposes an opaque response type: a frame deposited as text/html does not run', async () => {
     objects.push({ key: `${PREFIX}plan.1001.exr`, size: 100 }, { key: `${PREFIX}plan.1002.exr`, size: 100 });
     await listSequenceFrames(user, 42);
-    for (const call of vi.mocked(storage.getPresignedGetUrl).mock.calls) {
+    for (const call of vi.mocked(blobStore.getPresignedGetUrl).mock.calls) {
       expect(call[2]).toBe('application/octet-stream');
     }
   });

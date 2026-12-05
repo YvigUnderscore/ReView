@@ -16,8 +16,8 @@ vi.mock('./ReviewReferenceService.js', () => ({ purgeForComment: vi.fn() }));
 vi.mock('./WatchService.js', () => ({ notifyWatchers: vi.fn().mockResolvedValue([]) }));
 vi.mock('./ApiEventService.js', () => ({ publish: vi.fn() }));
 vi.mock('./shotgrid/ShotgridPushService.js', () => ({ enqueuePush: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(), getPresignedPutUrl: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(), getPresignedPutUrl: vi.fn() },
 }));
 vi.mock('../lib/userView.js', () => ({
   toPublicUser: vi.fn(async (u: unknown) => u),

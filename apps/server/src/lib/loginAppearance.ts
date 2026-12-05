@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { imageTypeFromKey } from './uploadContentType.js';
 
 /**
@@ -92,7 +92,7 @@ export const loginAppearanceSchema = z.object({
 
 /** Presigned URL of the login background image (one hour), `null` if there is no image. */
 export function loginBgUrl(bgKey: string | null): Promise<string | null> | null {
-  return bgKey ? storage.getPresignedGetUrl(bgKey, 3600, imageTypeFromKey(bgKey)) : null;
+  return bgKey ? blobStore.getPresignedGetUrl(bgKey, 3600, imageTypeFromKey(bgKey)) : null;
 }
 
 export const __testing = { sanitize, FALLBACK, LOGIN_KEY };

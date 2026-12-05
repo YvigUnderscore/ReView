@@ -7,7 +7,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { notFound } from '../../lib/errors.js';
 import { mediaSelect, toMedia } from '../../lib/v1Resources.js';
-import { storage } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
 import { mediaSourceKey } from '../../services/MediaService.js';
 import { requireMediaProject } from './helpers.js';
 import { requireUser } from '../../middleware/auth.js';
@@ -89,7 +89,7 @@ export async function signVariant(
 ): Promise<string> {
   const key = variantKey(media, variant);
   if (!key) throw notFound(`This media has no « ${variant} » variant`, 'VARIANT_UNAVAILABLE');
-  return storage.getPresignedGetUrl(key, expiresIn);
+  return blobStore.getPresignedGetUrl(key, expiresIn);
 }
 
 /** Minimum needed to sign a media's source: the v1 contract plus the storage key. */
@@ -104,5 +104,5 @@ export const toMediaWithUrl = async (
   expiresIn: number,
 ): Promise<ReturnType<typeof toMedia> & { url: string }> => ({
   ...toMedia(row),
-  url: await storage.getPresignedGetUrl(mediaSourceKey(row), expiresIn),
+  url: await blobStore.getPresignedGetUrl(mediaSourceKey(row), expiresIn),
 });

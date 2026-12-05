@@ -43,8 +43,7 @@ const { storageMock, enqueueMock, findUniqueMock, upsertMock } = vi.hoisted(() =
     statObject: vi.fn(),
     getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio.test/${key}`)),
     putObject: vi.fn(() => Promise.resolve()),
-    deleteObject: vi.fn(() => Promise.resolve()),
-    deletePrefix: vi.fn(() => Promise.resolve()),
+    remove: vi.fn().mockResolvedValue([]),
   },
   enqueueMock: vi.fn(() => Promise.resolve()),
   findUniqueMock: vi.fn(),
@@ -54,7 +53,7 @@ const { storageMock, enqueueMock, findUniqueMock, upsertMock } = vi.hoisted(() =
 vi.mock('../lib/prisma.js', () => ({
   prisma: { setting: { findUnique: findUniqueMock, upsert: upsertMock } },
 }));
-vi.mock('../lib/storage.js', () => ({ storage: storageMock }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: storageMock }));
 vi.mock('../workers/ocio/queue.js', () => ({ enqueueOcioBake: enqueueMock }));
 
 const release = (tag: string, assetNames: string[]) => ({

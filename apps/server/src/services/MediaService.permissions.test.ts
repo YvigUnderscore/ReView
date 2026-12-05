@@ -24,9 +24,8 @@ const { db } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio.invalid/signed')) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(() => Promise.resolve('https://minio.invalid/signed')) },
 }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));

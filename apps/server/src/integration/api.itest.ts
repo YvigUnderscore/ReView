@@ -6,7 +6,7 @@ import request from 'supertest';
 import { createApp } from '../app.js';
 import { MediaStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { MAX_PAGE_SIZE } from '../lib/pagination.js';
 
 /**
@@ -823,11 +823,11 @@ describe('API — full pipeline + RBAC + media + comment', () => {
     // The attachment comes back presigned: it is through it, and through it alone, that the player's
     // viewer downloads the proposed mask.
     expect(withProposal.body.comment.attachments[0].url).toBeTruthy();
-    expect((await storage.statObject(blobKey)).size).toBe(mask.length);
+    expect((await blobStore.statObject(blobKey)).size).toBe(mask.length);
 
     const removed = await request(app).delete(`/api/comments/${proposalId}`).set(auth);
     expect(removed.status).toBe(204);
-    await expect(storage.statObject(blobKey)).rejects.toBeDefined();
+    await expect(blobStore.statObject(blobKey)).rejects.toBeDefined();
   });
 
   /**

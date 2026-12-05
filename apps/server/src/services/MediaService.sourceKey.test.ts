@@ -4,9 +4,8 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));

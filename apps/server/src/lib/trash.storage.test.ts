@@ -12,11 +12,9 @@ vi.mock('./prisma.js', () => ({
     project: { findMany: vi.fn(), deleteMany: vi.fn() },
   },
 }));
-vi.mock('./storage.js', () => ({
-  storage: {
-    deleteObject: vi.fn(),
-    deleteObjects: vi.fn(),
-    deletePrefix: vi.fn(),
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: {
+    remove: vi.fn(),
   },
 }));
 vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn() }));
@@ -24,25 +22,22 @@ vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: v
 
 import { purgeMedia, purgeMedias, purgeProjects } from './trash.js';
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { enqueueStorageCleanup } from './queues.js';
 
 const findUnique = vi.mocked(prisma.mediaFile.findUnique);
 const findMany = vi.mocked(prisma.mediaFile.findMany);
 const deleteMany = vi.mocked(prisma.mediaFile.deleteMany);
-const deleteObject = vi.mocked(storage.deleteObject);
-const deleteObjects = vi.mocked(storage.deleteObjects);
-const deletePrefix = vi.mocked(storage.deletePrefix);
+const remove = vi.mocked(blobStore.remove);
 const enqueue = vi.mocked(enqueueStorageCleanup);
 
-/** Key as produced by `StorageService.mediaKey`: the folder carries the media's id. */
+/** Key as produced by `blobKeys.mediaKey`: the folder carries the media's id. */
 const mediaFolder = (id: number) => `projects/durian-open-movie/shots/sq010/sh0010/v01/${id}/`;
 const mediaKeyOf = (id: number, filename: string) => `${mediaFolder(id)}${filename}`;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  deleteObjects.mockResolvedValue([]);
-  deletePrefix.mockResolvedValue(undefined);
+  remove.mockResolvedValue([]);
   enqueue.mockResolvedValue(undefined);
   vi.mocked(prisma.mediaFile.delete).mockResolvedValue({} as never);
   deleteMany.mockResolvedValue({ count: 0 });
@@ -65,7 +60,7 @@ describe('purge of a media: everything it owns, and nothing else', () => {
 
     await purgeMedia(19);
 
-    const prefixes = deletePrefix.mock.calls.map((call) => call[0]);
+    const prefixes = remove.mock.calls.flatMap(([t]) => ('prefix' in t ? [t.prefix] : []));
     expect(prefixes).toContain('derived/19/');
     // The media folder holds `frames/` AND the manifest: a single prefix is enough.
     expect(prefixes).toContain(mediaFolder(19));
@@ -81,7 +76,7 @@ describe('purge of a media: everything it owns, and nothing else', () => {
 
     await purgeMedia(7);
 
-    const prefixes = deletePrefix.mock.calls.map((call) => call[0]);
+    const prefixes = remove.mock.calls.flatMap(([t]) => ('prefix' in t ? [t.prefix] : []));
     expect(prefixes).toEqual(['derived/7/', 'legacy/ancienne-convention/frames/']);
     // Certainly not `legacy/ancienne-convention/`, which is not provably its own.
     expect(prefixes).not.toContain('legacy/ancienne-convention/');
@@ -98,8 +93,8 @@ describe('purge of a media: everything it owns, and nothing else', () => {
     await purgeMedia(3);
 
     // An empty prefix would empty the whole bucket: it must never be produced.
-    expect(deletePrefix.mock.calls.map((call) => call[0])).toEqual(['derived/3/']);
-    expect(deleteObjects).not.toHaveBeenCalled();
+    expect(remove.mock.calls.flatMap(([t]) => ('prefix' in t ? [t.prefix] : []))).toEqual(['derived/3/']);
+    expect(remove).not.toHaveBeenCalledWith({ keys: expect.anything() });
   });
 });
 
@@ -126,16 +121,17 @@ describe('bulk purge: number of round trips', () => {
     expect(deleteMany).toHaveBeenCalledTimes(1);
     expect(deleteMany).toHaveBeenCalledWith({ where: { id: { in: ids } } });
     // Before: 400 `deleteObject` calls. After: one call carrying the 400 keys.
-    expect(deleteObject).not.toHaveBeenCalled();
-    expect(deleteObjects).toHaveBeenCalledTimes(1);
-    expect(deleteObjects.mock.calls[0]![0]).toHaveLength(400);
+    expect(remove).not.toHaveBeenCalledWith({ key: expect.anything() });
+    expect(vi.mocked(remove).mock.calls.filter(([t]) => 'keys' in t)).toHaveLength(1);
+    const batch = remove.mock.calls.find(([t]) => 'keys' in t)?.[0];
+    expect(batch && 'keys' in batch ? batch.keys : []).toHaveLength(400);
   });
 
   it('empty batch: no query, no storage call', async () => {
     await purgeMedias([]);
     expect(findMany).not.toHaveBeenCalled();
     expect(deleteMany).not.toHaveBeenCalled();
-    expect(deleteObjects).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalledWith({ keys: expect.anything() });
   });
 
   it('failed prefixes are re-queued IN ORDER, despite the parallelism', async () => {
@@ -151,10 +147,12 @@ describe('bulk purge: number of round trips', () => {
     // One prefix in two fails, with inverted latencies: without an explicit re-ordering,
     // the re-queued list would depend on the arrival order of the rejections.
     let rank = 0;
-    deletePrefix.mockImplementation(async (prefix: string) => {
+    remove.mockImplementation(async (target) => {
+      if (!('prefix' in target)) return [];
       const delay = (23 - rank++) % 7;
       await new Promise((resolve) => setTimeout(resolve, delay));
-      if (prefix.startsWith('derived/')) throw new Error('MinIO down');
+      if (target.prefix.startsWith('derived/')) throw new Error('MinIO down');
+      return [];
     });
 
     await purgeMedias(ids);
@@ -175,7 +173,7 @@ describe('bulk project purge', () => {
     await purgeProjects([3, 4, 99]);
 
     expect(prisma.project.deleteMany).toHaveBeenCalledWith({ where: { id: { in: [3, 4] } } });
-    expect([...deletePrefix.mock.calls.map((call) => call[0])].sort()).toEqual(
+    expect([...remove.mock.calls.flatMap(([t]) => ('prefix' in t ? [t.prefix] : []))].sort()).toEqual(
       ['projects/3/', 'projects/4/', 'projects/alpha/', 'projects/beta/'].sort(),
     );
   });

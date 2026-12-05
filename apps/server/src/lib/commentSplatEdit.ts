@@ -75,7 +75,7 @@ export function splatEditBlobKeys(annotation: unknown): string[] {
  * and it is what the purge re-reads on edit as on deletion. A reference outside the list would yield an
  * object nothing collects: exactly the leak already found and closed here for comment images.
  *
- * `stat` is injected (the caller's `StorageService`): the check stays testable without MinIO, and it is what
+ * `stat` is injected (the caller's `BlobStore`): the check stays testable without MinIO, and it is what
  * makes the ceiling real rather than declarative.
  */
 export async function assertSplatEditBlobs(

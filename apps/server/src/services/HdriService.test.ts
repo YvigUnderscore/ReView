@@ -6,23 +6,24 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../lib/prisma.js', () => ({
   prisma: { setting: { findUnique: vi.fn(), upsert: vi.fn() } },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
-    getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}?sig`),
-    getPresignedPutUrl: vi.fn(async (k: string) => `https://minio/${k}?put`),
-    deleteObject: vi.fn(async () => undefined),
-  },
-}));
+// A real (in-memory) store: the deletion test checks that the object is gone, not which call was made.
+vi.mock('../lib/blob-store/index.js', async () => {
+  const { MemoryBlobStore } = await import('../lib/blob-store/memory-blob-store.js');
+  return { blobStore: new MemoryBlobStore() };
+});
 
 import { listWithUrls, presignUpload, add, remove } from './HdriService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import type { MemoryBlobStore } from '../lib/blob-store/memory-blob-store.js';
 
+const store = blobStore as MemoryBlobStore;
 const findUnique = vi.mocked(prisma.setting.findUnique);
 const upsert = vi.mocked(prisma.setting.upsert);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  store.objects.clear();
   upsert.mockResolvedValue({} as never);
 });
 
@@ -33,10 +34,11 @@ describe('HdriService', () => {
   });
 
   it('presigns an upload with a key under studio/hdris and the right type', async () => {
+    const presign = vi.spyOn(store, 'getPresignedPutUrl');
     const { storageKey, uploadUrl } = await presignUpload('exr');
     expect(storageKey).toMatch(/^studio\/hdris\/.*\.exr$/);
-    expect(uploadUrl).toContain('put');
-    expect(storage.getPresignedPutUrl).toHaveBeenCalledWith(storageKey, 'image/x-exr');
+    expect(uploadUrl).toBe(`memory://put/${storageKey}`);
+    expect(presign).toHaveBeenCalledWith(storageKey, 'image/x-exr');
   });
 
   it('refuses an invalid format', async () => {
@@ -58,11 +60,13 @@ describe('HdriService', () => {
     await expect(add('x', 'autre/cle.hdr', 'hdr')).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it('deletes an entry and its MinIO object', async () => {
+  it('deletes an entry and its stored object', async () => {
+    await store.putObject('studio/hdris/a.hdr', Buffer.from('hdr'), 'application/octet-stream');
+    await store.putObject('studio/hdris/b.hdr', Buffer.from('hdr'), 'application/octet-stream');
     const existing = [{ id: 'a', name: 'A', storageKey: 'studio/hdris/a.hdr', format: 'hdr', createdAt: '' }];
     findUnique.mockResolvedValue({ value: JSON.stringify(existing) } as never);
     await remove('a');
-    expect(storage.deleteObject).toHaveBeenCalledWith('studio/hdris/a.hdr');
+    expect([...store.objects.keys()]).toEqual(['studio/hdris/b.hdr']);
     const written = JSON.parse((upsert.mock.calls[0]![0] as { create: { value: string } }).create.value);
     expect(written).toHaveLength(0);
   });

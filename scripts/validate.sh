@@ -134,6 +134,12 @@ part_checks() {
   step "Dead code — knip (unused files, exports, dependencies; ratchet)"
   node "$ROOT/scripts/check-knip.mjs"
 
+  # ---------- Boundaries ----------
+  # Every object write and deletion goes through the BlobStore port: only its S3 adapter may
+  # import @aws-sdk/*, so storage rules cannot be bypassed by a direct SDK call.
+  step "Boundaries — S3 SDK only inside the BlobStore adapter"
+  node "$ROOT/scripts/check-blob-store-boundary.mjs"
+
   # ---------- Outillage racine ----------
   # The root scripts (suite checks, ShotGrid simulator, i18n) are code
   # like any other: linted (via the backend's ESLint) and formatted like the rest.

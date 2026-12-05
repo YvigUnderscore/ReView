@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { logger } from '../lib/logger.js';
 import { imageTypeFromKey } from '../lib/uploadContentType.js';
 import { t, type Locale } from '../i18n/index.js';
@@ -68,7 +68,7 @@ export function createSheetImages(): (clip: ClipContext, at: number | null) => P
     if (known !== undefined) return known;
     let uri: string | null = null;
     try {
-      const buffer = await storage.getObjectBuffer(key);
+      const buffer = await blobStore.getObjectBuffer(key);
       if (buffer.byteLength <= MAX_IMAGE_BYTES && spent + buffer.byteLength <= MAX_TOTAL_BYTES) {
         spent += buffer.byteLength;
         uri = `data:${imageTypeFromKey(key)};base64,${buffer.toString('base64')}`;
