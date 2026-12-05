@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Queue } from 'bullmq';
+import type { QueueDefinition } from '@review/core-server';
 import { redisConnectionOptions } from './redis.js';
+import { createBullmqJobQueue } from './bullmqJobQueue.js';
 
 /**
- * BullMQ job queues. The FFmpeg workers (transcoding, thumbnails) and the 3D conversion (assimp) are
+ * Job queues, behind the `JobQueue` port of `@review/core-server` (BullMQ adapter until the
+ * pg-boss switch). The FFmpeg workers (transcoding, thumbnails) and the 3D conversion (assimp) are
  * implemented in src/workers/.
  */
 export const QUEUE_NAMES = {
@@ -36,17 +38,16 @@ export interface MediaJobData {
   kind: 'transcode' | 'thumbnail' | 'convert3d' | 'scan';
 }
 
-export const mediaQueue = new Queue<MediaJobData, void, string>(QUEUE_NAMES.MEDIA, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 5000 },
-    removeOnComplete: 100,
-    removeOnFail: 500,
-  },
-});
+const mediaQueue: QueueDefinition = {
+  name: QUEUE_NAMES.MEDIA,
+  attempts: 3,
+  backoff: { type: 'exponential', delayMs: 5000 },
+  keepCompleted: { count: 100 },
+  keepFailed: { count: 500 },
+};
 
-export const enqueueMediaJob = (data: MediaJobData) => mediaQueue.add(data.kind, data);
+export const enqueueMediaJob = (data: MediaJobData) =>
+  jobQueue.enqueue(QUEUE_NAMES.MEDIA, data, { name: data.kind });
 
 /**
  * Thumbnail of a spatial media (3D / Gaussian splat) — a **dedicated** queue, separate from
@@ -61,26 +62,27 @@ export interface SpatialThumbJobData {
   mediaObjectId: number;
 }
 
-export const spatialThumbQueue = new Queue<SpatialThumbJobData, void, string>(QUEUE_NAMES.SPATIAL_THUMB, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    // The GLB only exists once the conversion has finished: the first attempts may arrive too early. The
-    // exponential back-off leaves more than an hour in total, which covers a heavy USD scene without
-    // occupying the queue in the meantime.
-    attempts: 8,
-    backoff: { type: 'exponential', delay: 30_000 },
-    // Deterministic identifier (anti-duplicate): expiry frees the key, otherwise a later `reprocess` of the
-    // same media would be silently ignored.
-    removeOnComplete: { age: 600, count: 100 },
-    removeOnFail: { age: 86_400, count: 200 },
-  },
-});
+const spatialThumbQueue: QueueDefinition = {
+  name: QUEUE_NAMES.SPATIAL_THUMB,
+  // The GLB only exists once the conversion has finished: the first attempts may arrive too early. The
+  // exponential back-off leaves more than an hour in total, which covers a heavy USD scene without
+  // occupying the queue in the meantime.
+  attempts: 8,
+  backoff: { type: 'exponential', delayMs: 30_000 },
+  // Deterministic identifier (anti-duplicate): expiry frees the key, otherwise a later `reprocess` of the
+  // same media would be silently ignored.
+  keepCompleted: { ageSeconds: 600, count: 100 },
+  keepFailed: { ageSeconds: 86_400, count: 200 },
+};
 
 /** A single render in flight per media: two closely spaced uploads/reprocesses do not launch two. */
 export const spatialThumbJobId = (mediaObjectId: number) => `spatial-thumb-${mediaObjectId}`;
 
 export const enqueueSpatialThumb = (data: SpatialThumbJobData) =>
-  spatialThumbQueue.add('render', data, { jobId: spatialThumbJobId(data.mediaObjectId) });
+  jobQueue.enqueue(QUEUE_NAMES.SPATIAL_THUMB, data, {
+    name: 'render',
+    key: spatialThumbJobId(data.mediaObjectId),
+  });
 
 /**
  * Log of storage orphans: when a MinIO deletion FAILS AFTER the database has already been purged (see
@@ -93,21 +95,16 @@ export interface StorageCleanupJobData {
   prefixes?: string[];
 }
 
-export const storageCleanupQueue = new Queue<StorageCleanupJobData, void, string>(
-  QUEUE_NAMES.STORAGE_CLEANUP,
-  {
-    connection: redisConnectionOptions,
-    defaultJobOptions: {
-      attempts: 8,
-      backoff: { type: 'exponential', delay: 15000 },
-      removeOnComplete: 100,
-      removeOnFail: 1000,
-    },
-  },
-);
+const storageCleanupQueue: QueueDefinition = {
+  name: QUEUE_NAMES.STORAGE_CLEANUP,
+  attempts: 8,
+  backoff: { type: 'exponential', delayMs: 15000 },
+  keepCompleted: { count: 100 },
+  keepFailed: { count: 1000 },
+};
 
 export const enqueueStorageCleanup = (data: StorageCleanupJobData) =>
-  storageCleanupQueue.add('cleanup', data);
+  jobQueue.enqueue(QUEUE_NAMES.STORAGE_CLEANUP, data, { name: 'cleanup' });
 
 /** Webhook delivery (36.D): one job per subscribed webhook, automatic retries. */
 export interface WebhookJobData {
@@ -116,29 +113,27 @@ export interface WebhookJobData {
   payload: Record<string, unknown>;
 }
 
-export const webhookQueue = new Queue<WebhookJobData, void, string>(QUEUE_NAMES.WEBHOOKS, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    attempts: 5,
-    backoff: { type: 'exponential', delay: 10_000 },
-    removeOnComplete: 200,
-    removeOnFail: 500,
-  },
-});
+/** `attempts` is mirrored by `MAX_ATTEMPTS` in WebhookService (failure streak of a webhook). */
+const webhookQueue: QueueDefinition = {
+  name: QUEUE_NAMES.WEBHOOKS,
+  attempts: 5,
+  backoff: { type: 'exponential', delayMs: 10_000 },
+  keepCompleted: { count: 200 },
+  keepFailed: { count: 500 },
+};
 
-export const enqueueWebhookDelivery = (data: WebhookJobData) => webhookQueue.add(data.event, data);
+export const enqueueWebhookDelivery = (data: WebhookJobData) =>
+  jobQueue.enqueue(QUEUE_NAMES.WEBHOOKS, data, { name: data.event });
 
-export const shotgridQueue = new Queue<ShotgridJobData, void, string>(QUEUE_NAMES.SHOTGRID, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    // A single attempt for events: the periodic reconciliation catches what failed, better than a pile-up of
-    // retries on an unavailable site.
-    attempts: 2,
-    backoff: { type: 'exponential', delay: 15_000 },
-    removeOnComplete: 200,
-    removeOnFail: 500,
-  },
-});
+const shotgridQueue: QueueDefinition = {
+  name: QUEUE_NAMES.SHOTGRID,
+  // A single attempt for events: the periodic reconciliation catches what failed, better than a pile-up of
+  // retries on an unavailable site.
+  attempts: 2,
+  backoff: { type: 'exponential', delayMs: 15_000 },
+  keepCompleted: { count: 200 },
+  keepFailed: { count: 500 },
+};
 
 /**
  * Export of an edit as a single file (Phase 45). One job at a time per edit: the job identifier is
@@ -150,23 +145,21 @@ export interface TimelineExportJobData {
   requestedById: number;
 }
 
-export const timelineExportQueue = new Queue<TimelineExportJobData, void, string>(
-  QUEUE_NAMES.TIMELINE_EXPORT,
-  {
-    connection: redisConnectionOptions,
-    defaultJobOptions: {
-      attempts: 2,
-      backoff: { type: 'exponential', delay: 10_000 },
-      removeOnComplete: 50,
-      removeOnFail: 100,
-    },
-  },
-);
+const timelineExportQueue: QueueDefinition = {
+  name: QUEUE_NAMES.TIMELINE_EXPORT,
+  attempts: 2,
+  backoff: { type: 'exponential', delayMs: 10_000 },
+  keepCompleted: { count: 50 },
+  keepFailed: { count: 100 },
+};
 
 export const timelineExportJobId = (timelineId: number) => `timeline-${timelineId}`;
 
 export const enqueueTimelineExport = (data: TimelineExportJobData) =>
-  timelineExportQueue.add('export', data, { jobId: timelineExportJobId(data.timelineId) });
+  jobQueue.enqueue(QUEUE_NAMES.TIMELINE_EXPORT, data, {
+    name: 'export',
+    key: timelineExportJobId(data.timelineId),
+  });
 
 /**
  * Periodic maintenance (daily digest, weekly report, purges).
@@ -178,17 +171,15 @@ export const enqueueTimelineExport = (data: TimelineExportJobData) =>
  */
 export type MaintenanceJobData = { kind: 'daily-digest' } | { kind: 'weekly-report' } | { kind: 'purge' };
 
-export const maintenanceQueue = new Queue<MaintenanceJobData, void, string>(QUEUE_NAMES.MAINTENANCE, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    // A missed appointment is caught up by the next one: better two attempts than a pile-up of retries on a
-    // SMTP server that is durably unreachable.
-    attempts: 2,
-    backoff: { type: 'exponential', delay: 60_000 },
-    removeOnComplete: 50,
-    removeOnFail: 100,
-  },
-});
+const maintenanceQueue: QueueDefinition = {
+  name: QUEUE_NAMES.MAINTENANCE,
+  // A missed appointment is caught up by the next one: better two attempts than a pile-up of retries on a
+  // SMTP server that is durably unreachable.
+  attempts: 2,
+  backoff: { type: 'exponential', delayMs: 60_000 },
+  keepCompleted: { count: 50 },
+  keepFailed: { count: 100 },
+};
 
 /** An OCIO display LUT bake: one config, optionally one display/view pair. */
 export interface BakeRequest {
@@ -205,15 +196,13 @@ export interface BakeRequest {
  * thumbnail: rare studio work (installing a config, changing OCIO tooling) that must neither delay a
  * transcode nor make a media fail. Enqueued through `workers/ocio/queue.ts` (`enqueueOcioBake`).
  */
-export const ocioBakeQueue = new Queue<BakeRequest, void, string>(QUEUE_NAMES.OCIO_BAKE, {
-  connection: redisConnectionOptions,
-  defaultJobOptions: {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 15_000 },
-    removeOnComplete: 20,
-    removeOnFail: 50,
-  },
-});
+const ocioBakeQueue: QueueDefinition = {
+  name: QUEUE_NAMES.OCIO_BAKE,
+  attempts: 3,
+  backoff: { type: 'exponential', delayMs: 15_000 },
+  keepCompleted: { count: 20 },
+  keepFailed: { count: 50 },
+};
 
 /**
  * All declared queues — the single source for metrics and the dashboard.
@@ -231,16 +220,27 @@ export const QUEUE_LABELS = {
   maintenance: maintenanceQueue,
   'spatial-thumb': spatialThumbQueue,
   'ocio-bake': ocioBakeQueue,
-} as const;
+} as const satisfies Record<string, QueueDefinition>;
 
 export type QueueLabel = keyof typeof QUEUE_LABELS;
 
-export const ALL_QUEUES = Object.entries(QUEUE_LABELS) as ReadonlyArray<readonly [QueueLabel, Queue]>;
+export const ALL_QUEUES = Object.entries(QUEUE_LABELS) as ReadonlyArray<
+  readonly [QueueLabel, QueueDefinition]
+>;
 
 /**
- * Closes all queues (clean shutdown of the API process): without this, the Redis connections of the `Queue`
- * instances keep the process alive after `server.close()`.
+ * The job queue of the process. Connections open on first use, so importing this module (a test, a
+ * script) opens nothing.
+ */
+export const jobQueue = createBullmqJobQueue({
+  connection: redisConnectionOptions,
+  queues: Object.values(QUEUE_LABELS),
+});
+
+/**
+ * Closes the producer connections (clean shutdown of the API process): without this, the Redis connections
+ * of the queues keep the process alive after `server.close()`.
  */
 export async function closeQueues(): Promise<void> {
-  await Promise.all(Object.values(QUEUE_LABELS).map((q) => q.close()));
+  await jobQueue.close();
 }

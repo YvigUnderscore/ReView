@@ -10,9 +10,12 @@ import path from 'node:path';
  *
  * The OCIO bake queue was declared in its own module, outside `QUEUE_NAMES`: it had no metrics label, was
  * not closed with the other queues and no test linked it to a worker. This test reads the sources (importing
- * them would open Redis connections) and checks both directions:
- * - every `new Queue(` and `new Worker(` in `src/` names its queue through `QUEUE_NAMES`, never a literal;
- * - every queue in `QUEUE_NAMES` is consumed by exactly one worker file, and no worker reads an unknown queue.
+ * them would open Redis connections) and checks:
+ * - every queue argument of a `jobQueue.<method>(` call in `src/` comes from `QUEUE_NAMES` (or a local or
+ *   map holding one), never a string literal;
+ * - every queue in `QUEUE_NAMES` has its definition in `QUEUE_LABELS`, is consumed by exactly one worker
+ *   file, and no worker reads an unknown queue;
+ * - only the BullMQ adapter imports `bullmq`: the pg-boss switch replaces one file.
  */
 
 const SRC_DIR = path.join(import.meta.dirname, '..');
@@ -27,11 +30,29 @@ function sources(dir: string): string[] {
   return out;
 }
 
-/** First argument of every `new Queue<…>(` / `new Worker<…>(` call: the queue name expression. */
-function constructions(src: string, kind: 'Queue' | 'Worker'): string[] {
-  const re = new RegExp(`new ${kind}\\b(?:<[^(]*>)?\\(\\s*([^,)]+)`, 'g');
+/** The `JobQueue` methods whose first argument is a queue name. */
+const QUEUE_METHODS = [
+  'enqueue',
+  'work',
+  'schedule',
+  'unschedule',
+  'schedules',
+  'counts',
+  'list',
+  'getJob',
+  'retry',
+  'remove',
+  'cleanFailed',
+];
+
+/** First argument of every `jobQueue.<method>(` / `jobQueue.<method><…>(` call: the queue name expression. */
+function portCalls(src: string, methods: readonly string[] = QUEUE_METHODS): string[] {
+  const re = new RegExp(String.raw`\bjobQueue\s*\.(?:${methods.join('|')})\b(?:<[^(]*>)?\(\s*([^,)]+)`, 'g');
   return [...src.matchAll(re)].flatMap((m) => (m[1] ? [m[1].trim()] : []));
 }
+
+/** A queue name taken from `QUEUE_NAMES`, a local copy of one, or the dashboard map (`QUEUES[…]`). */
+const NAMED_QUEUE = /^(QUEUE_NAMES\.\w+|queue|definition\.name|QUEUES\[.*)$/;
 
 const queuesSource = readFileSync(path.join(SRC_DIR, 'lib', 'queues.ts'), 'utf8');
 const namesBlock = /export const QUEUE_NAMES = \{([^}]*)\}/.exec(queuesSource)?.[1] ?? '';
@@ -47,19 +68,39 @@ describe('queue and worker wiring', () => {
     src: readFileSync(file, 'utf8'),
   }));
 
-  it('every queue and worker is named through QUEUE_NAMES', () => {
+  it('finds the port calls it checks', () => {
+    expect(all.flatMap(({ src }) => portCalls(src)).length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('every queue is named through QUEUE_NAMES, never a literal', () => {
     const offenders = all.flatMap(({ file, src }) =>
-      [...constructions(src, 'Queue'), ...constructions(src, 'Worker')]
-        .filter((arg) => !/^QUEUE_NAMES\.\w+$/.test(arg))
+      portCalls(src)
+        .filter((arg) => !NAMED_QUEUE.test(arg))
         .map((arg) => `${file}: ${arg}`),
     );
     expect(offenders).toEqual([]);
   });
 
+  it('every queue of QUEUE_NAMES has its definition in QUEUE_LABELS', () => {
+    const labelsBlock = /export const QUEUE_LABELS = \{([^}]*)\}/.exec(queuesSource)?.[1] ?? '';
+    const definitionVars = [...labelsBlock.matchAll(/:\s*(\w+),/g)].flatMap((m) => (m[1] ? [m[1]] : []));
+    const definedKeys = definitionVars.flatMap((variable) => {
+      const re = new RegExp(String.raw`const ${variable}: QueueDefinition = \{\s*name: QUEUE_NAMES\.(\w+)`);
+      const key = re.exec(queuesSource)?.[1];
+      return key ? [key] : [];
+    });
+    expect(definedKeys.sort()).toEqual([...declaredKeys].sort());
+  });
+
+  it('only the BullMQ adapter imports bullmq', () => {
+    const importers = all.filter(({ src }) => /from 'bullmq'/.test(src)).map(({ file }) => file);
+    expect(importers).toEqual(['lib/bullmqJobQueue.ts']);
+  });
+
   const workerReads = all
     .filter(({ file }) => file.startsWith('workers/'))
     .flatMap(({ file, src }) =>
-      constructions(src, 'Worker').map((arg) => ({ file, key: arg.replace(/^QUEUE_NAMES\./, '') })),
+      portCalls(src, ['work']).map((arg) => ({ file, key: arg.replace(/^QUEUE_NAMES\./, '') })),
     );
 
   for (const key of declaredKeys) {

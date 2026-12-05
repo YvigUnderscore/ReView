@@ -38,7 +38,7 @@ describe('purge: invariant 10.D7 (DB first, storage after, orphans retried)', ()
     deleteMedia.mockResolvedValue({} as never);
     deleteObjects.mockRejectedValue(new Error('MinIO down'));
     deletePrefix.mockRejectedValue(new Error('MinIO down'));
-    enqueue.mockResolvedValue(undefined as never);
+    enqueue.mockResolvedValue(undefined);
 
     await expect(purgeMedia(1)).resolves.toBeUndefined();
 
@@ -85,7 +85,7 @@ describe('purge: invariant 10.D7 (DB first, storage after, orphans retried)', ()
     projectFind.mockResolvedValue({ slug: 'demo' } as never);
     projectDelete.mockResolvedValue({} as never);
     deletePrefix.mockRejectedValue(new Error('MinIO down'));
-    enqueue.mockResolvedValue(undefined as never);
+    enqueue.mockResolvedValue(undefined);
 
     await expect(purgeProject(7)).resolves.toBeUndefined();
 

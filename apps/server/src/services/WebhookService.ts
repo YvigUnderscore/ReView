@@ -35,7 +35,7 @@ const RESPONSE_READ_MAX_BYTES = 64 * 1024;
 export const FAILURE_STREAK_LIMIT = 5;
 
 /**
- * Mirror of `webhookQueue.defaultJobOptions.attempts` (JobService). The value is repeated here because the worker does not
+ * Mirror of the `webhooks` queue `attempts` (lib/queues). The value is repeated here because the worker does not
  * pass the BullMQ counter: it is attempt number `MAX_ATTEMPTS` that moves a delivery from "being retried" to "lost", and
  * therefore feeds the webhook's failure streak.
  */

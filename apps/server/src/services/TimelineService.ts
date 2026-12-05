@@ -10,7 +10,7 @@ import { masterKey } from '../lib/timelineExport.js';
 import { latestForShots, type LatestPick } from './PipelineLatestService.js';
 import { storage } from '../lib/storage.js';
 import { emitToProject } from './SocketService.js';
-import { enqueueTimelineExport, timelineExportJobId, timelineExportQueue } from '../lib/queues.js';
+import { enqueueTimelineExport, jobQueue, QUEUE_NAMES, timelineExportJobId } from '../lib/queues.js';
 
 /**
  * Automatic timeline (montage) of a sequence or a project (Phase 45).
@@ -384,8 +384,8 @@ export interface ExportState {
  */
 export async function exportState(timelineId: number): Promise<ExportState> {
   const key = masterKey(timelineId);
-  const job = await timelineExportQueue.getJob(timelineExportJobId(timelineId));
-  const state = job ? await job.getState() : null;
+  const job = await jobQueue.getJob(QUEUE_NAMES.TIMELINE_EXPORT, timelineExportJobId(timelineId));
+  const state = job?.state ?? null;
   try {
     const stat = await storage.statObject(key);
     return { ready: true, url: await storage.getPresignedGetUrl(key), size: stat.size, state };
@@ -398,9 +398,11 @@ export async function exportState(timelineId: number): Promise<ExportState> {
 /** Launches (or relaunches) the timeline's export — supervisor+, one job at a time. */
 export async function requestExport(user: SessionUser, timelineId: number): Promise<ExportState> {
   assertCanManage(user);
-  const previous = await timelineExportQueue.getJob(timelineExportJobId(timelineId));
+  const previous = await jobQueue.getJob(QUEUE_NAMES.TIMELINE_EXPORT, timelineExportJobId(timelineId));
   // A completed or failed job keeps its identifier: without a purge, relaunching it would be ignored.
-  if (previous && ['completed', 'failed'].includes(await previous.getState())) await previous.remove();
+  if (previous && (previous.state === 'completed' || previous.state === 'failed')) {
+    await jobQueue.remove(QUEUE_NAMES.TIMELINE_EXPORT, previous.id);
+  }
   await enqueueTimelineExport({ timelineId, requestedById: user.id });
   return exportState(timelineId);
 }

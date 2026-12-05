@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { logger } from '../../lib/logger.js';
-import { shotgridQueue } from '../../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type ShotgridJobData } from '../../lib/queues.js';
 import { listActiveConnections } from './ShotgridSyncService.js';
 import { parseSettings } from './shotgridSettings.js';
 
@@ -19,10 +19,9 @@ import { parseSettings } from './shotgridSettings.js';
  * Called at startup and after any settings change: a connection switched from webhook to polling must see its rhythm change without a restart.
  */
 export async function scheduleShotgridJobs(): Promise<void> {
-  const repeatables = await shotgridQueue.getRepeatableJobs();
-  for (const job of repeatables) {
-    if (job.name === 'poll' || job.name === 'reconcile') {
-      await shotgridQueue.removeRepeatableByKey(job.key);
+  for (const schedule of await jobQueue.schedules(QUEUE_NAMES.SHOTGRID)) {
+    if (schedule.name === 'poll' || schedule.name === 'reconcile') {
+      await jobQueue.unschedule(QUEUE_NAMES.SHOTGRID, schedule.key);
     }
   }
 
@@ -32,26 +31,20 @@ export async function scheduleShotgridJobs(): Promise<void> {
     const settings = parseSettings(conn.settings);
 
     if (settings.eventMode === 'polling') {
-      await shotgridQueue.add(
-        'poll',
-        { kind: 'poll', connectionId: conn.id },
-        {
-          repeat: { every: settings.pollingIntervalSec * 1000 },
-          jobId: `sgpoll-${conn.id}`,
-          removeOnComplete: 20,
-        },
+      await jobQueue.schedule(
+        QUEUE_NAMES.SHOTGRID,
+        `sgpoll-${conn.id}`,
+        { kind: 'poll', connectionId: conn.id } satisfies ShotgridJobData,
+        { name: 'poll', everyMs: settings.pollingIntervalSec * 1000, keepCompleted: { count: 20 } },
       );
     }
 
     if (settings.reconcile.enabled) {
-      await shotgridQueue.add(
-        'reconcile',
-        { kind: 'reconcile', projectId: conn.projectId },
-        {
-          repeat: { pattern: `0 ${settings.reconcile.hour} * * *` },
-          jobId: `sgreconcile-${conn.id}`,
-          removeOnComplete: 20,
-        },
+      await jobQueue.schedule(
+        QUEUE_NAMES.SHOTGRID,
+        `sgreconcile-${conn.id}`,
+        { kind: 'reconcile', projectId: conn.projectId } satisfies ShotgridJobData,
+        { name: 'reconcile', cron: `0 ${settings.reconcile.hour} * * *`, keepCompleted: { count: 20 } },
       );
     }
   }
@@ -69,10 +62,15 @@ export async function catchUpOnBoot(): Promise<void> {
     if (conn.project.deletedAt) continue;
     const settings = parseSettings(conn.settings);
     if (!settings.reconcile.onBoot) continue;
-    await shotgridQueue.add(
-      'reconcile',
-      { kind: 'reconcile', projectId: conn.projectId },
-      { delay, jobId: `sgboot-${conn.id}-${Date.now()}`, removeOnComplete: 20 },
+    await jobQueue.enqueue(
+      QUEUE_NAMES.SHOTGRID,
+      { kind: 'reconcile', projectId: conn.projectId } satisfies ShotgridJobData,
+      {
+        name: 'reconcile',
+        delayMs: delay,
+        key: `sgboot-${conn.id}-${Date.now()}`,
+        keepCompleted: { count: 20 },
+      },
     );
     delay += 15_000;
   }

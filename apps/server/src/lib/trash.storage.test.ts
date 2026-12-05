@@ -43,7 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   deleteObjects.mockResolvedValue([]);
   deletePrefix.mockResolvedValue(undefined);
-  enqueue.mockResolvedValue(undefined as never);
+  enqueue.mockResolvedValue(undefined);
   vi.mocked(prisma.mediaFile.delete).mockResolvedValue({} as never);
   deleteMany.mockResolvedValue({ count: 0 });
 });

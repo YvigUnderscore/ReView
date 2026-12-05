@@ -4,7 +4,7 @@
 import type { ServerResponse } from 'node:http';
 import type { Request, Response, NextFunction } from 'express';
 import { Registry, collectDefaultMetrics, Histogram, Gauge } from 'prom-client';
-import { ALL_QUEUES } from './queues.js';
+import { ALL_QUEUES, jobQueue } from './queues.js';
 import { logger } from './logger.js';
 
 /**
@@ -87,13 +87,16 @@ export function httpMetrics(req: Request, res: Response, next: NextFunction): vo
 
 export const __testing = { seenRoutes, MAX_ROUTE_LABELS, OTHER_ROUTE };
 
+/** The states exported as gauges (finished jobs are counted by the worker's own counters). */
+const GAUGED_STATES = ['waiting', 'active', 'failed', 'delayed'] as const;
+
 async function refreshQueueGauges(): Promise<void> {
   // The five declared queues, plus maintenance: `timeline-export` and `shotgrid` were absent from the registry, hence
   // invisible from the Grafana dashboard as from any alert.
-  for (const [name, q] of ALL_QUEUES) {
-    const counts = await q.getJobCounts('waiting', 'active', 'failed', 'delayed');
-    for (const [state, value] of Object.entries(counts)) {
-      queueGauge.set({ queue: name, state }, value);
+  for (const [name, definition] of ALL_QUEUES) {
+    const counts = await jobQueue.counts(definition.name);
+    for (const state of GAUGED_STATES) {
+      queueGauge.set({ queue: name, state }, counts[state]);
     }
   }
 }

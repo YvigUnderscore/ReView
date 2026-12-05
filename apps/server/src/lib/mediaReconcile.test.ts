@@ -5,15 +5,20 @@ import { MediaStatus } from '../generated/prisma/client.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Test doubles: the BullMQ queue and the database. What is measured here is the **number and scope of the Redis
- * reads** — `getJobs` without a range fetches the whole backlog, complete job by complete job, at every maintenance pass.
+ * Test doubles: the job queue and the database. What is measured here is the **number and scope of the job
+ * reads** — a list without a limit fetches the whole backlog, complete job by complete job, at every maintenance pass.
  */
 const mocks = vi.hoisted(() => ({
-  getJobs: vi.fn<(types: string[], start?: number, end?: number) => Promise<unknown[]>>(),
+  list: vi.fn<
+    (queue: string, states: readonly string[], options?: { limit?: number }) => Promise<unknown[]>
+  >(),
   findMany: vi.fn<() => Promise<{ id: number; createdAt: Date; metadata: unknown }[]>>(),
   updateMany: vi.fn<(args: unknown) => Promise<{ count: number }>>(),
 }));
-vi.mock('./queues.js', () => ({ mediaQueue: { getJobs: mocks.getJobs } }));
+vi.mock('./queues.js', () => ({
+  jobQueue: { list: mocks.list },
+  QUEUE_NAMES: { MEDIA: 'media-processing' },
+}));
 vi.mock('./prisma.js', () => ({
   prisma: { mediaFile: { findMany: mocks.findMany, updateMany: mocks.updateMany } },
 }));
@@ -29,12 +34,12 @@ import {
 } from './mediaReconcile.js';
 
 afterEach(() => {
-  mocks.getJobs.mockReset();
+  mocks.list.mockReset();
   mocks.findMany.mockReset();
   mocks.updateMany.mockReset();
 });
 
-/** Fake BullMQ job: only its payload matters for reconciliation. */
+/** Fake job record: only its payload matters for reconciliation. */
 const job = (mediaObjectId: number) => ({ data: { mediaObjectId } });
 
 const candidate = (over: Partial<Parameters<typeof reconcileAction>[0]> = {}) => ({
@@ -90,21 +95,21 @@ describe('reconcileFailureMessage', () => {
 // ── Cost of reading the live jobs ──
 
 describe('liveMediaJobIds', () => {
-  it('bounds its Redis read with an explicit range', async () => {
-    mocks.getJobs.mockResolvedValue([job(1), job(2), job(2), { data: {} }, null]);
+  it('bounds its job read with an explicit limit', async () => {
+    mocks.list.mockResolvedValue([job(1), job(2), job(2), { data: {} }]);
     const live = await liveMediaJobIds();
     expect(live.ids).toEqual(new Set([1, 2]));
     expect(live.complete).toBe(true);
-    // A single read, and a range — not `getJobs(types)`, which brings back the whole backlog.
-    expect(mocks.getJobs).toHaveBeenCalledTimes(1);
-    const [types, start, end] = mocks.getJobs.mock.calls[0]!;
-    expect(types).toEqual(['waiting', 'active', 'delayed', 'paused', 'prioritized', 'waiting-children']);
-    expect(start).toBe(0);
-    expect(end).toBe(LIVE_JOB_SCAN_MAX - 1);
+    // A single read, and a limit — not a bare list, which brings back the whole backlog.
+    expect(mocks.list).toHaveBeenCalledTimes(1);
+    const [queue, states, options] = mocks.list.mock.calls[0]!;
+    expect(queue).toBe('media-processing');
+    expect(states).toEqual(['waiting', 'active', 'delayed']);
+    expect(options).toEqual({ limit: LIVE_JOB_SCAN_MAX });
   });
 
   it('reports a saturated read rather than believing it exhaustive', async () => {
-    mocks.getJobs.mockResolvedValue(Array.from({ length: LIVE_JOB_SCAN_MAX }, (_, i) => job(i + 1)));
+    mocks.list.mockResolvedValue(Array.from({ length: LIVE_JOB_SCAN_MAX }, (_, i) => job(i + 1)));
     const live = await liveMediaJobIds();
     expect(live.complete).toBe(false);
   });
@@ -119,7 +124,7 @@ describe('reconcileStuckMedia', () => {
       { id: 10, createdAt: old, metadata: { width: 1920 } },
       { id: 11, createdAt: old, metadata: null },
     ]);
-    mocks.getJobs.mockResolvedValue([job(11)]);
+    mocks.list.mockResolvedValue([job(11)]);
     mocks.updateMany.mockResolvedValue({ count: 1 });
     expect(await reconcileStuckMedia(now)).toBe(1);
     expect(mocks.updateMany).toHaveBeenCalledTimes(1);
@@ -136,7 +141,7 @@ describe('reconcileStuckMedia', () => {
 
   it('condemns no one when the job read is truncated', async () => {
     mocks.findMany.mockResolvedValue([{ id: 10, createdAt: old, metadata: null }]);
-    mocks.getJobs.mockResolvedValue(Array.from({ length: LIVE_JOB_SCAN_MAX }, (_, i) => job(i + 1000)));
+    mocks.list.mockResolvedValue(Array.from({ length: LIVE_JOB_SCAN_MAX }, (_, i) => job(i + 1000)));
     expect(await reconcileStuckMedia(now)).toBe(0);
     expect(mocks.updateMany).not.toHaveBeenCalled();
   });
@@ -144,6 +149,6 @@ describe('reconcileStuckMedia', () => {
   it('does not even read the queue when no media is stuck', async () => {
     mocks.findMany.mockResolvedValue([]);
     expect(await reconcileStuckMedia(now)).toBe(0);
-    expect(mocks.getJobs).not.toHaveBeenCalled();
+    expect(mocks.list).not.toHaveBeenCalled();
   });
 });

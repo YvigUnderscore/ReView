@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis.js';
-import { QUEUE_NAMES, type MediaJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type MediaJobData } from '../lib/queues.js';
 import { prisma } from '../lib/prisma.js';
 import { MediaStatus, Prisma } from '../generated/prisma/client.js';
 import { logger } from '../lib/logger.js';
@@ -54,13 +52,13 @@ async function markFailed(mediaId: number, err: unknown): Promise<void> {
   }
 }
 
-export const ffmpegWorker = new Worker<MediaJobData>(
+export const ffmpegWorker = jobQueue.work<MediaJobData>(
   QUEUE_NAMES.MEDIA,
   async (job) => {
     try {
       await handle(job.data.mediaObjectId, job.data.kind, progressReporter(job));
       await job
-        .updateProgress(mediaJobProgress(job.data.kind, 'done'))
+        .reportProgress(mediaJobProgress(job.data.kind, 'done'))
         .catch(ignoreFailure('[ffmpeg] progress update failed', { jobId: job.id }));
     } catch (err) {
       // A scan in error (clamd unreachable) does not condemn the media — BullMQ retries; only a detection sets FAILED. But it leaves a media served WITHOUT having been
@@ -75,7 +73,7 @@ export const ffmpegWorker = new Worker<MediaJobData>(
       throw err;
     }
   },
-  { connection: redisConnectionOptions, autorun: false, concurrency: 2 },
+  { concurrency: 2 },
 );
 
 ffmpegWorker.on('completed', (job) =>
@@ -95,7 +93,7 @@ if (import.meta.main) {
   // wiring them in would require changing their signature (left to a dedicated batch).
   attachWorkerMetrics('media', ffmpegWorker);
   // The worker loop lives as long as the process: nothing to await here.
-  void ffmpegWorker.run();
+  ffmpegWorker.start();
   registerWorkerShutdown('ffmpeg.worker', ffmpegWorker);
   logger.info('[ffmpeg.worker] started.');
   // Same worker process: also processes the storage cleanup queue (retry of orphans) and the delivery of webhooks (36.D — outgoing POSTs do not leave from the web server).

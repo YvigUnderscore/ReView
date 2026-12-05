@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis.js';
 import { logger } from '../lib/logger.js';
-import { QUEUE_NAMES, type ShotgridJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type ShotgridJobData } from '../lib/queues.js';
 import {
   handleEvent,
   pollEvents,
@@ -25,7 +23,7 @@ import { registerWorkerShutdown } from './shutdown.js';
  * a nightly pass, and a catch-up at instance startup that re-reads everything that
  * changed during the absence. ShotGrid is authoritative: on wake-up, ReView realigns.
  */
-export const shotgridWorker = new Worker<ShotgridJobData, void, string>(
+export const shotgridWorker = jobQueue.work<ShotgridJobData>(
   QUEUE_NAMES.SHOTGRID,
   async (job) => {
     const data = job.data;
@@ -46,7 +44,7 @@ export const shotgridWorker = new Worker<ShotgridJobData, void, string>(
         logger.warn({ data }, '[shotgrid.worker] unknown job type');
     }
   },
-  { connection: redisConnectionOptions, autorun: false, concurrency: 2 },
+  { concurrency: 2 },
 );
 
 shotgridWorker.on('failed', (job, err) =>
@@ -59,7 +57,7 @@ shotgridWorker.on('failed', (job, err) =>
 export { catchUpOnBoot, scheduleShotgridJobs };
 
 export function startShotgridWorker(): void {
-  void shotgridWorker.run();
+  shotgridWorker.start();
   registerWorkerShutdown('shotgrid.worker', shotgridWorker);
   void scheduleShotgridJobs().catch((err) =>
     logger.error({ err }, '[shotgrid.worker] could not schedule the periodic jobs'),

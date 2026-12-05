@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ocioBakeQueue } from '../../lib/queues.js';
+import { jobQueue, QUEUE_NAMES } from '../../lib/queues.js';
 import { logger } from '../../lib/logger.js';
 import type { BakeRequest } from './bakeJob.js';
 
@@ -14,8 +14,9 @@ import type { BakeRequest } from './bakeJob.js';
  */
 export async function enqueueOcioBake(req: BakeRequest): Promise<void> {
   try {
-    await ocioBakeQueue.add('bake', req, {
-      jobId: `${req.configId}:${req.display ?? '*'}:${req.view ?? '*'}`,
+    await jobQueue.enqueue(QUEUE_NAMES.OCIO_BAKE, req, {
+      name: 'bake',
+      key: `${req.configId}:${req.display ?? '*'}:${req.view ?? '*'}`,
     });
   } catch (err) {
     logger.warn({ err, configId: req.configId }, 'ocio bake: enqueue failed');

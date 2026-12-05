@@ -62,7 +62,7 @@ const jobDuration = new Histogram({
 
 export type JobOutcome = 'completed' | 'failed';
 
-/** Work type of a BullMQ job: `data.kind` if present, otherwise its name. */
+/** Work type of a job: `data.kind` if present, otherwise its name. */
 export function jobKind(job: unknown): string {
   const candidate = job as { data?: { kind?: unknown }; name?: unknown } | null | undefined;
   const kind = candidate?.data?.kind;
@@ -71,13 +71,13 @@ export function jobKind(job: unknown): string {
 }
 
 /**
- * Processing duration in seconds. BullMQ timestamps `processedOn` and `finishedOn`; a job
- * that stalled (worker killed) has no `finishedOn`, so we return `null` rather than an invented duration.
+ * Processing duration in seconds, from the job's `startedAt` and `finishedAt`; a job that stalled
+ * (worker killed) has no `finishedAt`, so we return `null` rather than an invented duration.
  */
 export function jobDurationSec(job: unknown, now: number = Date.now()): number | null {
-  const stamps = job as { processedOn?: unknown; finishedOn?: unknown } | null | undefined;
-  const started = typeof stamps?.processedOn === 'number' ? stamps.processedOn : null;
-  const finished = typeof stamps?.finishedOn === 'number' ? stamps.finishedOn : null;
+  const stamps = job as { startedAt?: unknown; finishedAt?: unknown } | null | undefined;
+  const started = stamps?.startedAt instanceof Date ? stamps.startedAt.getTime() : null;
+  const finished = stamps?.finishedAt instanceof Date ? stamps.finishedAt.getTime() : null;
   if (started === null) return null;
   return Math.max(0, ((finished ?? now) - started) / 1000);
 }
@@ -93,7 +93,7 @@ export function observeWorkerJob(
   if (durationSec !== null) jobDuration.observe({ queue, kind }, durationSec);
 }
 
-/** Minimal surface of a BullMQ `Worker` as seen from here: its two terminal events. */
+/** Minimal surface of a queue consumer (`JobWorker`) as seen from here: its two terminal events. */
 export interface JobEventSource {
   on(event: 'completed', listener: (job: unknown) => void): unknown;
   on(event: 'failed', listener: (job: unknown, err: unknown) => void): unknown;

@@ -3,53 +3,49 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import type { Queue } from 'bullmq';
+import type { JobRecord } from '@review/core-server';
 import { Role } from '../generated/prisma/client.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { requireRole } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
-import { mediaQueue, storageCleanupQueue, webhookQueue } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES } from '../lib/queues.js';
 import { logAudit } from '../services/AuditService.js';
 import { badRequest, notFound } from '../lib/errors.js';
 
-/** BullMQ dashboard (37.C), mounted under /api/admin/jobs (admin). */
+/** Jobs dashboard (37.C), mounted under /api/admin/jobs (admin). */
 const router = Router();
 router.use(authenticate, requireRole(Role.ADMIN));
 
-const QUEUES: Record<string, Queue> = {
-  media: mediaQueue,
-  'storage-cleanup': storageCleanupQueue,
-  webhooks: webhookQueue,
+/** Dashboard key → queue name (`media` is the historical label of `media-processing`). */
+const QUEUES: Record<string, string> = {
+  media: QUEUE_NAMES.MEDIA,
+  'storage-cleanup': QUEUE_NAMES.STORAGE_CLEANUP,
+  webhooks: QUEUE_NAMES.WEBHOOKS,
 };
+
+/** Failed jobs deleted per clean-up request. */
+const CLEAN_FAILED_MAX = 1000;
 
 const queueParam = z.object({ queue: z.enum(['media', 'storage-cleanup', 'webhooks']) });
 
-const jobView = (j: {
-  id?: string;
-  name: string;
-  data: unknown;
-  failedReason?: string;
-  attemptsMade?: number;
-  timestamp?: number;
-  processedOn?: number | null;
-}) => ({
-  id: j.id ?? null,
+const jobView = (j: JobRecord) => ({
+  id: j.id || null,
   name: j.name,
   data: j.data,
-  failedReason: j.failedReason ?? null,
-  attemptsMade: j.attemptsMade ?? 0,
-  createdAt: j.timestamp ? new Date(j.timestamp).toISOString() : null,
+  failedReason: j.failedReason,
+  attemptsMade: j.attemptsMade,
+  createdAt: j.createdAt?.toISOString() ?? null,
 });
 
 // GET /api/admin/jobs — counters per queue + recent jobs (active, waiting, failed)
 router.get('/', async (_req, res) => {
   const queues = await Promise.all(
-    Object.entries(QUEUES).map(async ([key, q]) => {
-      const counts = await q.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed');
+    Object.entries(QUEUES).map(async ([key, queue]) => {
+      const counts = await jobQueue.counts(queue);
       const [failed, active, waiting] = await Promise.all([
-        q.getJobs(['failed'], 0, 19, false),
-        q.getJobs(['active'], 0, 9, true),
-        q.getJobs(['waiting', 'delayed'], 0, 9, true),
+        jobQueue.list(queue, ['failed'], { limit: 20 }),
+        jobQueue.list(queue, ['active'], { limit: 10, ascending: true }),
+        jobQueue.list(queue, ['waiting', 'delayed'], { limit: 10, ascending: true }),
       ]);
       return {
         key,
@@ -68,11 +64,12 @@ router.post(
   '/:queue/:id/retry',
   validate({ params: queueParam.extend({ id: z.string().max(100) }) }),
   async (req, res) => {
-    const q = QUEUES[String(req.params.queue)]!;
-    const job = await q.getJob(String(req.params.id));
+    const queue = QUEUES[String(req.params.queue)]!;
+    const job = await jobQueue.getJob(queue, String(req.params.id));
     if (!job) throw notFound('Job not found');
-    if (!(await job.isFailed())) throw badRequest('Only a failed job can be retried');
-    await job.retry();
+    const outcome = await jobQueue.retry(queue, job.id);
+    if (outcome === 'not-found') throw notFound('Job not found');
+    if (outcome === 'not-failed') throw badRequest('Only a failed job can be retried');
     logAudit({
       userId: requireUser(req).id,
       action: 'JOB_RETRY',
@@ -85,15 +82,14 @@ router.post(
 
 // POST /api/admin/jobs/:queue/clean-failed — purges the failed jobs of the queue
 router.post('/:queue/clean-failed', validate({ params: queueParam }), async (req, res) => {
-  const q = QUEUES[String(req.params.queue)]!;
-  const removed = await q.clean(0, 1000, 'failed');
+  const removed = await jobQueue.cleanFailed(QUEUES[String(req.params.queue)]!, CLEAN_FAILED_MAX);
   logAudit({
     userId: requireUser(req).id,
     action: 'JOBS_CLEAN_FAILED',
     entityType: 'Job',
-    metadata: { queue: req.params.queue, removed: removed.length },
+    metadata: { queue: req.params.queue, removed },
   });
-  res.json({ removed: removed.length });
+  res.json({ removed });
 });
 
 export default router;

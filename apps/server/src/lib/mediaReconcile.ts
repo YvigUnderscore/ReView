@@ -4,7 +4,7 @@
 import { MediaStatus, Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
 import { logger } from './logger.js';
-import { mediaQueue } from './queues.js';
+import { jobQueue, QUEUE_NAMES, type MediaJobData } from './queues.js';
 
 /**
  * Reconciliation of media stuck in `PROCESSING`.
@@ -60,13 +60,13 @@ export function reconcileFailureMessage(ageMs: number): string {
   return `Processing was interrupted (worker restarted or job lost): the media stayed in PROCESSING for ${minutes} min with no live job. Relaunch processing from the media menu.`;
 }
 
-/** BullMQ states that protect a media: its processing is not lost, it waits its turn. */
-const LIVE_JOB_TYPES = ['waiting', 'active', 'delayed', 'paused', 'prioritized', 'waiting-children'] as const;
+/** Job states that protect a media: its processing is not lost, it waits its turn. */
+const LIVE_JOB_STATES = ['waiting', 'active', 'delayed'] as const;
 
 /**
  * Ceiling of jobs read per state and per pass.
  *
- * `getJobs` without a range fetches **every** live job from Redis, payload included. As long as reconciliation only ran
+ * A list without a limit fetches **every** live job, payload included. As long as reconciliation only ran
  * at API start-up, nobody saw it; periodic, it would traverse the whole backlog at each maintenance pass. The range
  * bounds it. Two thousand per state leaves a considerable margin on a studio backlog (the media queue carries one job
  * per enqueued media, not one per segment).
@@ -87,12 +87,14 @@ export interface LiveMediaJobs {
 
 /** Identifiers of media still having a live job in the processing queue. */
 export async function liveMediaJobIds(): Promise<LiveMediaJobs> {
-  // A single call: BullMQ reads the six states in one Lua script, so the snapshot stays consistent — a job going from
+  // A single call: the adapter reads the live states in one go, so the snapshot stays consistent — a job going from
   // `waiting` to `active` cannot slip between two reads and vanish from the report.
-  const jobs = await mediaQueue.getJobs([...LIVE_JOB_TYPES], 0, LIVE_JOB_SCAN_MAX - 1);
+  const jobs = await jobQueue.list<Partial<MediaJobData> | undefined>(QUEUE_NAMES.MEDIA, LIVE_JOB_STATES, {
+    limit: LIVE_JOB_SCAN_MAX,
+  });
   const ids = new Set<number>();
   for (const job of jobs) {
-    const id = job?.data?.mediaObjectId;
+    const id = job.data?.mediaObjectId;
     if (typeof id === 'number') ids.add(id);
   }
   return { ids, complete: jobs.length < LIVE_JOB_SCAN_MAX };

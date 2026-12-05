@@ -1,15 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Worker } from 'bullmq';
 import ffmpeg from 'fluent-ffmpeg';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 
-import { redisConnectionOptions } from '../lib/redis.js';
-import { QUEUE_NAMES, type TimelineExportJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type TimelineExportJobData } from '../lib/queues.js';
 import { storage } from '../lib/storage.js';
 import { logger } from '../lib/logger.js';
 import {
@@ -273,18 +271,18 @@ async function handle(timelineId: number, onProgress: (percent: number) => void)
   }
 }
 
-export const timelineExportWorker = new Worker<TimelineExportJobData>(
+export const timelineExportWorker = jobQueue.work<TimelineExportJobData>(
   QUEUE_NAMES.TIMELINE_EXPORT,
   (job) =>
     handle(job.data.timelineId, (percent) => {
       // Best effort: a lost progress update does not doom the export.
       void job
-        .updateProgress(percent)
+        .reportProgress(percent)
         .catch(ignoreFailure('[timeline-export] progress update failed', { jobId: job.id }));
     }),
   // Only one export at a time: each job encodes a whole film; parallelizing them
   // would saturate the machine that also serves the ongoing transcodes.
-  { connection: redisConnectionOptions, autorun: false, concurrency: 1 },
+  { concurrency: 1 },
 );
 
 timelineExportWorker.on('failed', (job, err) =>
@@ -294,7 +292,7 @@ timelineExportWorker.on('failed', (job, err) =>
 /** Started by the main worker process (cf. ffmpeg.worker). */
 export function startTimelineExportWorker(): void {
   // The worker loop lives as long as the process: nothing to wait for here.
-  void timelineExportWorker.run();
+  timelineExportWorker.start();
   registerWorkerShutdown('timelineExport.worker', timelineExportWorker);
   logger.info('[timelineExport.worker] started.');
 }

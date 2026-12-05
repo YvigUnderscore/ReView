@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis.js';
-import { QUEUE_NAMES, type MaintenanceJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type MaintenanceJobData } from '../lib/queues.js';
 import { logger } from '../lib/logger.js';
 import { getNumericSetting, SETTING_KEYS } from '../lib/settings.js';
 import { purgeExpiredTrash } from '../lib/trash.js';
@@ -56,7 +54,7 @@ async function runPurge(): Promise<void> {
     logger.info({ reconciled }, '[reconcile] media stuck in PROCESSING marked as failed');
 }
 
-export const maintenanceWorker = new Worker<MaintenanceJobData, void, string>(
+export const maintenanceWorker = jobQueue.work<MaintenanceJobData>(
   QUEUE_NAMES.MAINTENANCE,
   async (job) => {
     switch (job.data.kind) {
@@ -78,7 +76,7 @@ export const maintenanceWorker = new Worker<MaintenanceJobData, void, string>(
     }
   },
   // A single appointment at a time: these jobs sweep the database, parallelizing them would gain nothing and would compete with the transcodes.
-  { connection: redisConnectionOptions, autorun: false, concurrency: 1 },
+  { concurrency: 1 },
 );
 
 maintenanceWorker.on('failed', (job, err) =>
@@ -86,7 +84,7 @@ maintenanceWorker.on('failed', (job, err) =>
 );
 
 export function startMaintenanceWorker(): void {
-  void maintenanceWorker.run();
+  maintenanceWorker.start();
   registerWorkerShutdown('maintenance.worker', maintenanceWorker);
   logger.info('[maintenance.worker] started.');
 }

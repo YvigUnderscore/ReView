@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { type Job } from 'bullmq';
+import type { JobContext as QueuedJob } from '@review/core-server';
 import ffmpeg from 'fluent-ffmpeg';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
@@ -70,7 +70,7 @@ import {
 } from './commands.js';
 
 /**
- * Publishes the progress on the BullMQ job.
+ * Publishes the progress on the queued job.
  *
  * Without it, administration sees only an "active" job: a six-hour encoding and an ffmpeg blocked for six hours look exactly alike. We therefore publish the current step
  * (probe, proxy, rendition n/N, sprite, thumbnail...) and its advancement. The write only goes out if the percentage has moved: at most a hundred per job.
@@ -80,14 +80,16 @@ export type ProgressReporter = (
   opts?: { index?: number; total?: number; fraction?: number },
 ) => void;
 
-export function progressReporter(job: Job<MediaJobData>): ProgressReporter {
+export function progressReporter(
+  job: Pick<QueuedJob<MediaJobData>, 'data' | 'reportProgress'>,
+): ProgressReporter {
   let last = -1;
   return (step, opts) => {
     const progress: MediaJobProgress = mediaJobProgress(job.data.kind, step, opts);
     if (progress.percent === last) return;
     last = progress.percent;
     // Best effort: a lost progress write must never make the transcoding it describes fail.
-    void job.updateProgress(progress).catch((err: unknown) => {
+    void job.reportProgress(progress).catch((err: unknown) => {
       logger.debug({ err }, '[ffmpeg.worker] progress not published');
     });
   };

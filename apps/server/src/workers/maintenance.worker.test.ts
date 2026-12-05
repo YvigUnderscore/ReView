@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Periodic maintenance — what is chained, and in which order.
  *
- * The worker exports nothing pure: we capture the processor it hands to BullMQ and call it directly, all the purges mocked. What is verified is the **wiring** —
+ * The worker exports nothing pure: we capture the handler it hands to the job queue and call it directly, all the purges mocked. What is verified is the **wiring** —
  * the reconciliation of frozen media lived only in the startup of the API process, whereas the process that gets killed is the worker: it therefore never ran again.
  */
 
@@ -21,26 +21,16 @@ const step = <T>(name: string, value: T) =>
     return Promise.resolve(value);
   });
 
-vi.mock('bullmq', () => ({
-  Worker: class {
-    constructor(
-      readonly name: string,
-      processor: Processor,
-      readonly opts: unknown,
-    ) {
-      captured.processor = processor;
-    }
-    on() {
-      return this;
-    }
-    run() {
-      return Promise.resolve();
-    }
+vi.mock('../lib/queues.js', () => ({
+  QUEUE_NAMES: { MAINTENANCE: 'maintenance' },
+  jobQueue: {
+    work(_queue: string, handler: Processor) {
+      captured.processor = handler;
+      const worker = { on: () => worker, start: () => undefined, close: () => Promise.resolve() };
+      return worker;
+    },
   },
 }));
-
-vi.mock('../lib/redis.js', () => ({ redisConnectionOptions: {} }));
-vi.mock('../lib/queues.js', () => ({ QUEUE_NAMES: { MAINTENANCE: 'maintenance' } }));
 vi.mock('../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(() => Promise.resolve(30)),
