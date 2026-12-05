@@ -3,18 +3,15 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { VisitTargetType } from '../generated/prisma/client.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { assertProjectAccess } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
 import {
   resolveProjectIdForAsset,
-  resolveProjectIdForMedia,
-  resolveProjectIdForProject,
   resolveProjectIdForSequence,
   resolveProjectIdForShot,
-  resolveProjectIdForTask,
 } from '../lib/pipeline.js';
+import type { FolderEntityType } from '../lib/preferenceTargets.js';
 import { notFound } from '../lib/errors.js';
 import * as EntityVisitService from '../services/EntityVisitService.js';
 
@@ -33,25 +30,16 @@ const router = Router();
 router.use(authenticate);
 
 /**
- * Types it knows how to authorize: those whose owning project can be resolved.
- *
- * The Prisma enum has eight members (the mechanism's shape is known), but the route only accepts six:
- * playlist and board have no project resolver. A plain 400 is better than a write made without an
- * access check.
+ * The types a visit is recorded for: those whose list lights up an unseen card (sequences, shots,
+ * assets). Visits of other types were written and never read; they went in phase 2b step 6d.
  */
-const PROJECT_OF: Partial<Record<VisitTargetType, (id: number) => Promise<number | null>>> = {
-  [VisitTargetType.PROJECT]: resolveProjectIdForProject,
-  [VisitTargetType.SEQUENCE]: resolveProjectIdForSequence,
-  [VisitTargetType.SHOT]: resolveProjectIdForShot,
-  [VisitTargetType.ASSET]: resolveProjectIdForAsset,
-  [VisitTargetType.TASK]: resolveProjectIdForTask,
-  [VisitTargetType.MEDIA]: resolveProjectIdForMedia,
+const PROJECT_OF: Record<FolderEntityType, (id: number) => Promise<number | null>> = {
+  SEQUENCE: resolveProjectIdForSequence,
+  SHOT: resolveProjectIdForShot,
+  ASSET: resolveProjectIdForAsset,
 };
 
-const targetTypeSchema = z.enum(['PROJECT', 'SEQUENCE', 'SHOT', 'ASSET', 'TASK', 'MEDIA']);
-
-/** Types whose list carries a "mark all as read" button. */
-const listTypeSchema = z.enum(['SEQUENCE', 'SHOT', 'ASSET']);
+const targetTypeSchema = z.enum(['SEQUENCE', 'SHOT', 'ASSET']);
 
 // POST /api/visits: I open this entity: the glow goes out for me alone.
 router.post(
@@ -67,8 +55,7 @@ router.post(
       targetType: z.infer<typeof targetTypeSchema>;
       targetId: number;
     };
-    const resolve = PROJECT_OF[targetType];
-    const projectId = resolve ? await resolve(targetId) : null;
+    const projectId = await PROJECT_OF[targetType](targetId);
     if (!projectId) throw notFound('Target not found');
     await assertProjectAccess(req, projectId);
     const visitedAt = await EntityVisitService.markVisited(requireUser(req).id, targetType, targetId);
@@ -81,13 +68,13 @@ router.post(
   '/mark-all',
   validate({
     body: z.object({
-      targetType: listTypeSchema,
+      targetType: targetTypeSchema,
       projectId: z.number().int().positive(),
     }),
   }),
   async (req, res) => {
     const { targetType, projectId } = req.body as {
-      targetType: z.infer<typeof listTypeSchema>;
+      targetType: z.infer<typeof targetTypeSchema>;
       projectId: number;
     };
     await assertProjectAccess(req, projectId);

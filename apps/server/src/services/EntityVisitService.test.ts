@@ -12,6 +12,13 @@ vi.mock('../lib/prisma.js', () => ({
     $executeRaw: vi.fn(),
   },
 }));
+// The folder lookup is SQL (covered by preference-targets.itest.ts): entity n is folder n × 10 here.
+vi.mock('../lib/preferenceTargets.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/preferenceTargets.js')>()),
+  folderIdsOf: vi.fn((_type: string, ids: number[]) =>
+    Promise.resolve(new Map(ids.map((id) => [id, id * 10]))),
+  ),
+}));
 vi.mock('../lib/entityFreshness.js', async (importOriginal) => {
   const real = await importOriginal<typeof import('../lib/entityFreshness.js')>();
   return { ...real, activityByShot: vi.fn(), activityBySequence: vi.fn(), activityByAsset: vi.fn() };
@@ -27,6 +34,7 @@ import {
   visitedAtFor,
 } from './EntityVisitService.js';
 import { prisma } from '../lib/prisma.js';
+import { folderIdsOf } from '../lib/preferenceTargets.js';
 import { activityByAsset, activityBySequence, activityByShot } from '../lib/entityFreshness.js';
 
 const d = (iso: string) => new Date(iso);
@@ -38,12 +46,15 @@ beforeEach(() => {
 describe('visitedAtFor', () => {
   it('a single query for the whole page', async () => {
     vi.mocked(prisma.entityVisit.findMany).mockResolvedValue([
-      { targetId: 3, visitedAt: d('2026-02-01T00:00:00Z') },
+      { targetId: 30, visitedAt: d('2026-02-01T00:00:00Z') },
     ] as never);
     const out = await visitedAtFor(1, 'SHOT', [3, 4, 5]);
     expect(prisma.entityVisit.findMany).toHaveBeenCalledTimes(1);
+    // Read on the shots' folders, answered by shot id.
     expect(prisma.entityVisit.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { userId: 1, targetType: 'SHOT', targetId: { in: [3, 4, 5] } } }),
+      expect.objectContaining({
+        where: { userId: 1, targetType: 'core.folder', targetId: { in: [30, 40, 50] } },
+      }),
     );
     expect(out.get(3)).toEqual(d('2026-02-01T00:00:00Z'));
     expect(out.has(4)).toBe(false);
@@ -56,14 +67,15 @@ describe('visitedAtFor', () => {
 });
 
 describe('markVisited', () => {
-  it('overwrites the date — two openings do not make two rows', async () => {
+  it("overwrites the date on the shot's folder — two openings do not make two rows", async () => {
+    vi.mocked(prisma.$executeRaw).mockResolvedValue(1);
     const at = await markVisited(1, 'SHOT', 7);
-    expect(prisma.entityVisit.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId_targetType_targetId: { userId: 1, targetType: 'SHOT', targetId: 7 } },
-        update: { visitedAt: at },
-      }),
-    );
+    expect(folderIdsOf).toHaveBeenCalledWith('SHOT', [7]);
+    const call = vi.mocked(prisma.$executeRaw).mock.calls[0] ?? [];
+    expect(call.join(' ')).toContain('ON CONFLICT');
+    expect(call).toContain(at);
+    expect(call).toContainEqual([70]);
+    expect(call).toContain('core.folder');
   });
 });
 
@@ -101,11 +113,6 @@ describe('visitableIdsOfProject', () => {
     expect(await visitableIdsOfProject(5, 'SEQUENCE')).toEqual([8]);
     expect(await visitableIdsOfProject(5, 'ASSET')).toEqual([9]);
   });
-
-  it('a type with no list marks nothing rather than guessing', async () => {
-    expect(await visitableIdsOfProject(5, 'BOARD')).toEqual([]);
-    expect(prisma.shot.findMany).not.toHaveBeenCalled();
-  });
 });
 
 describe('unseenBy*: activity × visit composition', () => {
@@ -117,7 +124,7 @@ describe('unseenBy*: activity × visit composition', () => {
       ]),
     );
     vi.mocked(prisma.entityVisit.findMany).mockResolvedValue([
-      { targetId: 1, visitedAt: d('2026-03-01T00:00:00Z') },
+      { targetId: 10, visitedAt: d('2026-03-01T00:00:00Z') },
     ] as never);
     const rows = [
       { id: 1, updatedAt: d('2026-01-01T00:00:00Z') },
@@ -135,10 +142,8 @@ describe('unseenBy*: activity × visit composition', () => {
     const rows = [{ id: 1, updatedAt: d('2026-01-01T00:00:00Z') }];
     await unseenBySequence(42, rows);
     await unseenByAsset(42, rows);
-    const types = vi
-      .mocked(prisma.entityVisit.findMany)
-      .mock.calls.map((c) => (c[0] as { where: { targetType: string } }).where.targetType);
-    expect(types).toEqual(['SEQUENCE', 'ASSET']);
+    // Both read folders; the family picks which entity table gives the folder.
+    expect(vi.mocked(folderIdsOf).mock.calls.map((c) => c[0])).toEqual(['SEQUENCE', 'ASSET']);
   });
 
   it('empty page: neither activity nor visits are requested', async () => {

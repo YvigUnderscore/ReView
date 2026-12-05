@@ -11,11 +11,6 @@ import { versionParent, versionParentSelect } from './versionParent.js';
  * Return `null` if the entity cannot be found.
  */
 
-export const resolveProjectIdForProject = async (id: number): Promise<number | null> => {
-  const project = await prisma.project.findUnique({ where: { id }, select: { id: true } });
-  return project?.id ?? null;
-};
-
 export const resolveProjectIdForEpisode = async (id: number): Promise<number | null> => {
   const episode = await prisma.episode.findUnique({ where: { id }, select: { projectId: true } });
   return episode?.projectId ?? null;

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role, WatchTargetType } from '../generated/prisma/client.js';
+import { Role } from '../generated/prisma/client.js';
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
@@ -162,7 +162,7 @@ describe('setReviewers', () => {
         referenceId: 500,
       }),
     );
-    expect(setWatch).toHaveBeenCalledWith(5, WatchTargetType.VERSION, 42, true);
+    expect(setWatch).toHaveBeenCalledWith(5, 'VERSION', 42, true);
   });
 
   it('trims edge whitespace, otherwise five spaces would pass a minimum of five', async () => {

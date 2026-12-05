@@ -88,10 +88,13 @@ describe('POST /api/visits', () => {
     expect(markVisited).not.toHaveBeenCalled();
   });
 
-  it('rejects a type it cannot authorize, instead of writing without a check', async () => {
-    // `BOARD` exists in the model but has no project resolver: a plain 400.
-    const res = await request(app).post('/api/visits').send({ targetType: 'BOARD', targetId: 4 });
-    expect(res.status).toBe(400);
+  it('only records the types a list reads back: sequences, shots, assets', async () => {
+    // Task and media visits were written and never read (dropped in phase 2b step 6d); a board has no
+    // project resolver. A plain 400, never a write without a check.
+    for (const targetType of ['TASK', 'MEDIA', 'PROJECT', 'BOARD']) {
+      const res = await request(app).post('/api/visits').send({ targetType, targetId: 4 });
+      expect(res.status).toBe(400);
+    }
     expect(markVisited).not.toHaveBeenCalled();
   });
 });

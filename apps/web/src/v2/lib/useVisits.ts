@@ -16,11 +16,8 @@ import { useT } from '../i18n';
  * have lied again at the first change from elsewhere.
  */
 
-/** The levels a card can light up: mirror of the enum accepted by the route. */
-export type VisitTarget = 'PROJECT' | 'SEQUENCE' | 'SHOT' | 'ASSET' | 'TASK' | 'MEDIA';
-
-/** The lists that carry a "mark all as read". */
-export type VisitListTarget = 'SEQUENCE' | 'SHOT' | 'ASSET';
+/** The levels a card can light up, and the lists that carry a "mark all as read": the route's types. */
+export type VisitTarget = 'SEQUENCE' | 'SHOT' | 'ASSET';
 
 /**
  * Caches that carry an `unseen` flag, invalidated in one go as soon as a visit is acknowledged.
@@ -75,7 +72,7 @@ export function useMarkVisited(target: VisitTarget, id: number | undefined, enab
  * concerned. Posting the list of displayed ids would have required checking
  * their membership one by one on the server, and would have left lit what a filter hid.
  */
-export function useMarkAllSeen(target: VisitListTarget, projectId: number) {
+export function useMarkAllSeen(target: VisitTarget, projectId: number) {
   const qc = useQueryClient();
   const t = useT();
   return useMutation({
