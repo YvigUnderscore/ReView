@@ -2,7 +2,7 @@
 
 *The containers behind a ReView instance: what each one does, how they gate each other at start-up, and where the data actually lives.*
 
-> Updated: 2026-10-08
+> Updated: 2026-12-05
 
 `docker-compose.yml` defines **six services started by default**, three more behind opt-in
 profiles, and six named volumes. Two overlays layer on top: `docker-compose.override.yml`
@@ -17,7 +17,7 @@ the browser cannot reach MinIO.
 
 | Service | Image / build | Role |
 |---------|---------------|------|
-| `postgres` | `postgres:16-alpine` | Primary database (Prisma schema). No host port in the base file |
+| `postgres` | `postgres:18.7-alpine` (pinned by digest) | Primary database (Prisma schema). No host port in the base file |
 | `minio` | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` (community fork of MinIO, pinned, override with `MINIO_VERSION`) | S3-compatible object storage for every binary — originals, HLS renditions, thumbnails, attachments, HDRIs |
 | `redis` | `redis:7-alpine` | BullMQ queue backend. No host port in the base file, and **no password** |
 | `backend` | built from `apps/server/` | Express 5 API + Socket.io realtime server. Host port `BPORT` → container `3000` |
