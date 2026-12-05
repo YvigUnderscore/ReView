@@ -76,3 +76,28 @@ export {
   type FolderRenamed,
 } from './tree/folders.js';
 export { createMedia, moveMedia, renameMedia, restoreMedia, trashMedia } from './tree/media.js';
+export {
+  JOB_STATES,
+  UnsupportedJobFeatureError,
+  type EnqueueOptions,
+  type JobCompletedListener,
+  type JobContext,
+  type JobCounts,
+  type JobFailedListener,
+  type JobHandler,
+  type JobProgress,
+  type JobQueue,
+  type JobQueueCapabilities,
+  type JobRecord,
+  type JobState,
+  type JobTransaction,
+  type JobWorker,
+  type ListOptions,
+  type QueueDefinition,
+  type RetentionRule,
+  type RetryOutcome,
+  type ScheduleOptions,
+  type ScheduleRecord,
+  type ScheduleTiming,
+  type WorkOptions,
+} from './jobs/job-queue.js';

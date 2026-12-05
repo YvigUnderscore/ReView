@@ -16,6 +16,11 @@
       "@review/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "@review/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
     }
   },
   "files": [
@@ -34,7 +39,13 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.8",
+    "vitest": "^4.1.12"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@review/eslint-config": "workspace:*",
