@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="fig-title fig-desc">
+  <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <title id="fig-title">The folder and media tree built from a V2 project</title>
+  <desc id="fig-desc">A Shots root holds episode, sequence and shot folders; an Assets root holds asset-type and asset folders. Department folders sit under a shot or an asset, each task is a media holding its versions, and an asset keeps its versions without a task in a main media.</desc>
+  <style>
+    .bg { fill: #f7f9fc; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel-a { fill: #e6f7fa; stroke: #0e7490; stroke-width: 1.5; }
+    .panel-w { fill: #fef6e7; stroke: #b45309; stroke-width: 1.5; }
+    .panel-d { fill: #fdeceb; stroke: #b91c1c; stroke-width: 1.5; }
+    .panel-o { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .band { fill: #eef2f7; stroke: none; }
+    .t { fill: #0f172a; font: 600 13px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .l { fill: #1e293b; font: 500 12px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .d { fill: #5a6779; font: 400 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .m { fill: #5a6779; font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .a { fill: #0e7490; font: 600 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .ok { fill: #15803d; }
+    .no { fill: #b91c1c; }
+    .conn { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    .conn-a { stroke: #0e7490; stroke-width: 1.5; fill: none; }
+    .conn-o { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .head { fill: #94a3b8; }
+    .head-a { fill: #0e7490; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d121b; }
+      .panel { fill: #151b27; stroke: #2a3348; }
+      .panel-a { fill: #06262c; stroke: #22d3ee; }
+      .panel-w { fill: #2a2109; stroke: #f5b301; }
+      .panel-d { fill: #2b1113; stroke: #f87171; }
+      .panel-o { fill: #151b27; stroke: #4a5872; }
+      .band { fill: #111725; }
+      .t { fill: #e6ebef; }
+      .l { fill: #cfd7e2; }
+      .d { fill: #93a0b4; }
+      .m { fill: #93a0b4; }
+      .a { fill: #22d3ee; }
+      .ok { fill: #34d399; }
+      .no { fill: #f87171; }
+      .conn { stroke: #4a5872; }
+      .conn-a { stroke: #22d3ee; }
+      .conn-o { stroke: #4a5872; }
+      .head { fill: #4a5872; }
+      .head-a { fill: #22d3ee; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+    <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head-a" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  
+  <rect class="bg" x="0" y="0" width="800" height="600" rx="10"/>
+  <text class="t" x="40" y="32">Folders (solid) and media (accent): the label on the right is what V2 calls it</text>
+  <rect class="panel" x="40" y="56" width="150" height="30" rx="9"/>
+  <text class="l" x="52" y="75">Shots</text>
+  <text class="d" x="204" y="75">root</text>
+  <path class="conn" d="M54 86 L54 111 L74 111"/>
+  <rect class="panel" x="74" y="96" width="150" height="30" rx="9"/>
+  <text class="l" x="86" y="115">EP01</text>
+  <text class="d" x="238" y="115">episode (only when the project uses episodes)</text>
+  <path class="conn" d="M88 126 L88 151 L108 151"/>
+  <rect class="panel" x="108" y="136" width="150" height="30" rx="9"/>
+  <text class="l" x="120" y="155">SQ010</text>
+  <text class="d" x="272" y="155">sequence</text>
+  <path class="conn" d="M122 166 L122 191 L142 191"/>
+  <rect class="panel" x="142" y="176" width="150" height="30" rx="9"/>
+  <text class="l" x="154" y="195">SH010</text>
+  <text class="d" x="306" y="195">shot</text>
+  <path class="conn" d="M156 206 L156 231 L176 231"/>
+  <rect class="panel" x="176" y="216" width="150" height="30" rx="9"/>
+  <text class="l" x="188" y="235">Comp</text>
+  <text class="d" x="340" y="235">department</text>
+  <path class="conn" d="M190 246 L190 271 L210 271"/>
+  <rect class="panel-a" x="210" y="256" width="150" height="30" rx="9"/>
+  <text class="a" x="222" y="275">media compo</text>
+  <text class="d" x="374" y="275">task: v001, v002…</text>
+  <rect class="panel" x="40" y="296" width="150" height="30" rx="9"/>
+  <text class="l" x="52" y="315">Assets</text>
+  <text class="d" x="204" y="315">root</text>
+  <path class="conn" d="M54 326 L54 351 L74 351"/>
+  <rect class="panel" x="74" y="336" width="150" height="30" rx="9"/>
+  <text class="l" x="86" y="355">Character</text>
+  <text class="d" x="238" y="355">asset type</text>
+  <path class="conn" d="M88 366 L88 391 L108 391"/>
+  <rect class="panel" x="108" y="376" width="150" height="30" rx="9"/>
+  <text class="l" x="120" y="395">Hero</text>
+  <text class="d" x="272" y="395">asset</text>
+  <path class="conn" d="M122 406 L122 431 L142 431"/>
+  <rect class="panel" x="142" y="416" width="150" height="30" rx="9"/>
+  <text class="l" x="154" y="435">Modeling</text>
+  <text class="d" x="306" y="435">department</text>
+  <path class="conn" d="M156 446 L156 471 L176 471"/>
+  <rect class="panel-a" x="176" y="456" width="150" height="30" rx="9"/>
+  <text class="a" x="188" y="475">media sculpt</text>
+  <text class="d" x="340" y="475">task: v001, v002…</text>
+  <path class="conn" d="M156 446 L156 511 L176 511"/>
+  <rect class="panel-a" x="176" y="496" width="150" height="30" rx="9"/>
+  <text class="a" x="188" y="515">media main</text>
+  <text class="d" x="340" y="515">asset versions with no task, this department</text>
+  <path class="conn" d="M122 406 L122 551 L142 551"/>
+  <rect class="panel-a" x="142" y="536" width="150" height="30" rx="9"/>
+  <text class="a" x="154" y="555">media main</text>
+  <text class="d" x="306" y="555">asset versions with no task and no department</text>
+</svg>
