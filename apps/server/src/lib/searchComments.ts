@@ -161,9 +161,10 @@ export async function searchComments(q: string, scope: CommentSearchScope): Prom
       FROM "Comment" c
       JOIN "MediaObject" m ON m."id" = c."mediaObjectId"
       JOIN "Version" v ON v."id" = m."versionId"
-      LEFT JOIN "Task" t ON t."id" = v."taskId"
+      LEFT JOIN version_parent vp ON vp."version_id" = v.id
+      LEFT JOIN "Task" t ON t."id" = vp."task_id"
       LEFT JOIN "Shot" s ON s."id" = t."shotId"
-      LEFT JOIN "Asset" a ON a."id" = COALESCE(v."assetId", t."assetId")
+      LEFT JOIN "Asset" a ON a."id" = COALESCE(vp."asset_id", t."assetId")
       JOIN "Project" p ON p."id" = COALESCE(s."projectId", a."projectId")
       LEFT JOIN "User" u ON u."id" = c."userId"
      WHERE to_tsvector('simple', c."content") @@ to_tsquery('simple', ${tsq})

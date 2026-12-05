@@ -73,8 +73,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/adm-zip": "^0.5.8",
-    "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",
     "@types/etag": "^1.8.4",
     "@types/express": "^5.0.0",

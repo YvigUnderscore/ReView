@@ -3,6 +3,7 @@
 
 import { MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { storage } from '../lib/storage.js';
 import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService.js';
 import { logAudit } from './AuditService.js';
@@ -18,14 +19,10 @@ type SessionUser = { id: number; role: Role };
  * `ProjectMembership`. A media attaches to a project through three possible paths
  * (shot task, asset task, or direct asset), hence the three branches.
  */
-function accessibleMediaWhere(user: SessionUser): Prisma.MediaObjectWhereInput {
+function accessibleMediaWhere(user: SessionUser): Prisma.MediaFileWhereInput {
   if (user.role === 'ADMIN' || user.role === 'SUPERVISOR') return {};
   const project = { memberships: { some: { userId: user.id } } };
-  return {
-    version: {
-      OR: [{ task: { shot: { project } } }, { task: { asset: { project } } }, { asset: { project } }],
-    },
-  };
+  return { version: versionUnderShotOrAsset({ project }) };
 }
 
 /**
@@ -61,7 +58,7 @@ type Meta = Record<string, unknown>;
 export async function initMultipart(user: SessionUser, input: CreateUploadInput & { size: number }) {
   // Resumption: an interrupted multipart upload of the same file by the same account?
   if (input.contentHash) {
-    const pending = await prisma.mediaObject.findFirst({
+    const pending = await prisma.mediaFile.findFirst({
       where: {
         uploaderId: user.id,
         versionId: input.versionId,
@@ -92,7 +89,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
         await storage
           .abortMultipartUpload(pending.storageKey, meta.multipartUploadId)
           .catch(ignoreFailure('multipart abort failed', { mediaId: pending.id }));
-        await prisma.mediaObject
+        await prisma.mediaFile
           .delete({ where: { id: pending.id } })
           .catch(ignoreFailure('stale upload row delete failed', { mediaId: pending.id }));
       }
@@ -102,7 +99,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
     // Bounded to the projects the caller has access to: without this filter, the search for the twin swept
     // the whole instance, and a known fingerprint was enough to have the
     // bytes of another project copied — and to learn that a given content exists there.
-    const twin = await prisma.mediaObject.findFirst({
+    const twin = await prisma.mediaFile.findFirst({
       where: {
         status: MediaStatus.READY,
         size: BigInt(input.size),
@@ -122,7 +119,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
       if (exists) {
         const created = await createUpload(user, input);
         await storage.copyObject(sourceKey, created.storageKey);
-        await prisma.mediaObject.update({
+        await prisma.mediaFile.update({
           where: { id: created.mediaObjectId },
           data: {
             metadata: { contentHash: input.contentHash, dedupFrom: twin.id },
@@ -147,10 +144,10 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
   }
 
   const created = await createUpload(user, input);
-  const media = await prisma.mediaObject.findUnique({ where: { id: created.mediaObjectId } });
+  const media = await prisma.mediaFile.findUnique({ where: { id: created.mediaObjectId } });
   const uploadId = await storage.createMultipartUpload(created.storageKey, input.contentType);
   const partSize = partSizeFor(input.size);
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: created.mediaObjectId },
     data: {
       metadata: {
@@ -170,7 +167,7 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
 
 /** Loads a multipart media belonging to the caller, still being uploaded. */
 async function loadOwnMultipart(user: SessionUser, id: number) {
-  const media = await prisma.mediaObject.findFirst({
+  const media = await prisma.mediaFile.findFirst({
     where: { id, uploaderId: user.id, status: MediaStatus.UPLOADING },
   });
   if (!media) throw notFound('Upload not found');
@@ -194,7 +191,7 @@ export async function completeMultipart(
   const meta = { ...(media.metadata as Meta) };
   delete meta.multipartUploadId;
   delete meta.multipartPartSize;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id },
     data: { metadata: meta as Prisma.InputJsonValue },
   });
@@ -210,12 +207,12 @@ export async function completeMultipart(
  * bytes.
  */
 export async function abortUpload(user: SessionUser, id: number) {
-  const media = await prisma.mediaObject.findFirst({
+  const media = await prisma.mediaFile.findFirst({
     where: { id, uploaderId: user.id, status: MediaStatus.UPLOADING },
     include: { imageSequence: true },
   });
   if (!media) throw notFound('Upload not found');
   await discardUploadObjects(media);
-  await prisma.mediaObject.delete({ where: { id } });
+  await prisma.mediaFile.delete({ where: { id } });
   return { aborted: true };
 }

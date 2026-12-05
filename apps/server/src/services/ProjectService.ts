@@ -26,6 +26,12 @@ import { getProjectStorageUsage } from '../lib/projectQuota.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { parseShotsCsv, toShotsCsv } from '../lib/projectCsv.js';
 import { notFound, badRequest } from '../lib/errors.js';
+import {
+  versionParent,
+  versionParentSelect,
+  versionUnderShotOrAsset,
+  withParentIds,
+} from '../lib/versionParent.js';
 import { type PaginationParams, type Paginated, pageArgs, paginate, orderByFrom } from '../lib/pagination.js';
 
 /**
@@ -38,9 +44,7 @@ type SessionUser = { id: number; role: Role };
 const isGlobal = (role: Role) => role === Role.ADMIN || role === Role.SUPERVISOR;
 
 /** `OR` selector for the entities (versions/media) attached to a given project. */
-const versionInProject = (projectId: number) => ({
-  OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
-});
+const versionInProject = (projectId: number) => versionUnderShotOrAsset({ projectId });
 
 /**
  * Splits a list of grouped writes. A `createMany` passes one parameter per column and per row: ten thousand
@@ -441,10 +445,11 @@ async function storageUsageByProject(): Promise<Map<number, bigint>> {
            COALESCE(SUM(m.size), 0)::bigint                         AS "bytes"
     FROM "MediaObject" m
     JOIN "Version" v      ON v.id  = m."versionId"
-    LEFT JOIN "Task" t    ON t.id  = v."taskId"
+    LEFT JOIN version_parent vp ON vp."version_id" = v.id
+    LEFT JOIN "Task" t    ON t.id  = vp."task_id"
     LEFT JOIN "Shot" sh   ON sh.id = t."shotId"
     LEFT JOIN "Asset" ta  ON ta.id = t."assetId"
-    LEFT JOIN "Asset" va  ON va.id = v."assetId"
+    LEFT JOIN "Asset" va  ON va.id = vp."asset_id"
     WHERE m."deletedAt" IS NULL
     GROUP BY 1
   `;
@@ -688,14 +693,14 @@ export async function getTrash(projectId: number) {
       where: { deletedAt: { not: null }, ...versionInProject(projectId) },
       orderBy: { deletedAt: 'desc' },
     }),
-    prisma.mediaObject.findMany({ where: mediaWhere, orderBy: { deletedAt: 'desc' } }),
+    prisma.mediaFile.findMany({ where: mediaWhere, orderBy: { deletedAt: 'desc' } }),
   ]);
   return {
     episodes,
     sequences,
     shots,
     assets,
-    versions,
+    versions: await withParentIds(versions),
     media: media.map((m) => ({ ...m, size: Number(m.size) })),
   };
 }
@@ -723,18 +728,18 @@ export async function getActivity(projectId: number) {
       take: 15,
       include: {
         author: { select: { id: true, name: true } },
-        task: {
-          select: {
+        ...versionParentSelect(
+          {
             id: true,
             name: true,
             shot: { select: { code: true, sequence: { select: { code: true } } } },
             asset: { select: { name: true } },
           },
-        },
-        asset: { select: { name: true } },
+          { name: true },
+        ),
       },
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: { deletedAt: null, published: true, version: inProject },
       orderBy: { createdAt: 'desc' },
       take: 15,
@@ -743,15 +748,15 @@ export async function getActivity(projectId: number) {
         version: {
           select: {
             name: true,
-            task: {
-              select: {
+            ...versionParentSelect(
+              {
                 id: true,
                 name: true,
                 shot: { select: { code: true, sequence: { select: { code: true } } } },
                 asset: { select: { name: true } },
               },
-            },
-            asset: { select: { name: true } },
+              { name: true },
+            ),
           },
         },
       },
@@ -769,27 +774,33 @@ export async function getActivity(projectId: number) {
   ]);
 
   const recent = [
-    ...versions.map((v) => ({
-      type: 'version' as const,
-      id: v.id,
-      at: v.createdAt,
-      label: `${v.name}${v.task ? ' — ' + v.task.name : ''}`,
-      location: loc(v.task),
-      versionId: v.id,
-      taskId: v.task?.id ?? null,
-      author: v.author?.name ?? null,
-    })),
-    ...media.map((m) => ({
-      type: 'media' as const,
-      id: m.id,
-      at: m.createdAt,
-      label: m.originalName,
-      kind: m.kind,
-      location: loc(m.version?.task ?? null) || (m.version?.asset?.name ?? ''),
-      mediaId: m.id,
-      taskId: m.version?.task?.id ?? null,
-      author: m.uploader?.name ?? null,
-    })),
+    ...versions.map((v) => {
+      const { task } = versionParent(v);
+      return {
+        type: 'version' as const,
+        id: v.id,
+        at: v.createdAt,
+        label: `${v.name}${task ? ' — ' + task.name : ''}`,
+        location: loc(task),
+        versionId: v.id,
+        taskId: task?.id ?? null,
+        author: v.author?.name ?? null,
+      };
+    }),
+    ...media.map((m) => {
+      const { task, asset } = versionParent(m.version);
+      return {
+        type: 'media' as const,
+        id: m.id,
+        at: m.createdAt,
+        label: m.originalName,
+        kind: m.kind,
+        location: loc(task) || (asset?.name ?? ''),
+        mediaId: m.id,
+        taskId: task?.id ?? null,
+        author: m.uploader?.name ?? null,
+      };
+    }),
   ]
     .sort((a, b) => b.at.getTime() - a.at.getTime())
     .slice(0, 20);

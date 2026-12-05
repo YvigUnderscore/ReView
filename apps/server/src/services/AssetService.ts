@@ -15,6 +15,7 @@ import { unseenByAsset } from './EntityVisitService.js';
 import * as PipelineStatusService from './PipelineStatusService.js';
 import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 import { emitToProject } from './SocketService.js';
+import { ownVersionCounts, versionOwnAssetIs, withParentIds } from '../lib/versionParent.js';
 
 /** Business logic of assets. Project access (RBAC) is asserted in the route (10.D8). */
 
@@ -48,7 +49,8 @@ export async function list(
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       ...pageArgs(p),
       include: {
-        _count: { select: { versions: true, tasks: true } },
+        // `versions` is added below, read through the tree (phase 2b).
+        _count: { select: { tasks: true } },
         // Steps and assignees: the cards' context menu needs them to tick the current state. Without them,
         // one query per displayed card would be required.
         departments: {
@@ -72,17 +74,19 @@ export async function list(
   ]);
   // Grouped query (B3); see ShotService.list.
   const ids = assets.map((a) => a.id);
-  const [fallbacks, awaiting, unseen] = await Promise.all([
+  const [fallbacks, awaiting, unseen, versionCounts] = await Promise.all([
     firstMediaThumbKeysForAssets(ids),
     awaitingReviewByAsset(ids),
     // "Not viewed": the asset's activity (its tasks, its deliveries through BOTH attachment paths, its media)
     // compared with my last visit.
     userId ? unseenByAsset(userId, assets) : Promise.resolve(new Map<number, boolean>()),
+    ownVersionCounts(ids),
   ]);
   const signed = await signAssignees(assets);
   const items = await Promise.all(
     signed.map(async (a) => ({
       ...a,
+      _count: { versions: versionCounts.get(a.id) ?? 0, ...a._count },
       thumbnailUrl: await effectiveThumbnailUrl(a.thumbnailKey, fallbacks.get(a.id) ?? null),
       awaitingReview: awaiting.get(a.id) ?? 0,
       unseen: unseen.get(a.id) ?? false,
@@ -96,8 +100,8 @@ export async function getDetail(id: number) {
   const asset = await prisma.asset.findUnique({
     where: { id },
     include: {
-      _count: { select: { versions: true, tasks: true } },
-      versions: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: DETAIL_LIMIT },
+      // `versions` (count and list) are read below, through the tree (phase 2b).
+      _count: { select: { tasks: true } },
       tasks: {
         orderBy: [{ order: 'asc' }, { id: 'asc' }],
         take: DETAIL_LIMIT,
@@ -113,10 +117,29 @@ export async function getDetail(id: number) {
     },
   });
   if (!asset) throw notFound('Asset not found');
+  const [versions, versionCounts] = await Promise.all([
+    prisma.version.findMany({
+      where: versionOwnAssetIs({ id }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: DETAIL_LIMIT,
+    }),
+    ownVersionCounts([id]),
+  ]);
   // The thumbnail was only computed in the list: an asset's page never showed the image, whereas a shot's
   // page did.
   const thumbnailUrl = await effectiveThumbnailUrl(asset.thumbnailKey, await firstMediaThumbKeyForAsset(id));
-  return { ...asset, thumbnailUrl };
+  // Same keys, in the same order, as when they were read through V2's relation.
+  const { _count, tasks, shots, sequences, departments, ...scalars } = asset;
+  return {
+    ...scalars,
+    _count: { versions: versionCounts.get(id) ?? 0, ..._count },
+    versions: await withParentIds(versions),
+    tasks,
+    shots,
+    sequences,
+    departments,
+    thumbnailUrl,
+  };
 }
 
 export interface CreateAssetInput {

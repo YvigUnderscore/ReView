@@ -67,5 +67,3 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
     </div>
   );
 }
-
-export default Field;

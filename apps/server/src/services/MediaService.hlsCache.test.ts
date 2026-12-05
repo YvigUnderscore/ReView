@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma.js', () => ({ prisma: { mediaObject: { findUnique: vi.fn() } } }));
+vi.mock('../lib/prisma.js', () => ({ prisma: { mediaFile: { findUnique: vi.fn() } } }));
 vi.mock('../lib/storage.js', () => ({
   storage: {
     getObjectBuffer: vi.fn(),
@@ -31,7 +31,7 @@ import { checkProjectAccess } from '../middleware/rbac.js';
 import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import { Role } from '../generated/prisma/client.js';
 
-const findUnique = vi.mocked(prisma.mediaObject.findUnique);
+const findUnique = vi.mocked(prisma.mediaFile.findUnique);
 const getObjectBuffer = vi.mocked(storage.getObjectBuffer);
 const presign = vi.mocked(storage.getPresignedGetUrl);
 const access = vi.mocked(checkProjectAccess);

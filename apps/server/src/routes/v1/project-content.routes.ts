@@ -12,6 +12,7 @@ import { assetSelect, taskSelect, versionSelect, toAsset, toTask, toVersion } fr
 import * as Ensure from '../../services/PipelineEnsureService.js';
 import * as Resolve from '../../services/PipelineResolveService.js';
 import { requireProject, refParam, actorOf, readQuery, listQuery } from './helpers.js';
+import { versionUnderShotOrAsset } from '../../lib/versionParent.js';
 
 /**
  * Project content that does not follow the sequence -> shot hierarchy: the assets, then the
@@ -125,11 +126,7 @@ router.get(
       deletedAt: null,
       ...(q.status ? { status: q.status } : {}),
       ...(q.published !== undefined ? { published: q.published } : {}),
-      OR: [
-        { asset: { projectId: project.id } },
-        { task: { shot: { projectId: project.id } } },
-        { task: { asset: { projectId: project.id } } },
-      ],
+      ...versionUnderShotOrAsset({ projectId: project.id }),
     };
     const [rows, total] = await Promise.all([
       prisma.version.findMany({

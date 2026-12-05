@@ -8,6 +8,7 @@ import { prisma } from '../lib/prisma.js';
 import { logAudit } from './AuditService.js';
 import { publishedMediaWhere } from './ClientShareService.js';
 import { badRequest, notFound } from '../lib/errors.js';
+import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 
 /**
  * The studio side of sharing: create, list and revoke links, and offer what is needed to choose their scope.
@@ -74,7 +75,7 @@ export interface ResolvedShareScope {
 /** Version of the project, whatever its attachment (shot task, asset task, asset). */
 const versionOfProject = (projectId: number) => ({
   deletedAt: null,
-  OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
+  ...versionUnderShotOrAsset({ projectId }),
 });
 
 /**
@@ -107,7 +108,7 @@ export async function resolveScope(projectId: number, input: ShareScopeInput): P
     return { ...empty, scope, versionId: version.id };
   }
 
-  if (scope === ShareScope.MEDIA) {
+  if (scope === ShareScope.FILES) {
     const asked = [...new Set(input.mediaIds ?? [])];
     if (asked.length === 0)
       throw badRequest('Select at least one media for this scope', 'SCOPE_TARGET_MISSING');
@@ -115,7 +116,7 @@ export async function resolveScope(projectId: number, input: ShareScopeInput): P
       throw badRequest('Too many media for a single link', 'SCOPE_SELECTION_TOO_LARGE');
     // We keep only what is really shareable: an unpublished media in the selection would become
     // visible on the day it is published, without a new decision.
-    const rows = await prisma.mediaObject.findMany({
+    const rows = await prisma.mediaFile.findMany({
       where: { AND: [{ id: { in: asked } }, publishedMediaWhere(projectId)] },
       select: { id: true },
     });
@@ -224,7 +225,7 @@ export function candidateLocation(version: CandidateRow): string {
 
 /** Published media of the project, bounded: the material of the "media selection" picker. */
 export async function candidates(projectId: number): Promise<ShareCandidate[]> {
-  const rows = await prisma.mediaObject.findMany({
+  const rows = await prisma.mediaFile.findMany({
     where: publishedMediaWhere(projectId),
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: SHARE_SELECTION_LIMIT,
@@ -237,10 +238,10 @@ export async function candidates(projectId: number): Promise<ShareCandidate[]> {
       version: {
         select: {
           name: true,
-          task: {
-            select: { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
-          },
-          asset: { select: { name: true } },
+          ...versionParentSelect(
+            { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
+            { name: true },
+          ),
         },
       },
     },
@@ -251,7 +252,7 @@ export async function candidates(projectId: number): Promise<ShareCandidate[]> {
     kind: m.kind,
     versionId: m.versionId,
     versionName: m.version.name,
-    location: candidateLocation(m.version),
+    location: candidateLocation({ name: m.version.name, ...versionParent(m.version) }),
     createdAt: m.createdAt.toISOString(),
   }));
 }

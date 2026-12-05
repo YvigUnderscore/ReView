@@ -198,9 +198,10 @@ export function captureSceneView(
 
 /**
  * Capture ready to wire to the Export panel button. Accesses are lazy: the scene only exists after
- * Three's asynchronous mount, and the delivery aspect may change.
+ * Three's asynchronous mount, and the delivery aspect may change. A hook, so the getters may read
+ * refs: they only run when the button is pressed, never during render.
  */
-export function viewCapturer(
+export function useViewCapture(
   getScene: () => ViewCaptureScene | null | undefined,
   getAspect: () => number,
   onRestored?: () => void,

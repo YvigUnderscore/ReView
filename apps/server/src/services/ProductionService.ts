@@ -491,10 +491,11 @@ function queryDelivery(projectId: number, since: Date): Promise<WeekPoint[]> {
            COUNT(*)::int AS "count"
     FROM "MediaObject" m
     JOIN "Version" v      ON v.id = m."versionId"
-    LEFT JOIN "Task" t    ON t.id = v."taskId"
+    LEFT JOIN version_parent vp ON vp."version_id" = v.id
+    LEFT JOIN "Task" t    ON t.id = vp."task_id"
     LEFT JOIN "Shot" sh   ON sh.id = t."shotId"  AND sh."deletedAt" IS NULL AND sh."hiddenAt" IS NULL
     LEFT JOIN "Asset" ta  ON ta.id = t."assetId" AND ta."deletedAt" IS NULL AND ta."hiddenAt" IS NULL
-    LEFT JOIN "Asset" va  ON va.id = v."assetId" AND va."deletedAt" IS NULL AND va."hiddenAt" IS NULL
+    LEFT JOIN "Asset" va  ON va.id = vp."asset_id" AND va."deletedAt" IS NULL AND va."hiddenAt" IS NULL
     WHERE m.published = true
       AND m."deletedAt" IS NULL
       AND m.status = 'READY'
@@ -519,11 +520,12 @@ function queryDelivery(projectId: number, since: Date): Promise<WeekPoint[]> {
 function queryPace(projectId: number, since: Date): Promise<WeekPoint[]> {
   return prisma.$queryRaw<WeekPoint[]>`
     WITH approvals AS (
-      SELECT v."taskId" AS task_id, d."createdAt" AS at
+      SELECT t.id AS task_id, d."createdAt" AS at
       FROM "ReviewDecision" d
       JOIN "Version" v       ON v.id = d."versionId" AND v."deletedAt" IS NULL
       JOIN "ReviewStatus" rs ON rs.id = d."statusId" AND rs."isApproval" = true
-      JOIN "Task" t          ON t.id = v."taskId"
+      JOIN version_parent vp   ON vp."version_id" = v.id
+      JOIN "Task" t          ON t.id = vp."task_id"
       LEFT JOIN "Shot" sh    ON sh.id = t."shotId"  AND sh."deletedAt" IS NULL AND sh."hiddenAt" IS NULL
       LEFT JOIN "Asset" a    ON a.id  = t."assetId" AND a."deletedAt" IS NULL AND a."hiddenAt" IS NULL
       WHERE sh."projectId" = ${projectId} OR a."projectId" = ${projectId}

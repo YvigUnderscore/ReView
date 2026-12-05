@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), deleteMany: vi.fn() } },
+  prisma: { mediaFile: { findMany: vi.fn(), deleteMany: vi.fn() } },
 }));
 vi.mock('./storage.js', () => ({
   storage: { deleteObject: vi.fn(), deletePrefix: vi.fn(), abortMultipartUpload: vi.fn() },
@@ -15,8 +15,8 @@ import { purgeStaleUploads, STALE_UPLOAD_HOURS } from './staleUploads.js';
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
-const deleteMany = vi.mocked(prisma.mediaObject.deleteMany);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
+const deleteMany = vi.mocked(prisma.mediaFile.deleteMany);
 const abortMultipart = vi.mocked(storage.abortMultipartUpload);
 
 beforeEach(() => {

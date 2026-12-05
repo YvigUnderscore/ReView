@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
+  prisma: { mediaFile: { findMany: vi.fn(), findFirst: vi.fn() }, $queryRaw: vi.fn() },
 }));
 vi.mock('./storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
@@ -22,7 +22,7 @@ import {
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
 const queryRaw = vi.mocked(prisma.$queryRaw);
 
 /**
@@ -126,7 +126,7 @@ describe('grouped thumbnails', () => {
       ]),
     );
     const { text, values } = sqlOf(0);
-    expect(text).toContain('DISTINCT ON (COALESCE(v."assetId", t."assetId"))');
+    expect(text).toContain('DISTINCT ON (COALESCE(vp."asset_id", t."assetId"))');
     // Both attachment paths, hence the identifiers passed twice.
     expect(values).toEqual([5, 6, 5, 6]);
   });
@@ -216,7 +216,7 @@ describe('sequence and episode thumbnails', () => {
     queryRaw.mockResolvedValue([] as never);
     await firstMediaThumbKeysForSequences([3]);
     const { text } = sqlOf(0);
-    expect(text).toContain('JOIN "Task" t ON t.id = v."taskId"');
+    expect(text).toContain('JOIN "Task" t ON t.id = vp."task_id"');
     expect(text).toContain('JOIN "Shot" sh ON sh.id = t."shotId"');
     expect(text).not.toContain('LEFT JOIN');
   });

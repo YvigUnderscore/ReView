@@ -75,3 +75,27 @@ export function loadItestDatabaseUrl(): string {
   loadDotenv();
   return resolveItestDatabaseUrl(process.env);
 }
+
+/**
+ * Integration databases kept at an earlier schema: each holds every migration before `before`, and
+ * no later one. A data migration is tested there, on rows written in the old shape, as an instance
+ * upgraded from that release runs it.
+ *
+ * - `pre_contract`: before phase 2b step 6c, which drops `Version.taskId` / `Version.assetId`;
+ *   the tree backfill reads them (an instance upgraded from V2 runs the backfill first).
+ * - `pre_targets`: before phase 2b step 6d, which moves the preference tables to core targets.
+ * - `pre_share_files`: before phase 2b step 6d, which renames the `MEDIA` share scope `FILES`.
+ */
+export const SNAPSHOT_DATABASES = [
+  { name: 'pre_contract', before: '20261205120000_core_drop_version_parent_columns' },
+  { name: 'pre_targets', before: '20261205160000_core_preference_targets' },
+  { name: 'pre_share_files', before: '20261205180000_core_share_scope_files' },
+] as const;
+
+export type SnapshotName = (typeof SNAPSHOT_DATABASES)[number]['name'];
+
+/** URL of a snapshot database (its name ends in `_itest`, like the suite's own). */
+export function snapshotDatabaseUrl(itestUrl: string, name: SnapshotName): string {
+  const base = databaseNameOf(itestUrl).slice(0, -ITEST_DATABASE_SUFFIX.length);
+  return withDatabaseName(itestUrl, `${base}_${name}${ITEST_DATABASE_SUFFIX}`);
+}

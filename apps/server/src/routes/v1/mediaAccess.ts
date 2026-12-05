@@ -44,9 +44,9 @@ const readableSelect = {
   storageKey: true,
   thumbnailKey: true,
   metadata: true,
-} satisfies Prisma.MediaObjectSelect;
+} satisfies Prisma.MediaFileSelect;
 
-export type ReadableMedia = Prisma.MediaObjectGetPayload<{ select: typeof readableSelect }>;
+export type ReadableMedia = Prisma.MediaFileGetPayload<{ select: typeof readableSelect }>;
 
 /**
  * Media readable by the caller: it exists, is not in the trash, and is published, or was uploaded
@@ -55,7 +55,7 @@ export type ReadableMedia = Prisma.MediaObjectGetPayload<{ select: typeof readab
  */
 export async function loadReadableMedia(req: Request, id: number): Promise<ReadableMedia> {
   await requireMediaProject(req, id);
-  const media = await prisma.mediaObject.findUnique({ where: { id }, select: readableSelect });
+  const media = await prisma.mediaFile.findUnique({ where: { id }, select: readableSelect });
   if (!media || media.deletedAt) throw notFound('Media not found');
   if (!media.published && media.uploaderId !== requireUser(req).id) throw notFound('Media not found');
   return media;
@@ -93,7 +93,7 @@ export async function signVariant(
 }
 
 /** Minimum needed to sign a media's source: the v1 contract plus the storage key. */
-export type SignableMedia = Prisma.MediaObjectGetPayload<{ select: typeof mediaSelect }> & {
+export type SignableMedia = Prisma.MediaFileGetPayload<{ select: typeof mediaSelect }> & {
   storageKey: string;
   metadata: Prisma.JsonValue;
 };

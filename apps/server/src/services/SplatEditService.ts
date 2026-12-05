@@ -52,7 +52,7 @@ const MAX_MASK_BYTES = 4_000_000;
  */
 async function assertEditableSplat(user: SessionUser, id: number) {
   await assertMediaManage(id, user);
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { metadata: true, kind: true, published: true },
   });
@@ -69,7 +69,7 @@ async function assertEditableSplat(user: SessionUser, id: number) {
  */
 export async function setSplatPresentation(user: SessionUser, id: number, presentation: object | null) {
   await assertMediaManage(id, user);
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { metadata: true, kind: true },
   });
@@ -82,7 +82,7 @@ export async function setSplatPresentation(user: SessionUser, id: number, presen
     ...((media.metadata ?? {}) as object),
     splatPresentation: presentation,
   } as Prisma.InputJsonObject;
-  await prisma.mediaObject.update({ where: { id }, data: { metadata } });
+  await prisma.mediaFile.update({ where: { id }, data: { metadata } });
   return { splatPresentation: presentation };
 }
 
@@ -96,7 +96,7 @@ export async function setSplatEdits(user: SessionUser, id: number, edits: SplatE
     ...((media.metadata ?? {}) as object),
     splatEdits: value,
   } as Prisma.InputJsonObject;
-  await prisma.mediaObject.update({ where: { id }, data: { metadata } });
+  await prisma.mediaFile.update({ where: { id }, data: { metadata } });
   return { splatEdits: value };
 }
 
@@ -113,7 +113,7 @@ export async function setSplatMask(user: SessionUser, id: number, dataBase64: st
     splatMaskKey: key,
     splatMaskCount: count,
   } as Prisma.InputJsonObject;
-  await prisma.mediaObject.update({ where: { id }, data: { metadata } });
+  await prisma.mediaFile.update({ where: { id }, data: { metadata } });
   return { splatMaskUrl: await storage.getPresignedGetUrl(key), splatMaskCount: count };
 }
 
@@ -133,7 +133,7 @@ export async function setSplatSubsetOps(user: SessionUser, id: number, dataBase6
     splatSubsetKey: key,
     splatSubsetCount: count,
   } as Prisma.InputJsonObject;
-  await prisma.mediaObject.update({ where: { id }, data: { metadata } });
+  await prisma.mediaFile.update({ where: { id }, data: { metadata } });
   return { splatSubsetUrl: await storage.getPresignedGetUrl(key), splatSubsetCount: count };
 }
 
@@ -146,7 +146,7 @@ export async function clearSplatSubsetOps(user: SessionUser, id: number) {
   const key = typeof meta.splatSubsetKey === 'string' ? meta.splatSubsetKey : null;
   delete meta.splatSubsetKey;
   delete meta.splatSubsetCount;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id },
     data: { metadata: meta as Prisma.InputJsonObject },
   });
@@ -163,7 +163,7 @@ export async function clearSplatMask(user: SessionUser, id: number) {
   const key = typeof meta.splatMaskKey === 'string' ? meta.splatMaskKey : null;
   delete meta.splatMaskKey;
   delete meta.splatMaskCount;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id },
     data: { metadata: meta as Prisma.InputJsonObject },
   });

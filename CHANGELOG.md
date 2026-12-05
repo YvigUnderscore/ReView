@@ -38,6 +38,11 @@ in behind it](DOCUMENTATION/CHANGELOG.md).
 
 ### Operator actions
 
+- **PostgreSQL 18.** The stack moves from `postgres:16.15-alpine` to `postgres:18.7-alpine`,
+  pinned by digest, and the `pgdata` volume is now mounted at `/var/lib/postgresql`. A volume
+  written by PostgreSQL 16 is not upgraded: the container refuses to start and leaves it
+  untouched. Restore a dump into a fresh volume, as described in
+  [Backups & restore](DOCUMENTATION/infrastructure/backups.md#a-volume-from-an-older-postgresql-major).
 - **MinIO now comes from `pgsty/minio`.** MinIO Inc. stopped publishing `minio/minio` and
   `minio/mc`: Docker Hub refuses the pull, so a fresh install fails and so does every
   `docker compose pull`, including the one `scripts/update.sh` runs. The stack now pins

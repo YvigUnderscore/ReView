@@ -34,7 +34,7 @@ const projectSettings = (width: number, height: number) =>
 
 /** Version attached to a shot, with the pipeline overrides of the sequence and of the shot. */
 const versionUnder = (sequence: unknown, shot: unknown) => ({
-  task: { shot: { settings: shot, sequence: { settings: sequence } } },
+  stack: { task: { shot: { settings: shot, sequence: { settings: sequence } } } },
 });
 
 beforeEach(() => {
@@ -99,7 +99,13 @@ describe('resolveDeliveryAspect — inheritance studio → project → sequence 
     expect(db.version.findUnique).toHaveBeenCalledWith({
       where: { id: VERSION },
       select: {
-        task: { select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } } },
+        stack: {
+          select: {
+            task: {
+              select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } },
+            },
+          },
+        },
       },
     });
     expect(vi.mocked(resolveProjectSettingsById)).toHaveBeenCalledWith(PROJECT);

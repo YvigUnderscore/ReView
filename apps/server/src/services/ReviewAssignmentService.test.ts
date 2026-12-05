@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Role, WatchTargetType } from '../generated/prisma/client.js';
+import { Role } from '../generated/prisma/client.js';
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
     version: { findFirst: vi.fn() },
-    mediaObject: { findFirst: vi.fn() },
+    mediaFile: { findFirst: vi.fn() },
     user: { findMany: vi.fn() },
     reviewAssignment: {
       findMany: vi.fn(),
@@ -90,7 +90,7 @@ function given(before: { reviewerId: number; note: string | null }[], after: Ret
   vi.mocked(prisma.reviewAssignment.findMany)
     .mockResolvedValueOnce(before as never)
     .mockResolvedValueOnce(after as never);
-  vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({ id: 500 } as never);
+  vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({ id: 500 } as never);
 }
 
 const assignable = (ids: number[]) =>
@@ -108,7 +108,7 @@ function resetDb() {
   vi.clearAllMocks();
   for (const fn of [
     prisma.version.findFirst,
-    prisma.mediaObject.findFirst,
+    prisma.mediaFile.findFirst,
     prisma.user.findMany,
     prisma.reviewAssignment.findMany,
     prisma.reviewAssignment.findUnique,
@@ -162,7 +162,7 @@ describe('setReviewers', () => {
         referenceId: 500,
       }),
     );
-    expect(setWatch).toHaveBeenCalledWith(5, WatchTargetType.VERSION, 42, true);
+    expect(setWatch).toHaveBeenCalledWith(5, 'VERSION', 42, true);
   });
 
   it('trims edge whitespace, otherwise five spaces would pass a minimum of five', async () => {
@@ -316,7 +316,7 @@ describe('updateNote', () => {
     } as never);
     vi.mocked(prisma.reviewAssignment.findUnique).mockResolvedValue({ note: 'la lumière' } as never);
     vi.mocked(prisma.reviewAssignment.findMany).mockResolvedValue([] as never);
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({ id: 500 } as never);
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({ id: 500 } as never);
   });
 
   it('rewrites the instruction and notifies the person', async () => {

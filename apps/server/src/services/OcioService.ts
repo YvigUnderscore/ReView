@@ -206,12 +206,6 @@ export async function listInstalled(): Promise<(OcioEntry & { url: string })[]> 
   );
 }
 
-/** Default config (the studio's colour fallback), or null if none is installed. */
-export async function getDefault(): Promise<OcioEntry | null> {
-  const entries = await readLibrary();
-  return entries.find((e) => e.isDefault) ?? entries[0] ?? null;
-}
-
 /** An installed config by its identifier, or `null` (used by the baking worker). */
 export async function getEntry(id: string): Promise<OcioEntry | null> {
   return (await readLibrary()).find((e) => e.id === id) ?? null;

@@ -3,17 +3,13 @@
 
 import { prisma } from './prisma.js';
 import { slugify } from './slug.js';
+import { versionParent, versionParentSelect } from './versionParent.js';
 
 /**
  * Resolvers of the owning project for each pipeline entity.
  * Used for access control (every authorisation is attached to a project).
  * Return `null` if the entity cannot be found.
  */
-
-export const resolveProjectIdForProject = async (id: number): Promise<number | null> => {
-  const project = await prisma.project.findUnique({ where: { id }, select: { id: true } });
-  return project?.id ?? null;
-};
 
 export const resolveProjectIdForEpisode = async (id: number): Promise<number | null> => {
   const episode = await prisma.episode.findUnique({ where: { id }, select: { projectId: true } });
@@ -44,25 +40,17 @@ export const resolveProjectIdForTask = async (id: number): Promise<number | null
   return task.shot?.projectId ?? task.asset?.projectId ?? null;
 };
 
+/** A version's project is its media's (phase 2b: read through the tree, not the task or asset). */
 export const resolveProjectIdForVersion = async (id: number): Promise<number | null> => {
   const version = await prisma.version.findUnique({
     where: { id },
-    select: {
-      asset: { select: { projectId: true } },
-      task: {
-        select: { shot: { select: { projectId: true } }, asset: { select: { projectId: true } } },
-      },
-    },
+    select: { stack: { select: { projectId: true } } },
   });
-  if (!version) return null;
-  if (version.asset) return version.asset.projectId;
-  if (version.task?.shot) return version.task.shot.projectId;
-  if (version.task?.asset) return version.task.asset.projectId;
-  return null;
+  return version?.stack?.projectId ?? null;
 };
 
 export const resolveProjectIdForMedia = async (id: number): Promise<number | null> => {
-  const media = await prisma.mediaObject.findUnique({ where: { id }, select: { versionId: true } });
+  const media = await prisma.mediaFile.findUnique({ where: { id }, select: { versionId: true } });
   if (!media) return null;
   return resolveProjectIdForVersion(media.versionId);
 };
@@ -93,9 +81,8 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
     where: { id: versionId },
     select: {
       name: true,
-      asset: { select: { name: true, project: { select: { slug: true, id: true } } } },
-      task: {
-        select: {
+      ...versionParentSelect(
+        {
           shot: {
             select: {
               code: true,
@@ -105,24 +92,26 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
           },
           asset: { select: { name: true, project: { select: { slug: true, id: true } } } },
         },
-      },
+        { name: true, project: { select: { slug: true, id: true } } },
+      ),
     },
   });
   if (!version) return null;
+  const { task, asset } = versionParent(version);
 
   const versionName = slugify(version.name) || 'version';
 
   // Version attached directly to a reusable asset
-  if (version.asset) {
+  if (asset) {
     return {
-      projectId: version.asset.project.id,
-      projectSlug: version.asset.project.slug,
-      parentSegment: `assets/${slugify(version.asset.name) || 'asset'}`,
+      projectId: asset.project.id,
+      projectSlug: asset.project.slug,
+      parentSegment: `assets/${slugify(asset.name) || 'asset'}`,
       versionName,
     };
   }
   // Version of a task on a shot
-  const shot = version.task?.shot;
+  const shot = task?.shot;
   if (shot) {
     const seqSeg = shot.sequence?.code ? `${slugify(shot.sequence.code)}/` : '';
     return {
@@ -133,7 +122,7 @@ export const resolveStorageContextForVersion = async (versionId: number): Promis
     };
   }
   // Version of a task on an asset
-  const taskAsset = version.task?.asset;
+  const taskAsset = task?.asset;
   if (taskAsset) {
     return {
       projectId: taskAsset.project.id,

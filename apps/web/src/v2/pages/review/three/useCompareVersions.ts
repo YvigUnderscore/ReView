@@ -36,8 +36,6 @@ export function useCompareVersions() {
   return { extras, ids: extras.map((m) => m.id), add, remove, set };
 }
 
-export type CompareVersionsState = ReturnType<typeof useCompareVersions>;
-
 /**
  * Compared list = siblings of the current version, then media of other versions, without duplicates
  * (the same media can be reached by both paths) and in a stable order — the comparison bar is a tab

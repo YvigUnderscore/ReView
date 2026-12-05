@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), count: vi.fn() } },
+  prisma: { mediaFile: { findMany: vi.fn(), count: vi.fn() } },
 }));
 vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
@@ -23,8 +23,8 @@ import { storage } from '../lib/storage.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
 import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
-const count = vi.mocked(prisma.mediaObject.count);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
+const count = vi.mocked(prisma.mediaFile.count);
 const presign = vi.mocked(storage.getPresignedGetUrl);
 const access = vi.mocked(checkProjectAccess);
 

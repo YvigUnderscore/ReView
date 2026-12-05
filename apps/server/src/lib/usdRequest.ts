@@ -35,5 +35,3 @@ export const usdRequestSchema = z.object({
   variants: usdVariantsSchema,
   purpose: z.enum(USD_PURPOSES).default('render').describe('Purpose USD converti'),
 });
-
-export type UsdRequestInput = z.infer<typeof usdRequestSchema>;

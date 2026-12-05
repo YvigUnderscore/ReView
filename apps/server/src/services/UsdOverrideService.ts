@@ -29,7 +29,7 @@ type SessionUser = { id: number; role: Role };
  */
 async function assertEditableScene(user: SessionUser, id: number) {
   await assertMediaManage(id, user);
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id },
     select: { id: true, kind: true, published: true, status: true, metadata: true },
   });
@@ -49,7 +49,7 @@ export async function setSceneOverride(user: SessionUser, id: number, override: 
     ...((media.metadata ?? {}) as object),
     usdOverride: value,
   } as Prisma.InputJsonObject;
-  await prisma.mediaObject.update({ where: { id }, data: { metadata } });
+  await prisma.mediaFile.update({ where: { id }, data: { metadata } });
 
   logAudit({
     userId: user.id,

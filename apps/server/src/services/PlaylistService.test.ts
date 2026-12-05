@@ -18,7 +18,7 @@ vi.mock('../lib/prisma.js', () => ({
       update: vi.fn(),
       deleteMany: vi.fn(),
     },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
     $transaction: vi.fn((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
   },
@@ -29,6 +29,7 @@ vi.mock('../lib/storage.js', () => ({
 
 import { create, addItems, reorder, rename, removeItem, remove, getDetail } from './PlaylistService.js';
 import { prisma } from '../lib/prisma.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
 const artist = { id: 10, role: 'ARTIST' } as never;
 const supervisor = { id: 99, role: 'SUPERVISOR' } as never;
@@ -39,7 +40,7 @@ beforeEach(() => {
 
 describe('create (33.A)', () => {
   it('resolves mediaIds → versions, de-duplicates and orders the initial items', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([
       { versionId: 5 },
       { versionId: 6 },
       { versionId: 5 },
@@ -190,8 +191,10 @@ describe('getDetail (33.A)', () => {
             name: 'V02',
             deletedAt: null,
             reviewStatus: null,
-            task: { name: 'Comp', shot: { code: 'SH010', sequence: { code: 'SQ001' } }, asset: null },
-            asset: null,
+            ...withStack({
+              task: { name: 'Comp', shot: { code: 'SH010', sequence: { code: 'SQ001' } }, asset: null },
+              asset: null,
+            }),
             media: [
               { id: 71, kind: 'VIDEO', originalName: 'sh010.mov', thumbnailKey: 'thumb/71.jpg' },
               { id: 72, kind: 'VIDEO', originalName: 'alt.mov', thumbnailKey: null },
@@ -206,8 +209,7 @@ describe('getDetail (33.A)', () => {
             name: 'V01',
             deletedAt: new Date(),
             reviewStatus: null,
-            task: null,
-            asset: null,
+            ...withStack({ task: null, asset: null }),
             media: [],
           },
         },

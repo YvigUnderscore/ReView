@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" role="img" aria-labelledby="fig-title fig-desc">
+  <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <title id="fig-title">Labels: how the V2 pipeline tables point into the core tree</title>
+  <desc id="fig-desc">Episode, Sequence, Shot and Asset each point to one folder through folder_id, and Task points to one media through media_id. Roots, asset types and departments are labelled by a row in pipeline_folder_label. A version points to its media only; its task, shot or asset is read through the media.</desc>
+  <style>
+    .bg { fill: #f7f9fc; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel-a { fill: #e6f7fa; stroke: #0e7490; stroke-width: 1.5; }
+    .panel-w { fill: #fef6e7; stroke: #b45309; stroke-width: 1.5; }
+    .panel-d { fill: #fdeceb; stroke: #b91c1c; stroke-width: 1.5; }
+    .panel-o { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .band { fill: #eef2f7; stroke: none; }
+    .t { fill: #0f172a; font: 600 13px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .l { fill: #1e293b; font: 500 12px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .d { fill: #5a6779; font: 400 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .m { fill: #5a6779; font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .a { fill: #0e7490; font: 600 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .ok { fill: #15803d; }
+    .no { fill: #b91c1c; }
+    .conn { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    .conn-a { stroke: #0e7490; stroke-width: 1.5; fill: none; }
+    .conn-o { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .head { fill: #94a3b8; }
+    .head-a { fill: #0e7490; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d121b; }
+      .panel { fill: #151b27; stroke: #2a3348; }
+      .panel-a { fill: #06262c; stroke: #22d3ee; }
+      .panel-w { fill: #2a2109; stroke: #f5b301; }
+      .panel-d { fill: #2b1113; stroke: #f87171; }
+      .panel-o { fill: #151b27; stroke: #4a5872; }
+      .band { fill: #111725; }
+      .t { fill: #e6ebef; }
+      .l { fill: #cfd7e2; }
+      .d { fill: #93a0b4; }
+      .m { fill: #93a0b4; }
+      .a { fill: #22d3ee; }
+      .ok { fill: #34d399; }
+      .no { fill: #f87171; }
+      .conn { stroke: #4a5872; }
+      .conn-a { stroke: #22d3ee; }
+      .conn-o { stroke: #4a5872; }
+      .head { fill: #4a5872; }
+      .head-a { fill: #22d3ee; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+    <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head-a" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  
+  <rect class="bg" x="0" y="0" width="800" height="460" rx="10"/>
+  <rect class="band" x="20" y="20" width="260" height="420" rx="9"/>
+  <text class="t" x="36" y="44">V2 pipeline tables (tracking, 4a)</text>
+  <rect class="band" x="520" y="20" width="260" height="420" rx="9"/>
+  <text class="t" x="536" y="44">Core tree</text>
+  <rect class="panel-o" x="36" y="60" width="228" height="62" rx="9"/>
+  <text class="l" x="48" y="80">pipeline_folder_label</text>
+  <text class="m" x="48" y="96">folder_id, kind</text>
+  <text class="d" x="48" y="112">roots, asset types, departments</text>
+  <rect class="panel" x="36" y="136" width="228" height="46" rx="9"/>
+  <text class="l" x="48" y="156">Episode</text>
+  <text class="m" x="48" y="172">folder_id</text>
+  <rect class="panel" x="36" y="196" width="228" height="46" rx="9"/>
+  <text class="l" x="48" y="216">Sequence</text>
+  <text class="m" x="48" y="232">folder_id</text>
+  <rect class="panel" x="36" y="256" width="228" height="46" rx="9"/>
+  <text class="l" x="48" y="276">Shot</text>
+  <text class="m" x="48" y="292">folder_id</text>
+  <rect class="panel" x="36" y="316" width="228" height="46" rx="9"/>
+  <text class="l" x="48" y="336">Asset</text>
+  <text class="m" x="48" y="352">folder_id</text>
+  <rect class="panel" x="36" y="376" width="228" height="46" rx="9"/>
+  <text class="l" x="48" y="396">Task</text>
+  <text class="m" x="48" y="412">media_id</text>
+  <rect class="panel-a" x="536" y="116" width="228" height="46" rx="9"/>
+  <text class="a" x="548" y="136">folder</text>
+  <text class="m" x="548" y="152">path (ltree), name, order</text>
+  <rect class="panel-a" x="536" y="256" width="228" height="46" rx="9"/>
+  <text class="a" x="548" y="276">media</text>
+  <text class="m" x="548" y="292">folderId, headVersionId</text>
+  <rect class="panel" x="536" y="376" width="228" height="46" rx="9"/>
+  <text class="l" x="548" y="396">Version</text>
+  <text class="m" x="548" y="412">mediaId, its only parent</text>
+  <path class="conn" d="M264 91 L400 91 L400 139 L536 139" marker-end="url(#arrow)"/>
+  <path class="conn" d="M264 159 L400 159 L400 139"/>
+  <path class="conn" d="M264 219 L400 219 L400 139"/>
+  <path class="conn" d="M264 279 L400 279 L400 139"/>
+  <path class="conn" d="M264 339 L400 339 L400 139"/>
+  <path class="conn" d="M264 399 L460 399 L460 279 L536 279" marker-end="url(#arrow)"/>
+  <path class="conn" d="M650 162 L650 256" marker-end="url(#arrow)"/>
+  <text class="d" x="660" y="214">folderId</text>
+  <path class="conn-a" d="M650 376 L650 302" marker-end="url(#arrow-a)"/>
+  <text class="d" x="660" y="344">mediaId</text>
+  <text class="d" x="300" y="444">Every arrow is a unique, indexed key.</text>
+</svg>

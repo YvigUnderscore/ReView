@@ -9,7 +9,7 @@ vi.mock('./prisma.js', () => ({
     task: { findMany: vi.fn() },
     asset: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn(), update: vi.fn() },
+    mediaFile: { findMany: vi.fn(), update: vi.fn() },
   },
 }));
 vi.mock('./storage.js', () => ({
@@ -25,8 +25,8 @@ const setting = vi.mocked(prisma.setting.findUnique);
 const taskFindMany = vi.mocked(prisma.task.findMany);
 const assetFindMany = vi.mocked(prisma.asset.findMany);
 const versionFindMany = vi.mocked(prisma.version.findMany);
-const mediaFindMany = vi.mocked(prisma.mediaObject.findMany);
-const mediaUpdate = vi.mocked(prisma.mediaObject.update);
+const mediaFindMany = vi.mocked(prisma.mediaFile.findMany);
+const mediaUpdate = vi.mocked(prisma.mediaFile.update);
 const deletePrefix = vi.mocked(storage.deletePrefix);
 const deleteObject = vi.mocked(storage.deleteObject);
 
@@ -45,6 +45,21 @@ function seed(nbTasks: number, perTask: number, nbAssets = 3, perAsset = 5) {
   for (let a = 1; a <= nbAssets; a += 1)
     for (let v = 0; v < perAsset; v += 1) versions.push({ id: id++, taskId: null, assetId: a });
   return versions;
+}
+
+/** The task ids of a `versionTaskIs({ id: { in } })` filter, if that is the filter. */
+function taskFilterIds(where: Record<string, unknown>): number[] | undefined {
+  const task = (where as { stack?: { is?: { task?: { is?: { id?: { in?: number[] } } | null } } } }).stack?.is
+    ?.task?.is;
+  return task?.id?.in;
+}
+
+/** The asset ids of a `versionOwnAssetIs({ id: { in } })` filter, if that is the filter. */
+function assetFilterIds(where: Record<string, unknown>): number[] | undefined {
+  const folder = (
+    where as { stack?: { is?: { folder?: { OR?: [{ asset?: { is?: { id?: { in?: number[] } } } }] } } } }
+  ).stack?.is?.folder;
+  return folder?.OR?.[0].asset?.is?.id?.in;
 }
 
 /** Wires the Prisma mocks to the probe database, honouring cursor / `take` / `in`. */
@@ -66,9 +81,9 @@ function wire(versions: Version[], mediaFor: (versionId: number) => number[] = (
   assetFindMany.mockImplementation(((args: { take: number; cursor?: { id: number } }) =>
     page(assetIds, args)) as never);
   versionFindMany.mockImplementation(((args: unknown) => {
-    const w = (args as { where: { taskId?: { in?: number[] } | null; assetId?: { in?: number[] } } }).where;
-    const byTask = w.taskId && typeof w.taskId === 'object' ? w.taskId.in : undefined;
-    const byAsset = w.assetId?.in;
+    const { where } = args as { where: Record<string, unknown> };
+    const byTask = taskFilterIds(where);
+    const byAsset = assetFilterIds(where);
     // Without a parent filter (the former implementation), the WHOLE table is returned: exactly what the
     // test must be able to observe.
     const rows = byTask
@@ -76,7 +91,18 @@ function wire(versions: Version[], mediaFor: (versionId: number) => number[] = (
       : byAsset
         ? versions.filter((v) => v.taskId == null && v.assetId != null && byAsset.includes(v.assetId))
         : versions;
-    return rows.map((v) => ({ ...v }));
+    // The row shape of `versionParentSelect`: a version with a task sits in the task's media.
+    return rows.map((v) => ({
+      id: v.id,
+      stack: {
+        task: v.taskId != null ? { id: v.taskId } : null,
+        folder: {
+          asset: v.taskId == null && v.assetId != null ? { id: v.assetId } : null,
+          pipeline: null,
+          parent: null,
+        },
+      },
+    }));
   }) as never);
   mediaFindMany.mockImplementation(((args: unknown) => {
     const ids = (args as { where: { versionId: { in: number[] } } }).where.versionId.in;
@@ -128,7 +154,7 @@ describe('purgeObsoleteDerived — strict equivalence with the global load (PERF
     // No query without a parent filter: `where` always carries an `in`.
     for (const call of versionFindMany.mock.calls) {
       const w = (call[0] as { where: Record<string, unknown> }).where;
-      expect('taskId' in w || 'assetId' in w).toBe(true);
+      expect(taskFilterIds(w) ?? assetFilterIds(w)).toBeDefined();
     }
   });
 

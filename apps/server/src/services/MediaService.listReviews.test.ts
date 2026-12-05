@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { mediaObject: { findMany: vi.fn(), count: vi.fn() } },
+  prisma: { mediaFile: { findMany: vi.fn(), count: vi.fn() } },
 }));
 vi.mock('../lib/storage.js', () => ({
   storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
@@ -20,13 +20,15 @@ vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 import { listReviews } from './MediaService.js';
 import { prisma } from '../lib/prisma.js';
 import { Role, type Prisma } from '../generated/prisma/client.js';
+import { versionOwnAssetIs, versionTaskIs } from '../lib/versionParent.js';
+import { withStack } from '../lib/versionParentFixture.js';
 
-const findMany = vi.mocked(prisma.mediaObject.findMany);
-const count = vi.mocked(prisma.mediaObject.count);
+const findMany = vi.mocked(prisma.mediaFile.findMany);
+const count = vi.mocked(prisma.mediaFile.count);
 const page = { page: 1, pageSize: 100, order: 'desc' as const };
 const artist = { id: 3, role: Role.ARTIST };
 
-function lastWhere(): Prisma.MediaObjectWhereInput {
+function lastWhere(): Prisma.MediaFileWhereInput {
   return findMany.mock.calls[0]![0]!.where!;
 }
 
@@ -41,18 +43,20 @@ describe('MediaService.listReviews: global Reviews page (12.C)', () => {
     await listReviews(artist, {}, page);
     const where = lastWhere();
     expect(where.AND).toEqual([{ OR: [{ published: true }, { published: false, uploaderId: 3 }] }]);
-    const version = where.version as { OR: { task?: { shot?: { project: unknown } } }[] };
-    expect(version.OR[0]!.task!.shot!.project).toMatchObject({
-      memberships: { some: { userId: 3 } },
-    });
+    // A shot's task, an asset's task, the asset itself: each read through the version's media.
+    const version = where.version as { OR: unknown[] };
+    const project = { deletedAt: null, memberships: { some: { userId: 3 } } };
+    expect(version.OR[0]).toEqual(versionTaskIs({ shot: { is: { deletedAt: null, project } } }));
   });
 
   it('status=draft: only my drafts; ADMIN without membership filter', async () => {
     await listReviews({ id: 1, role: Role.ADMIN }, { status: 'draft', projectId: 7 }, page);
     const where = lastWhere();
     expect(where.AND).toEqual([{ published: false, uploaderId: 1 }]);
-    const version = where.version as { OR: { asset?: { project: unknown } }[] };
-    expect(version.OR[2]!.asset!.project).toEqual({ deletedAt: null, id: 7 });
+    const version = where.version as { OR: unknown[] };
+    expect(version.OR[2]).toEqual(
+      versionOwnAssetIs({ deletedAt: null, project: { deletedAt: null, id: 7 } }),
+    );
   });
 
   it('assigned=me: only the versions whose review is entrusted to me (Phase 49)', async () => {
@@ -78,12 +82,14 @@ describe('MediaService.listReviews: global Reviews page (12.C)', () => {
         uploader: { id: 2, name: 'Ana' },
         version: {
           name: 'V02',
-          task: {
-            name: 'Comp',
-            shot: { code: 'SH010', sequence: { code: 'SQ01' }, project: { id: 7, name: 'Film' } },
+          ...withStack({
+            task: {
+              name: 'Comp',
+              shot: { code: 'SH010', sequence: { code: 'SQ01' }, project: { id: 7, name: 'Film' } },
+              asset: null,
+            },
             asset: null,
-          },
-          asset: null,
+          }),
         },
       },
     ] as never);
@@ -117,7 +123,10 @@ describe('MediaService.listReviews: global Reviews page (12.C)', () => {
         thumbnailKey: 'thumbs/6.jpg',
         metadata: { timelineSprite: { key: 'sprites/6.jpg', count: 20, cols: 5, rows: 4 } },
         uploader: null,
-        version: { name: 'V01', task: null, asset: { name: 'Hero', project: { id: 7, name: 'Film' } } },
+        version: {
+          name: 'V01',
+          ...withStack({ task: null, asset: { name: 'Hero', project: { id: 7, name: 'Film' } } }),
+        },
       },
     ] as never);
     count.mockResolvedValue(1);
@@ -141,7 +150,10 @@ describe('MediaService.listReviews: global Reviews page (12.C)', () => {
         thumbnailKey: null,
         metadata: { timelineSprite: { key: 'sprites/7.jpg', count: 10, cols: 5, rows: 2 } },
         uploader: null,
-        version: { name: 'V01', task: null, asset: { name: 'Hero', project: { id: 7, name: 'Film' } } },
+        version: {
+          name: 'V01',
+          ...withStack({ task: null, asset: { name: 'Hero', project: { id: 7, name: 'Film' } } }),
+        },
       },
     ] as never);
     count.mockResolvedValue(1);

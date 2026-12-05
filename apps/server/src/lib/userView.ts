@@ -105,24 +105,6 @@ export async function toPublicUser<T extends RawUserIdentity>(
   };
 }
 
-/** Fields to select to build a public view: only what is strictly necessary. */
-export const publicUserSelect = {
-  select: {
-    id: true,
-    name: true,
-    email: true,
-    firstName: true,
-    lastName: true,
-    username: true,
-    avatarKey: true,
-  },
-} as const;
-
-/** Replaces the raw author of each row with its public view (avatar, displayName). */
-export async function withPublicAuthors<T extends { createdBy: RawUserIdentity }>(rows: T[]) {
-  return Promise.all(rows.map(async (r) => ({ ...r, createdBy: await toPublicUser(r.createdBy) })));
-}
-
 /**
  * View of the logged-in user, returned by all routes that open or replay a session
  * (`/api/auth/login`, `/api/auth/2fa/verify`, `/api/auth/me`).

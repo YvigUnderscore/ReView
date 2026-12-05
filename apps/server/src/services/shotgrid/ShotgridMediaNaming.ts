@@ -23,7 +23,7 @@ export async function realignMediaNames(
   code: string,
 ): Promise<number> {
   if (ctx.settings.media.naming !== 'sgCode') return 0;
-  const media = await prisma.mediaObject.findMany({
+  const media = await prisma.mediaFile.findMany({
     where: { versionId, deletedAt: null },
     select: { id: true, originalName: true, mimeType: true, metadata: true },
   });
@@ -37,7 +37,7 @@ export async function realignMediaNames(
     const sourceFilename = typeof meta.sourceFilename === 'string' ? meta.sourceFilename : item.originalName;
     const wanted = sgMediaName({ code, sourceFilename, mimeType: item.mimeType });
     if (wanted === item.originalName) continue;
-    await prisma.mediaObject.update({
+    await prisma.mediaFile.update({
       where: { id: item.id },
       data: {
         originalName: wanted,

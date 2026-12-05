@@ -249,7 +249,7 @@ export interface CompletePublishInput {
  * failing on the grounds that they cannot validate their own version.
  */
 export async function complete(actor: Actor, mediaId: number, input: CompletePublishInput = {}) {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id: mediaId },
     select: { id: true, versionId: true, uploaderId: true },
   });

@@ -118,20 +118,6 @@ export interface TimelineView {
   latestRevision: number | null;
 }
 
-/** Frozen line of a revision: labels copied at capture time. */
-export interface TimelineSnapshotItem {
-  id: number;
-  order: number;
-  shotId: number | null;
-  shotCode: string;
-  sequenceCode: string | null;
-  versionId: number | null;
-  versionName: string | null;
-  mediaId: number | null;
-  department: string | null;
-  duration: number;
-}
-
 export interface TimelineSnapshotSummary {
   id: number;
   revision: number;
@@ -139,18 +125,4 @@ export interface TimelineSnapshotSummary {
   createdAt: string;
   createdBy: UserRef | null;
   _count: { items: number };
-}
-
-/** Difference between two revisions: shots added, removed, re-versioned. */
-export interface TimelineDiff {
-  added: string[];
-  removed: string[];
-  changed: { shotCode: string; from: string | null; to: string | null }[];
-}
-
-/** GET /api/timelines/:id/snapshots/:revision */
-export interface TimelineSnapshotDetail {
-  snapshot: TimelineSnapshotSummary & { items: TimelineSnapshotItem[] };
-  diff: TimelineDiff | null;
-  previousRevision: number | null;
 }

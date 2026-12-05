@@ -95,6 +95,7 @@ export default function LoginPage() {
     // is readable by them. So we only honour the return if THIS browser itself started the
     // SSO flow, a marker set on click and consumed here.
     if ((sso || tfa) && !consumeSsoFlowMarker()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the message comes from a one-shot read of the URL fragment and the SSO marker (external state, consumed here)
       setError(t('login.ssoUnsolicited'));
       return;
     }

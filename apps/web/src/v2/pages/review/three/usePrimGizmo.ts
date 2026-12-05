@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type * as THREE from 'three';
 import type { TransformControls } from 'three/addons/controls/TransformControls.js';
 import type { SceneViewer } from '../viewer/sceneHandle';
@@ -52,13 +52,16 @@ export function usePrimGizmo(
   const { enabled, mode, selectionKey, syncKey } = opts;
   const { ready, getSceneHandle } = viewer;
   const targetsRef = useRef(opts.targets);
-  targetsRef.current = opts.targets;
   const repsRef = useRef(opts.representatives);
-  repsRef.current = opts.representatives;
   const onCommitRef = useRef(opts.onCommit);
-  onCommitRef.current = opts.onCommit;
   const modeRef = useRef(mode);
-  modeRef.current = mode;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    targetsRef.current = opts.targets;
+    repsRef.current = opts.representatives;
+    onCommitRef.current = opts.onCommit;
+    modeRef.current = mode;
+  });
   const controlRef = useRef<TransformControls | null>(null);
   const syncRef = useRef<(() => void) | null>(null);
 

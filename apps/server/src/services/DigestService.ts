@@ -10,6 +10,7 @@ import { unsubscribeUrl } from '../lib/unsubscribe.js';
 import { mailLayout, MAIL_ACCENT, MAIL_BORDER, MAIL_MUTED } from '../lib/mailTemplate.js';
 import { displayName } from '../lib/userView.js';
 import { resolveUserLocale } from '../lib/settings.js';
+import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { formatTag, t, type Locale } from '../i18n/index.js';
 
 /**
@@ -42,9 +43,7 @@ async function buildProjectDigest(
   since: Date,
   locale: Locale,
 ): Promise<ProjectDigest | null> {
-  const inProject = {
-    OR: [{ task: { OR: [{ shot: { projectId } }, { asset: { projectId } }] } }, { asset: { projectId } }],
-  };
+  const inProject = versionUnderShotOrAsset({ projectId });
   const [versions, media, comments] = await Promise.all([
     prisma.version.findMany({
       where: { deletedAt: null, createdAt: { gte: since }, ...inProject },
@@ -55,11 +54,13 @@ async function buildProjectDigest(
         author: {
           select: { name: true, username: true, firstName: true, lastName: true, email: true, id: true },
         },
-        task: { select: { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } } },
-        asset: { select: { name: true } },
+        ...versionParentSelect(
+          { name: true, shot: { select: { code: true } }, asset: { select: { name: true } } },
+          { name: true },
+        ),
       },
     }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where: { deletedAt: null, published: true, createdAt: { gte: since }, version: inProject },
       orderBy: { createdAt: 'desc' },
       take: 20,
@@ -92,10 +93,13 @@ async function buildProjectDigest(
   return {
     projectId,
     projectName,
-    versions: versions.map((v) => ({
-      label: `${v.name} — ${v.task ? `${v.task.shot?.code ?? v.task.asset?.name ?? ''} · ${v.task.name}` : (v.asset?.name ?? '')}`,
-      author: who(v.author),
-    })),
+    versions: versions.map((v) => {
+      const { task, asset } = versionParent(v);
+      return {
+        label: `${v.name} — ${task ? `${task.shot?.code ?? task.asset?.name ?? ''} · ${task.name}` : (asset?.name ?? '')}`,
+        author: who(v.author),
+      };
+    }),
     media: media.map((m) => ({
       label: `${m.originalName} (${m.version.name})`,
       uploader: who(m.uploader),

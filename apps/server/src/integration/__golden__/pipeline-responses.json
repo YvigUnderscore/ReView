@@ -1,0 +1,1574 @@
+{
+  "v1 project": {
+    "status": 200,
+    "body": {
+      "project": {
+        "id": "<project#1>",
+        "code": "responses-<suffix>",
+        "name": "Responses <suffix>",
+        "status": "ACTIVE",
+        "description": null,
+        "startFrame": 1001,
+        "path": "responses-<suffix>",
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 project shots": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "<shot#1>",
+          "code": "SH0100",
+          "name": "SH0100",
+          "startFrame": null,
+          "endFrame": null,
+          "order": 0,
+          "projectId": "<project#1>",
+          "sequence": {
+            "id": "<sequence#1>",
+            "code": "SQ010"
+          },
+          "path": "responses-<suffix>/SQ010/SH0100"
+        },
+        {
+          "id": "<shot#2>",
+          "code": "SH0200",
+          "name": "SH0200",
+          "startFrame": null,
+          "endFrame": null,
+          "order": 0,
+          "projectId": "<project#1>",
+          "sequence": {
+            "id": "<sequence#2>",
+            "code": "SQ020"
+          },
+          "path": "responses-<suffix>/SQ020/SH0200"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "hasMore": false
+    }
+  },
+  "v1 project assets": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "<asset#1>",
+          "name": "Hero",
+          "type": "CHARACTER",
+          "description": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/assets/Hero"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "hasMore": false
+    }
+  },
+  "v1 project tasks": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "<task#1>",
+          "name": "anim",
+          "type": "ANIMATION",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "shot",
+            "id": "<shot#1>",
+            "code": "SH0100",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/SQ010/SH0100"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<task#2>",
+          "name": "comp",
+          "type": "COMPOSITING",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "shot",
+            "id": "<shot#1>",
+            "code": "SH0100",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/SQ010/SH0100"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/comp",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<task#3>",
+          "name": "anim",
+          "type": "ANIMATION",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "shot",
+            "id": "<shot#2>",
+            "code": "SH0200",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/SQ020/SH0200"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ020/SH0200/anim",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<task#4>",
+          "name": "model",
+          "type": "MODELING",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "asset",
+            "id": "<asset#1>",
+            "code": "Hero",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/assets/Hero"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/assets/Hero/model",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        }
+      ],
+      "total": 4,
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "hasMore": false
+    }
+  },
+  "v1 project versions": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "<version#1>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#4>",
+            "name": "model"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/assets/Hero/model/V01",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<version#2>",
+          "name": "V01",
+          "status": "PUBLISHED",
+          "published": true,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": null,
+          "asset": {
+            "id": "<asset#1>",
+            "name": "Hero"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/assets/Hero/V01",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<version#3>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#2>",
+            "name": "comp"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/comp/V01",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<version#4>",
+          "name": "V02",
+          "status": "PUBLISHED",
+          "published": true,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#1>",
+            "name": "anim"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<version#5>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#1>",
+            "name": "anim"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim/V01",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        }
+      ],
+      "total": 5,
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "hasMore": false
+    }
+  },
+  "v1 shot": {
+    "status": 200,
+    "body": {
+      "shot": {
+        "id": "<shot#1>",
+        "code": "SH0100",
+        "name": "SH0100",
+        "startFrame": null,
+        "endFrame": null,
+        "order": 0,
+        "projectId": "<project#1>",
+        "sequence": {
+          "id": "<sequence#1>",
+          "code": "SQ010"
+        },
+        "path": "responses-<suffix>/SQ010/SH0100"
+      }
+    }
+  },
+  "v1 asset": {
+    "status": 200,
+    "body": {
+      "asset": {
+        "id": "<asset#1>",
+        "name": "Hero",
+        "type": "CHARACTER",
+        "description": null,
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/assets/Hero"
+      }
+    }
+  },
+  "v1 shot tasks": {
+    "status": 200,
+    "body": {
+      "tasks": [
+        {
+          "id": "<task#1>",
+          "name": "anim",
+          "type": "ANIMATION",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "shot",
+            "id": "<shot#1>",
+            "code": "SH0100",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/SQ010/SH0100"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<task#2>",
+          "name": "comp",
+          "type": "COMPOSITING",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "shot",
+            "id": "<shot#1>",
+            "code": "SH0100",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/SQ010/SH0100"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/comp",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        }
+      ]
+    }
+  },
+  "v1 asset tasks": {
+    "status": 200,
+    "body": {
+      "tasks": [
+        {
+          "id": "<task#4>",
+          "name": "model",
+          "type": "MODELING",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "assignee": null,
+          "parent": {
+            "kind": "asset",
+            "id": "<asset#1>",
+            "code": "Hero",
+            "projectId": "<project#1>",
+            "path": "responses-<suffix>/assets/Hero"
+          },
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/assets/Hero/model",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        }
+      ]
+    }
+  },
+  "v1 task": {
+    "status": 200,
+    "body": {
+      "task": {
+        "id": "<task#1>",
+        "name": "anim",
+        "type": "ANIMATION",
+        "status": "TODO",
+        "order": 0,
+        "startDate": null,
+        "dueDate": null,
+        "assignee": null,
+        "parent": {
+          "kind": "shot",
+          "id": "<shot#1>",
+          "code": "SH0100",
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100"
+        },
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/SQ010/SH0100/anim",
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 task versions": {
+    "status": 200,
+    "body": {
+      "versions": [
+        {
+          "id": "<version#4>",
+          "name": "V02",
+          "status": "PUBLISHED",
+          "published": true,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#1>",
+            "name": "anim"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        },
+        {
+          "id": "<version#5>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "task": {
+            "id": "<task#1>",
+            "name": "anim"
+          },
+          "asset": null,
+          "projectId": "<project#1>",
+          "path": "responses-<suffix>/SQ010/SH0100/anim/V01",
+          "createdAt": "<time>",
+          "updatedAt": "<time>"
+        }
+      ]
+    }
+  },
+  "v1 task latest": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#4>",
+        "name": "V02",
+        "status": "PUBLISHED",
+        "published": true,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "task": {
+          "id": "<task#1>",
+          "name": "anim"
+        },
+        "asset": null,
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+        "media": [
+          {
+            "id": "<media#1>",
+            "kind": "IMAGE",
+            "status": "READY",
+            "filename": "SH0100_anim_<suffix>_v002.jpg",
+            "mimeType": "image/png",
+            "size": 64,
+            "published": true,
+            "createdAt": "<time>"
+          }
+        ],
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 version": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#4>",
+        "name": "V02",
+        "status": "PUBLISHED",
+        "published": true,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "task": {
+          "id": "<task#1>",
+          "name": "anim"
+        },
+        "asset": null,
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+        "media": [
+          {
+            "id": "<media#1>",
+            "kind": "IMAGE",
+            "status": "READY",
+            "filename": "SH0100_anim_<suffix>_v002.jpg",
+            "mimeType": "image/png",
+            "size": 64,
+            "published": true,
+            "createdAt": "<time>"
+          }
+        ],
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 asset version": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#2>",
+        "name": "V01",
+        "status": "PUBLISHED",
+        "published": true,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "task": null,
+        "asset": {
+          "id": "<asset#1>",
+          "name": "Hero"
+        },
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/assets/Hero/V01",
+        "media": [
+          {
+            "id": "<media#2>",
+            "kind": "IMAGE",
+            "status": "READY",
+            "filename": "hero_<suffix>.jpg",
+            "mimeType": "image/jpeg",
+            "size": 64,
+            "published": true,
+            "createdAt": "<time>"
+          }
+        ],
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 version media": {
+    "status": 200,
+    "body": {
+      "media": [
+        {
+          "id": "<media#1>",
+          "kind": "IMAGE",
+          "status": "READY",
+          "filename": "SH0100_anim_<suffix>_v002.jpg",
+          "mimeType": "image/png",
+          "size": 64,
+          "published": true,
+          "createdAt": "<time>"
+        }
+      ]
+    }
+  },
+  "v1 media": {
+    "status": 200,
+    "body": {
+      "media": {
+        "id": "<media#1>",
+        "kind": "IMAGE",
+        "status": "READY",
+        "filename": "SH0100_anim_<suffix>_v002.jpg",
+        "mimeType": "image/png",
+        "size": 64,
+        "published": true,
+        "createdAt": "<time>"
+      },
+      "versionId": "<version#4>"
+    }
+  },
+  "v1 latest by shot": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#3>",
+        "name": "V01",
+        "status": "DRAFT",
+        "published": false,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "task": {
+          "id": "<task#2>",
+          "name": "comp"
+        },
+        "asset": null,
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/SQ010/SH0100/comp/V01",
+        "media": [
+          {
+            "id": "<media#3>",
+            "kind": "IMAGE",
+            "status": "UPLOADING",
+            "filename": "SH0100_comp_<suffix>_v001.jpg",
+            "mimeType": "image/png",
+            "size": 0,
+            "published": true,
+            "createdAt": "<time>"
+          }
+        ],
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 latest by task path": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#4>",
+        "name": "V02",
+        "status": "PUBLISHED",
+        "published": true,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "task": {
+          "id": "<task#1>",
+          "name": "anim"
+        },
+        "asset": null,
+        "projectId": "<project#1>",
+        "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+        "media": [
+          {
+            "id": "<media#1>",
+            "kind": "IMAGE",
+            "status": "READY",
+            "filename": "SH0100_anim_<suffix>_v002.jpg",
+            "mimeType": "image/png",
+            "size": 64,
+            "published": true,
+            "createdAt": "<time>"
+          }
+        ],
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      }
+    }
+  },
+  "v1 resolve": {
+    "status": 200,
+    "body": {
+      "kind": "version",
+      "path": "responses-<suffix>/SQ010/SH0100/anim/V02",
+      "project": {
+        "id": "<project#1>",
+        "code": "responses-<suffix>",
+        "name": "Responses <suffix>",
+        "status": "ACTIVE",
+        "description": null,
+        "startFrame": 1001,
+        "path": "responses-<suffix>",
+        "createdAt": "<time>",
+        "updatedAt": "<time>"
+      },
+      "sequence": {
+        "id": "<sequence#1>",
+        "name": "SQ010",
+        "code": "SQ010",
+        "order": 0,
+        "projectId": "<project#1>",
+        "project": {
+          "slug": "responses-<suffix>"
+        }
+      },
+      "shot": {
+        "id": "<shot#1>",
+        "name": "SH0100",
+        "code": "SH0100",
+        "startFrame": null,
+        "endFrame": null,
+        "order": 0,
+        "projectId": "<project#1>",
+        "project": {
+          "slug": "responses-<suffix>"
+        },
+        "sequence": {
+          "id": "<sequence#1>",
+          "code": "SQ010"
+        }
+      },
+      "asset": null,
+      "task": {
+        "id": "<task#1>",
+        "name": "anim",
+        "type": "ANIMATION",
+        "department": "ANIMATION",
+        "status": "TODO",
+        "order": 0,
+        "startDate": null,
+        "dueDate": null,
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "assignee": null,
+        "shot": {
+          "id": "<shot#1>",
+          "code": "SH0100",
+          "projectId": "<project#1>",
+          "project": {
+            "slug": "responses-<suffix>"
+          },
+          "sequence": {
+            "code": "SQ010"
+          }
+        },
+        "asset": null
+      },
+      "version": {
+        "id": "<version#4>",
+        "name": "V02",
+        "status": "PUBLISHED",
+        "published": true,
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>",
+          "username": null,
+          "email": "<person>"
+        },
+        "reviewStatus": null,
+        "task": {
+          "id": "<task#1>",
+          "name": "anim",
+          "type": "ANIMATION",
+          "department": "ANIMATION",
+          "status": "TODO",
+          "order": 0,
+          "startDate": null,
+          "dueDate": null,
+          "createdAt": "<time>",
+          "updatedAt": "<time>",
+          "assignee": null,
+          "shot": {
+            "id": "<shot#1>",
+            "code": "SH0100",
+            "projectId": "<project#1>",
+            "project": {
+              "slug": "responses-<suffix>"
+            },
+            "sequence": {
+              "code": "SQ010"
+            }
+          },
+          "asset": null
+        },
+        "asset": null
+      }
+    }
+  },
+  "v1 version comments": {
+    "status": 200,
+    "body": {
+      "comments": []
+    }
+  },
+  "v1 version reviewers": {
+    "status": 200,
+    "body": {
+      "reviewers": []
+    }
+  },
+  "v1 version decisions": {
+    "status": 200,
+    "body": {
+      "decisions": []
+    }
+  },
+  "web task versions": {
+    "status": 200,
+    "body": {
+      "versions": [
+        {
+          "id": "<version#4>",
+          "name": "V02",
+          "status": "PUBLISHED",
+          "published": true,
+          "transform": null,
+          "createdAt": "<time>",
+          "updatedAt": "<time>",
+          "deletedAt": null,
+          "taskId": "<task#1>",
+          "assetId": null,
+          "mediaId": "<stack#1>",
+          "deletedBatchId": null,
+          "authorId": "<author#1>",
+          "reviewStatusId": null,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "_count": {
+            "media": 1
+          },
+          "draftCount": 0
+        },
+        {
+          "id": "<version#5>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "transform": null,
+          "createdAt": "<time>",
+          "updatedAt": "<time>",
+          "deletedAt": null,
+          "taskId": "<task#1>",
+          "assetId": null,
+          "mediaId": "<stack#1>",
+          "deletedBatchId": null,
+          "authorId": "<author#1>",
+          "reviewStatusId": null,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "_count": {
+            "media": 1
+          },
+          "draftCount": 0
+        }
+      ]
+    }
+  },
+  "web asset versions": {
+    "status": 200,
+    "body": {
+      "versions": [
+        {
+          "id": "<version#2>",
+          "name": "V01",
+          "status": "PUBLISHED",
+          "published": true,
+          "transform": null,
+          "createdAt": "<time>",
+          "updatedAt": "<time>",
+          "deletedAt": null,
+          "taskId": null,
+          "assetId": "<asset#1>",
+          "mediaId": "<stack#2>",
+          "deletedBatchId": null,
+          "authorId": "<author#1>",
+          "reviewStatusId": null,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "_count": {
+            "media": 1
+          },
+          "draftCount": 0
+        }
+      ]
+    }
+  },
+  "web asset task versions": {
+    "status": 200,
+    "body": {
+      "versions": [
+        {
+          "id": "<version#1>",
+          "name": "V01",
+          "status": "DRAFT",
+          "published": false,
+          "transform": null,
+          "createdAt": "<time>",
+          "updatedAt": "<time>",
+          "deletedAt": null,
+          "taskId": "<task#4>",
+          "assetId": null,
+          "mediaId": "<stack#3>",
+          "deletedBatchId": null,
+          "authorId": "<author#1>",
+          "reviewStatusId": null,
+          "author": {
+            "id": "<author#1>",
+            "name": "<person>"
+          },
+          "reviewStatus": null,
+          "_count": {
+            "media": 0
+          },
+          "draftCount": 0
+        }
+      ]
+    }
+  },
+  "web version": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#4>",
+        "name": "V02",
+        "status": "PUBLISHED",
+        "published": true,
+        "transform": null,
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "deletedAt": null,
+        "taskId": "<task#1>",
+        "assetId": null,
+        "mediaId": "<stack#1>",
+        "deletedBatchId": null,
+        "authorId": "<author#1>",
+        "reviewStatusId": null,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "media": [
+          {
+            "id": "<media#1>",
+            "kind": "IMAGE",
+            "originalName": "SH0100_anim_<suffix>_v002.jpg",
+            "status": "READY",
+            "published": true,
+            "thumbnailUrl": null
+          }
+        ]
+      }
+    }
+  },
+  "web asset version": {
+    "status": 200,
+    "body": {
+      "version": {
+        "id": "<version#2>",
+        "name": "V01",
+        "status": "PUBLISHED",
+        "published": true,
+        "transform": null,
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "deletedAt": null,
+        "taskId": null,
+        "assetId": "<asset#1>",
+        "mediaId": "<stack#2>",
+        "deletedBatchId": null,
+        "authorId": "<author#1>",
+        "reviewStatusId": null,
+        "author": {
+          "id": "<author#1>",
+          "name": "<person>"
+        },
+        "reviewStatus": null,
+        "media": [
+          {
+            "id": "<media#2>",
+            "kind": "IMAGE",
+            "originalName": "hero_<suffix>.jpg",
+            "status": "READY",
+            "published": true,
+            "thumbnailUrl": null
+          }
+        ]
+      }
+    }
+  },
+  "web shot": {
+    "status": 200,
+    "body": {
+      "shot": {
+        "id": "<shot#1>",
+        "projectId": "<project#1>",
+        "sequenceId": "<sequence#1>",
+        "name": "SH0100",
+        "code": "SH0100",
+        "startFrame": null,
+        "endFrame": null,
+        "order": 0,
+        "settings": {},
+        "description": null,
+        "thumbnailKey": null,
+        "updatedAt": "<time>",
+        "pipelineStatusId": null,
+        "omitted": false,
+        "deletedAt": null,
+        "hiddenAt": null,
+        "hiddenReason": null,
+        "hiddenRuleId": null,
+        "folderId": "<folder#1>",
+        "sequence": {
+          "id": "<sequence#1>",
+          "projectId": "<project#1>",
+          "episodeId": null,
+          "name": "SQ010",
+          "code": "SQ010",
+          "order": 0,
+          "description": null,
+          "thumbnailKey": null,
+          "settings": {},
+          "updatedAt": "<time>",
+          "pipelineStatusId": null,
+          "deletedAt": null,
+          "hiddenAt": null,
+          "hiddenReason": null,
+          "hiddenRuleId": null,
+          "folderId": "<folder#2>"
+        },
+        "tasks": [
+          {
+            "id": "<task#1>",
+            "type": "ANIMATION",
+            "status": "TODO",
+            "pipelineStatusId": null,
+            "name": "anim",
+            "departmentId": null,
+            "department": "ANIMATION",
+            "description": null,
+            "order": 0,
+            "startDate": null,
+            "dueDate": null,
+            "checklist": [],
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "shotId": "<shot#1>",
+            "assetId": null,
+            "assigneeId": null,
+            "sourceCommentId": null,
+            "mediaId": "<stack#1>",
+            "assignee": null
+          },
+          {
+            "id": "<task#2>",
+            "type": "COMPOSITING",
+            "status": "TODO",
+            "pipelineStatusId": null,
+            "name": "comp",
+            "departmentId": null,
+            "department": "COMPOSITING",
+            "description": null,
+            "order": 0,
+            "startDate": null,
+            "dueDate": null,
+            "checklist": [],
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "shotId": "<shot#1>",
+            "assetId": null,
+            "assigneeId": null,
+            "sourceCommentId": null,
+            "mediaId": "<stack#4>",
+            "assignee": null
+          }
+        ],
+        "assets": [],
+        "departments": [],
+        "thumbnailUrl": null
+      }
+    }
+  },
+  "web shot tree": {
+    "status": 200,
+    "body": {
+      "departments": [
+        {
+          "key": "MODELING",
+          "name": "MODELING"
+        }
+      ],
+      "groups": [
+        {
+          "key": null,
+          "name": "",
+          "rank": -1,
+          "items": [
+            {
+              "id": "<group#1>",
+              "name": "anim",
+              "type": "ANIMATION",
+              "status": "TODO",
+              "pipelineStatusId": null,
+              "startDate": null,
+              "dueDate": null,
+              "department": "ANIMATION",
+              "assignee": null,
+              "versions": [
+                {
+                  "id": "<version#4>",
+                  "name": "V02",
+                  "status": "PUBLISHED",
+                  "published": true,
+                  "createdAt": "<time>",
+                  "author": {
+                    "id": "<author#1>",
+                    "name": "<person>",
+                    "username": null
+                  },
+                  "reviewStatus": null,
+                  "media": [
+                    {
+                      "id": "<media#1>",
+                      "kind": "IMAGE",
+                      "originalName": "SH0100_anim_<suffix>_v002.jpg",
+                      "mimeType": "image/png",
+                      "createdAt": "<time>",
+                      "thumbnailUrl": null
+                    }
+                  ]
+                },
+                {
+                  "id": "<version#5>",
+                  "name": "V01",
+                  "status": "DRAFT",
+                  "published": false,
+                  "createdAt": "<time>",
+                  "author": {
+                    "id": "<author#1>",
+                    "name": "<person>",
+                    "username": null
+                  },
+                  "reviewStatus": null,
+                  "media": [
+                    {
+                      "id": "<media#4>",
+                      "kind": "IMAGE",
+                      "originalName": "SH0100_anim_<suffix>_v001.jpg",
+                      "mimeType": "image/png",
+                      "createdAt": "<time>",
+                      "thumbnailUrl": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "<group#2>",
+              "name": "comp",
+              "type": "COMPOSITING",
+              "status": "TODO",
+              "pipelineStatusId": null,
+              "startDate": null,
+              "dueDate": null,
+              "department": "COMPOSITING",
+              "assignee": null,
+              "versions": [
+                {
+                  "id": "<version#3>",
+                  "name": "V01",
+                  "status": "DRAFT",
+                  "published": false,
+                  "createdAt": "<time>",
+                  "author": {
+                    "id": "<author#1>",
+                    "name": "<person>",
+                    "username": null
+                  },
+                  "reviewStatus": null,
+                  "media": [
+                    {
+                      "id": "<media#3>",
+                      "kind": "IMAGE",
+                      "originalName": "SH0100_comp_<suffix>_v001.jpg",
+                      "mimeType": "image/png",
+                      "createdAt": "<time>",
+                      "thumbnailUrl": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "latest": {
+        "versionId": "<version#4>",
+        "versionName": "V02",
+        "department": "ANIMATION",
+        "departmentName": "ANIMATION",
+        "taskId": "<task#1>",
+        "taskName": "anim",
+        "createdAt": "<time>",
+        "media": {
+          "id": "<media#1>",
+          "kind": "IMAGE",
+          "originalName": "SH0100_anim_<suffix>_v002.jpg",
+          "mimeType": "image/png",
+          "createdAt": "<time>",
+          "thumbnailUrl": null
+        }
+      }
+    }
+  },
+  "web shot latest": {
+    "status": 200,
+    "body": {
+      "latest": {
+        "versionId": "<version#4>",
+        "versionName": "V02",
+        "department": "ANIMATION",
+        "departmentName": "ANIMATION",
+        "taskId": "<task#1>",
+        "taskName": "anim",
+        "createdAt": "<time>",
+        "media": {
+          "id": "<media#1>",
+          "kind": "IMAGE",
+          "originalName": "SH0100_anim_<suffix>_v002.jpg",
+          "mimeType": "image/png",
+          "createdAt": "<time>",
+          "thumbnailUrl": null
+        }
+      }
+    }
+  },
+  "web asset": {
+    "status": 200,
+    "body": {
+      "asset": {
+        "id": "<asset#1>",
+        "projectId": "<project#1>",
+        "name": "Hero",
+        "type": "CHARACTER",
+        "typeLabel": null,
+        "description": null,
+        "thumbnailKey": null,
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "deletedAt": null,
+        "hiddenAt": null,
+        "hiddenReason": null,
+        "hiddenRuleId": null,
+        "pipelineStatusId": null,
+        "folderId": "<folder#3>",
+        "_count": {
+          "versions": 1,
+          "tasks": 1
+        },
+        "versions": [
+          {
+            "id": "<version#2>",
+            "name": "V01",
+            "status": "PUBLISHED",
+            "published": true,
+            "transform": null,
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "deletedAt": null,
+            "taskId": null,
+            "assetId": "<asset#1>",
+            "mediaId": "<stack#2>",
+            "deletedBatchId": null,
+            "authorId": "<author#1>",
+            "reviewStatusId": null
+          }
+        ],
+        "tasks": [
+          {
+            "id": "<task#4>",
+            "type": "MODELING",
+            "status": "TODO",
+            "pipelineStatusId": null,
+            "name": "model",
+            "departmentId": "<department#1>",
+            "department": "MODELING",
+            "description": null,
+            "order": 0,
+            "startDate": null,
+            "dueDate": null,
+            "checklist": [],
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "shotId": null,
+            "assetId": "<asset#1>",
+            "assigneeId": null,
+            "sourceCommentId": null,
+            "mediaId": "<stack#3>",
+            "assignee": null
+          }
+        ],
+        "shots": [],
+        "sequences": [],
+        "departments": [],
+        "thumbnailUrl": null
+      }
+    }
+  },
+  "web asset tree": {
+    "status": 200,
+    "body": {
+      "departments": [
+        {
+          "key": "MODELING",
+          "name": "MODELING"
+        }
+      ],
+      "groups": [
+        {
+          "key": "MODELING",
+          "name": "MODELING",
+          "rank": 0,
+          "items": [
+            {
+              "id": "<group#3>",
+              "name": "model",
+              "type": "MODELING",
+              "status": "TODO",
+              "pipelineStatusId": null,
+              "startDate": null,
+              "dueDate": null,
+              "department": "MODELING",
+              "assignee": null,
+              "versions": [
+                {
+                  "id": "<version#1>",
+                  "name": "V01",
+                  "status": "DRAFT",
+                  "published": false,
+                  "createdAt": "<time>",
+                  "author": {
+                    "id": "<author#1>",
+                    "name": "<person>",
+                    "username": null
+                  },
+                  "reviewStatus": null,
+                  "media": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": null,
+          "name": "",
+          "rank": -1,
+          "items": [
+            {
+              "id": null,
+              "name": "",
+              "type": null,
+              "pipelineStatusId": null,
+              "startDate": null,
+              "dueDate": null,
+              "status": null,
+              "department": null,
+              "assignee": null,
+              "versions": [
+                {
+                  "id": "<version#2>",
+                  "name": "V01",
+                  "status": "PUBLISHED",
+                  "published": true,
+                  "createdAt": "<time>",
+                  "author": {
+                    "id": "<author#1>",
+                    "name": "<person>",
+                    "username": null
+                  },
+                  "reviewStatus": null,
+                  "media": [
+                    {
+                      "id": "<media#2>",
+                      "kind": "IMAGE",
+                      "originalName": "hero_<suffix>.jpg",
+                      "mimeType": "image/jpeg",
+                      "createdAt": "<time>",
+                      "thumbnailUrl": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "latest": {
+        "versionId": "<version#2>",
+        "versionName": "V01",
+        "department": null,
+        "departmentName": null,
+        "taskId": null,
+        "taskName": null,
+        "createdAt": "<time>",
+        "media": {
+          "id": "<media#2>",
+          "kind": "IMAGE",
+          "originalName": "hero_<suffix>.jpg",
+          "mimeType": "image/jpeg",
+          "createdAt": "<time>",
+          "thumbnailUrl": null
+        }
+      }
+    }
+  },
+  "web asset latest": {
+    "status": 200,
+    "body": {
+      "latest": {
+        "versionId": "<version#2>",
+        "versionName": "V01",
+        "department": null,
+        "departmentName": null,
+        "taskId": null,
+        "taskName": null,
+        "createdAt": "<time>",
+        "media": {
+          "id": "<media#2>",
+          "kind": "IMAGE",
+          "originalName": "hero_<suffix>.jpg",
+          "mimeType": "image/jpeg",
+          "createdAt": "<time>",
+          "thumbnailUrl": null
+        }
+      }
+    }
+  },
+  "web task": {
+    "status": 200,
+    "body": {
+      "task": {
+        "id": "<task#1>",
+        "type": "ANIMATION",
+        "status": "TODO",
+        "pipelineStatusId": null,
+        "name": "anim",
+        "departmentId": null,
+        "department": "ANIMATION",
+        "description": null,
+        "order": 0,
+        "startDate": null,
+        "dueDate": null,
+        "checklist": [],
+        "createdAt": "<time>",
+        "updatedAt": "<time>",
+        "shotId": "<shot#1>",
+        "assetId": null,
+        "assigneeId": null,
+        "sourceCommentId": null,
+        "mediaId": "<stack#1>",
+        "assignee": null,
+        "versions": [
+          {
+            "id": "<version#4>",
+            "name": "V02",
+            "status": "PUBLISHED",
+            "published": true,
+            "transform": null,
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "deletedAt": null,
+            "taskId": "<task#1>",
+            "assetId": null,
+            "mediaId": "<stack#1>",
+            "deletedBatchId": null,
+            "authorId": "<author#1>",
+            "reviewStatusId": null
+          },
+          {
+            "id": "<version#5>",
+            "name": "V01",
+            "status": "DRAFT",
+            "published": false,
+            "transform": null,
+            "createdAt": "<time>",
+            "updatedAt": "<time>",
+            "deletedAt": null,
+            "taskId": "<task#1>",
+            "assetId": null,
+            "mediaId": "<stack#1>",
+            "deletedBatchId": null,
+            "authorId": "<author#1>",
+            "reviewStatusId": null
+          }
+        ],
+        "_count": {
+          "versions": 2
+        },
+        "shot": {
+          "id": "<shot#1>",
+          "code": "SH0100",
+          "name": "SH0100",
+          "project": {
+            "id": "<project#1>",
+            "name": "Responses <suffix>"
+          },
+          "sequence": {
+            "id": "<sequence#1>",
+            "code": "SQ010",
+            "name": "SQ010"
+          }
+        },
+        "asset": null,
+        "sourceComment": null
+      }
+    }
+  },
+  "web search": {
+    "status": 200,
+    "body": {
+      "projects": [
+        {
+          "id": "<project#1>",
+          "name": "Responses <suffix>"
+        }
+      ],
+      "sequences": [],
+      "shots": [],
+      "assets": [],
+      "tasks": [],
+      "versions": [],
+      "media": [
+        {
+          "id": "<media#2>",
+          "name": "hero_<suffix>.jpg",
+          "kind": "IMAGE",
+          "context": "Hero · V01"
+        },
+        {
+          "id": "<media#1>",
+          "name": "SH0100_anim_<suffix>_v002.jpg",
+          "kind": "IMAGE",
+          "context": "SH0100 · anim · V02"
+        }
+      ],
+      "playlists": [],
+      "comments": [],
+      "people": [],
+      "episodes": [],
+      "departments": [],
+      "timelines": [],
+      "boards": [],
+      "briefs": []
+    }
+  }
+}

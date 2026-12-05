@@ -15,13 +15,26 @@ import {
   type ShareScopeRef,
 } from './ClientShareService.js';
 
+interface Is {
+  is: Record<string, unknown>;
+}
+interface TreeBranch {
+  stack: { is: { task: { is: { shot?: Is; asset?: Is } | null }; folder?: { OR: { asset?: Is }[] } } };
+}
+
+/** The entity a branch of the published filter is about: the task's shot or asset, or the folder's asset. */
+function entityOf(branch: TreeBranch): Record<string, unknown> | undefined {
+  const { task, folder } = branch.stack.is;
+  if (task.is) return (task.is.shot ?? task.is.asset)?.is;
+  return folder?.OR[0]?.asset?.is;
+}
+
 describe('publishedMediaWhere: what a visitor to the public link sees', () => {
   const where = publishedMediaWhere(7);
 
   // Each branch of the OR leads to a different entity (shot carried by a task, asset carried by a task,
-  // direct asset): only that entity carries projectId/deletedAt.
-  const ownerOf = (branch: (typeof where.version.OR)[number]) =>
-    branch.task ? (branch.task.shot ?? branch.task.asset) : branch.asset;
+  // direct asset), read through the version's media: only that entity carries projectId/deletedAt.
+  const ownerOf = (branch: unknown) => entityOf(branch as TreeBranch);
 
   it('exposes only the ready, published media of a published version', () => {
     expect(where.status).toBe('READY');
@@ -86,7 +99,7 @@ describe('shareMediaWhere: what the scope removes from the public filter', () =>
   });
 
   it('bounds a selection link to the chosen media', () => {
-    const where = shareMediaWhere({ ...base, scope: ShareScope.MEDIA, mediaIds: [11, 12] });
+    const where = shareMediaWhere({ ...base, scope: ShareScope.FILES, mediaIds: [11, 12] });
     expect(where.id).toEqual({ in: [11, 12] });
     expect(where.published).toBe(true);
   });
@@ -97,7 +110,7 @@ describe('shareMediaWhere: what the scope removes from the public filter', () =>
     for (const broken of [
       { ...base, scope: ShareScope.PLAYLIST },
       { ...base, scope: ShareScope.VERSION },
-      { ...base, scope: ShareScope.MEDIA },
+      { ...base, scope: ShareScope.FILES },
     ]) {
       expect(shareMediaWhere(broken)).toEqual({ id: { in: [] } });
     }
@@ -132,12 +145,12 @@ describe('sharePlaylistWhere: which playlists a link is allowed to name', () => 
 
   /**
    * The crucial point: listing "the playlists containing this version" would technically be within the scope
-   * of MEDIA, yet would reveal the existence of dailies the recipient never received. A scope that shows only
+   * of FILES, yet would reveal the existence of dailies the recipient never received. A scope that shows only
    * one shot names nothing.
    */
   it('names NO playlist for a version or selection link', () => {
     expect(sharePlaylistWhere({ ...base, scope: ShareScope.VERSION, versionId: 42 })).toBeNull();
-    expect(sharePlaylistWhere({ ...base, scope: ShareScope.MEDIA, mediaIds: [11] })).toBeNull();
+    expect(sharePlaylistWhere({ ...base, scope: ShareScope.FILES, mediaIds: [11] })).toBeNull();
   });
 
   it('does not fall back to all playlists when the target has disappeared', () => {
@@ -152,22 +165,20 @@ describe('sharePlaylistWhere: which playlists a link is allowed to name', () => 
  */
 describe('publishedMediaWhere: hiding carries over to the public link', () => {
   const where = publishedMediaWhere(7);
-  const shotBranch = where.version.OR[0] as {
-    task: { shot: { hiddenAt: null; OR: { sequenceId?: null; sequence?: { hiddenAt: null } }[] } };
-  };
+  const [shotBranch, assetTaskBranch, assetBranch] = where.version.OR.map((b) => entityOf(b as TreeBranch));
 
   it('excludes a hidden shot, asset or sequence', () => {
-    expect(shotBranch.task.shot.hiddenAt).toBeNull();
-    expect(where.version.OR[1]).toMatchObject({ task: { asset: { hiddenAt: null } } });
-    expect(where.version.OR[2]).toMatchObject({ asset: { hiddenAt: null } });
+    expect(shotBranch?.hiddenAt).toBeNull();
+    expect(assetTaskBranch).toMatchObject({ hiddenAt: null });
+    expect(assetBranch).toMatchObject({ hiddenAt: null });
   });
 
   // A shot without a sequence is a NORMAL case (feature film): requiring a visible sequence without this
   // alternative would exclude it from sharing.
   it('requires the sequence to be visible only when there is one', () => {
-    expect(shotBranch.task.shot.OR).toEqual([
+    expect(shotBranch?.OR).toEqual([
       { sequenceId: null },
-      { sequence: { deletedAt: null, hiddenAt: null } },
+      { sequence: { is: { deletedAt: null, hiddenAt: null } } },
     ]);
   });
 });

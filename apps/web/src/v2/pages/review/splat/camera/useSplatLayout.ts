@@ -18,5 +18,3 @@ export function useSplatLayout(splat: SplatViewer) {
     restoreLayout: restorePipCamera,
   });
 }
-
-export type SplatLayoutState = ReturnType<typeof useSplatLayout>;

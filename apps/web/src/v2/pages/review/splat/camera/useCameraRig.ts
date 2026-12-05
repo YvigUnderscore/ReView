@@ -123,5 +123,3 @@ export function useCameraRig(
 
   return { fov, setFov, aperture, setAperture, roll, setRoll, focalDistance, focusPick, toggleFocusPick };
 }
-
-export type CameraRigState = ReturnType<typeof useCameraRig>;

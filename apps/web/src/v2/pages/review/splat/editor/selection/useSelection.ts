@@ -144,5 +144,3 @@ export function useSelection(
 
   return { selected, commitShape, commitBrush, endBrush, clear, restore, markDirty };
 }
-
-export type SelectionState = ReturnType<typeof useSelection>;

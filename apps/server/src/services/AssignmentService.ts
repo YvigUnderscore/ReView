@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Role, TaskStatus } from '../generated/prisma/client.js';
+import { TaskStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { AppError, badRequest, notFound } from '../lib/errors.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
@@ -177,6 +177,3 @@ function isExpected(err: unknown): boolean {
   if (!(err instanceof AppError)) return false;
   return err.statusCode === 403 || err.statusCode === 404 || err.statusCode === 400;
 }
-
-/** Roles that can be proposed for assignment, for the interface. */
-export const ASSIGNABLE_ROLES: Role[] = [Role.ADMIN, Role.SUPERVISOR, Role.ARTIST];

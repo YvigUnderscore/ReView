@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const { db, timeline } = vi.hoisted(() => ({
   db: {
-    mediaObject: { findFirst: vi.fn(), findMany: vi.fn() },
+    mediaFile: { findFirst: vi.fn(), findMany: vi.fn() },
     playlistItem: { findMany: vi.fn() },
     playlist: { findUnique: vi.fn() },
     shot: { findUnique: vi.fn() },
@@ -64,7 +64,7 @@ describe('mediaFps / mediaAspect', () => {
 
 describe('collectClips: media', () => {
   it('returns a single clip, placed in the pipe', async () => {
-    db.mediaObject.findFirst.mockResolvedValue(media(7));
+    db.mediaFile.findFirst.mockResolvedValue(media(7));
     const { label, clips } = await collectClips('media', 7, 1, 24);
     expect(label).toBe('SH07_comp.mov');
     expect(clips[0]?.location).toBe('SQ010 · SH07 › comp · v003');
@@ -74,12 +74,12 @@ describe('collectClips: media', () => {
   });
 
   it('refuses a media the requester cannot see', async () => {
-    db.mediaObject.findFirst.mockResolvedValue(null);
+    db.mediaFile.findFirst.mockResolvedValue(null);
     await expect(collectClips('media', 7, 1, 24)).rejects.toThrow(/Media not found/);
   });
 
   it('gives a title-card duration to a media with no duration of its own', async () => {
-    db.mediaObject.findFirst.mockResolvedValue(media(7, { metadata: {} }));
+    db.mediaFile.findFirst.mockResolvedValue(media(7, { metadata: {} }));
     const { clips } = await collectClips('media', 7, 1, 24);
     expect(clips[0]?.duration).toBe(STILL_SECONDS);
   });
@@ -90,7 +90,7 @@ describe('collectClips: playlist', () => {
     db.playlist.findUnique.mockResolvedValue({ name: 'Dailies 21/08' });
     db.playlistItem.findMany.mockResolvedValue([{ versionId: 108 }, { versionId: 107 }]);
     const second = media(8, { id: 9, version: { ...media(8).version, id: 108 } });
-    db.mediaObject.findMany.mockResolvedValue([media(7), media(8), second]);
+    db.mediaFile.findMany.mockResolvedValue([media(7), media(8), second]);
     const { label, clips } = await collectClips('playlist', 3, 1, 24);
     expect(label).toBe('Dailies 21/08');
     expect(clips.map((c) => c.mediaId)).toEqual([8, 7]);
@@ -101,7 +101,7 @@ describe('collectClips: playlist', () => {
     db.playlistItem.findMany.mockResolvedValue([]);
     const { clips } = await collectClips('playlist', 3, 1, 24);
     expect(clips).toEqual([]);
-    expect(db.mediaObject.findMany).not.toHaveBeenCalled();
+    expect(db.mediaFile.findMany).not.toHaveBeenCalled();
   });
 });
 
@@ -116,7 +116,7 @@ describe('collectClips: edit', () => {
         { mediaId: null, duration: 3 },
       ],
     });
-    db.mediaObject.findMany.mockResolvedValue([media(7)]);
+    db.mediaFile.findMany.mockResolvedValue([media(7)]);
     const { label, clips } = await collectClips('timeline', 4, 1, 24);
     expect(label).toBe('SQ010');
     expect(clips).toHaveLength(1);
@@ -129,12 +129,12 @@ describe('collectClips: shot', () => {
     db.shot.findUnique.mockResolvedValue({
       code: 'SH010',
       sequence: { code: 'SQ010' },
-      tasks: [{ versions: [{ id: 107 }] }, { versions: [{ id: 108 }] }],
+      tasks: [{ media: { versions: [{ id: 107 }] } }, { media: { versions: [{ id: 108 }] } }],
     });
-    db.mediaObject.findMany.mockResolvedValue([media(7)]);
+    db.mediaFile.findMany.mockResolvedValue([media(7)]);
     const { label, clips } = await collectClips('shot', 2, 1, 24);
     expect(label).toBe('SQ010 · SH010');
-    expect(db.mediaObject.findMany.mock.calls[0]?.[0].where.versionId).toEqual({ in: [107, 108] });
+    expect(db.mediaFile.findMany.mock.calls[0]?.[0].where.versionId).toEqual({ in: [107, 108] });
     expect(clips).toHaveLength(1);
   });
 });

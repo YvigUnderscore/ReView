@@ -127,7 +127,7 @@ export async function pullNotes(ctx: PullContext, options: NotePullOptions = {})
     }
 
     // The comment is placed on the version's media: that is what the review displays.
-    const media = await prisma.mediaObject.findFirst({
+    const media = await prisma.mediaFile.findFirst({
       where: { versionId: localVersionId, deletedAt: null },
       orderBy: { id: 'asc' },
       select: { id: true },

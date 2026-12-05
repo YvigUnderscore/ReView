@@ -6,6 +6,7 @@ import { prisma } from '../lib/prisma.js';
 import { badRequest, conflict, forbidden, notFound } from '../lib/errors.js';
 import { storage } from '../lib/storage.js';
 import { effectiveThumbnailUrl } from '../lib/thumbnails.js';
+import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { enqueuePush } from './shotgrid/ShotgridPushService.js';
 
 type SessionUser = { id: number; role: Role };
@@ -73,7 +74,7 @@ const PREVIEW_COUNT = 4;
 async function resolveVersionIds(projectId: number, versionIds: number[], mediaIds: number[]) {
   const fromMedia =
     mediaIds.length > 0
-      ? await prisma.mediaObject.findMany({
+      ? await prisma.mediaFile.findMany({
           where: { id: { in: mediaIds }, deletedAt: null },
           select: { versionId: true },
         })
@@ -84,7 +85,7 @@ async function resolveVersionIds(projectId: number, versionIds: number[], mediaI
     where: {
       id: { in: ids },
       deletedAt: null,
-      OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
+      ...versionUnderShotOrAsset({ projectId }),
     },
     select: { id: true },
   });
@@ -152,14 +153,14 @@ export async function getDetail(user: SessionUser, id: number) {
               name: true,
               deletedAt: true,
               reviewStatus: { select: { id: true, name: true, color: true } },
-              task: {
-                select: {
+              ...versionParentSelect(
+                {
                   name: true,
                   shot: { select: { code: true, sequence: { select: { code: true } } } },
                   asset: { select: { name: true } },
                 },
-              },
-              asset: { select: { name: true } },
+                { name: true },
+              ),
               media: {
                 where: {
                   deletedAt: null,
@@ -181,12 +182,12 @@ export async function getDetail(user: SessionUser, id: number) {
       .filter((it) => !it.version.deletedAt)
       .map(async (it) => {
         const v = it.version;
-        const t = v.task;
+        const { task: t, asset } = versionParent(v);
         const location = t?.shot
           ? `${t.shot.sequence ? t.shot.sequence.code + ' · ' : ''}${t.shot.code} › ${t.name}`
           : t?.asset
             ? `${t.asset.name} › ${t.name}`
-            : (v.asset?.name ?? '');
+            : (asset?.name ?? '');
         const first = v.media[0] ?? null;
         return {
           id: it.id,

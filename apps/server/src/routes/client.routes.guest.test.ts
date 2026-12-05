@@ -18,7 +18,7 @@ const { db, share } = vi.hoisted(() => ({
   // It is therefore the repository that is stubbed, and the scope runs for real.
   db: {
     comment: { findMany: vi.fn() },
-    mediaObject: { findFirst: vi.fn(() => Promise.resolve({ id: 128, storageKey: 'review/x.mp4' })) },
+    mediaFile: { findFirst: vi.fn(() => Promise.resolve({ id: 128, storageKey: 'review/x.mp4' })) },
   },
   share: {
     id: 3,

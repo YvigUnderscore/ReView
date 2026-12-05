@@ -165,7 +165,7 @@ A link carries seven decisions, all made once and never editable afterwards:
 
 | Field | Range | What it bounds, and what it does not |
 |---|---|---|
-| **`scope`** | `PROJECT` (default), `PLAYLIST`, `VERSION`, `MEDIA` | The set of media the link opens. Re-applied on **every** read — the grid, the presigned URL, the comment thread — so a client cannot reach a sibling by guessing an id. A `MEDIA` selection is capped at **200** |
+| **`scope`** | `PROJECT` (default), `PLAYLIST`, `VERSION`, `FILES` | The set of media the link opens. Re-applied on **every** read — the grid, the presigned URL, the comment thread — so a client cannot reach a sibling by guessing an id. A `FILES` selection is capped at **200** |
 | **`permission`** | `VIEW` (default) or `COMMENT` | Whether the guest may write. `VIEW` refuses a post with `403` |
 | **`label`** | 1–120 characters | Printed in the client watermark, in the list, in the audit metadata and in the media access log. It is what makes a leaked frame attributable to a recipient |
 | **`password`** | 4–200 characters | Hashed with bcrypt cost 12 and **never returned** — the API exposes only `hasPassword`. Lost means revoke and re-create |
@@ -174,7 +174,7 @@ A link carries seven decisions, all made once and never editable afterwards:
 | **`createdBy`** | the issuer | **Deleting that account revokes the link.** Disabling it or changing its role does not |
 
 The scope target is validated against the link's project at creation — a playlist, version or
-media list belonging to another project is refused — and a `MEDIA` selection may only contain
+media list belonging to another project is refused — and a `FILES` selection may only contain
 **published** media. `GET /api/share/candidates?projectId=` feeds the picker with the
 project's published media, newest first, capped at 200.
 

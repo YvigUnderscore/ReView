@@ -12,6 +12,8 @@ import {
 import bcrypt from 'bcryptjs';
 // The application's client: same driver adapter and pool bounds as the server.
 import { prisma } from '../src/lib/prisma.js';
+import { versionsOfTask } from '../src/lib/versionParent.js';
+import { resolveVersionStack } from '../src/lib/versionStack.js';
 
 /**
  * Development seed: 1 studio, 1 admin, 1 artist, 1 project with sequence/shot/task/version,
@@ -86,16 +88,26 @@ async function main(): Promise<void> {
       },
     }));
 
-  const existingVersion = await prisma.version.findFirst({ where: { taskId: task.id, name: 'V01' } });
+  // A version belongs to its task's media (phase 2b): the stack is resolved like the services do.
+  const existingVersion = await prisma.version.findFirst({
+    where: { ...versionsOfTask(task.id), name: 'V01' },
+  });
   const version =
     existingVersion ??
-    (await prisma.version.create({
-      data: { taskId: task.id, name: 'V01', status: VersionStatus.REVIEW, authorId: artist.id },
-    }));
+    (await prisma.$transaction(async (tx) =>
+      tx.version.create({
+        data: {
+          mediaId: await resolveVersionStack(tx, { taskId: task.id }),
+          name: 'V01',
+          status: VersionStatus.REVIEW,
+          authorId: artist.id,
+        },
+      }),
+    ));
 
-  const existingMedia = await prisma.mediaObject.findFirst({ where: { versionId: version.id } });
+  const existingMedia = await prisma.mediaFile.findFirst({ where: { versionId: version.id } });
   if (!existingMedia) {
-    await prisma.mediaObject.create({
+    await prisma.mediaFile.create({
       data: {
         versionId: version.id,
         kind: MediaKind.VIDEO,

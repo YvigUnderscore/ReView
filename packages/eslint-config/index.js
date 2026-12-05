@@ -5,9 +5,9 @@
  * Shared ESLint flat configuration of the ReView packages: type-aware (`projectService`),
  * `strictTypeChecked` + `stylisticTypeChecked`, the vitest rules on tests, Prettier last.
  *
- * The two apps keep their own configuration for now: `apps/web` is still on ESLint 9, because
- * `eslint-plugin-jsx-a11y` does not support ESLint 10 yet. The React rules (jsx-a11y,
- * react-hooks) join this package with that upgrade.
+ * The two apps keep their own configuration for now. `apps/web` runs ESLint 10 too, but
+ * `eslint-plugin-jsx-a11y` does not declare ESLint 10 support yet (it runs, with a peer warning):
+ * the React rules (jsx-a11y, react-hooks) join this package once it does.
  */
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';

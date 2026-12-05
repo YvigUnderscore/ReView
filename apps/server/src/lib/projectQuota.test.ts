@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./prisma.js', () => ({
   prisma: {
-    mediaObject: { aggregate: vi.fn() },
+    mediaFile: { aggregate: vi.fn() },
     project: { findUnique: vi.fn() },
   },
 }));
@@ -13,7 +13,7 @@ vi.mock('./prisma.js', () => ({
 import { assertProjectQuota, getProjectStorageUsage } from './projectQuota.js';
 import { prisma } from './prisma.js';
 
-const aggregate = vi.mocked(prisma.mediaObject.aggregate);
+const aggregate = vi.mocked(prisma.mediaFile.aggregate);
 const findUnique = vi.mocked(prisma.project.findUnique);
 
 beforeEach(() => vi.clearAllMocks());

@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { versionParentIds } from '../../lib/versionParent.js';
+import { resolveVersionStack, stackDepartmentId, type VersionParentInput } from '../../lib/versionStack.js';
 import { logger } from '../../lib/logger.js';
 import { resolveStorageContextForVersion } from '../../lib/pipeline.js';
 import { storage, StorageService } from '../../lib/storage.js';
@@ -191,7 +193,7 @@ async function trashRemovedVersions(
       { sgType: 'Version', sgId },
       { sgType: 'Version', sgId, localType: 'version', localId: version.id },
     );
-    touch(ctx, 'version', version.id, { taskId: version.taskId, assetId: version.assetId });
+    touch(ctx, 'version', version.id, await versionParentIds(version.id));
   }
 }
 
@@ -201,10 +203,7 @@ async function trashRemovedVersions(
  * ShotGrid allows a Version without a task, attached directly to the shot. ReView files versions under a task or an asset: rather than discarding these publishes,
  * we open a dedicated task per shot for them, visible and identifiable.
  */
-async function resolveParent(
-  ctx: PullContext,
-  record: SgRecord,
-): Promise<{ taskId: number | null; assetId: number | null } | null> {
+async function resolveParent(ctx: PullContext, record: SgRecord): Promise<VersionParentInput | null> {
   const taskRef = asEntityRef(record.sg_task);
   if (taskRef) {
     const link = await prisma.shotgridLink.findUnique({
@@ -299,8 +298,6 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
 
   const data = {
     name,
-    taskId: parent.taskId,
-    assetId: parent.assetId,
     authorId: authorLink?.localId ?? null,
     status: VersionStatus.PUBLISHED,
     published: true,
@@ -308,16 +305,24 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
     deletedAt: null,
   };
 
-  const version = existing
-    ? await prisma.version.update({ where: { id: existing.id }, data })
-    : await prisma.version.create({ data });
+  const version = await prisma.$transaction(async (tx) => {
+    // An asset version keeps its department: the one whose folder holds its `main`.
+    const stackParent: VersionParentInput =
+      parent.taskId != null || !existing
+        ? parent
+        : { ...parent, departmentId: await stackDepartmentId(tx, existing.mediaId) };
+    const mediaId = await resolveVersionStack(tx, stackParent, existing?.mediaId ?? null);
+    return existing
+      ? tx.version.update({ where: { id: existing.id }, data: { ...data, mediaId } })
+      : tx.version.create({ data: { ...data, mediaId } });
+  });
   ctx.journal.count('versions', existing ? 'updated' : 'created');
   // Same reason as for the hierarchy: the open review must see the version and its decision arrive without being asked to reload.
   // Re-alignment of media imported before the names were aligned: idempotent, and without
   // migration — the version's code is only known here.
   await realignMediaNames(ctx, version.id, name);
   // Goes through the collector: a complete pass aligned twelve thousand versions, hence twelve thousand emissions. `touch` emits at once when nobody accumulates.
-  touch(ctx, 'version', version.id, { taskId: version.taskId, assetId: version.assetId });
+  touch(ctx, 'version', version.id, await versionParentIds(version.id));
 
   const previous = existingLink?.data as VersionLinkData | undefined;
   const linkData: VersionLinkData = {
@@ -435,7 +440,7 @@ export async function importVersionMedia(
     ctx.settings.media.naming === 'filename'
       ? sourceFilename
       : sgMediaName({ code: versionName, sourceFilename, mimeType: contentType });
-  const media = await prisma.mediaObject.create({
+  const media = await prisma.mediaFile.create({
     data: {
       versionId,
       kind: kindFromContentType(contentType, filename),
@@ -476,7 +481,7 @@ export async function importVersionMedia(
         { name: versionName, sizeMo: Math.round(bytes / 1024 / 1024), limitMo: ctx.settings.media.maxSizeMo },
         { sgType: 'Version', sgId: record.id },
       );
-      await prisma.mediaObject.delete({ where: { id: media.id } });
+      await prisma.mediaFile.delete({ where: { id: media.id } });
       return false;
     }
     await storage.uploadFile(storageKey, tmpPath, contentType);
@@ -484,7 +489,7 @@ export async function importVersionMedia(
     rmSync(tmpPath, { force: true });
   }
 
-  const uploaded = await prisma.mediaObject.update({
+  const uploaded = await prisma.mediaFile.update({
     where: { id: media.id },
     data: { storageKey, size: BigInt(bytes || size || 0), status: MediaStatus.PROCESSING },
   });

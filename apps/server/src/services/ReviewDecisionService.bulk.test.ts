@@ -8,7 +8,7 @@ vi.mock('../lib/prisma.js', () => ({
     reviewStatus: { count: vi.fn(), createMany: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
     reviewDecision: { findMany: vi.fn() },
     version: { findFirst: vi.fn() },
-    mediaObject: { findFirst: vi.fn() },
+    mediaFile: { findFirst: vi.fn() },
     shotgridConnection: { findUnique: vi.fn() },
     $transaction: vi.fn(),
   },
@@ -55,7 +55,7 @@ beforeEach(() => {
         authorId: null,
       }) as never,
   );
-  vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue(null);
+  vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue(null);
   vi.mocked(prisma.$transaction).mockResolvedValue({ id: 1 });
 });
 

@@ -21,9 +21,9 @@ export async function dashboard() {
     prisma.user.count(),
     prisma.user.groupBy({ by: ['role'], _count: { _all: true } }),
     prisma.project.count({ where: { deletedAt: null } }),
-    prisma.mediaObject.count(),
-    prisma.mediaObject.aggregate({ _sum: { size: true } }),
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.count(),
+    prisma.mediaFile.aggregate({ _sum: { size: true } }),
+    prisma.mediaFile.findMany({
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: {
@@ -70,11 +70,11 @@ export async function stats() {
     prisma.shot.count({ where: { deletedAt: null } }),
     prisma.asset.count({ where: { deletedAt: null } }),
     prisma.version.count({ where: { deletedAt: null } }),
-    prisma.mediaObject.count(),
-    prisma.mediaObject.groupBy({ by: ['kind'], _count: { _all: true } }),
-    prisma.mediaObject.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.mediaFile.count(),
+    prisma.mediaFile.groupBy({ by: ['kind'], _count: { _all: true } }),
+    prisma.mediaFile.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.comment.count(),
-    prisma.mediaObject.aggregate({ _sum: { size: true } }),
+    prisma.mediaFile.aggregate({ _sum: { size: true } }),
     prisma.user.findMany({
       orderBy: { storageUsed: 'desc' },
       take: 5,

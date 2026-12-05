@@ -15,7 +15,7 @@ vi.mock('../lib/prisma.js', () => ({
     },
     reviewDecision: { count: vi.fn(), findMany: vi.fn(), create: vi.fn() },
     version: { findFirst: vi.fn() },
-    mediaObject: { findFirst: vi.fn() },
+    mediaFile: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
@@ -109,7 +109,7 @@ describe('decide', () => {
     } as never);
     vi.mocked(prisma.reviewStatus.findUnique).mockResolvedValue({ id: 2, name: 'Approved' } as never);
     vi.mocked(prisma.$transaction).mockResolvedValue(decisionRow);
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({ id: 128 } as never);
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({ id: 128 } as never);
   });
 
   it('records history, denormalizes, audits, emits and notifies the author', async () => {
@@ -179,7 +179,7 @@ describe('decideAsGuest: an opinion, not a verdict', () => {
       name: 'V03',
       authorId: 9,
     } as never);
-    vi.mocked(prisma.mediaObject.findFirst).mockResolvedValue({ id: 128 } as never);
+    vi.mocked(prisma.mediaFile.findFirst).mockResolvedValue({ id: 128 } as never);
     vi.mocked(prisma.reviewDecision.create).mockResolvedValue({ id: 5, status: STATUSES[1] } as never);
   });
 

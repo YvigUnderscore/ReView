@@ -14,7 +14,7 @@ dependencies are listed: build-time tooling is never redistributed.
 
 | License | Packages |
 | --- | --- |
-| MIT | 612 |
+| MIT | 613 |
 | ISC | 83 |
 | Apache-2.0 | 77 |
 | BSD-3-Clause | 16 |
@@ -30,7 +30,7 @@ dependencies are listed: build-time tooling is never redistributed.
 | MIT-0 | 1 |
 | MPL-2.0 | 1 |
 | OFL-1.1 | 1 |
-| **Total** | **803** |
+| **Total** | **804** |
 
 Runtime services that ReView talks to over the network (PostgreSQL, Redis, MinIO,
 ClamAV, Prometheus, Grafana, nginx) run as separate programs in their own containers.
@@ -23010,7 +23010,7 @@ SOFTWARE.
 
 ## Frontend (browser bundle)
 
-370 packages.
+371 packages.
 
 ### @antfu/install-pkg@1.1.0
 
@@ -31358,7 +31358,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 ```
 
-### framer-motion@12.24.10
+### framer-motion@12.43.0
 
 - License: `MIT`
 - Source: https://github.com/motiondivision/motion/
@@ -32583,7 +32583,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### motion-dom@12.24.10
+### motion-dom@12.43.0
 
 - License: `MIT`
 - Source: https://github.com/motiondivision/motion
@@ -32612,7 +32612,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### motion-utils@12.24.10
+### motion-utils@12.39.0
+
+- License: `MIT`
+- Source: https://github.com/motiondivision/motion
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2024 [Motion](https://motion.dev) B.V.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### motion@12.43.0
 
 - License: `MIT`
 - Source: https://github.com/motiondivision/motion
@@ -36530,7 +36559,7 @@ They are recovered from the build markers bundlers leave behind
 > no verbatim license text is available for these copies since they are not installed as
 > packages. Please report anything you find missing.
 
-222 copies, 113 of which with no license established.
+222 copies, 114 of which with no license established.
 
 | Component | Copied inside | License | Determined from |
 | --- | --- | --- | --- |
@@ -36679,7 +36708,7 @@ They are recovered from the build markers bundlers leave behind
 | `is-wsl@2.2.0` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
 | `js-md4@0.3.2` | `@prisma/query-plan-executor` (apps/server) | **unverified** | not determined |
 | `js-tokens@9.0.1` | `@prisma/get-platform` (apps/server) | `MIT` | other versions of the package, all agreeing |
-| `js-yaml@4.1.1` | `mermaid` (apps/web) | `MIT` | other versions of the package, all agreeing |
+| `js-yaml@4.1.1` | `mermaid` (apps/web) | **unverified** | not determined |
 | `jsesc@3.1.0` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
 | `json5@2.2.3` | `jiti` (apps/server) | `MIT` | same version in a lockfile |
 | `jsonfile@6.2.0` | `@prisma/fetch-engine` (apps/server) | **unverified** | not determined |

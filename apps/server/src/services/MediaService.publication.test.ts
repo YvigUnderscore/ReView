@@ -14,7 +14,7 @@ import { MediaKind, MediaStatus, Role } from '../generated/prisma/client.js';
 
 const { db } = vi.hoisted(() => ({
   db: {
-    mediaObject: {
+    mediaFile: {
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -118,13 +118,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(isDraftModeEnabled).mockResolvedValue(false);
   vi.mocked(resolveProjectSettingsById).mockResolvedValue(settings(false));
-  db.mediaObject.count.mockResolvedValue(0);
-  db.mediaObject.aggregate.mockResolvedValue({ _sum: { size: 0n } });
-  db.mediaObject.create.mockResolvedValue({ id: 1 });
+  db.mediaFile.count.mockResolvedValue(0);
+  db.mediaFile.aggregate.mockResolvedValue({ _sum: { size: 0n } });
+  db.mediaFile.create.mockResolvedValue({ id: 1 });
   // Prisma returns the WHOLE ROW after an update: `published` is part of it, and it is what decides whether
   // finalization announces the publication. A mock returning only the
   // written `data` would leave this path silent without anything signalling it.
-  db.mediaObject.update.mockImplementation((args: { data: Record<string, unknown> }) => ({
+  db.mediaFile.update.mockImplementation((args: { data: Record<string, unknown> }) => ({
     id: 1,
     versionId: 3,
     kind: MediaKind.VIDEO,
@@ -146,7 +146,7 @@ describe('createUpload: birth published according to the `draftMode` setting', (
     const res = await createUpload(USER, upload());
 
     expect(res.published).toBe(true);
-    expect(db.mediaObject.create).toHaveBeenCalledWith(
+    expect(db.mediaFile.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ published: true }) }),
     );
   });
@@ -157,7 +157,7 @@ describe('createUpload: birth published according to the `draftMode` setting', (
     const res = await createUpload(USER, upload());
 
     expect(res.published).toBe(false);
-    expect(db.mediaObject.create).toHaveBeenCalledWith(
+    expect(db.mediaFile.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ published: false }) }),
     );
   });
@@ -172,7 +172,7 @@ describe('createUpload: birth published according to the `draftMode` setting', (
 
 describe('finalize: mandatory brief moved to the upload', () => {
   beforeEach(() => {
-    db.mediaObject.findUnique.mockResolvedValue({
+    db.mediaFile.findUnique.mockResolvedValue({
       id: 1,
       versionId: 3,
       kind: MediaKind.VIDEO,
@@ -197,7 +197,7 @@ describe('finalize: mandatory brief moved to the upload', () => {
     });
     // Nothing has been touched: the client can call `finalize` again with its brief.
     expect(storage.statObject).not.toHaveBeenCalled();
-    expect(db.mediaObject.update).not.toHaveBeenCalled();
+    expect(db.mediaFile.update).not.toHaveBeenCalled();
   });
 
   it("refuses a brief shorter than the project's floor", async () => {
@@ -214,7 +214,7 @@ describe('finalize: mandatory brief moved to the upload', () => {
 
     await finalize(USER, 1, '  Regarder le raccord au 1042  ');
 
-    expect(db.mediaObject.update).toHaveBeenCalledWith(
+    expect(db.mediaFile.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ metadata: { uploadNote: 'Regarder le raccord au 1042' } }),
       }),
@@ -275,7 +275,7 @@ describe('reprocess: a retry after failure, none on a healthy media', () => {
   });
 
   it('refuses the retry of a HEALTHY published media, with its own code', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(media({ status: MediaStatus.READY }));
+    db.mediaFile.findUnique.mockResolvedValue(media({ status: MediaStatus.READY }));
 
     await expect(reprocess(manage, 1)).rejects.toMatchObject({
       statusCode: 403,
@@ -285,12 +285,12 @@ describe('reprocess: a retry after failure, none on a healthy media', () => {
   });
 
   it('allows the first retry of a published media in failure, and counts it', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(media({}));
+    db.mediaFile.findUnique.mockResolvedValue(media({}));
 
     const res = await reprocess(manage, 1);
 
     expect(res.requeued).toBe(true);
-    expect(db.mediaObject.update).toHaveBeenCalledWith(
+    expect(db.mediaFile.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ metadata: { publishedReprocessCount: 1 } }),
       }),
@@ -298,7 +298,7 @@ describe('reprocess: a retry after failure, none on a healthy media', () => {
   });
 
   it('refuses the second retry, the counter having been consumed', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(media({ metadata: { publishedReprocessCount: 1 } }));
+    db.mediaFile.findUnique.mockResolvedValue(media({ metadata: { publishedReprocessCount: 1 } }));
 
     await expect(reprocess(manage, 1)).rejects.toMatchObject({
       statusCode: 403,
@@ -307,11 +307,11 @@ describe('reprocess: a retry after failure, none on a healthy media', () => {
   });
 
   it('counts nothing on a draft: its retry stays free', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(media({ published: false, status: MediaStatus.READY }));
+    db.mediaFile.findUnique.mockResolvedValue(media({ published: false, status: MediaStatus.READY }));
 
     await reprocess(manage, 1);
 
-    expect(db.mediaObject.update).toHaveBeenCalledWith(
+    expect(db.mediaFile.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: MediaStatus.PROCESSING } }),
     );
   });

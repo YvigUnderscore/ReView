@@ -18,6 +18,7 @@ import { planWaveformBins, waveformFromPcmFile } from '../../lib/audioWaveform.j
 import { sceneFrames } from '../../lib/sceneDetect.js';
 import { publishWorkerEvent } from '../../lib/workerEvents.js';
 import { resolveProjectIdForVersion } from '../../lib/pipeline.js';
+import { versionParent, versionParentSelect } from '../../lib/versionParent.js';
 import {
   buildSlateLines,
   resolveBurninConfig,
@@ -127,20 +128,21 @@ async function loadBurninSetup(
     select: {
       name: true,
       author: { select: { name: true } },
-      task: {
-        select: {
+      ...versionParentSelect(
+        {
           shot: {
             select: { code: true, sequence: { select: { code: true } }, project: projSel },
           },
           asset: { select: { name: true, project: projSel } },
         },
-      },
-      asset: { select: { name: true, project: projSel } },
+        { name: true, project: projSel },
+      ),
     },
   });
   if (!version) return null;
-  const shot = version.task?.shot ?? null;
-  const asset = version.task?.asset ?? version.asset ?? null;
+  const parent = versionParent(version);
+  const shot = parent.task?.shot ?? null;
+  const asset = parent.task?.asset ?? parent.asset ?? null;
   const project = shot?.project ?? asset?.project ?? null;
   const cfg = await resolveBurninConfig(project?.settings ?? null);
   if (!cfg.enabled && !cfg.slate) return null;
@@ -352,7 +354,7 @@ async function buildSequenceMaster(
 }
 
 /** The media row a job works on, with its image sequence (wave 5) when it has one. */
-type MediaRecord = Prisma.MediaObjectGetPayload<{ include: { imageSequence: true } }>;
+type MediaRecord = Prisma.MediaFileGetPayload<{ include: { imageSequence: true } }>;
 
 /** What every step of a media job shares: the media, its local source file and the metadata being built. */
 interface JobContext {
@@ -381,7 +383,7 @@ export async function handle(
   kind: MediaJobData['kind'],
   report: ProgressReporter,
 ): Promise<void> {
-  const media = await prisma.mediaObject.findUnique({
+  const media = await prisma.mediaFile.findUnique({
     where: { id: mediaId },
     include: { imageSequence: true },
   });
@@ -459,7 +461,7 @@ async function scanSource(ctx: JobContext): Promise<{ quarantined: boolean; scan
   await storage
     .deleteObject(media.storageKey)
     .catch(ignoreFailure('[ffmpeg] infected original delete failed', { mediaId }));
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: mediaId },
     data: {
       status: MediaStatus.FAILED,
@@ -510,7 +512,7 @@ async function convertModel(ctx: JobContext): Promise<void> {
     ...(result.blender ? { blender: result.blender } : {}),
   };
   delete metadata.processingError;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: mediaId },
     data: { status: MediaStatus.READY, metadata: metadata as Prisma.InputJsonObject },
   });
@@ -648,7 +650,7 @@ async function produceHlsLadder(job: VideoJob, tcfg: TranscodeConfig, thumbKey: 
     srcFps,
     async (soFar, building) => {
       metadata.hls = building ? { renditions: soFar, building: true } : { renditions: soFar };
-      await prisma.mediaObject.update({
+      await prisma.mediaFile.update({
         where: { id: mediaId },
         data: readyPosted
           ? { metadata: metadata as Prisma.InputJsonObject }
@@ -808,7 +810,7 @@ async function produceWaveform(job: VideoJob): Promise<void> {
 async function completeTranscode(job: VideoJob, thumbKey: string): Promise<void> {
   const { mediaId, media, metadata } = job;
   metadata.sourceDeleted = true;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: mediaId },
     data: {
       status: MediaStatus.READY,
@@ -859,7 +861,7 @@ async function processImage(ctx: JobContext): Promise<void> {
   );
   const thumbKey = StorageService.thumbnailKey(mediaId, 'jpg');
   await storage.uploadFile(thumbKey, thumbPath, 'image/jpeg');
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: mediaId },
     data: {
       status: MediaStatus.READY,
@@ -888,7 +890,7 @@ export async function recordScanOutcome(
   outcome: { scannedAt: string } | { failed: string },
 ): Promise<void> {
   try {
-    const media = await prisma.mediaObject.findUnique({ where: { id: mediaId } });
+    const media = await prisma.mediaFile.findUnique({ where: { id: mediaId } });
     if (!media) return;
     const metadata: Record<string, unknown> = { ...((media.metadata ?? {}) as object) };
     if ('scannedAt' in outcome) {
@@ -900,7 +902,7 @@ export async function recordScanOutcome(
       metadata.scanFailedAt = new Date().toISOString();
       delete metadata.scannedAt;
     }
-    await prisma.mediaObject.update({
+    await prisma.mediaFile.update({
       where: { id: mediaId },
       data: { metadata: metadata as Prisma.InputJsonObject },
     });

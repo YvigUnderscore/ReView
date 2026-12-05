@@ -131,6 +131,20 @@ describe('validation workflow', () => {
     expect(jobBlock(WORKFLOW, 'backend')).toMatch(/REVIEW_REQUIRE_DRIFT_CHECK: '1'/);
   });
 
+  it('tests the PostgreSQL 18 that studios run, pinned as in docker-compose.yml', () => {
+    // The stack baseline is PostgreSQL 18; CI must test the exact image (tag and digest) the
+    // compose file ships, or a green run says nothing about what a studio starts.
+    const compose = read('docker-compose.yml');
+    const pinned = /^ {4}image: (postgres:18\.\d+-alpine@sha256:[0-9a-f]{64})$/m.exec(compose);
+    expect(pinned).not.toBeNull();
+    for (const id of ['backend', 'e2e']) {
+      expect(jobBlock(WORKFLOW, id), id).toContain(`image: ${pinned[1]}`);
+    }
+    // 18+ keeps its data in /var/lib/postgresql/<major>/docker: mounting the old data path
+    // would leave the database in the container layer, lost on the next recreate.
+    expect(compose).toMatch(/^ {6}- pgdata:\/var\/lib\/postgresql$/m);
+  });
+
   it('tests the MinIO that studios run, pinned as in docker-compose.yml', () => {
     // The job pulled `minio/minio:latest`: the day this repository left Docker Hub, it fell over
     // on its own, while the compose file pointed to a different version from the one tested.

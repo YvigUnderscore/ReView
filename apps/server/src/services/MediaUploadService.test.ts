@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
-    mediaObject: {
+    mediaFile: {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
@@ -36,8 +36,8 @@ import { prisma } from '../lib/prisma.js';
 import { storage } from '../lib/storage.js';
 import { Role } from '../generated/prisma/client.js';
 
-const findFirst = vi.mocked(prisma.mediaObject.findFirst);
-const remove = vi.mocked(prisma.mediaObject.delete);
+const findFirst = vi.mocked(prisma.mediaFile.findFirst);
+const remove = vi.mocked(prisma.mediaFile.delete);
 const abortMultipart = vi.mocked(storage.abortMultipartUpload);
 const deleteObject = vi.mocked(storage.deleteObject);
 const deletePrefix = vi.mocked(storage.deletePrefix);
@@ -156,9 +156,9 @@ describe('initMultipart: resumption impossible', () => {
       // Automatic publication (Phase 50): `createUpload` now returns the state at birth.
       published: true,
     });
-    vi.mocked(prisma.mediaObject.findUnique).mockResolvedValue({ metadata: {} } as never);
+    vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue({ metadata: {} } as never);
     remove.mockResolvedValue({} as never);
-    vi.mocked(prisma.mediaObject.update).mockResolvedValue({} as never);
+    vi.mocked(prisma.mediaFile.update).mockResolvedValue({} as never);
 
     const out = await initMultipart(user, {
       versionId: 5,

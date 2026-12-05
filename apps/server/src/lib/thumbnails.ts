@@ -4,6 +4,7 @@
 import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
+import { versionTaskIs, versionUnderAssetIs } from './versionParent.js';
 
 /**
  * Resolution of "effective" thumbnails for cards (projects, assets, shots).
@@ -11,8 +12,8 @@ import { storage } from './storage.js';
  * published media. Returns a presigned URL ready for display (or null).
  */
 
-const firstMediaThumbKey = async (versionFilter: object): Promise<string | null> => {
-  const media = await prisma.mediaObject.findFirst({
+const firstMediaThumbKey = async (versionFilter: Prisma.VersionWhereInput): Promise<string | null> => {
+  const media = await prisma.mediaFile.findFirst({
     where: { published: true, deletedAt: null, thumbnailKey: { not: null }, version: versionFilter },
     orderBy: { createdAt: 'asc' },
     select: { thumbnailKey: true },
@@ -20,15 +21,10 @@ const firstMediaThumbKey = async (versionFilter: object): Promise<string | null>
   return media?.thumbnailKey ?? null;
 };
 
-export const firstMediaThumbKeyForProject = (projectId: number) =>
-  firstMediaThumbKey({
-    OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
-  });
-
 export const firstMediaThumbKeyForAsset = (assetId: number) =>
-  firstMediaThumbKey({ OR: [{ assetId }, { task: { assetId } }] });
+  firstMediaThumbKey(versionUnderAssetIs({ id: assetId }));
 
-export const firstMediaThumbKeyForShot = (shotId: number) => firstMediaThumbKey({ task: { shotId } });
+export const firstMediaThumbKeyForShot = (shotId: number) => firstMediaThumbKey(versionTaskIs({ shotId }));
 
 /**
  * A sequence and an episode used to have no fallback image either: only a thumbnail
@@ -38,12 +34,14 @@ export const firstMediaThumbKeyForShot = (shotId: number) => firstMediaThumbKey(
  * image of a shot that is no longer visible in it.
  */
 export const firstMediaThumbKeyForSequence = (sequenceId: number) =>
-  firstMediaThumbKey({ task: { shot: { sequenceId, deletedAt: null, hiddenAt: null } } });
+  firstMediaThumbKey(versionTaskIs({ shot: { is: { sequenceId, deletedAt: null, hiddenAt: null } } }));
 
 export const firstMediaThumbKeyForEpisode = (episodeId: number) =>
-  firstMediaThumbKey({
-    task: { shot: { deletedAt: null, hiddenAt: null, sequence: { episodeId, deletedAt: null } } },
-  });
+  firstMediaThumbKey(
+    versionTaskIs({
+      shot: { is: { deletedAt: null, hiddenAt: null, sequence: { is: { episodeId, deletedAt: null } } } },
+    }),
+  );
 
 /**
  * Grouped variants (B3): a single query for a whole page of cards.
@@ -96,7 +94,7 @@ export function firstMediaThumbKeysForShots(shotIds: number[]): Promise<Map<numb
   if (shotIds.length === 0) return Promise.resolve(new Map());
   return firstThumbKeysBy(
     Prisma.sql`t."shotId"`,
-    Prisma.sql`JOIN "Task" t ON t.id = v."taskId"`,
+    Prisma.sql`JOIN version_parent vp ON vp."version_id" = v.id JOIN "Task" t ON t.id = vp."task_id"`,
     Prisma.sql`t."shotId" IN (${Prisma.join(shotIds)})`,
   );
 }
@@ -110,9 +108,10 @@ export function firstMediaThumbKeysForShots(shotIds: number[]): Promise<Map<numb
 export function firstMediaThumbKeysForAssets(assetIds: number[]): Promise<Map<number, string>> {
   if (assetIds.length === 0) return Promise.resolve(new Map());
   return firstThumbKeysBy(
-    Prisma.sql`COALESCE(v."assetId", t."assetId")`,
-    Prisma.sql`LEFT JOIN "Task" t ON t.id = v."taskId"`,
-    Prisma.sql`(v."assetId" IN (${Prisma.join(assetIds)}) OR t."assetId" IN (${Prisma.join(assetIds)}))`,
+    Prisma.sql`COALESCE(vp."asset_id", t."assetId")`,
+    Prisma.sql`LEFT JOIN version_parent vp ON vp."version_id" = v.id
+               LEFT JOIN "Task" t ON t.id = vp."task_id"`,
+    Prisma.sql`(vp."asset_id" IN (${Prisma.join(assetIds)}) OR t."assetId" IN (${Prisma.join(assetIds)}))`,
   );
 }
 
@@ -121,7 +120,9 @@ export function firstMediaThumbKeysForSequences(sequenceIds: number[]): Promise<
   if (sequenceIds.length === 0) return Promise.resolve(new Map());
   return firstThumbKeysBy(
     Prisma.sql`sh."sequenceId"`,
-    Prisma.sql`JOIN "Task" t ON t.id = v."taskId" JOIN "Shot" sh ON sh.id = t."shotId"`,
+    Prisma.sql`JOIN version_parent vp ON vp."version_id" = v.id
+               JOIN "Task" t ON t.id = vp."task_id"
+               JOIN "Shot" sh ON sh.id = t."shotId"`,
     // A deleted or hidden shot does not lend its image to its sequence (original rule).
     Prisma.sql`sh."sequenceId" IN (${Prisma.join(sequenceIds)}) AND sh."deletedAt" IS NULL AND sh."hiddenAt" IS NULL`,
   );
@@ -132,7 +133,8 @@ export function firstMediaThumbKeysForEpisodes(episodeIds: number[]): Promise<Ma
   if (episodeIds.length === 0) return Promise.resolve(new Map());
   return firstThumbKeysBy(
     Prisma.sql`sq."episodeId"`,
-    Prisma.sql`JOIN "Task" t ON t.id = v."taskId"
+    Prisma.sql`JOIN version_parent vp ON vp."version_id" = v.id
+               JOIN "Task" t ON t.id = vp."task_id"
                JOIN "Shot" sh ON sh.id = t."shotId"
                JOIN "Sequence" sq ON sq.id = sh."sequenceId"`,
     Prisma.sql`sq."episodeId" IN (${Prisma.join(episodeIds)})
@@ -158,10 +160,11 @@ export async function firstMediaThumbKeysForProjects(projectIds: number[]): Prom
            m."thumbnailKey"                                        AS "thumbnailKey"
     FROM "MediaObject" m
     JOIN "Version" v      ON v.id  = m."versionId"
-    LEFT JOIN "Task" t    ON t.id  = v."taskId"
+    LEFT JOIN version_parent vp ON vp."version_id" = v.id
+    LEFT JOIN "Task" t    ON t.id  = vp."task_id"
     LEFT JOIN "Shot" sh   ON sh.id = t."shotId"
     LEFT JOIN "Asset" ta  ON ta.id = t."assetId"
-    LEFT JOIN "Asset" va  ON va.id = v."assetId"
+    LEFT JOIN "Asset" va  ON va.id = vp."asset_id"
     WHERE m.published = true
       AND m."deletedAt" IS NULL
       AND m."thumbnailKey" IS NOT NULL

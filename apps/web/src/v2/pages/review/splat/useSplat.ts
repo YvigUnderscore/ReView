@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createScene, type SplatModules } from './scene/createScene';
 import { DEFAULT_REVIEW_ASPECT } from '../frameRect';
 import { resizeRendererCamera } from '../three/sceneConfig';
@@ -18,7 +18,7 @@ import type { SplatScene, SplatViewer } from './scene/splatViewerTypes';
 import { useCameraHandles } from './scene/useCameraHandles';
 import { useSplatHandles } from './scene/useSplatHandles';
 import { toThumbnail } from '../viewer/thumbnail';
-import { viewCapturer } from '../viewer/viewCapture';
+import { useViewCapture } from '../viewer/viewCapture';
 import { applyCulling } from './scene/viewerConfig';
 import { renderPipPass, type PipRect } from '../viewer/pipWindow';
 import { useRenderGate, SETTLE_WINDOW_MS } from '../viewer/renderScheduler';
@@ -46,7 +46,10 @@ export function useSplat(url: string | null, fileName: string, frameAspect?: num
   // Delivery frame aspect (Phase 25): the camera keeps it whatever the screen,
   // the view being extended to the whole container (setViewOffset, cf. resizeRendererCamera).
   const frameAspectRef = useRef<number>(DEFAULT_REVIEW_ASPECT);
-  frameAspectRef.current = frameAspect ?? DEFAULT_REVIEW_ASPECT;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    frameAspectRef.current = frameAspect ?? DEFAULT_REVIEW_ASPECT;
+  });
   const sceneRef = useRef<SplatScene | null>(null);
   const threeRef = useRef<typeof import('three') | null>(null);
   // Resolver of a pending thumbnail capture (filled after the next render).
@@ -84,7 +87,7 @@ export function useSplat(url: string | null, fileName: string, frameAspect?: num
   // On-demand rendering (F14): carries the invalidation, the FPS-reader count and the loop.
   const gate = useRenderGate();
   // View capture for the Export panel: rendering dedicated to the delivery frame, without the floor grid.
-  const captureView = viewCapturer(
+  const captureView = useViewCapture(
     () => sceneRef.current,
     () => frameAspectRef.current,
     gate.invalidate,

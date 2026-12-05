@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from './prisma.js';
+import { versionParent, versionParentSelect, type VersionParentRow } from './versionParent.js';
 
 /**
  * Resolves the context (breadcrumb) of a pipeline entity:
@@ -26,7 +27,13 @@ const projSel = { select: { id: true, name: true, deletedAt: true } } as const;
 const shotInc = { include: { sequence: seqSel, project: projSel } } as const;
 const assetInc = { include: { project: projSel } } as const;
 const taskInc = { include: { shot: shotInc, asset: assetInc } } as const;
-const versionInc = { include: { task: taskInc, asset: assetInc } } as const;
+// A version reaches its task or asset through its media (phase 2b): `versionParentSelect` takes selects.
+const shotSel = {
+  select: { id: true, code: true, name: true, deletedAt: true, sequence: seqSel, project: projSel },
+} as const;
+const assetSel = { id: true, name: true, type: true, deletedAt: true, project: projSel } as const;
+const taskSel = { id: true, name: true, type: true, shot: shotSel, asset: { select: assetSel } } as const;
+const versionInc = { include: versionParentSelect(taskSel, assetSel) } as const;
 
 type ProjRow = { id: number; name: string; deletedAt: Date | null };
 type SeqRow = { id: number; code: string; name: string; deletedAt: Date | null };
@@ -40,13 +47,7 @@ type ShotRow = {
 };
 type AssetRow = { id: number; name: string; type: string; deletedAt: Date | null; project: ProjRow };
 type TaskRow = { id: number; name: string; type: string; shot: ShotRow | null; asset: AssetRow | null };
-type VersionRow = {
-  id: number;
-  name: string;
-  deletedAt: Date | null;
-  task: TaskRow | null;
-  asset: AssetRow | null;
-};
+type VersionRow = { id: number; name: string; deletedAt: Date | null } & VersionParentRow<TaskRow, AssetRow>;
 
 function fromProject(p: ProjRow | null): BreadcrumbContext | null {
   if (!p || p.deletedAt) return null;
@@ -81,7 +82,8 @@ function fromTask(t: TaskRow | null): BreadcrumbContext | null {
 
 function fromVersion(v: VersionRow | null): BreadcrumbContext | null {
   if (!v || v.deletedAt) return null;
-  const base = v.task ? fromTask(v.task) : fromAsset(v.asset);
+  const { task, asset } = versionParent(v);
+  const base = task ? fromTask(task) : fromAsset(asset);
   if (!base) return null;
   return { ...base, version: { id: v.id, name: v.name } };
 }
@@ -105,7 +107,7 @@ export async function resolveContext(entity: ContextEntity, id: number): Promise
     case 'version':
       return fromVersion(await prisma.version.findUnique({ where: { id }, ...versionInc }));
     case 'media': {
-      const m = await prisma.mediaObject.findUnique({
+      const m = await prisma.mediaFile.findUnique({
         where: { id },
         include: { version: versionInc },
       });

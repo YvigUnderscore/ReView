@@ -46,6 +46,37 @@
       automerge: true,
     },
     {
+      // Never merged without a human, whatever the update type: the ORM and its engines, the
+      // database, and the media and 3D tools change data or rendered output, not only code.
+      matchPackageNames: ['prisma', '@prisma/**', 'electron', '/postgres/', '/ffmpeg/', '/blender/'],
+      automerge: false,
+    },
+    {
+      // 3.0 removes these: Redis goes (pg-boss jobs and PostgreSQL ports instead) and the
+      // remaining Express routes move to native Fastify before phase 4a. A major bump would be
+      // work on code that is being deleted; minors and patches still land while they are used.
+      matchPackageNames: [
+        'bullmq',
+        'ioredis',
+        'rate-limit-redis',
+        '@socket.io/redis-adapter',
+        'express',
+        '@types/express',
+        '@fastify/express',
+        'cors',
+        '@types/cors',
+        'helmet',
+      ],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // The stack pins pnpm 11 (workspace CLAUDE.md). Moving to 12 is the owner's decision.
+      matchPackageNames: ['pnpm'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
       matchManagers: ['github-actions'],
       groupName: 'GitHub Actions',
     },
@@ -62,6 +93,13 @@
       matchPackageNames: ['postgres', 'redis', '/minio/'],
       matchUpdateTypes: ['major'],
       enabled: false,
+    },
+    {
+      // The stack baseline is PostgreSQL 18. Minor releases and digests still come through; a
+      // newer major is not even listed, so no pull request proposes one.
+      matchDatasources: ['docker'],
+      matchPackageNames: ['postgres'],
+      allowedVersions: '/^18\\./',
     },
   ],
 }

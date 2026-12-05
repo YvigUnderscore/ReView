@@ -11,7 +11,7 @@ const { db, caller } = vi.hoisted(() => {
   const caller: Caller = { user: { id: 7, email: 'artist@studio.com', role: 'ARTIST' }, apiToken: undefined };
   return {
     db: {
-      mediaObject: { findUnique: vi.fn() },
+      mediaFile: { findUnique: vi.fn() },
       version: { findUnique: vi.fn() },
       // `count`: the project access guard first checks that the project is not in the trash
       // (`middleware/rbac`). It never is in this file.
@@ -73,8 +73,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   caller.user = { id: 7, email: 'artist@studio.com', role: 'ARTIST' };
   caller.apiToken = undefined;
-  db.mediaObject.findUnique.mockImplementation(() => Promise.resolve({ ...media }));
-  db.version.findUnique.mockResolvedValue({ task: { shot: { projectId: 42 } }, asset: null });
+  db.mediaFile.findUnique.mockImplementation(() => Promise.resolve({ ...media }));
+  db.version.findUnique.mockResolvedValue({ stack: { projectId: 42 } });
   db.projectMembership.findUnique.mockResolvedValue({ userId: 7, projectId: 42 });
 });
 
@@ -89,7 +89,7 @@ describe('GET /api/v1/media/:id/url', () => {
 
   // After transcoding the original is deleted: serving `storageKey` would return a dead URL.
   it('serves the proxy when the source was deleted after transcoding', async () => {
-    db.mediaObject.findUnique.mockResolvedValue({
+    db.mediaFile.findUnique.mockResolvedValue({
       ...media,
       metadata: { sourceDeleted: true, proxyKey: 'derived/128/proxy.mp4' },
     });
@@ -100,7 +100,7 @@ describe('GET /api/v1/media/:id/url', () => {
   // Historical cut (trimming was removed in Phase 50): it is still what the review plays, so it is
   // what a tool must get, otherwise it conforms to a longer shot.
   it('serves the trimmed proxy when a historical cut exists', async () => {
-    db.mediaObject.findUnique.mockResolvedValue({
+    db.mediaFile.findUnique.mockResolvedValue({
       ...media,
       metadata: {
         proxyKey: 'derived/128/proxy.mp4',
@@ -127,17 +127,17 @@ describe('GET /api/v1/media/:id/url', () => {
   });
 
   it('hides a draft uploaded by someone else', async () => {
-    db.mediaObject.findUnique.mockResolvedValue({ ...media, published: false, uploaderId: 99 });
+    db.mediaFile.findUnique.mockResolvedValue({ ...media, published: false, uploaderId: 99 });
     expect((await request(app).get('/api/v1/media/128/url')).status).toBe(404);
   });
 
   it('returns their own draft to the person who uploaded it', async () => {
-    db.mediaObject.findUnique.mockResolvedValue({ ...media, published: false, uploaderId: 7 });
+    db.mediaFile.findUnique.mockResolvedValue({ ...media, published: false, uploaderId: 7 });
     expect((await request(app).get('/api/v1/media/128/url')).status).toBe(200);
   });
 
   it('hides a media that was moved to the trash', async () => {
-    db.mediaObject.findUnique.mockResolvedValue({ ...media, deletedAt: new Date() });
+    db.mediaFile.findUnique.mockResolvedValue({ ...media, deletedAt: new Date() });
     expect((await request(app).get('/api/v1/media/128/url')).status).toBe(404);
   });
 
@@ -182,7 +182,7 @@ describe('GET /api/v1/media/:id', () => {
   });
 
   it('answers 404 for a nonexistent media', async () => {
-    db.mediaObject.findUnique.mockResolvedValue(null);
+    db.mediaFile.findUnique.mockResolvedValue(null);
     expect((await request(app).get('/api/v1/media/404')).status).toBe(404);
   });
 });

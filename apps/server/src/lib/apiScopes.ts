@@ -37,6 +37,9 @@ const DOMAIN_ACTIONS = {
   assets: ['read', 'write'],
   tasks: ['read', 'write'],
   versions: ['read', 'write'],
+  // The core tree (phase 2b): folder writes. Reading folders comes with the folder browser (4a).
+  folders: ['write'],
+  // Files of a version, and since phase 2b the media (version stacks) of the core tree.
   media: ['read', 'write'],
   comments: ['read', 'write'],
   // The event log is read; it writes itself.

@@ -7,6 +7,8 @@ import request from 'supertest';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../generated/prisma/client.js';
 import { createApp } from '../app.js';
 import { prisma } from '../lib/prisma.js';
+import { resolveVersionStack } from '../lib/versionStack.js';
+import { loginAdmin } from './rbacFixture.js';
 
 /**
  * Automatic edit and asset space (Phase 45): integration.
@@ -22,24 +24,23 @@ let sequenceId = 0;
 let assetId = 0;
 const shots: Record<string, number> = {};
 
-const login = async () => {
-  for (const email of ['admin@review.local', 'ci-admin@review.local']) {
-    const r = await request(app).post('/api/auth/login').send({ email, password: 'admin1234' });
-    if (r.status === 200) return r.body.token as string;
-  }
-  throw new Error('no test administrator account available');
-};
-
 /** Creates a task, its published version and a visible media at the requested step. */
 async function publish(parent: { shotId?: number; assetId?: number }, department: string, name: string) {
   const type = department === 'ANIMATION' ? TaskType.ANIMATION : TaskType.COMPOSITING;
   const task = await prisma.task.create({
     data: { ...parent, name: department.toLowerCase(), type, department },
   });
-  const version = await prisma.version.create({
-    data: { taskId: task.id, name, status: VersionStatus.PUBLISHED, published: true },
-  });
-  await prisma.mediaObject.create({
+  const version = await prisma.$transaction(async (tx) =>
+    tx.version.create({
+      data: {
+        mediaId: await resolveVersionStack(tx, { taskId: task.id }),
+        name,
+        status: VersionStatus.PUBLISHED,
+        published: true,
+      },
+    }),
+  );
+  await prisma.mediaFile.create({
     data: {
       versionId: version.id,
       kind: MediaKind.VIDEO,
@@ -55,7 +56,8 @@ async function publish(parent: { shotId?: number; assetId?: number }, department
 }
 
 beforeAll(async () => {
-  token = await login();
+  // Runs the studio setup when this file is the first to run (vitest reruns failed files first).
+  token = await loginAdmin(app);
   const studio = await prisma.studio.findFirstOrThrow();
   const suffix = Date.now();
   const project = await prisma.project.create({

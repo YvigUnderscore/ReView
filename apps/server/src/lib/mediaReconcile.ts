@@ -104,7 +104,7 @@ export async function liveMediaJobIds(): Promise<LiveMediaJobs> {
  */
 export async function reconcileStuckMedia(now: Date = new Date()): Promise<number> {
   const cutoff = new Date(now.getTime() - MEDIA_STUCK_AFTER_MS);
-  const candidates = await prisma.mediaObject.findMany({
+  const candidates = await prisma.mediaFile.findMany({
     where: { status: MediaStatus.PROCESSING, deletedAt: null, createdAt: { lt: cutoff } },
     select: { id: true, createdAt: true, metadata: true },
   });
@@ -126,7 +126,7 @@ export async function reconcileStuckMedia(now: Date = new Date()): Promise<numbe
     metadata.processingError = reconcileFailureMessage(ageMs);
     // `updateMany` with the status as a condition: if the worker has just finished between the read and the write,
     // we do not demote a media that has become READY.
-    const res = await prisma.mediaObject.updateMany({
+    const res = await prisma.mediaFile.updateMany({
       where: { id: media.id, status: MediaStatus.PROCESSING },
       data: { status: MediaStatus.FAILED, metadata: metadata as Prisma.InputJsonObject },
     });

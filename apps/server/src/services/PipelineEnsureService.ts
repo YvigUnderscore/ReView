@@ -3,6 +3,7 @@
 
 import { AssetType, Prisma, Role, TaskType, VersionStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import { versionsOfAsset, versionsOfTask } from '../lib/versionParent.js';
 import { badRequest, conflict } from '../lib/errors.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { assertCanContribute, assertProjectManage } from '../lib/projectRoles.js';
@@ -10,6 +11,7 @@ import { parsePipelinePath } from '../lib/pipelinePath.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 import { sequenceSelect, shotSelect, assetSelect, taskSelect, versionSelect } from '../lib/v1Resources.js';
 import * as DepartmentService from './DepartmentService.js';
+import { resolveVersionStack, type VersionParentInput } from '../lib/versionStack.js';
 import { emitToProject } from './SocketService.js';
 
 /**
@@ -332,7 +334,13 @@ export async function ensureVersion(
   const parentWhere = parent.taskId !== undefined ? { taskId: parent.taskId } : { assetId: parent.assetId };
   const find = (name: string) =>
     prisma.version.findFirst({
-      where: { ...parentWhere, deletedAt: null, name: insensitive(name) },
+      where: {
+        ...(parent.taskId !== undefined
+          ? versionsOfTask(parent.taskId)
+          : versionsOfAsset(parent.assetId ?? 0)),
+        deletedAt: null,
+        name: insensitive(name),
+      },
       select: versionSelect,
     });
 
@@ -345,11 +353,22 @@ export async function ensureVersion(
   }
 
   await assertCanCreateWork(actor, projectId);
+  const stackParent: VersionParentInput =
+    parent.taskId !== undefined ? { taskId: parent.taskId } : { assetId: parent.assetId as number };
+  // One transaction per attempt: the stack lookup takes the project's tree lock, and a name clash
+  // (unique violation) rolls back with it before the retry.
   const create = (name: string) =>
-    prisma.version.create({
-      data: { ...parentWhere, name, authorId: actor.id, status: VersionStatus.DRAFT },
-      select: versionSelect,
-    });
+    prisma.$transaction(async (tx) =>
+      tx.version.create({
+        data: {
+          mediaId: await resolveVersionStack(tx, stackParent),
+          name,
+          authorId: actor.id,
+          status: VersionStatus.DRAFT,
+        },
+        select: versionSelect,
+      }),
+    );
 
   let entity;
   if (input.name) {
@@ -405,7 +424,13 @@ async function createNextVersion<T>(
  * deletion, counting would give a name already taken.
  */
 async function nextVersionName(parentWhere: { taskId?: number; assetId?: number }): Promise<string> {
-  const versions = await prisma.version.findMany({ where: parentWhere, select: { name: true } });
+  const versions = await prisma.version.findMany({
+    where:
+      parentWhere.taskId !== undefined
+        ? versionsOfTask(parentWhere.taskId)
+        : versionsOfAsset(parentWhere.assetId ?? 0),
+    select: { name: true },
+  });
   const highest = versions.reduce((max, v) => {
     const n = Number(/(\d+)\s*$/.exec(v.name)?.[1] ?? 0);
     return n > max ? n : max;

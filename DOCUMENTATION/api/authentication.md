@@ -2,7 +2,7 @@
 
 *Every way to prove who you are — sessions, 2FA, SSO, API tokens, share links, webhooks — and exactly what each one opens.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-04
 
 Three credentials exist, and they are not interchangeable. A human gets a **JWT session**, a
 machine gets an **API token**, a client outside the studio gets a **share session**. They
@@ -337,8 +337,8 @@ writes keep an author. See [API v1](v1-integration.md).
 
 A scope is `domain:action`, and the catalogue lists **only what a route actually guards** —
 a scope that protects nothing is worse than an absent one, because it gets ticked at
-creation and read in documentation, promising a limit that does not exist. Ten domains,
-eighteen scopes:
+creation and read in documentation, promising a limit that does not exist. Eleven domains,
+nineteen scopes:
 
 | Domain | Actions | Note |
 |--------|---------|------|
@@ -346,7 +346,8 @@ eighteen scopes:
 | `episodes` | `read` | Read-only: an episode is composed in the interface. Its people and its brief are written under `sequences:write` |
 | `sequences`, `shots`, `assets` | `read`, `write` | The pipeline entities |
 | `tasks`, `versions` | `read`, `write` | |
-| `media` | `read`, `write` | Includes asking for a presigned URL |
+| `folders` | `write` | Creating, renaming, moving, trashing and restoring folders (`/api/folders`) |
+| `media` | `read`, `write` | Includes asking for a presigned URL, and the media (version stacks) of the folder tree (`/api/stacks`) |
 | `comments` | `read`, `write` | |
 | `events` | `read` | The journal is written by the server, never by a client |
 | `admin` | — | Covers everything |
@@ -433,7 +434,7 @@ curl -s -X POST "$REVIEW/api/share" \
         "password": "•••••",
         "maxViews": 20,
         "expiresInDays": 14,
-        "scope": "MEDIA",
+        "scope": "FILES",
         "mediaIds": [128, 129, 130]
       }'
 ```
@@ -441,7 +442,7 @@ curl -s -X POST "$REVIEW/api/share" \
 | Field | Values | Default |
 |-------|--------|---------|
 | `permission` | `VIEW`, `COMMENT` | `VIEW` |
-| `scope` | `PROJECT`, `PLAYLIST` (+ `playlistId`), `VERSION` (+ `versionId`), `MEDIA` (+ `mediaIds`, up to 200) | `PROJECT` |
+| `scope` | `PROJECT`, `PLAYLIST` (+ `playlistId`), `VERSION` (+ `versionId`), `FILES` (+ `mediaIds`, up to 200) | `PROJECT` |
 | `password` | 4–200 characters | none |
 | `maxViews` | 1–1 000 000 | unlimited |
 | `expiresInDays` | 1–3650 | never expires |
@@ -452,7 +453,7 @@ playlist, version or media that belongs to another project with `400 SCOPE_TARGE
 a share link can never reach outside the project it was created in.
 
 `GET /api/share?projectId=` lists a project's links, `GET /api/share/candidates?projectId=`
-lists the published media a `MEDIA` scope may point at, `POST /api/share/:id/email` mails the
+lists the published media a `FILES` scope may point at, `POST /api/share/:id/email` mails the
 link to up to **10** recipients with an optional note (≤ 1000 characters), and
 `DELETE /api/share/:id` revokes it.
 

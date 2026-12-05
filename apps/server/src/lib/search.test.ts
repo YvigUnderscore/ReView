@@ -21,7 +21,7 @@ vi.mock('./prisma.js', () => {
       asset: delegate(),
       task: delegate(),
       version: delegate(),
-      mediaObject: delegate(),
+      mediaFile: delegate(),
       playlist: delegate(),
       user: delegate(),
       projectMembership: delegate(),
@@ -44,6 +44,7 @@ import { Role } from '../generated/prisma/client.js';
 import { searchEntities, projectScope, SEARCH_LIMITS } from './search.js';
 import { searchComments } from './searchComments.js';
 import { prisma } from './prisma.js';
+import { versionOwnAssetIs, versionTaskIs } from './versionParent.js';
 
 const ARTIST_ID = 7;
 const MEMBER_SCOPE = { deletedAt: null, memberships: { some: { userId: ARTIST_ID } } };
@@ -113,15 +114,15 @@ describe('searchEntities — an ARTIST only sees their projects', () => {
     expect(where.AND[0]).toEqual({
       deletedAt: null,
       OR: [
-        { task: { shot: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } },
-        { task: { asset: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } },
-        { asset: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } },
+        versionTaskIs({ shot: { is: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } }),
+        versionTaskIs({ asset: { is: { deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE } } }),
+        versionOwnAssetIs({ deletedAt: null, hiddenAt: null, project: MEMBER_SCOPE }),
       ],
     });
   });
 
   it('shows an unpublished media only to its uploader', () => {
-    const where = whereOf(prisma.mediaObject.findMany) as { AND: Record<string, unknown>[] };
+    const where = whereOf(prisma.mediaFile.findMany) as { AND: Record<string, unknown>[] };
     expect(where.AND[0]).toMatchObject({
       deletedAt: null,
       status: 'READY',
@@ -156,7 +157,7 @@ describe('searchEntities — a CLIENT is an external contributor', () => {
   });
 
   it('sees no draft, not even their own', () => {
-    const where = whereOf(prisma.mediaObject.findMany) as { AND: Record<string, unknown>[] };
+    const where = whereOf(prisma.mediaFile.findMany) as { AND: Record<string, unknown>[] };
     expect(where.AND[0]).toMatchObject({ published: true });
     expect(where.AND[0]).not.toHaveProperty('OR');
   });
@@ -203,7 +204,7 @@ describe('searchEntities — bounded results', () => {
       assets: argsOf<{ take: number }>(prisma.asset.findMany).take,
       tasks: argsOf<{ take: number }>(prisma.task.findMany).take,
       versions: argsOf<{ take: number }>(prisma.version.findMany).take,
-      media: argsOf<{ take: number }>(prisma.mediaObject.findMany).take,
+      media: argsOf<{ take: number }>(prisma.mediaFile.findMany).take,
       playlists: argsOf<{ take: number }>(prisma.playlist.findMany).take,
       people: argsOf<{ take: number }>(prisma.user.findMany).take,
       episodes: argsOf<{ take: number }>(prisma.episode.findMany).take,
@@ -411,10 +412,10 @@ describe('searchEntities — formatting of the results', () => {
       {
         id: 12,
         name: 'v012',
-        taskId: 4,
-        assetId: null,
-        task: { name: 'comp', shot: { code: 'SH0120' }, asset: null },
-        asset: null,
+        stack: {
+          task: { id: 4, name: 'comp', shot: { code: 'SH0120' }, asset: null },
+          folder: { asset: null, pipeline: null, parent: null },
+        },
         media: [{ id: 88 }],
       },
     ] as never);
@@ -434,10 +435,15 @@ describe('searchEntities — formatting of the results', () => {
       {
         id: 13,
         name: 'v001',
-        taskId: null,
-        assetId: 5,
-        task: null,
-        asset: { name: 'robot' },
+        // A version made on the asset itself: its media sits in a department folder under the asset.
+        stack: {
+          task: null,
+          folder: {
+            asset: null,
+            pipeline: { kind: 'DEPARTMENT' },
+            parent: { asset: { id: 5, name: 'robot' } },
+          },
+        },
         media: [],
       },
     ] as never);
@@ -446,12 +452,18 @@ describe('searchEntities — formatting of the results', () => {
   });
 
   it('returns the media with its shot and its version number', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue([
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue([
       {
         id: 88,
         originalName: 'SH0120_comp_v012.mov',
         kind: 'VIDEO',
-        version: { name: 'v012', task: { name: 'comp', shot: { code: 'SH0120' }, asset: null }, asset: null },
+        version: {
+          name: 'v012',
+          stack: {
+            task: { id: 4, name: 'comp', shot: { code: 'SH0120' }, asset: null },
+            folder: { asset: null, pipeline: null, parent: null },
+          },
+        },
       },
     ] as never);
     const res = await searchEntities('SH0120', 1, Role.ADMIN);

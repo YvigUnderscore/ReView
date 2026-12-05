@@ -22,7 +22,7 @@ import { pullNotes } from './ShotgridNoteSync.js';
 import { pullPlaylists } from './ShotgridPlaylistSync.js';
 import { fetchSiteStatuses, syncPipelineStatuses, syncVersionStatuses } from './ShotgridStatusSync.js';
 import { can, parseSettings } from './shotgridSettings.js';
-import { belongsToProject, projectFilter } from './shotgridProjectGuard.js';
+import { belongsToProject } from './shotgridProjectGuard.js';
 import { asString } from './shotgridMapper.js';
 import { mergePasses, resolvePasses, sgIdsOfType, type SyncPass } from './ShotgridSyncPasses.js';
 import { flushTouched, TouchedEntities } from './ShotgridTouched.js';
@@ -376,25 +376,4 @@ export async function listActiveConnections() {
     where: { active: true },
     include: { site: true, project: { select: { id: true, name: true, deletedAt: true } } },
   });
-}
-
-/**
- * Remote inventory, writing nothing — the basis of the comparison page.
- * Counted per entity so as to spot at a glance what is missing on one side or the other.
- */
-export async function remoteCounts(ctx: ConnectionContext): Promise<Record<string, number>> {
-  const filters = [projectFilter(ctx.connection.sgProjectId)];
-  const entities = ['Sequence', 'Shot', 'Asset', 'Task', 'Version'];
-  const out: Record<string, number> = {};
-  for (const entity of entities) {
-    const records = await ctx.client.search(entity, { fields: ['id'], filters, maxRecords: 10000 });
-    out[entity] = records.length;
-  }
-  return out;
-}
-
-/** Name of the remote project, for displaying the connection status. */
-export async function remoteProjectName(ctx: ConnectionContext): Promise<string | null> {
-  const remote = await ctx.client.findById('Project', ctx.connection.sgProjectId, ['name']);
-  return asString(remote?.name);
 }

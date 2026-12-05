@@ -19,7 +19,7 @@ vi.mock('../lib/prisma.js', () => ({
     shot: { findMany: vi.fn(), updateMany: vi.fn() },
     asset: { findMany: vi.fn() },
     version: { findMany: vi.fn() },
-    mediaObject: { findMany: vi.fn() },
+    mediaFile: { findMany: vi.fn() },
     task: { findMany: vi.fn() },
   },
 }));
@@ -74,7 +74,8 @@ const artist = { id: 3, role: Role.ARTIST };
 
 /** The two hundred identifiers that `routes/bulk.routes.ts` allows (`z.array(...).max(200)`). */
 const ids = Array.from({ length: 200 }, (_, index) => index + 1);
-const chain = { asset: null, task: { shot: { projectId: 7 }, asset: null } };
+// A version's project is its media's (phase 2b).
+const chain = { stack: { projectId: 7 } };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -107,13 +108,13 @@ describe('batch access check: number of queries', () => {
   });
 
   it('200 media from the same project: one read and ONE MediaService guard', async () => {
-    vi.mocked(prisma.mediaObject.findMany).mockResolvedValue(
+    vi.mocked(prisma.mediaFile.findMany).mockResolvedValue(
       ids.map((id) => ({ id, uploaderId: 3, version: chain })) as never,
     );
 
     await bulkDelete(artist, 'media', ids);
 
-    expect(prisma.mediaObject.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.mediaFile.findMany).toHaveBeenCalledTimes(1);
     // Before: 200 calls, i.e. about 1,200 queries before the first write.
     expect(assertMediaManage).toHaveBeenCalledTimes(1);
     expect(effectiveProjectRole).toHaveBeenCalledTimes(1);

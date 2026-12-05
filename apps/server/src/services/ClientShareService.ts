@@ -7,7 +7,7 @@ import {
   ShareScope,
   SharePermission,
   type MediaKind,
-  type MediaObject,
+  type MediaFile,
   type ShareLink,
 } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
@@ -21,6 +21,12 @@ import { decideAsGuest, guestStatuses } from './ReviewDecisionService.js';
 import { logAudit } from './AuditService.js';
 import { AppError, forbidden, notFound, unauthorized } from '../lib/errors.js';
 import { SETTING_KEYS } from '../lib/settings.js';
+import {
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+} from '../lib/versionParent.js';
 
 /**
  * Public access through a share link (35.C/35.D): logic shared by the `/api/client` routes. Principle:
@@ -65,17 +71,12 @@ export const publishedMediaWhere = (projectId: number) => ({
     OR: [
       // The sequence is optional (a shot without a sequence is a normal case): we only require its visibility
       // when there is one, otherwise the internal `OR` would exclude the shot.
-      {
-        task: {
-          shot: {
-            projectId,
-            ...VISIBLE,
-            OR: [{ sequenceId: null }, { sequence: VISIBLE }],
-          },
-        },
-      },
-      { task: { asset: { projectId, ...VISIBLE } } },
-      { asset: { projectId, ...VISIBLE } },
+      // The parent is read through the version's media (phase 2b).
+      versionTaskIs({
+        shot: { is: { projectId, ...VISIBLE, OR: [{ sequenceId: null }, { sequence: { is: VISIBLE } }] } },
+      }),
+      versionTaskIs({ asset: { is: { projectId, ...VISIBLE } } }),
+      versionOwnAssetIs({ projectId, ...VISIBLE }),
     ],
   },
 });
@@ -86,7 +87,7 @@ export interface ShareScopeRef {
   scope: ShareScope;
   playlistId: number | null;
   versionId: number | null;
-  /** Explicit selection (MEDIA scope); empty for the other scopes. */
+  /** Explicit selection (FILES scope); empty for the other scopes. */
   mediaIds: number[];
 }
 
@@ -97,14 +98,14 @@ export type ShareRecord = ShareLink & { mediaIds: number[] };
  * Filter that retains no media. A scope whose target has disappeared must not fall back to "the whole
  * project": that is exactly the silent widening the scope exists to prevent.
  */
-const MATCHES_NOTHING: Prisma.MediaObjectWhereInput = { id: { in: [] } };
+const MATCHES_NOTHING: Prisma.MediaFileWhereInput = { id: { in: [] } };
 
 /**
  * What THIS link opens: to be applied everywhere sharing reads a media (list, presigned URL, comment thread),
  * and not only when displaying the list; otherwise a client who was only shown one shot could download the
  * others by guessing their id.
  */
-export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaObjectWhereInput {
+export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaFileWhereInput {
   const base = publishedMediaWhere(share.projectId);
   switch (share.scope) {
     case ShareScope.PLAYLIST:
@@ -116,7 +117,7 @@ export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaObjectWhereIn
           };
     case ShareScope.VERSION:
       return share.versionId == null ? MATCHES_NOTHING : { ...base, versionId: share.versionId };
-    case ShareScope.MEDIA:
+    case ShareScope.FILES:
       return share.mediaIds.length === 0 ? MATCHES_NOTHING : { ...base, id: { in: share.mediaIds } };
     case ShareScope.PROJECT:
     default:
@@ -164,10 +165,9 @@ const shareTreeSelect = {
     select: {
       id: true,
       name: true,
-      // Version set DIRECTLY on an asset, without going through a task.
-      asset: { select: { id: true, name: true, type: true, typeLabel: true } },
-      task: {
-        select: {
+      // The task, or the asset the version was set on DIRECTLY, read through its media (phase 2b).
+      ...versionParentSelect(
+        {
           name: true,
           asset: { select: { id: true, name: true, type: true, typeLabel: true } },
           shot: {
@@ -188,12 +188,21 @@ const shareTreeSelect = {
             },
           },
         },
-      },
+        { id: true, name: true, type: true, typeLabel: true },
+      ),
     },
   },
-} satisfies Prisma.MediaObjectSelect;
+} satisfies Prisma.MediaFileSelect;
 
-type ShareMediaRow = Prisma.MediaObjectGetPayload<{ select: typeof shareTreeSelect }>;
+type ShareMediaQueryRow = Prisma.MediaFileGetPayload<{ select: typeof shareTreeSelect }>;
+
+/** A share row with its version's `task` and `asset` as the tree and the tiles read them. */
+const withParent = (row: ShareMediaQueryRow) => {
+  const { stack: _stack, ...version } = row.version;
+  return { ...row, version: { ...version, ...versionParent(row.version) } };
+};
+
+type ShareMediaRow = ReturnType<typeof withParent>;
 
 /** A tile of the public page, with what is needed to locate it. */
 export interface ShareMediaTile {
@@ -247,7 +256,7 @@ function placementOf(row: ShareMediaRow): ShareMediaTile['placement'] {
  *
  * **A single `findMany`**: same `where`, same `orderBy`, same `take` as before; only the `select` has been
  * enriched. The tree is DERIVED from these rows, never queried from `projectId`: it is the only mechanism
- * guaranteeing that a MEDIA-scope link does not name the neighbouring shot. And a single presigned URL per
+ * guaranteeing that a FILES-scope link does not name the neighbouring shot. And a single presigned URL per
  * media, as before: the nodes only carry a `coverMediaId`, not one more thumbnail to sign.
  */
 export async function listShareMedia(
@@ -255,8 +264,8 @@ export async function listShareMedia(
   shareLinkId: number,
 ): Promise<{ media: ShareMediaTile[]; browse: ShareBrowse; total: number; hasMore: boolean }> {
   const where = shareMediaWhere(share);
-  const [rows, total] = await Promise.all([
-    prisma.mediaObject.findMany({
+  const [queried, total] = await Promise.all([
+    prisma.mediaFile.findMany({
       where,
       // `id` breaks ties: two media created in the same millisecond (a batch import) would swap places from
       // one call to the next.
@@ -264,8 +273,9 @@ export async function listShareMedia(
       take: SHARE_MEDIA_LIMIT,
       select: shareTreeSelect,
     }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.count({ where }),
   ]);
+  const rows = queried.map(withParent);
   const decided = await decidedVersionIds(shareLinkId, [...new Set(rows.map((m) => m.version.id))]);
   const media = await Promise.all(
     rows.map(async (m) => ({
@@ -289,7 +299,7 @@ export async function listShareMedia(
  * `shareMediaWhere` itself,
  *   so a playlist cannot serve as a pass to a draft or to the trash.
  * - `PLAYLIST`: the link's own, pinned by `id` AND `projectId`.
- * - `VERSION` / `MEDIA`: **none**. `null`, not a computed list: naming "the playlists containing this
+ * - `VERSION` / `FILES`: **none**. `null`, not a computed list: naming "the playlists containing this
  * version" would reveal the
  *   existence of dailies the recipient never received. A scope that shows only one shot names nothing else.
  * - `PLAYLIST` without a target: `null` too; a scope whose target has disappeared does not fall back to
@@ -381,11 +391,11 @@ export async function listSharePlaylists(
 }
 
 /**
- * A specific media, if it is within the link's scope. The `AND` is not cosmetic: the MEDIA scope itself sets
+ * A specific media, if it is within the link's scope. The `AND` is not cosmetic: the FILES scope itself sets
  * an `id` filter, which a literal object would overwrite.
  */
-export async function findShareMedia(share: ShareScopeRef, id: number): Promise<MediaObject> {
-  const media = await prisma.mediaObject.findFirst({ where: { AND: [{ id }, shareMediaWhere(share)] } });
+export async function findShareMedia(share: ShareScopeRef, id: number): Promise<MediaFile> {
+  const media = await prisma.mediaFile.findFirst({ where: { AND: [{ id }, shareMediaWhere(share)] } });
   if (!media) throw notFound('Media not found, or not published');
   return media;
 }

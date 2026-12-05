@@ -278,7 +278,8 @@ function queryShotAggregates(projectId: number): Promise<ShotAggregateRow[]> {
              COALESCE(rs."isApproval", false) AS is_approval,
              COALESCE(rs."isRetake", false)   AS is_retake
       FROM "Version" v
-      JOIN "Task" t   ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id
+      JOIN "Task" t   ON t.id = vp."task_id"
       JOIN shots      ON shots.id = t."shotId"
       LEFT JOIN "ReviewStatus" rs ON rs.id = v."reviewStatusId"
       WHERE v."deletedAt" IS NULL
@@ -298,7 +299,8 @@ function queryShotAggregates(projectId: number): Promise<ShotAggregateRow[]> {
              rs."isRetake"   AS is_retake
       FROM "ReviewDecision" d
       JOIN "Version" v ON v.id = d."versionId"
-      JOIN "Task" t    ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id
+      JOIN "Task" t    ON t.id = vp."task_id"
       JOIN shots       ON shots.id = t."shotId"
       JOIN "ReviewStatus" rs ON rs.id = d."statusId"
     ),
@@ -314,7 +316,8 @@ function queryShotAggregates(projectId: number): Promise<ShotAggregateRow[]> {
       FROM "Comment" c
       JOIN "MediaObject" m ON m.id = c."mediaObjectId"
       JOIN "Version" v     ON v.id = m."versionId"
-      JOIN "Task" t        ON t.id = v."taskId"
+      JOIN version_parent vp ON vp."version_id" = v.id
+      JOIN "Task" t        ON t.id = vp."task_id"
       JOIN shots           ON shots.id = t."shotId"
       WHERE c."parentId" IS NULL AND m."deletedAt" IS NULL
     ),

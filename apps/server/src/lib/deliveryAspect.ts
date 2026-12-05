@@ -42,12 +42,19 @@ export async function resolveDeliveryAspect(versionId: number, projectId: number
     resolveProjectSettingsById(projectId),
     prisma.version.findUnique({
       where: { id: versionId },
+      // The version's task is the one whose media holds it (phase 2b: read through the tree).
       select: {
-        task: { select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } } },
+        stack: {
+          select: {
+            task: {
+              select: { shot: { select: { settings: true, sequence: { select: { settings: true } } } } },
+            },
+          },
+        },
       },
     }),
   ]);
-  const shot = version?.task?.shot ?? null;
+  const shot = version?.stack?.task?.shot ?? null;
   const pipeline = resolveEntitySettings(project, shot?.sequence?.settings, shot?.settings);
   return aspectOfResolution(pipeline.resolution);
 }

@@ -3,6 +3,12 @@
 
 import type { Prisma, MediaKind, VersionStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import {
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+} from '../lib/versionParent.js';
 import { toPublicUser } from '../lib/userView.js';
 import { pageArgs, paginate, orderByFrom, type PaginationParams } from '../lib/pagination.js';
 
@@ -22,9 +28,16 @@ export interface VersionFilters {
   q?: string;
 }
 
-/** "Version -> project" paths (a version lives under a shot/asset task, or directly under an asset). */
+/**
+ * "Version -> project" paths (a version lives under a shot/asset task, or directly under an asset), read
+ * through the version's media (phase 2b).
+ */
 export function projectPathsOf(projectId: number): Prisma.VersionWhereInput[] {
-  return [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }];
+  return [
+    versionTaskIs({ shot: { is: { projectId } } }),
+    versionTaskIs({ asset: { is: { projectId } } }),
+    versionOwnAssetIs({ projectId }),
+  ];
 }
 
 /** Prisma clause for a filtered list of versions (admin, all projects). */
@@ -75,16 +88,16 @@ export async function listVersions(f: VersionFilters, p: PaginationParams) {
         createdAt: true,
         author: { select: { id: true, name: true, username: true, email: true } },
         reviewStatus: { select: { id: true, name: true, color: true } },
-        task: {
-          select: {
+        ...versionParentSelect(
+          {
             name: true,
             shot: {
               select: { projectId: true, code: true, sequence: { select: { code: true } } },
             },
             asset: { select: { projectId: true, name: true } },
           },
-        },
-        asset: { select: { projectId: true, name: true } },
+          { projectId: true, name: true },
+        ),
         media: {
           where: { deletedAt: null },
           orderBy: { createdAt: 'asc' },
@@ -94,20 +107,24 @@ export async function listVersions(f: VersionFilters, p: PaginationParams) {
     }),
     prisma.version.count({ where }),
   ]);
-  const items = rows.map((v) => ({
-    id: v.id,
-    name: v.name,
-    status: v.status,
-    published: v.published,
-    createdAt: v.createdAt,
-    author: v.author ? { id: v.author.id, name: v.author.username ?? v.author.name ?? v.author.email } : null,
-    reviewStatus: v.reviewStatus,
-    location: versionLocation(v),
-    projectId: v.task?.shot?.projectId ?? v.task?.asset?.projectId ?? v.asset?.projectId ?? null,
-    mediaCount: v.media.length,
-    kinds: [...new Set(v.media.map((m) => m.kind))],
-    firstMediaId: v.media[0]?.id ?? null,
-  }));
+  const items = rows
+    .map((row) => ({ ...row, ...versionParent(row) }))
+    .map((v) => ({
+      id: v.id,
+      name: v.name,
+      status: v.status,
+      published: v.published,
+      createdAt: v.createdAt,
+      author: v.author
+        ? { id: v.author.id, name: v.author.username ?? v.author.name ?? v.author.email }
+        : null,
+      reviewStatus: v.reviewStatus,
+      location: versionLocation(v),
+      projectId: v.task?.shot?.projectId ?? v.task?.asset?.projectId ?? v.asset?.projectId ?? null,
+      mediaCount: v.media.length,
+      kinds: [...new Set(v.media.map((m) => m.kind))],
+      firstMediaId: v.media[0]?.id ?? null,
+    }));
   return paginate(items, total, p);
 }
 

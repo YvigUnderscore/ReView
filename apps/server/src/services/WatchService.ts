@@ -1,23 +1,54 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WatchTargetType } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import {
+  CORE_FOLDER,
+  CORE_VERSION,
+  entitiesOfFolders,
+  folderIdsAboveVersion,
+  folderTargetOf,
+  type StoredTarget,
+} from '../lib/preferenceTargets.js';
 import { type MessageKey, type TParams } from '../i18n/index.js';
 import { notify } from './NotificationService.js';
 
 /**
  * Notification follow (32.G): watch/unwatch per shot, asset or version.
- * The followers of a media's whole chain (version + carrying shot/asset) are notified of root comments,
- * publications and review decisions.
+ * The followers of a media's whole chain (version + the folders above it: its shot, its asset) are
+ * notified of root comments, publications and review decisions.
+ *
+ * Stored on core targets (phase 2b step 6d, D5): a shot or an asset is its folder (`core.folder`),
+ * a version is `core.version`. The web API keeps V2's types; they are translated here.
  */
 
-/** All of the user's follows (lightweight: serves the menu state on the front end). */
-export async function listForUser(userId: number) {
-  return prisma.watch.findMany({
+/** What the web API names a watch target. */
+export type WatchTargetType = 'SHOT' | 'ASSET' | 'VERSION';
+export const WATCH_TARGET_TYPES = ['SHOT', 'ASSET', 'VERSION'] as const satisfies readonly WatchTargetType[];
+
+/** The stored target of a V2 one, or null when the shot or asset has no folder (does not exist). */
+async function storedTarget(targetType: WatchTargetType, targetId: number): Promise<StoredTarget | null> {
+  return targetType === 'VERSION'
+    ? { targetType: CORE_VERSION, targetId }
+    : folderTargetOf(targetType, targetId);
+}
+
+/** All of the user's follows, as the web API names them (serves the menu state on the front end). */
+export async function listForUser(
+  userId: number,
+): Promise<{ targetType: WatchTargetType; targetId: number }[]> {
+  const rows = await prisma.watch.findMany({
     where: { userId },
     select: { targetType: true, targetId: true },
     orderBy: { id: 'asc' },
+  });
+  const folders = await entitiesOfFolders(
+    rows.filter((r) => r.targetType === CORE_FOLDER).map((r) => r.targetId),
+  );
+  return rows.flatMap<{ targetType: WatchTargetType; targetId: number }>((r) => {
+    if (r.targetType === CORE_VERSION) return [{ targetType: 'VERSION' as const, targetId: r.targetId }];
+    const entity = r.targetType === CORE_FOLDER ? folders.get(r.targetId) : undefined;
+    return entity && entity.type !== 'SEQUENCE' ? [{ targetType: entity.type, targetId: entity.id }] : [];
   });
 }
 
@@ -28,65 +59,42 @@ export async function setWatch(
   targetId: number,
   watching: boolean,
 ): Promise<boolean> {
+  const target = await storedTarget(targetType, targetId);
+  if (!target) return false;
   if (watching) {
     await prisma.watch.upsert({
-      where: { userId_targetType_targetId: { userId, targetType, targetId } },
+      where: { userId_targetType_targetId: { userId, ...target } },
       update: {},
-      create: { userId, targetType, targetId },
+      create: { userId, ...target },
     });
   } else {
-    await prisma.watch.deleteMany({ where: { userId, targetType, targetId } });
+    await prisma.watch.deleteMany({ where: { userId, ...target } });
   }
   return watching;
 }
 
-/** Ids of the followers (deduplicated) of a version/shot/asset chain. */
-async function watchersForChain(
-  versionId: number | null,
-  shotId: number | null,
-  assetId: number | null,
-): Promise<number[]> {
-  const targets = [
-    ...(versionId ? [{ targetType: WatchTargetType.VERSION, targetId: versionId }] : []),
-    ...(shotId ? [{ targetType: WatchTargetType.SHOT, targetId: shotId }] : []),
-    ...(assetId ? [{ targetType: WatchTargetType.ASSET, targetId: assetId }] : []),
-  ];
-  if (targets.length === 0) return [];
-  const rows = await prisma.watch.findMany({ where: { OR: targets }, select: { userId: true } });
+/** Ids of the followers (deduplicated) of a version and of every folder above it. */
+async function watchersOfVersion(versionId: number): Promise<number[]> {
+  const folderIds = await folderIdsAboveVersion(versionId);
+  const rows = await prisma.watch.findMany({
+    where: {
+      OR: [
+        { targetType: CORE_VERSION, targetId: versionId },
+        ...(folderIds.length > 0 ? [{ targetType: CORE_FOLDER, targetId: { in: folderIds } }] : []),
+      ],
+    },
+    select: { userId: true },
+  });
   return [...new Set(rows.map((r) => r.userId))];
 }
 
-/** Chain (version, shot, asset) of a media; all null if the media is unknown. */
-async function chainForMedia(mediaObjectId: number) {
-  const media = await prisma.mediaObject.findUnique({
+/** The version a media file belongs to, or null when the file is unknown. */
+async function versionOfMedia(mediaObjectId: number): Promise<number | null> {
+  const media = await prisma.mediaFile.findUnique({
     where: { id: mediaObjectId },
-    select: {
-      versionId: true,
-      version: {
-        select: { assetId: true, task: { select: { shotId: true, assetId: true } } },
-      },
-    },
+    select: { versionId: true },
   });
-  if (!media) return { versionId: null, shotId: null, assetId: null };
-  return {
-    versionId: media.versionId,
-    shotId: media.version.task?.shotId ?? null,
-    assetId: media.version.task?.assetId ?? media.version.assetId ?? null,
-  };
-}
-
-/** Chain (version, shot, asset) of a version; all null if unknown. */
-async function chainForVersion(versionId: number) {
-  const version = await prisma.version.findUnique({
-    where: { id: versionId },
-    select: { assetId: true, task: { select: { shotId: true, assetId: true } } },
-  });
-  if (!version) return { versionId: null, shotId: null, assetId: null };
-  return {
-    versionId,
-    shotId: version.task?.shotId ?? null,
-    assetId: version.task?.assetId ?? version.assetId ?? null,
-  };
+  return media?.versionId ?? null;
 }
 
 /**
@@ -104,13 +112,10 @@ export async function notifyWatchers(opts: {
   referenceId?: number | null;
   exclude?: number[];
 }): Promise<number[]> {
-  const chain = opts.mediaObjectId
-    ? await chainForMedia(opts.mediaObjectId)
-    : await chainForVersion(opts.versionId!);
+  const versionId = opts.mediaObjectId ? await versionOfMedia(opts.mediaObjectId) : (opts.versionId ?? null);
   const excluded = new Set(opts.exclude ?? []);
-  const ids = (await watchersForChain(chain.versionId, chain.shotId, chain.assetId)).filter(
-    (id) => !excluded.has(id),
-  );
+  const ids =
+    versionId === null ? [] : (await watchersOfVersion(versionId)).filter((id) => !excluded.has(id));
   await Promise.all(
     ids.map((userId) =>
       notify({

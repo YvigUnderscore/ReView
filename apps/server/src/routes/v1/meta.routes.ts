@@ -19,7 +19,7 @@ import { requireScope, assertTokenProject } from '../../middleware/scope.js';
 import { assertProjectAccess } from '../../middleware/rbac.js';
 import { expandScopes, ALL_SCOPES } from '../../lib/apiScopes.js';
 import { isGlobalManager } from '../../lib/projectRoles.js';
-import { API_EVENTS } from '../../lib/webhooks.js';
+import { WEBHOOK_EVENTS } from '../../lib/webhooks.js';
 import { formatPipelinePath, parsePipelinePath } from '../../lib/pipelinePath.js';
 import { toProject } from '../../lib/v1Resources.js';
 import * as Resolve from '../../services/PipelineResolveService.js';
@@ -98,7 +98,7 @@ router.get('/schema', requireScope('projects:read'), async (_req, res) => {
     // Studio-specific review statuses (Phase 31): these are what a decision references.
     reviewStatuses,
     scopes: ALL_SCOPES,
-    events: API_EVENTS,
+    events: WEBHOOK_EVENTS,
   });
 });
 

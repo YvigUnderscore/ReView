@@ -358,22 +358,3 @@ export function usePipelineStatuses(
     staleTime: 5 * 60_000,
   });
 }
-
-export function useSavePipelineStatus() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, ...body }: Partial<PipelineStatus> & { id?: number }) =>
-      id
-        ? api.patch<{ status: PipelineStatus }>(`/api/pipeline-statuses/${id}`, body)
-        : api.post<{ status: PipelineStatus }>('/api/pipeline-statuses', body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['pipeline-statuses'] }),
-  });
-}
-
-export function useDeletePipelineStatus() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => api.del<void>(`/api/pipeline-statuses/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['pipeline-statuses'] }),
-  });
-}

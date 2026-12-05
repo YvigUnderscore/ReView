@@ -3,6 +3,14 @@
 
 import { Prisma, Role, TaskType, TaskStatus } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
+import {
+  taskVersionCount,
+  taskVersionCountSelect,
+  versionParent,
+  versionParentSelect,
+  versionsOfTask,
+  withParentIds,
+} from '../lib/versionParent.js';
 import { notify } from './NotificationService.js';
 import { emitToProject } from './SocketService.js';
 import { AppError, badRequest, forbidden, notFound } from '../lib/errors.js';
@@ -122,12 +130,14 @@ export async function list(p: PaginationParams, shotId?: number, assetId?: numbe
       ...pageArgs(p),
       include: {
         assignee: { select: { id: true, name: true, email: true } },
-        _count: { select: { versions: true } },
+        ...taskVersionCountSelect,
       },
     }),
     prisma.task.count({ where }),
   ]);
-  return paginateCursor(items, total, p, (t) => t.order);
+  // A task's versions are those of its media (phase 2b): the count keeps V2's `_count` shape.
+  const rows = items.map(({ media, ...t }) => ({ ...t, _count: taskVersionCount({ media }) }));
+  return paginateCursor(rows, total, p, (t) => t.order);
 }
 
 /**
@@ -176,7 +186,7 @@ export async function listForProject(
         pipelineStatusId: true,
         shot: { select: { code: true } },
         asset: { select: { name: true } },
-        _count: { select: { versions: true } },
+        ...taskVersionCountSelect,
       },
     }),
     prisma.task.count({ where }),
@@ -190,7 +200,7 @@ export async function listForProject(
       pipelineStatusId: t.pipelineStatusId,
       parentKind: t.shot ? ('shot' as const) : ('asset' as const),
       parentName: t.shot?.code ?? t.asset?.name ?? '',
-      versionCount: t._count.versions,
+      versionCount: taskVersionCount(t).versions,
     })),
     total,
     truncated: tasks.length >= take && total > tasks.length,
@@ -255,7 +265,7 @@ export async function listForBoard(
         departmentId: true,
         dueDate: true,
         assignee: { select: { id: true, name: true } },
-        _count: { select: { versions: true } },
+        ...taskVersionCountSelect,
         shot: { select: { id: true, code: true, sequenceId: true } },
         asset: { select: { id: true, name: true } },
       },
@@ -282,7 +292,7 @@ export async function listForBoard(
         departmentId: t.departmentId,
         assignee: t.assignee,
         dueDate: t.dueDate ? t.dueDate.toISOString() : null,
-        versionCount: t._count.versions,
+        versionCount: taskVersionCount(t).versions,
         parentKind: parent.kind,
         parentId: parent.id,
         parentLabel: parent.label,
@@ -400,20 +410,19 @@ export async function createFromComment(
       media: {
         select: {
           version: {
-            select: {
-              assetId: true,
-              task: { select: { shotId: true, assetId: true, type: true, department: true } },
-            },
+            select: versionParentSelect(
+              { shotId: true, assetId: true, type: true, department: true },
+              { id: true },
+            ),
           },
         },
       },
     },
   });
   if (!comment) throw notFound('Comment not found');
-  const version = comment.media.version;
-  const source = version.task;
+  const { task: source, asset } = versionParent(comment.media.version);
   const shotId = source?.shotId ?? null;
-  const assetId = source?.assetId ?? version.assetId ?? null;
+  const assetId = source?.assetId ?? asset?.id ?? null;
   if (!shotId && !assetId) throw badRequest('This media has no shot or asset attached');
 
   // The step of the task carrying the reviewed version: a note on a comp render is comp work. It decides the
@@ -467,10 +476,6 @@ export async function getDetail(id: number) {
     where: { id },
     include: {
       assignee: { select: { id: true, name: true, email: true } },
-      // Bounded history: a comp task reworked two hundred times must not make the sheet grow indefinitely.
-      // `_count` gives the real number of versions.
-      versions: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: DETAIL_VERSIONS_LIMIT },
-      _count: { select: { versions: true } },
       shot: {
         select: {
           id: true,
@@ -486,7 +491,27 @@ export async function getDetail(id: number) {
     },
   });
   if (!task) throw notFound('Task not found');
-  return task;
+  // A task's versions are those of its media (phase 2b). Bounded history: a comp task reworked two
+  // hundred times must not make the sheet grow indefinitely; `_count` gives the real number.
+  const [versions, versionCount] = await Promise.all([
+    prisma.version.findMany({
+      where: versionsOfTask(id),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: DETAIL_VERSIONS_LIMIT,
+    }),
+    prisma.version.count({ where: versionsOfTask(id) }),
+  ]);
+  // Same keys, in the same order, as when they were read through V2's relation.
+  const { assignee, shot, asset, sourceComment, ...scalars } = task;
+  return {
+    ...scalars,
+    assignee,
+    versions: await withParentIds(versions),
+    _count: { versions: versionCount },
+    shot,
+    asset,
+    sourceComment,
+  };
 }
 
 export interface ChecklistItem {
@@ -765,7 +790,7 @@ export async function remove(user: SessionUser, projectId: number, id: number) {
   await assertProjectManage(user.id, user.role, projectId);
   const task = await prisma.task.findUnique({ where: { id }, select: { shotId: true, assetId: true } });
   if (!task) throw notFound('Task not found');
-  const versions = await prisma.version.count({ where: { taskId: id } });
+  const versions = await prisma.version.count({ where: versionsOfTask(id) });
   if (versions > 0)
     throw new AppError('This task still carries versions - delete them first', 409, 'TASK_HAS_VERSIONS', {
       count: versions,

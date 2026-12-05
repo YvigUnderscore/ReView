@@ -18,7 +18,7 @@ import {
 import { applyPointer } from './live/pointerBus';
 import { usePointerBroadcast } from './live/usePointerBroadcast';
 
-export type { LiveParticipant, LiveStatePayload } from './liveSync';
+export type { LiveParticipant } from './liveSync';
 
 export interface LiveSession {
   /** Key of the current session (`media:<id>` or `playlist:<id>`) — LIVE badges. */

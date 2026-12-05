@@ -3,8 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../lib/prisma.js', () => ({
-  prisma: {
+vi.mock('../lib/prisma.js', () => {
+  const prisma = {
     version: { count: vi.fn(), create: vi.fn(), findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn() },
     // Project writable by default (38.B): the archive lock queries project.findFirst.
     project: { findFirst: vi.fn().mockResolvedValue({ status: 'ACTIVE' }) },
@@ -15,9 +15,19 @@ vi.mock('../lib/prisma.js', () => ({
     // Rights are read from the EFFECTIVE role (38.E): by default, a member without a local role
     // (hence a contributor on the global role), which the cases below already tested.
     projectMembership: { findUnique: vi.fn().mockResolvedValue({ role: null }) },
-  },
-}));
+    // A version write runs in a transaction (stack lookup + insert): the mock hands itself as `tx`.
+    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+  };
+  return { prisma };
+});
+// The stack lookup is SQL (covered by version-stack-writes.itest.ts).
+vi.mock('../lib/versionStack.js', () => ({ resolveVersionStack: vi.fn(() => Promise.resolve(1)) }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
+// The parent the socket event names is read back through the version's media (phase 2b).
+vi.mock('../lib/versionParent.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/versionParent.js')>()),
+  versionParentIds: vi.fn(() => Promise.resolve({ taskId: 42, assetId: null })),
+}));
 vi.mock('../lib/trash.js', () => ({
   softDeleteVersion: vi.fn(),
   restoreVersion: vi.fn(),
@@ -28,6 +38,8 @@ vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 import { create, update, publishAll, purge, remove, list } from './VersionService.js';
 import { prisma } from '../lib/prisma.js';
 import { emitToProject } from './SocketService.js';
+import { versionParentIds } from '../lib/versionParent.js';
+import { resolveVersionStack } from '../lib/versionStack.js';
 import { purgeVersion } from '../lib/trash.js';
 import { Role, VersionStatus } from '../generated/prisma/client.js';
 
@@ -54,13 +66,20 @@ describe('VersionService.create: automatic version naming', () => {
   it('names V01 when no version exists yet', async () => {
     await create(user, 7, { taskId: 42 });
     expect(createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ name: 'V01', taskId: 42, authorId: 3 }) }),
+      expect.objectContaining({ data: expect.objectContaining({ name: 'V01', mediaId: 1, authorId: 3 }) }),
+    );
+    // The version is written into its task's stack: the parent names the media, not a column.
+    expect(resolveVersionStack).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ taskId: 42 }),
     );
     expect(emitToProject).toHaveBeenCalledWith(
       7,
       'version:update',
       expect.objectContaining({ projectId: 7, taskId: 42 }),
     );
+    // The parent is read back from the tree for the version just created, not taken from the input.
+    expect(versionParentIds).toHaveBeenCalledWith(1);
   });
 
   it('continues above the highest number, never at the version count', async () => {
@@ -68,7 +87,11 @@ describe('VersionService.create: automatic version naming', () => {
     siblings.mockResolvedValue([{ name: 'V01' }, { name: 'V09' }] as never);
     await create(user, 7, { assetId: 5 });
     expect(createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ name: 'V10', assetId: 5 }) }),
+      expect.objectContaining({ data: expect.objectContaining({ name: 'V10', mediaId: 1 }) }),
+    );
+    expect(resolveVersionStack).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ assetId: 5 }),
     );
   });
 

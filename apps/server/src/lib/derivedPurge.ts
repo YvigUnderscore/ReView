@@ -7,6 +7,14 @@ import { prisma } from './prisma.js';
 import { storage } from './storage.js';
 import { logger } from './logger.js';
 import { ignoreFailure } from './ignoreFailure.js';
+import {
+  assetHasOwnVersion,
+  taskHasVersion,
+  versionOwnAssetIs,
+  versionParent,
+  versionParentSelect,
+  versionTaskIs,
+} from './versionParent.js';
 
 /**
  * Purge of obsolete derivatives (37.H): versions beyond the N latest of each task/asset lose their HLS
@@ -79,8 +87,8 @@ export function selectObsoleteVersionIds(
  * Number of PARENTS (tasks, then assets) processed per batch.
  *
  * WHY this split rather than another: the group of `selectObsoleteVersionIds` IS the parent
- * (`t{taskId}` or `a{assetId}`), and the `Version_parent_xor` constraint guarantees that a version has
- * exactly one. Splitting by parents therefore yields EXACTLY the same set of obsolete ids as a global
+ * (`t{taskId}` or `a{assetId}`), and a version has at most one: the task whose media holds it, or else
+ * the asset whose folder holds that media (`lib/versionParent.ts`). Splitting by parents therefore yields EXACTLY the same set of obsolete ids as a global
  * load — which would not hold for a split by version id, which would cut a group in two and "keep" N
  * versions in each half. Measured: the global load fetched the whole table (20,000 versions = 5.4 MB of
  * heap for ONE project; twenty projects = 110 MB in one block, in the process that also runs FFmpeg).
@@ -113,7 +121,7 @@ async function parentIdsWithLiveVersions(
   parent: 'task' | 'asset',
   after: number | undefined,
 ): Promise<number[]> {
-  const where = { versions: { some: { deletedAt: null } } };
+  const live = { deletedAt: null };
   const page = {
     select: { id: true },
     orderBy: { id: 'asc' as const },
@@ -122,8 +130,8 @@ async function parentIdsWithLiveVersions(
   };
   const rows =
     parent === 'task'
-      ? await prisma.task.findMany({ where, ...page })
-      : await prisma.asset.findMany({ where, ...page });
+      ? await prisma.task.findMany({ where: taskHasVersion(live), ...page })
+      : await prisma.asset.findMany({ where: assetHasOwnVersion(live), ...page });
   return rows.map((r) => r.id);
 }
 
@@ -147,7 +155,7 @@ async function purgeOneMedia(m: { id: number; metadata: unknown }): Promise<bool
   delete meta.hls;
   delete meta.timelineSprite;
   meta.hlsPurged = true;
-  await prisma.mediaObject.update({
+  await prisma.mediaFile.update({
     where: { id: m.id },
     data: { metadata: meta as Prisma.InputJsonValue },
   });
@@ -159,7 +167,7 @@ async function purgeDerivedForVersions(versionIds: number[], budget: number): Pr
   let purged = 0;
   for (const ids of chunk(versionIds, PURGE_VERSION_IN_BATCH)) {
     if (purged >= budget) break;
-    const media = await prisma.mediaObject.findMany({
+    const media = await prisma.mediaFile.findMany({
       where: { versionId: { in: ids }, kind: 'VIDEO', deletedAt: null },
       select: { id: true, metadata: true },
       // Stable order: without it, an exhausted budget would leave a different remainder on each pass and
@@ -196,14 +204,20 @@ export async function purgeObsoleteDerived(
       const parents = await parentIdsWithLiveVersions(parent, after);
       if (parents.length === 0) break;
       after = parents[parents.length - 1];
-      const versions = await prisma.version.findMany({
-        // `taskId: null` on the asset side: a version carrying a task is grouped by task
-        // (priority of `selectObsoleteVersionIds`) — without this filter it would be counted twice.
-        where:
-          parent === 'task'
-            ? { deletedAt: null, taskId: { in: parents } }
-            : { deletedAt: null, taskId: null, assetId: { in: parents } },
-        select: { id: true, taskId: true, assetId: true },
+      const rows = await prisma.version.findMany({
+        // Asset side: only the asset's own versions; one of its tasks' versions is grouped by task
+        // (priority of `selectObsoleteVersionIds`) — counting it here too would count it twice.
+        where: {
+          deletedAt: null,
+          ...(parent === 'task'
+            ? versionTaskIs({ id: { in: parents } })
+            : versionOwnAssetIs({ id: { in: parents } })),
+        },
+        select: { id: true, ...versionParentSelect({ id: true }, { id: true }) },
+      });
+      const versions = rows.map((row) => {
+        const { task, asset } = versionParent(row);
+        return { id: row.id, taskId: task?.id ?? null, assetId: asset?.id ?? null };
       });
       const obsolete = selectObsoleteVersionIds(versions, cfg.keepVersions);
       if (obsolete.length > 0) {

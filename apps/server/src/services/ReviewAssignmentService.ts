@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WatchTargetType } from '../generated/prisma/client.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { isProjectManager } from '../lib/projectRoles.js';
+import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 import {
   checkReviewNote,
   resolveProjectSettingsById,
@@ -84,12 +84,20 @@ export const reviewersSchema = z
 
 /** The version, its project, its author, and what is needed to write the notification. */
 async function loadVersion(versionId: number) {
-  const version = await prisma.version.findFirst({
+  const row = await prisma.version.findFirst({
     where: { id: versionId, deletedAt: null },
-    select: { id: true, name: true, taskId: true, assetId: true, authorId: true },
+    select: { id: true, name: true, authorId: true, ...versionParentSelect({ id: true }, { id: true }) },
   });
-  if (!version) throw notFound('Version not found');
-  return version;
+  if (!row) throw notFound('Version not found');
+  // The task and the asset are read through the version's media (phase 2b step 6c).
+  const { task, asset } = versionParent(row);
+  return {
+    id: row.id,
+    name: row.name,
+    taskId: task?.id ?? null,
+    assetId: asset?.id ?? null,
+    authorId: row.authorId,
+  };
 }
 
 const SELECT = { note: true, reviewer: { select: ASSIGNEE_SELECT } } as const;
@@ -297,14 +305,14 @@ async function announce(
   version: LoadedVersion,
   kind: 'assigned' | 'note',
 ): Promise<void> {
-  const firstMedia = await prisma.mediaObject.findFirst({
+  const firstMedia = await prisma.mediaFile.findFirst({
     where: { versionId: version.id, deletedAt: null },
     orderBy: { id: 'asc' },
     select: { id: true },
   });
   await Promise.all(
     userIds.map(async (userId) => {
-      if (kind === 'assigned') await setWatch(userId, WatchTargetType.VERSION, version.id, true);
+      if (kind === 'assigned') await setWatch(userId, 'VERSION', version.id, true);
       await notify({
         userId,
         kind: 'reviewAssigned',

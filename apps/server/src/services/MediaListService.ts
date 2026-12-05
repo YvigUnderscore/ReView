@@ -9,6 +9,7 @@ import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 import { forbidden } from '../lib/errors.js';
 import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination.js';
 import { mediaViewKey, type SessionUser } from './mediaShared.js';
+import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
 
 /** Media libraries: published media of a project, the global Reviews page, a user's drafts. */
 
@@ -58,13 +59,11 @@ export async function listPublished(
     deletedAt: null,
     status: MediaStatus.READY,
     ...(kind ? { kind } : {}),
-    version: {
-      OR: [{ task: { shot: { projectId } } }, { task: { asset: { projectId } } }, { asset: { projectId } }],
-    },
+    version: versionUnderShotOrAsset({ projectId }),
   };
   const [media, total] = await Promise.all([
-    prisma.mediaObject.findMany({ where, orderBy: { createdAt: 'desc' }, ...pageArgs(p) }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.findMany({ where, orderBy: { createdAt: 'desc' }, ...pageArgs(p) }),
+    prisma.mediaFile.count({ where }),
   ]);
   const items = await mapYieldingToEventLoop(media, async (m) => ({
     id: m.id,
@@ -104,13 +103,13 @@ export async function listReviews(
     ...(isGlobal ? {} : { memberships: { some: { userId: user.id } } }),
   };
   // Visibility: drafts are only shown to their uploader (same semantics as getDetail).
-  const visibility: Prisma.MediaObjectWhereInput =
+  const visibility: Prisma.MediaFileWhereInput =
     filter.status === 'draft'
       ? { published: false, uploaderId: user.id }
       : filter.status === 'published'
         ? { published: true }
         : { OR: [{ published: true }, { published: false, uploaderId: user.id }] };
-  const where: Prisma.MediaObjectWhereInput = {
+  const where: Prisma.MediaFileWhereInput = {
     deletedAt: null,
     status: MediaStatus.READY,
     ...(filter.kind ? { kind: filter.kind } : {}),
@@ -124,17 +123,13 @@ export async function listReviews(
       // Reviews assigned to me (Phase 49). The filter applies to the version, not the media:
       // it is the delivery that is assigned, and it often contains several.
       ...(filter.assigned === 'me' ? { reviewers: { some: { reviewerId: user.id } } } : {}),
-      OR: [
-        { task: { shot: { deletedAt: null, project } } },
-        { task: { asset: { deletedAt: null, project } } },
-        { asset: { deletedAt: null, project } },
-      ],
+      ...versionUnderShotOrAsset({ deletedAt: null, project }),
     },
     AND: [visibility],
   };
   const projectSelect = { select: { id: true, name: true } };
   const [media, total] = await Promise.all([
-    prisma.mediaObject.findMany({
+    prisma.mediaFile.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       ...pageArgs(p),
@@ -144,30 +139,30 @@ export async function listReviews(
           select: {
             name: true,
             reviewStatus: { select: { id: true, name: true, color: true } },
-            task: {
-              select: {
+            ...versionParentSelect(
+              {
                 name: true,
                 shot: {
                   select: { code: true, sequence: { select: { code: true } }, project: projectSelect },
                 },
                 asset: { select: { name: true, project: projectSelect } },
               },
-            },
-            asset: { select: { name: true, project: projectSelect } },
+              { name: true, project: projectSelect },
+            ),
           },
         },
       },
     }),
-    prisma.mediaObject.count({ where }),
+    prisma.mediaFile.count({ where }),
   ]);
   const items = await mapYieldingToEventLoop(media, async (m) => {
-    const t = m.version?.task;
+    const { task: t, asset } = versionParent(m.version);
     const location = t?.shot
       ? `${t.shot.sequence ? t.shot.sequence.code + ' · ' : ''}${t.shot.code} › ${t.name}`
       : t?.asset
         ? `${t.asset.name} › ${t.name}`
-        : (m.version?.asset?.name ?? '');
-    const project = t?.shot?.project ?? t?.asset?.project ?? m.version?.asset?.project ?? null;
+        : (asset?.name ?? '');
+    const project = t?.shot?.project ?? t?.asset?.project ?? asset?.project ?? null;
     // Thumbnail sprite for the hover preview of the cards (42.A, #78, video).
     const meta = (m.metadata ?? {}) as {
       timelineSprite?: { key: string; count: number; cols: number; rows: number };
@@ -210,7 +205,7 @@ export async function listReviews(
  * to know whether it can offer the action and under which constraint.
  */
 export async function listDrafts(userId: number) {
-  const drafts = await prisma.mediaObject.findMany({
+  const drafts = await prisma.mediaFile.findMany({
     where: { published: false, deletedAt: null, uploaderId: userId },
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -219,15 +214,15 @@ export async function listDrafts(userId: number) {
         select: {
           id: true,
           name: true,
-          task: {
-            select: {
+          ...versionParentSelect(
+            {
               id: true,
               name: true,
               shot: { select: { code: true, projectId: true, sequence: { select: { code: true } } } },
               asset: { select: { name: true, projectId: true } },
             },
-          },
-          asset: { select: { name: true, projectId: true } },
+            { name: true, projectId: true },
+          ),
         },
       },
     },
@@ -235,8 +230,10 @@ export async function listDrafts(userId: number) {
   // Brief rules are read once per PROJECT, not once per draft: a hundred drafts from the same
   // production must not trigger a hundred settings resolutions, each going through the studio
   // defaults.
-  const projectOf = (m: (typeof drafts)[number]) =>
-    m.version?.task?.shot?.projectId ?? m.version?.task?.asset?.projectId ?? m.version?.asset?.projectId;
+  const projectOf = (m: (typeof drafts)[number]) => {
+    const { task, asset } = versionParent(m.version);
+    return task?.shot?.projectId ?? task?.asset?.projectId ?? asset?.projectId;
+  };
   const rules = new Map(
     await Promise.all(
       [...new Set(drafts.map(projectOf).filter((id): id is number => typeof id === 'number'))].map(
@@ -246,12 +243,12 @@ export async function listDrafts(userId: number) {
   );
   return drafts.map((m) => {
     const v = m.version;
-    const t = v?.task;
+    const { task: t, asset } = versionParent(v);
     let location = '';
     if (t?.shot)
       location = `${t.shot.sequence ? t.shot.sequence.code + ' · ' : ''}${t.shot.code} › ${t.name}`;
     else if (t?.asset) location = `${t.asset.name} › ${t.name}`;
-    else if (v?.asset) location = v.asset.name;
+    else if (asset) location = asset.name;
     return {
       id: m.id,
       originalName: m.originalName,
