@@ -6,9 +6,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../lib/prisma.js', () => ({
   prisma: { mediaFile: { findMany: vi.fn(), count: vi.fn() } },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));

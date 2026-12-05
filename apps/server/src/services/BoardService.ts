@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { AppError, badRequest } from '../lib/errors.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 
 /**
  * Mood/reference boards (9.B): persistence of the Excalidraw scene.
@@ -184,7 +184,7 @@ export async function readBoard(projectId: number, scope: BoardScope): Promise<B
   const signed = await Promise.all(
     external.map(async ([id, file]) => {
       const key = boardFileKey(projectId, scope, id);
-      return [id, await storage.getPresignedGetUrl(key, 3600, file!.mimeType)] as const;
+      return [id, await blobStore.getPresignedGetUrl(key, 3600, file!.mimeType)] as const;
     }),
   );
   return {
@@ -252,8 +252,8 @@ export async function presignBoardFiles(
       const key = boardFileKey(projectId, scope, id);
       // The content is about to change under this key: the remembered read URL must be forgotten, otherwise
       // the browser would serve the old image from its cache.
-      storage.forgetPresignedUrl(key);
-      return { id, url: await storage.getPresignedPutUrl(key, mimeType, 900) };
+      blobStore.forgetPresignedUrl(key);
+      return { id, url: await blobStore.getPresignedPutUrl(key, mimeType, 900) };
     }),
   );
 }

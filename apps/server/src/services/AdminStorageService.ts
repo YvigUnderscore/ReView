@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 
 /**
  * Map of MinIO storage (admin > Storage): walks the bucket and aggregates objects by key convention
@@ -189,7 +189,7 @@ async function scanStorage(): Promise<StorageReport> {
   // The stream is aggregated as it goes: a studio's bucket is all the rushes and all their HLS segments.
   // Materializing it as a JS array cost ~200 bytes per object, i.e. hundreds of megabytes for a single
   // opening of the Storage screen.
-  const report = await aggregateObjectsStream(storage.iterateObjects());
+  const report = await aggregateObjectsStream(blobStore.iterateObjects());
   const known = await prisma.project.findMany({
     select: { id: true, slug: true, name: true, deletedAt: true },
   });

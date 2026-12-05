@@ -9,8 +9,8 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/get/${key}`)),
     getPresignedPutUrl: vi.fn((key: string) => Promise.resolve(`https://minio/put/${key}`)),
     forgetPresignedUrl: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('../lib/storage.js', () => ({
 
 import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import {
   MAX_DOCUMENT_BYTES,
   MAX_ELEMENTS,
@@ -146,7 +146,7 @@ describe('readBoard', () => {
     });
     const out = await readBoard(7, { projectId: 7 });
     expect(out.fileUrls).toEqual({ f1: 'https://minio/get/projects/7/boards/project/f1' });
-    expect(storage.getPresignedGetUrl).toHaveBeenCalledWith(
+    expect(blobStore.getPresignedGetUrl).toHaveBeenCalledWith(
       'projects/7/boards/project/f1',
       3600,
       'image/png',
@@ -168,7 +168,7 @@ describe('readBoard', () => {
     const out = await readBoard(7, { projectId: 7 });
     expect(out.board.document).toEqual(legacy);
     expect(out.fileUrls).toEqual({});
-    expect(storage.getPresignedGetUrl).not.toHaveBeenCalled();
+    expect(blobStore.getPresignedGetUrl).not.toHaveBeenCalled();
   });
 
   it('returns an empty board when it does not exist yet', async () => {
@@ -232,12 +232,12 @@ describe('presignBoardFiles', () => {
   it('returns one upload URL per file, under the derived key', async () => {
     const out = await presignBoardFiles(7, { projectId: 7 }, [{ id: 'f1', mimeType: 'image/jpeg' }]);
     expect(out).toEqual([{ id: 'f1', url: 'https://minio/put/projects/7/boards/project/f1' }]);
-    expect(storage.getPresignedPutUrl).toHaveBeenCalledWith(
+    expect(blobStore.getPresignedPutUrl).toHaveBeenCalledWith(
       'projects/7/boards/project/f1',
       'image/jpeg',
       900,
     );
-    expect(storage.forgetPresignedUrl).toHaveBeenCalledWith('projects/7/boards/project/f1');
+    expect(blobStore.forgetPresignedUrl).toHaveBeenCalledWith('projects/7/boards/project/f1');
   });
 
   it('refuses a type that is not an image', async () => {

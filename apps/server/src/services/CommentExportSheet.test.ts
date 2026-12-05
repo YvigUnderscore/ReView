@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  */
 
 const { store } = vi.hoisted(() => ({ store: { getObjectBuffer: vi.fn() } }));
-vi.mock('../lib/storage.js', () => ({ storage: store }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: store }));
 vi.mock('../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
 import { createSheetImages, spriteTile } from './CommentExportSheet.js';

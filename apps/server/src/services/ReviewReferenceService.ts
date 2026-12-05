@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { detectImage } from '../lib/fileSignatures.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
@@ -64,7 +64,7 @@ async function serialize(ref: {
 }) {
   return {
     id: ref.id,
-    url: await storage.getPresignedGetUrl(ref.storageKey),
+    url: await blobStore.getPresignedGetUrl(ref.storageKey),
     x: ref.x,
     y: ref.y,
     width: ref.width,
@@ -114,7 +114,7 @@ export async function add(
     throw badRequest(`At most ${MAX_REFS} reference images per media`, 'TOO_MANY_REFERENCES');
   const { buf, ext, contentType } = decodeImageDataUrl(dataUrl);
   const key = `derived/${mediaId}/reference-${randomUUID()}.${ext}`;
-  await storage.putObject(key, buf, contentType);
+  await blobStore.putObject(key, buf, contentType);
   const ref = await prisma.reviewReference.create({
     data: {
       mediaObjectId: mediaId,
@@ -141,8 +141,8 @@ export async function remove(user: SessionUser, mediaId: number, refId: number) 
   if (!ref || ref.mediaObjectId !== mediaId) return;
   if (ref.comment?.userId !== user.id) await assertMediaManage(mediaId, user);
   await prisma.reviewReference.delete({ where: { id: refId } });
-  await storage
-    .deleteObject(ref.storageKey)
+  await blobStore
+    .remove({ key: ref.storageKey })
     .catch(ignoreFailure('reference object cleanup failed', { key: ref.storageKey }));
 }
 
@@ -151,8 +151,8 @@ export async function purgeForComment(commentId: number) {
   const refs = await prisma.reviewReference.findMany({ where: { commentId }, select: { storageKey: true } });
   await Promise.all(
     refs.map((r) =>
-      storage
-        .deleteObject(r.storageKey)
+      blobStore
+        .remove({ key: r.storageKey })
         .catch(ignoreFailure('reference object cleanup failed', { key: r.storageKey })),
     ),
   );

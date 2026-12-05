@@ -40,9 +40,8 @@ vi.mock('../../lib/projectSettings.js', async (importOriginal) => ({
     }),
   ),
 }));
-vi.mock('../../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}`)) },
 }));
 vi.mock('../../lib/queues.js', () => ({ enqueueMediaJob: vi.fn(), enqueueSpatialThumb: vi.fn() }));
 vi.mock('../../services/SocketService.js', () => ({ emitToProject: vi.fn() }));

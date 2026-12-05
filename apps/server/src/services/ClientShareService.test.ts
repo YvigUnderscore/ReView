@@ -4,7 +4,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../lib/prisma.js', () => ({ prisma: {} }));
-vi.mock('../lib/storage.js', () => ({ storage: { getPresignedGetUrl: vi.fn() } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { getPresignedGetUrl: vi.fn() } }));
 
 import { ShareScope } from '../generated/prisma/client.js';
 import {

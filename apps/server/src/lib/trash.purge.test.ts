@@ -22,11 +22,9 @@ vi.mock('./prisma.js', () => {
     },
   };
 });
-vi.mock('./storage.js', () => ({
-  storage: {
-    deleteObject: vi.fn().mockResolvedValue(undefined),
-    deleteObjects: vi.fn().mockResolvedValue([]),
-    deletePrefix: vi.fn().mockResolvedValue(undefined),
+vi.mock('./blob-store/index.js', () => ({
+  blobStore: {
+    remove: vi.fn().mockResolvedValue([]),
   },
 }));
 vi.mock('./queues.js', () => ({ enqueueStorageCleanup: vi.fn().mockResolvedValue(undefined) }));

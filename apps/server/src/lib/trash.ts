@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from './prisma.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { versionOwnAssetIs, versionTaskIs, versionUnderAssetIs } from './versionParent.js';
 import { enqueueStorageCleanup } from './queues.js';
 import { logger } from './logger.js';
@@ -57,7 +57,7 @@ function mediaStorageKeys(medias: MediaKeys[]): string[] {
 /**
  * A media's own folder, deduced from its source key.
  *
- * `StorageService.mediaKey` always places a media in a folder that carries its identifier:
+ * `blobKeys.mediaKey` always places a media in a folder that carries its identifier:
  * `projects/{project}/{parent}/{version}/{mediaId}/{file}`. This folder therefore belongs to it
  * alone, and it is there that, next to the original file, the `sequence.json` manifest and the
  * `frames/` subfolder of an image sequence live.
@@ -120,7 +120,7 @@ async function deletePrefixes(prefixes: string[]): Promise<string[]> {
       const prefix = prefixes[index];
       if (prefix === undefined) return;
       try {
-        await storage.deletePrefix(prefix);
+        await blobStore.remove({ prefix });
       } catch (err) {
         failed[index] = prefix;
         logger.warn({ err, prefix }, '[Trash] storage prefix deletion failed (retry queued)');
@@ -147,7 +147,7 @@ async function deleteStorageAfterCommit(keys: string[], prefixes: string[] = [])
   let failedKeys: string[] = [];
   if (keys.length > 0) {
     try {
-      failedKeys = await storage.deleteObjects(keys);
+      failedKeys = await blobStore.remove({ keys });
       if (failedKeys.length > 0)
         logger.warn({ keys: failedKeys }, '[Trash] storage object deletion refused (retry queued)');
     } catch (err) {

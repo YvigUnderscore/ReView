@@ -23,8 +23,8 @@ vi.mock('../lib/prisma.js', () => ({
     $transaction: vi.fn((ops: unknown[]) => Promise.all(ops as Promise<unknown>[])),
   },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn(async (k: string) => `https://minio/${k}`) },
 }));
 
 import { create, addItems, reorder, rename, removeItem, remove, getDetail } from './PlaylistService.js';

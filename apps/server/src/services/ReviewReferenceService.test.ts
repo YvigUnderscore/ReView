@@ -25,8 +25,8 @@ const { putObject, presign, access, writable, resolveMedia } = vi.hoisted(() => 
   resolveMedia: vi.fn(),
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: { putObject, getPresignedGetUrl: presign, deleteObject: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { putObject, getPresignedGetUrl: presign, remove: vi.fn() },
 }));
 vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: access }));
 vi.mock('../lib/projectGuard.js', () => ({ assertProjectWritable: writable }));

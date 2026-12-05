@@ -35,13 +35,12 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     downloadToFile: vi.fn(),
     uploadFile: vi.fn().mockResolvedValue(undefined),
-    deleteObject: vi.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue([]),
   },
-  StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
 }));
 
 vi.mock('../services/ModelConvertService.js', () => ({
@@ -54,7 +53,7 @@ vi.mock('../lib/logger.js', () => ({
 
 import { renderSpatialThumb, SpatialThumbPendingError } from './spatialThumb.worker.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { renderModelThumbnail } from '../services/ModelConvertService.js';
 import { logger } from '../lib/logger.js';
 
@@ -97,7 +96,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(prisma.mediaFile.updateMany).mockResolvedValue({ count: 1 });
   vi.mocked(renderModelThumbnail).mockResolvedValue({ rendered: true, reason: '' });
-  vi.mocked(storage.downloadToFile).mockResolvedValue(undefined);
+  vi.mocked(blobStore.downloadToFile).mockResolvedValue(undefined);
 });
 
 describe('renderSpatialThumb — what it refuses to do', () => {
@@ -112,7 +111,7 @@ describe('renderSpatialThumb — what it refuses to do', () => {
       media({ thumbnailKey: 'derived/42/thumbnail.jpg' }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('exists');
-    expect(storage.uploadFile).not.toHaveBeenCalled();
+    expect(blobStore.uploadFile).not.toHaveBeenCalled();
   });
 
   it('ignores non-spatial media, already handled by the FFmpeg worker', async () => {
@@ -140,9 +139,9 @@ describe('renderSpatialThumb — rendu 3D', () => {
     vi.mocked(prisma.mediaFile.findUnique).mockResolvedValue(media() as never);
     await expect(renderSpatialThumb(42)).resolves.toBe('rendered');
 
-    expect(vi.mocked(storage.downloadToFile).mock.calls[0]![0]).toBe('projects/p/hero.glb');
-    expect(vi.mocked(storage.uploadFile).mock.calls[0]!.slice(0, 1)).toEqual(['derived/42/thumbnail.png']);
-    expect(vi.mocked(storage.uploadFile).mock.calls[0]![2]).toBe('image/png');
+    expect(vi.mocked(blobStore.downloadToFile).mock.calls[0]![0]).toBe('projects/p/hero.glb');
+    expect(vi.mocked(blobStore.uploadFile).mock.calls[0]!.slice(0, 1)).toEqual(['derived/42/thumbnail.png']);
+    expect(vi.mocked(blobStore.uploadFile).mock.calls[0]![2]).toBe('image/png');
     // Conditional write: never overwrite, never change the status.
     expect(vi.mocked(prisma.mediaFile.updateMany).mock.calls[0]![0]).toEqual({
       where: { id: 42, thumbnailKey: null },
@@ -156,7 +155,7 @@ describe('renderSpatialThumb — rendu 3D', () => {
       media({ originalName: 'set.usdz', metadata: { glbKey: 'derived/42/model.glb' } }) as never,
     );
     await expect(renderSpatialThumb(42)).resolves.toBe('rendered');
-    expect(vi.mocked(storage.downloadToFile).mock.calls[0]![0]).toBe('derived/42/model.glb');
+    expect(vi.mocked(blobStore.downloadToFile).mock.calls[0]![0]).toBe('derived/42/model.glb');
   });
 
   it('Blender missing from the image: clean failure, logged, no stuck media', async () => {
@@ -164,7 +163,7 @@ describe('renderSpatialThumb — rendu 3D', () => {
     vi.mocked(renderModelThumbnail).mockResolvedValue({ rendered: false, reason: 'blender-missing' });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('no-render');
-    expect(storage.uploadFile).not.toHaveBeenCalled();
+    expect(blobStore.uploadFile).not.toHaveBeenCalled();
     expect(prisma.mediaFile.updateMany).not.toHaveBeenCalled();
     expect(prisma.mediaFile.update).not.toHaveBeenCalled();
     expect(vi.mocked(logger.warn).mock.calls[0]![0]).toContain('blender-missing');
@@ -180,33 +179,33 @@ describe('renderSpatialThumb — rendu splat', () => {
 
   it('rasterizes the cloud and uploads a PNG (no Blender render)', async () => {
     const ply = gaussianPly();
-    vi.mocked(storage.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
+    vi.mocked(blobStore.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
       await writeFile(dest, ply);
     });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('rendered');
     expect(renderModelThumbnail).not.toHaveBeenCalled();
-    expect(vi.mocked(storage.uploadFile).mock.calls[0]![0]).toBe('derived/42/thumbnail.png');
+    expect(vi.mocked(blobStore.uploadFile).mock.calls[0]![0]).toBe('derived/42/thumbnail.png');
   });
 
   it('unreadable container: pattern logged, no thumbnail, no failure', async () => {
-    vi.mocked(storage.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
+    vi.mocked(blobStore.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
       await writeFile(dest, Buffer.from('definitely not a ply'));
     });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('no-render');
-    expect(storage.uploadFile).not.toHaveBeenCalled();
+    expect(blobStore.uploadFile).not.toHaveBeenCalled();
     expect(vi.mocked(logger.warn).mock.calls[0]![0]).toContain('not-a-ply');
   });
 
   it('winning concurrent client capture: the uploaded object is removed', async () => {
-    vi.mocked(storage.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
+    vi.mocked(blobStore.downloadToFile).mockImplementation(async (_key: string, dest: string) => {
       await writeFile(dest, gaussianPly());
     });
     vi.mocked(prisma.mediaFile.updateMany).mockResolvedValue({ count: 0 });
 
     await expect(renderSpatialThumb(42)).resolves.toBe('raced');
-    expect(storage.deleteObject).toHaveBeenCalledWith('derived/42/thumbnail.png');
+    expect(blobStore.remove).toHaveBeenCalledWith({ key: 'derived/42/thumbnail.png' });
   });
 });
 

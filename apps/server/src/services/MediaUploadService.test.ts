@@ -13,11 +13,10 @@ vi.mock('../lib/prisma.js', () => ({
     },
   },
 }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     abortMultipartUpload: vi.fn().mockResolvedValue(undefined),
-    deleteObject: vi.fn().mockResolvedValue(undefined),
-    deletePrefix: vi.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue([]),
     listUploadedParts: vi.fn().mockResolvedValue([]),
     createMultipartUpload: vi.fn().mockResolvedValue('up-new'),
     statObject: vi.fn().mockResolvedValue({ size: 0 }),
@@ -33,14 +32,13 @@ vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
 import { abortUpload, initMultipart, partSizeFor, MULTIPART_PART_SIZE } from './MediaUploadService.js';
 import { createUpload } from './MediaService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { Role } from '../generated/prisma/client.js';
 
 const findFirst = vi.mocked(prisma.mediaFile.findFirst);
 const remove = vi.mocked(prisma.mediaFile.delete);
-const abortMultipart = vi.mocked(storage.abortMultipartUpload);
-const deleteObject = vi.mocked(storage.deleteObject);
-const deletePrefix = vi.mocked(storage.deletePrefix);
+const abortMultipart = vi.mocked(blobStore.abortMultipartUpload);
+const removeBlob = vi.mocked(blobStore.remove);
 const user = { id: 3, role: Role.ARTIST };
 
 beforeEach(() => {
@@ -86,7 +84,7 @@ describe('abortUpload: real cancellation on the server side', () => {
 
     await expect(abortUpload(user, 12)).resolves.toEqual({ aborted: true });
     expect(abortMultipart).toHaveBeenCalledWith('media/12/source.mov', 'up-1');
-    expect(deleteObject).not.toHaveBeenCalled();
+    expect(removeBlob).not.toHaveBeenCalledWith({ key: expect.anything() });
     expect(remove).toHaveBeenCalledWith({ where: { id: 12 } });
   });
 
@@ -95,7 +93,7 @@ describe('abortUpload: real cancellation on the server side', () => {
 
     await expect(abortUpload(user, 13)).resolves.toEqual({ aborted: true });
     expect(abortMultipart).not.toHaveBeenCalled();
-    expect(deleteObject).toHaveBeenCalledWith('media/13/source.png');
+    expect(removeBlob).toHaveBeenCalledWith({ key: 'media/13/source.png' });
     expect(remove).toHaveBeenCalledWith({ where: { id: 13 } });
   });
 
@@ -120,8 +118,8 @@ describe('abortUpload: real cancellation on the server side', () => {
     } as never);
 
     await expect(abortUpload(user, 15)).resolves.toEqual({ aborted: true });
-    expect(deletePrefix).toHaveBeenCalledWith('projects/demo/shots/sh0100/v01/15/frames/');
-    expect(deleteObject).toHaveBeenCalledWith('projects/demo/shots/sh0100/v01/15/sequence.json');
+    expect(removeBlob).toHaveBeenCalledWith({ prefix: 'projects/demo/shots/sh0100/v01/15/frames/' });
+    expect(removeBlob).toHaveBeenCalledWith({ key: 'projects/demo/shots/sh0100/v01/15/sequence.json' });
     expect(abortMultipart).not.toHaveBeenCalled();
     expect(remove).toHaveBeenCalledWith({ where: { id: 15 } });
   });
@@ -145,7 +143,7 @@ describe('initMultipart: resumption impossible', () => {
       storageKey: 'projects/demo/shots/sh0300/v02/31/master.mov',
       metadata: { multipartUploadId: 'up-orphan', multipartPartSize: MULTIPART_PART_SIZE },
     } as never);
-    vi.mocked(storage.listUploadedParts).mockRejectedValueOnce(new Error('MinIO timeout'));
+    vi.mocked(blobStore.listUploadedParts).mockRejectedValueOnce(new Error('MinIO timeout'));
     // No twin to deduplicate: we fall back on the creation of a new upload.
     findFirst.mockResolvedValueOnce(null);
     vi.mocked(createUpload).mockResolvedValue({

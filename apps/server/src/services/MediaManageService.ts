@@ -4,7 +4,8 @@
 import { Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
-import { storage, StorageService } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
+import { blobKeys } from '../lib/blob-store/keys.js';
 import { detectImage } from '../lib/fileSignatures.js';
 import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import { softDeleteMedia, restoreMedia, purgeMedia } from '../lib/trash.js';
@@ -45,10 +46,10 @@ export async function setThumbnail(user: SessionUser, id: number, dataUrl: strin
   const media = await prisma.mediaFile.findUnique({ where: { id }, select: { published: true } });
   if (!media) throw notFound('Media not found');
   const { buf, contentType, ext } = decodeThumbnailDataUrl(dataUrl);
-  const key = StorageService.thumbnailKey(id, ext);
-  await storage.putObject(key, buf, contentType);
+  const key = blobKeys.thumbnailKey(id, ext);
+  await blobStore.putObject(key, buf, contentType);
   await prisma.mediaFile.update({ where: { id }, data: { thumbnailKey: key } });
-  return { thumbnailUrl: await storage.getPresignedGetUrl(key) };
+  return { thumbnailUrl: await blobStore.getPresignedGetUrl(key) };
 }
 
 /**
@@ -70,11 +71,11 @@ export async function setAutoThumbnail(user: SessionUser, id: number, dataUrl: s
     throw forbidden('No access to this project');
   // Already has a thumbnail (worker or concurrent capture): leave everything untouched.
   if (media.thumbnailKey) {
-    return { thumbnailUrl: await storage.getPresignedGetUrl(media.thumbnailKey), created: false };
+    return { thumbnailUrl: await blobStore.getPresignedGetUrl(media.thumbnailKey), created: false };
   }
   const { buf, contentType, ext } = decodeThumbnailDataUrl(dataUrl);
-  const key = StorageService.thumbnailKey(id, ext);
-  await storage.putObject(key, buf, contentType);
+  const key = blobKeys.thumbnailKey(id, ext);
+  await blobStore.putObject(key, buf, contentType);
   // Conditional write: only sets the key if it is still null (race protection).
   const { count } = await prisma.mediaFile.updateMany({
     where: { id, thumbnailKey: null },
@@ -82,14 +83,14 @@ export async function setAutoThumbnail(user: SessionUser, id: number, dataUrl: s
   });
   if (count === 0) {
     // A concurrent capture won: delete our object and return theirs.
-    await storage
-      .deleteObject(key)
+    await blobStore
+      .remove({ key })
       .catch(ignoreFailure('duplicate thumbnail cleanup failed', { mediaId: id, key }));
     const fresh = await prisma.mediaFile.findUnique({ where: { id }, select: { thumbnailKey: true } });
-    const url = fresh?.thumbnailKey ? await storage.getPresignedGetUrl(fresh.thumbnailKey) : null;
+    const url = fresh?.thumbnailKey ? await blobStore.getPresignedGetUrl(fresh.thumbnailKey) : null;
     return { thumbnailUrl: url, created: false };
   }
-  return { thumbnailUrl: await storage.getPresignedGetUrl(key), created: true };
+  return { thumbnailUrl: await blobStore.getPresignedGetUrl(key), created: true };
 }
 
 /** Checks that the user can manage this media (uploader or supervisor+) and returns the project. */

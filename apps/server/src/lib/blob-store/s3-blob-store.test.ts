@@ -39,8 +39,8 @@ vi.mock('node:fs', () => ({
   createReadStream: vi.fn(() => 'flux-local'),
   createWriteStream: vi.fn(),
 }));
-vi.mock('./logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../config/env.js', () => ({
+vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../config/env.js', () => ({
   env: {
     S3_BUCKET: 'review',
     S3_REGION: 'us-east-1',
@@ -53,7 +53,7 @@ vi.mock('../config/env.js', () => ({
   },
 }));
 
-import { storage } from './storage.js';
+import { blobStore } from './index.js';
 
 const lastInput = () => (send.mock.calls.at(-1)![0] as { input: Record<string, unknown> }).input;
 
@@ -68,41 +68,41 @@ beforeEach(() => {
  * would run script with the user's session. `putObject` was the only one bypassing the allowlist, and it is
  * through it that attachments and media fetched from a ShotGrid site transit.
  */
-describe('StorageService: Content-Type of server writes', () => {
+describe('S3BlobStore: Content-Type of server writes', () => {
   it('brings an active type back to application/octet-stream', async () => {
-    await storage.putObject('comments/attachments/shotgrid/1/2-note.html', Buffer.from('x'), 'text/html');
+    await blobStore.putObject('comments/attachments/shotgrid/1/2-note.html', Buffer.from('x'), 'text/html');
     expect(lastInput().ContentType).toBe('application/octet-stream');
 
-    await storage.putObject('a/b.svg', Buffer.from('x'), 'image/svg+xml');
+    await blobStore.putObject('a/b.svg', Buffer.from('x'), 'image/svg+xml');
     expect(lastInput().ContentType).toBe('application/octet-stream');
   });
 
   it('keeps the allowlisted types and strips the parameters', async () => {
-    await storage.putObject('derived/1/thumbnail.webp', Buffer.from('x'), 'image/webp');
+    await blobStore.putObject('derived/1/thumbnail.webp', Buffer.from('x'), 'image/webp');
     expect(lastInput().ContentType).toBe('image/webp');
 
-    await storage.putObject('studio/ocio/x.ocio', Buffer.from('x'), 'text/plain; charset=utf-8');
+    await blobStore.putObject('studio/ocio/x.ocio', Buffer.from('x'), 'text/plain; charset=utf-8');
     expect(lastInput().ContentType).toBe('text/plain');
   });
 
   it('covers uploadFile, which delegates to putObject', async () => {
-    await storage.uploadFile('derived/1/model.glb', '/tmp/model.glb', 'text/html');
+    await blobStore.uploadFile('derived/1/model.glb', '/tmp/model.glb', 'text/html');
     expect(lastInput().Body).toBe('flux-local');
     expect(lastInput().ContentType).toBe('application/octet-stream');
   });
 
   it('also normalizes the upload presign and multipart', async () => {
-    await storage.getPresignedPutUrl('a/b.html', 'text/html');
+    await blobStore.getPresignedPutUrl('a/b.html', 'text/html');
     expect((signed.mock.calls.at(-1)![1] as { input: { ContentType: string } }).input.ContentType).toBe(
       'application/octet-stream',
     );
 
-    await storage.createMultipartUpload('a/b.html', 'text/html');
+    await blobStore.createMultipartUpload('a/b.html', 'text/html');
     expect(lastInput().ContentType).toBe('application/octet-stream');
   });
 
   it('normalizes the forced type on read', async () => {
-    await storage.getPresignedGetUrl('a/b.svg', 60, 'image/svg+xml');
+    await blobStore.getPresignedGetUrl('a/b.svg', 60, 'image/svg+xml');
     const cmd = signed.mock.calls.at(-1)![1] as { input: { ResponseContentType?: string } };
     expect(cmd.input.ResponseContentType).toBe('application/octet-stream');
   });

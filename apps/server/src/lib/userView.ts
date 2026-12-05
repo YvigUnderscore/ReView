@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Role, UserStatus } from '../generated/prisma/client.js';
-import { storage } from './storage.js';
+import { blobStore } from './blob-store/index.js';
 import { imageTypeFromKey } from './uploadContentType.js';
 
 /** Raw identity fields of a user, as selected in the database. */
@@ -56,7 +56,7 @@ export async function avatarUrl(avatarKey?: string | null): Promise<string | nul
     // Type imposed from the extension: the avatar is uploaded via presigned PUT, whose signature
     // does not constrain the Content-Type sent. An "avatar" served as text/html would run on the
     // app's origin when someone opens the URL.
-    return await storage.getPresignedGetUrl(avatarKey, 3600, imageTypeFromKey(avatarKey));
+    return await blobStore.getPresignedGetUrl(avatarKey, 3600, imageTypeFromKey(avatarKey));
   } catch {
     return null;
   }

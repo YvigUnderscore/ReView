@@ -2,7 +2,7 @@
 
 *Where every object lives in the one bucket, what is filling it, and which bytes reach a browser without ever touching the API.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 The whole instance stores everything in **one S3/MinIO bucket** — `S3_BUCKET`, default
 `review`. There is no bucket per project, no bucket per media type: a single flat namespace,
@@ -92,7 +92,7 @@ report surprises people:
 - **Deleting a media purges its original folder and its whole `derived/{mediaId}/` prefix.**
   That is the one deletion that removes bytes on both sides of the map.
 
-The code-side source of truth is `apps/server/src/services/StorageService.ts` for the
+The code-side source of truth is `apps/server/src/lib/blob-store/keys.ts` for the
 conventions, and the FFmpeg worker for everything under `derived/`.
 
 ## The live report

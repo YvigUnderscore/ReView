@@ -5,7 +5,7 @@ import http from 'node:http';
 import { env } from './config/env.js';
 import { createApp } from './app.js';
 import { initSocket } from './services/SocketService.js';
-import { storage } from './lib/storage.js';
+import { blobStore } from './lib/blob-store/index.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues } from './lib/queues.js';
 import { closeWorkerEvents } from './lib/workerEvents.js';
@@ -25,7 +25,7 @@ import { isLoopbackEndpoint } from './lib/publicEndpoint.js';
 
 async function main(): Promise<void> {
   // Ensure the MinIO bucket exists before accepting traffic.
-  await storage.ensureBucket();
+  await blobStore.ensureBucket();
 
   const app = await createApp();
   const server = http.createServer(app);

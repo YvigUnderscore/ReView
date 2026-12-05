@@ -11,7 +11,7 @@ const { db, redisCall, storagePing } = vi.hoisted(() => ({
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
 vi.mock('../lib/redis.js', () => ({ getRedis: () => ({ call: redisCall }) }));
-vi.mock('../lib/storage.js', () => ({ storage: { ping: storagePing } }));
+vi.mock('../lib/blob-store/index.js', () => ({ blobStore: { ping: storagePing } }));
 vi.mock('../lib/gracefulShutdown.js', () => ({ isShuttingDown: vi.fn(() => false) }));
 vi.mock('../lib/settings.js', () => ({
   getSourceUrl: vi.fn().mockResolvedValue('https://git.studio.tld/review'),

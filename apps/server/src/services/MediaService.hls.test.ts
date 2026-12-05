@@ -5,13 +5,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Readable } from 'node:stream';
 
 vi.mock('../lib/prisma.js', () => ({ prisma: { mediaFile: { findUnique: vi.fn() } } }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getObjectBuffer: vi.fn(),
     getObjectStream: vi.fn(),
     getPresignedGetUrl: vi.fn(),
   },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
 }));
 vi.mock('../lib/queues.js', () => ({ enqueueMediaJob: vi.fn() }));
 vi.mock('./SocketService.js', () => ({ emitToProject: vi.fn() }));
@@ -27,7 +26,7 @@ vi.mock('../lib/mediaAccess.js', () => ({ logMediaAccess: vi.fn() }));
 
 import { getHlsFile, resetHlsPlaylistCache } from './MediaService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
 import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import { logMediaAccess } from '../lib/mediaAccess.js';
@@ -35,9 +34,9 @@ import { signMediaPlaybackToken } from '../lib/mediaToken.js';
 import { Role } from '../generated/prisma/client.js';
 
 const findUnique = vi.mocked(prisma.mediaFile.findUnique);
-const getObjectBuffer = vi.mocked(storage.getObjectBuffer);
-const getObjectStream = vi.mocked(storage.getObjectStream);
-const presign = vi.mocked(storage.getPresignedGetUrl);
+const getObjectBuffer = vi.mocked(blobStore.getObjectBuffer);
+const getObjectStream = vi.mocked(blobStore.getObjectStream);
+const presign = vi.mocked(blobStore.getPresignedGetUrl);
 const access = vi.mocked(checkProjectAccess);
 const resolveProject = vi.mocked(resolveProjectIdForVersion);
 

@@ -8,7 +8,8 @@ import { join, extname } from 'node:path';
 import { mkdtemp, rm, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { type MediaJobData } from '../../lib/queues.js';
 import { prisma } from '../../lib/prisma.js';
-import { storage, StorageService } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
+import { blobKeys } from '../../lib/blob-store/keys.js';
 import { MediaStatus, Prisma } from '../../generated/prisma/client.js';
 import { logger } from '../../lib/logger.js';
 import { getTranscodeConfig, selectRenditions, type TranscodeConfig } from '../../lib/transcodeConfig.js';
@@ -160,7 +161,7 @@ async function loadBurninSetup(
     if (logo?.value) {
       try {
         logoPath = join(dir, `logo${extname(logo.value) || '.png'}`);
-        await storage.downloadToFile(logo.value, logoPath);
+        await blobStore.downloadToFile(logo.value, logoPath);
       } catch (err) {
         logger.warn({ err }, `[ffmpeg.worker] burn-in logo unavailable media=${mediaId}`);
         logoPath = null;
@@ -247,9 +248,9 @@ async function buildHls(
     // Upload of the rendition (segments + sub-playlist), then the master regenerated: the online master never references a missing rendition.
     await writeFile(join(hlsDir, 'master.m3u8'), buildMasterPlaylist(built));
     for (const f of (await readdir(hlsDir)).filter((f) => f === `${name}.m3u8` || f.startsWith(`${name}_`))) {
-      await storage.uploadFile(`derived/${mediaId}/hls/${f}`, join(hlsDir, f), hlsContentType(f));
+      await blobStore.uploadFile(`derived/${mediaId}/hls/${f}`, join(hlsDir, f), hlsContentType(f));
     }
-    await storage.uploadFile(
+    await blobStore.uploadFile(
       `derived/${mediaId}/hls/master.m3u8`,
       join(hlsDir, 'master.m3u8'),
       hlsContentType('master.m3u8'),
@@ -311,7 +312,7 @@ async function buildSequenceMaster(
   await mkdir(framesDir, { recursive: true });
 
   const frames: { name: string; frame: number }[] = [];
-  for await (const object of storage.iterateObjects(sequence.storagePrefix)) {
+  for await (const object of blobStore.iterateObjects(sequence.storagePrefix)) {
     if (object.size === 0) continue;
     const name = object.key.slice(sequence.storagePrefix.length);
     const parsed = parseFrameName(name);
@@ -325,7 +326,7 @@ async function buildSequenceMaster(
   // would shift the scale of all the other jobs.
   let downloaded = 0;
   await withConcurrency(frames, FRAME_DOWNLOAD_CONCURRENCY, async (entry, index) => {
-    await storage.downloadToFile(
+    await blobStore.downloadToFile(
       `${sequence.storagePrefix}${entry.name}`,
       join(framesDir, localFrameName(index, sequence.extension)),
     );
@@ -424,7 +425,7 @@ async function fetchSource(
   const ext = sourceGone ? '.mp4' : extname(media.originalName) || '.bin';
   const src = sequence ? join(dir, SEQUENCE_MASTER_FILENAME) : join(dir, `src${ext}`);
   if (sequence) await buildSequenceMaster(mediaId, sequence, dir, src, report);
-  else await storage.downloadToFile(sourceGone ? (metadata.proxyKey as string) : media.storageKey, src);
+  else await blobStore.downloadToFile(sourceGone ? (metadata.proxyKey as string) : media.storageKey, src);
 
   // End-to-end checksum (37.B): the sha256 announced by the client must match the downloaded file (network/storage corruption → FAILED, never false derivatives).
   if (!sequence && !sourceGone && typeof metadata.contentHash === 'string') {
@@ -455,11 +456,11 @@ async function scanSource(ctx: JobContext): Promise<{ quarantined: boolean; scan
     return { quarantined: false, scannedAt };
   }
   const quarantineKey = `quarantine/${mediaId}/${media.originalName}`;
-  await storage
+  await blobStore
     .copyObject(media.storageKey, quarantineKey)
     .catch(ignoreFailure('[ffmpeg] quarantine copy failed', { mediaId }));
-  await storage
-    .deleteObject(media.storageKey)
+  await blobStore
+    .remove({ key: media.storageKey })
     .catch(ignoreFailure('[ffmpeg] infected original delete failed', { mediaId }));
   await prisma.mediaFile.update({
     where: { id: mediaId },
@@ -500,7 +501,7 @@ async function convertModel(ctx: JobContext): Promise<void> {
     request,
   });
   const glbKey = `derived/${mediaId}/model.glb`;
-  await storage.uploadFile(glbKey, glbPath, 'model/gltf-binary');
+  await blobStore.uploadFile(glbKey, glbPath, 'model/gltf-binary');
   metadata.glbKey = glbKey;
   // Conversion provenance (39.A, extended 45.C): source format, converter and, for
   // USD, the scene description (root layer, variants, missing assets).
@@ -613,7 +614,7 @@ async function produceProxyAndThumbnail(job: VideoJob): Promise<{ proxyPath: str
     ),
   );
   const proxyKey = `derived/${mediaId}/proxy.mp4`;
-  await storage.uploadFile(proxyKey, proxyPath, 'video/mp4');
+  await blobStore.uploadFile(proxyKey, proxyPath, 'video/mp4');
   metadata.proxyKey = proxyKey;
 
   const thumbPath = join(dir, 'thumb.jpg');
@@ -621,8 +622,8 @@ async function produceProxyAndThumbnail(job: VideoJob): Promise<{ proxyPath: str
   const midSec = typeof metadata.duration === 'number' && metadata.duration > 0 ? metadata.duration / 2 : 1;
   report('thumbnail');
   await makeThumbnail(src, thumbPath, { label: 'thumbnail', timeoutMs }, midSec);
-  const thumbKey = StorageService.thumbnailKey(mediaId, 'jpg');
-  await storage.uploadFile(thumbKey, thumbPath, 'image/jpeg');
+  const thumbKey = blobKeys.thumbnailKey(mediaId, 'jpg');
+  await blobStore.uploadFile(thumbKey, thumbPath, 'image/jpeg');
   return { proxyPath, thumbKey };
 }
 
@@ -719,7 +720,7 @@ async function produceClientDerivative(
         ),
       );
       const clientKey = `derived/${mediaId}/client.mp4`;
-      await storage.uploadFile(clientKey, clientPath, 'video/mp4');
+      await blobStore.uploadFile(clientKey, clientPath, 'video/mp4');
       metadata.clientProxyKey = clientKey;
       metadata.slateSec = SLATE_SEC;
     }
@@ -771,7 +772,7 @@ async function produceTimelineSprite(job: VideoJob): Promise<void> {
       onFraction: (fraction) => report('sprite', { fraction }),
     });
     const spriteKey = `derived/${mediaId}/timeline-sprite.jpg`;
-    await storage.uploadFile(spriteKey, spritePath, 'image/jpeg');
+    await blobStore.uploadFile(spriteKey, spritePath, 'image/jpeg');
     metadata.timelineSprite = { ...plan, key: spriteKey };
   } catch (err) {
     logger.warn({ err }, `[ffmpeg.worker] timeline sprite failed media=${mediaId}`);
@@ -819,8 +820,8 @@ async function completeTranscode(job: VideoJob, thumbKey: string): Promise<void>
     },
   });
   if (!job.sourceGone && !job.sequence)
-    await storage
-      .deleteObject(media.storageKey)
+    await blobStore
+      .remove({ key: media.storageKey })
       .catch((err) => logger.warn({ err }, `[ffmpeg.worker] source deletion failed media=${mediaId}`));
 }
 
@@ -846,7 +847,7 @@ async function processImage(ctx: JobContext): Promise<void> {
       { label: 'web proxy', timeoutMs: imageTimeoutMs },
     );
     const key = webProxyKey(mediaId);
-    await storage.uploadFile(key, proxyPath, WEB_PROXY_CONTENT_TYPE);
+    await blobStore.uploadFile(key, proxyPath, WEB_PROXY_CONTENT_TYPE);
     metadata.webProxyKey = key;
   }
 
@@ -859,8 +860,8 @@ async function processImage(ctx: JobContext): Promise<void> {
     undefined,
     decodeOptions,
   );
-  const thumbKey = StorageService.thumbnailKey(mediaId, 'jpg');
-  await storage.uploadFile(thumbKey, thumbPath, 'image/jpeg');
+  const thumbKey = blobKeys.thumbnailKey(mediaId, 'jpg');
+  await blobStore.uploadFile(thumbKey, thumbPath, 'image/jpeg');
   await prisma.mediaFile.update({
     where: { id: mediaId },
     data: {

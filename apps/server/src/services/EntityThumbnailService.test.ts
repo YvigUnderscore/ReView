@@ -11,19 +11,16 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedPutUrl: vi.fn().mockResolvedValue('https://minio/put'),
     forgetPresignedUrl: vi.fn(),
-  },
-  StorageService: {
-    entityThumbnailKey: (holder: string, id: number, ext: string) => `entity-thumbs/${holder}/${id}${ext}`,
   },
 }));
 
 import { presign, resolveProject, set } from './EntityThumbnailService.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -100,12 +97,12 @@ describe('set', () => {
     // Same entity, same extension ⇒ same key. Without this forgetting, the presigned URL would remain
     // identical for the whole slice and the card would show the old image.
     await set('shot', 12, 'entity-thumbs/shot/12.jpg');
-    expect(storage.forgetPresignedUrl).toHaveBeenCalledWith('entity-thumbs/shot/12.jpg');
+    expect(blobStore.forgetPresignedUrl).toHaveBeenCalledWith('entity-thumbs/shot/12.jpg');
   });
 
   it('forgets nothing when the key is refused or cleared', async () => {
     await expect(set('shot', 12, 'derived/99/thumbnail.webp')).rejects.toThrow();
     await set('shot', 12, null);
-    expect(storage.forgetPresignedUrl).not.toHaveBeenCalled();
+    expect(blobStore.forgetPresignedUrl).not.toHaveBeenCalled();
   });
 });

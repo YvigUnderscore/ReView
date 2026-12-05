@@ -4,21 +4,18 @@
 import { Readable } from 'node:stream';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { putObject, deleteObject, setThumbnail } = vi.hoisted(() => ({
+const { putObject, remove, setThumbnail } = vi.hoisted(() => ({
   putObject: vi.fn(),
-  deleteObject: vi.fn(),
+  remove: vi.fn(),
   setThumbnail: vi.fn(),
 }));
 
 vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
 vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../../lib/storage.js', () => ({
-  storage: {
+vi.mock('../../lib/blob-store/index.js', () => ({
+  blobStore: {
     putObject: (...a: unknown[]) => putObject(...a),
-    deleteObject: (...a: unknown[]) => deleteObject(...a),
-  },
-  StorageService: {
-    entityThumbnailKey: (holder: string, id: number, ext: string) => `entity-thumbs/${holder}/${id}${ext}`,
+    remove: (...a: unknown[]) => remove(...a),
   },
 }));
 vi.mock('../EntityThumbnailService.js', () => ({
@@ -67,7 +64,7 @@ beforeEach(() => {
   openStream.mockReset();
   // These three are awaited: a double returning `undefined` would make the code fail for a reason unrelated to what is being checked.
   putObject.mockResolvedValue(undefined);
-  deleteObject.mockResolvedValue(undefined);
+  remove.mockResolvedValue([]);
   setThumbnail.mockResolvedValue(undefined);
 });
 
@@ -161,7 +158,7 @@ describe('syncThumbnail', () => {
       }),
     );
 
-    expect(deleteObject).toHaveBeenCalledWith('entity-thumbs/shot/12.jpg');
+    expect(remove).toHaveBeenCalledWith({ key: 'entity-thumbs/shot/12.jpg' });
     expect(setThumbnail).toHaveBeenCalledWith('shot', 12, null);
     expect(identity).toBeNull();
   });
@@ -176,7 +173,7 @@ describe('syncThumbnail', () => {
       params({ image: null, previous: null, currentKey: 'entity-thumbs/shot/12.jpg' }),
     );
 
-    expect(deleteObject).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalledWith({ key: expect.anything() });
     expect(setThumbnail).not.toHaveBeenCalled();
   });
 
@@ -255,7 +252,7 @@ describe('syncThumbnail', () => {
     );
 
     expect(putObject).toHaveBeenCalledWith('entity-thumbs/shot/12.png', expect.any(Buffer), 'image/png');
-    expect(deleteObject).toHaveBeenCalledWith('entity-thumbs/shot/12.jpg');
+    expect(remove).toHaveBeenCalledWith({ key: 'entity-thumbs/shot/12.jpg' });
     // The marker only advances if the whole chain went through to the end.
     expect(identity).toBe(thumbnailIdentity(URL_V2));
   });

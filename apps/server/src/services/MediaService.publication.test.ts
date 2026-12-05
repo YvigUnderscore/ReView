@@ -34,16 +34,15 @@ const { db } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     getPresignedPutUrl: vi.fn(),
     getPresignedGetUrl: vi.fn(),
     statObject: vi.fn(),
     getObjectHeader: vi.fn(),
     setObjectContentType: vi.fn(),
-    deleteObject: vi.fn(),
+    remove: vi.fn(),
   },
-  StorageService: { mediaKey: vi.fn(() => 'projects/p/sh/v/1/f.mov'), thumbnailKey: vi.fn() },
 }));
 vi.mock('../lib/queues.js', () => ({
   enqueueMediaJob: vi.fn(() => Promise.resolve()),
@@ -93,7 +92,7 @@ vi.mock('../lib/fileSignatures.js', async (importOriginal) => ({
 }));
 
 import { createUpload, finalize, reprocess } from './MediaService.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { enqueueMediaJob } from '../lib/queues.js';
 import { isDraftModeEnabled } from '../lib/settings.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
@@ -138,7 +137,7 @@ beforeEach(() => {
   // `syncVersionPublication` counts. An empty version is not published — neutral default.
   db.version.findUnique.mockResolvedValue({ published: false, media: [] });
   db.user.findUnique.mockResolvedValue({ storageLimit: null });
-  vi.mocked(storage.getPresignedPutUrl).mockResolvedValue('https://minio.invalid/put');
+  vi.mocked(blobStore.getPresignedPutUrl).mockResolvedValue('https://minio.invalid/put');
 });
 
 describe('createUpload: birth published according to the `draftMode` setting', () => {
@@ -183,9 +182,9 @@ describe('finalize: mandatory brief moved to the upload', () => {
       uploaderId: USER.id,
       metadata: {},
     });
-    vi.mocked(storage.statObject).mockResolvedValue({ size: 2048, contentType: 'video/quicktime' });
-    vi.mocked(storage.getObjectHeader).mockResolvedValue(Buffer.alloc(32));
-    vi.mocked(storage.setObjectContentType).mockResolvedValue(undefined);
+    vi.mocked(blobStore.statObject).mockResolvedValue({ size: 2048, contentType: 'video/quicktime' });
+    vi.mocked(blobStore.getObjectHeader).mockResolvedValue(Buffer.alloc(32));
+    vi.mocked(blobStore.setObjectContentType).mockResolvedValue(undefined);
   });
 
   it('refuses the upload without a brief when the project requires one — before any call to storage', async () => {
@@ -196,7 +195,7 @@ describe('finalize: mandatory brief moved to the upload', () => {
       code: 'UPLOAD_NOTE_REQUIRED',
     });
     // Nothing has been touched: the client can call `finalize` again with its brief.
-    expect(storage.statObject).not.toHaveBeenCalled();
+    expect(blobStore.statObject).not.toHaveBeenCalled();
     expect(db.mediaFile.update).not.toHaveBeenCalled();
   });
 

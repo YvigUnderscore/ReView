@@ -4,7 +4,7 @@
 import { Role } from '../generated/prisma/client.js';
 import { badRequest } from '../lib/errors.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { NOTE_KINDS, resolveProject, type NoteKind } from './EntityNoteService.js';
 
 /**
@@ -77,8 +77,8 @@ export function buildNoteImageKey(kind: NoteKind, id: number, filename: string, 
 export async function presign(kind: NoteKind, id: number, filename: string, contentType: string) {
   const key = buildNoteImageKey(kind, id, filename, contentType);
   const [url, readUrl] = await Promise.all([
-    storage.getPresignedPutUrl(key, contentType, 900),
-    storage.getPresignedGetUrl(key),
+    blobStore.getPresignedPutUrl(key, contentType, 900),
+    blobStore.getPresignedGetUrl(key),
   ]);
   return { url, key, readUrl };
 }
@@ -117,7 +117,7 @@ export async function resolveMany(
       if (!(await checkProjectAccess(viewer.id, viewer.role, projectId))) return;
       await Promise.all(
         entityKeys.map(async (key) => {
-          out[key] = await storage.getPresignedGetUrl(key);
+          out[key] = await blobStore.getPresignedGetUrl(key);
         }),
       );
     }),

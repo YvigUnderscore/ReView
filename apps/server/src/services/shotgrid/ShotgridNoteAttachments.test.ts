@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../../lib/prisma.js', () => ({ prisma: {} }));
 vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn() } }));
-vi.mock('../../lib/storage.js', () => ({ storage: {} }));
+vi.mock('../../lib/blob-store/index.js', () => ({ blobStore: {} }));
 
 import { asRefs, guessType, sanitize, storedContentType } from './ShotgridNoteAttachments.js';
 

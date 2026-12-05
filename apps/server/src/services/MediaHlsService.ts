@@ -4,7 +4,7 @@
 import type { Readable } from 'node:stream';
 import { prisma } from '../lib/prisma.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import { logMediaAccess } from '../lib/mediaAccess.js';
 import { hlsContentType } from '../lib/hls.js';
@@ -69,7 +69,7 @@ async function assertHlsRead(user: SessionUser, id: number): Promise<void> {
 }
 
 async function readHlsText(id: number, file: string): Promise<string> {
-  const buf = await storage
+  const buf = await blobStore
     .getObjectBuffer(hlsKey(id, file))
     .catch(() => Promise.reject(notFound('HLS file not found')));
   return buf.toString('utf8');
@@ -124,7 +124,7 @@ async function buildPresignedRendition(id: number, file: string): Promise<string
   const names = playlistUris(text).filter(isSafeHlsName);
   const signed = await Promise.all(
     names.map(
-      async (name) => [name, await storage.getPresignedGetUrl(hlsKey(id, name), HLS_URL_TTL_SEC)] as const,
+      async (name) => [name, await blobStore.getPresignedGetUrl(hlsKey(id, name), HLS_URL_TTL_SEC)] as const,
     ),
   );
   return withPresignedSegments(text, new Map(signed));
@@ -230,7 +230,7 @@ export async function getHlsFile(
       body: await presignedRendition(id, file),
     };
 
-  const stream = await storage
+  const stream = await blobStore
     .getObjectStream(hlsKey(id, file))
     .catch(() => Promise.reject(notFound('HLS file not found')));
   return { contentType, cacheControl: HLS_SEGMENT_CACHE_CONTROL, stream };

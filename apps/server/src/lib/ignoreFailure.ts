@@ -17,7 +17,7 @@ import { logger } from './logger.js';
  * `level: 'debug'` is for failures that are an expected outcome rather than an incident (a refused
  * follow-up the caller already accounts for).
  *
- * Usage: `await storage.deleteObject(key).catch(ignoreFailure('storage cleanup failed', { key }));`
+ * Usage: `await blobStore.remove({ key }).catch(ignoreFailure('storage cleanup failed', { key }));`
  */
 export function ignoreFailure(
   message: string,

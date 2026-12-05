@@ -33,9 +33,8 @@ const { db, share, media, emptyBrowse } = vi.hoisted(() => {
 });
 
 vi.mock('../lib/prisma.js', () => ({ prisma: db }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
-  StorageService: { mediaKey: vi.fn(), thumbnailKey: vi.fn() },
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn((key: string) => Promise.resolve(`https://minio/${key}?sig`)) },
 }));
 vi.mock('../services/ClientShareService.js', () => ({
   loadShare: vi.fn(() => Promise.resolve(share)),

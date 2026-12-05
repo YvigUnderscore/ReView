@@ -7,7 +7,7 @@ import { notFound } from '../lib/errors.js';
 import { pickMostAdvanced, groupByDepartment, type DepartmentGroup } from '../lib/pipelineOrder.js';
 import { resolveProjectSettingsById, type Department } from '../lib/projectSettings.js';
 import { ASSIGNEE_SELECT, toAssigneeView, type AssigneeView } from './EntityAssigneeService.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import {
   versionParent,
   versionParentSelect,
@@ -387,7 +387,7 @@ const toMediaView = async (m: LatestMedia): Promise<MediaView> => ({
   originalName: m.originalName,
   mimeType: m.mimeType,
   createdAt: m.createdAt,
-  thumbnailUrl: m.thumbnailKey ? await storage.getPresignedGetUrl(m.thumbnailKey) : null,
+  thumbnailUrl: m.thumbnailKey ? await blobStore.getPresignedGetUrl(m.thumbnailKey) : null,
 });
 
 /** A version as it leaves the API (signed media). */

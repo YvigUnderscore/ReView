@@ -5,7 +5,7 @@ import os from 'node:os';
 import { statfs } from 'node:fs/promises';
 import { prisma } from '../lib/prisma.js';
 import { mediaQueue } from '../lib/queues.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { getOnlineUserIds } from './PresenceService.js';
 import { logAudit } from './AuditService.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
@@ -132,7 +132,7 @@ export async function system() {
       .then((c) => (c as unknown as { ping: () => Promise<string> }).ping())
       .then(() => true)
       .catch(() => false),
-    storage.ping(),
+    blobStore.ping(),
   ]);
 
   return {

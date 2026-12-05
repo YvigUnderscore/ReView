@@ -7,9 +7,8 @@ vi.mock('../lib/prisma.js', () => ({
   prisma: { user: { findFirst: vi.fn(), update: vi.fn() } },
 }));
 vi.mock('./AuditService.js', () => ({ logAudit: vi.fn() }));
-vi.mock('../lib/storage.js', () => ({
-  storage: { getPresignedGetUrl: vi.fn() },
-  StorageService: class {},
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: { getPresignedGetUrl: vi.fn() },
 }));
 vi.mock('./PresenceService.js', () => ({ getOnlineUserIds: () => [] }));
 
@@ -20,7 +19,7 @@ const update = vi.mocked(prisma.user.update);
 
 /**
  * A1-04 / A2-06: the avatar key was compared to a PREFIX without a delimiter
- * (`key.startsWith('avatars/' + userId)`). But `StorageService.avatarKey` produces
+ * (`key.startsWith('avatars/' + userId)`). But `blobKeys.avatarKey` produces
  * `avatars/<id><ext>`, with no slash after the identifier: `'avatars/91.png'` therefore starts with
  * `'avatars/9'`, and account 9 served the photo of account 91.
  *

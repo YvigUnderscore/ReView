@@ -57,14 +57,13 @@ vi.mock('../lib/prisma.js', () => ({
   },
 }));
 
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     downloadToFile: vi.fn().mockResolvedValue(undefined),
     uploadFile: vi.fn().mockResolvedValue(undefined),
     copyObject: vi.fn().mockResolvedValue(undefined),
-    deleteObject: vi.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue([]),
   },
-  StorageService: { thumbnailKey: (id: number, ext: string) => `derived/${id}/thumbnail.${ext}` },
 }));
 
 vi.mock('../lib/clamav.js', () => ({

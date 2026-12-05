@@ -120,8 +120,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 });
 
 vi.mock('../lib/redis.js', () => ({ redisConnectionOptions: {} }));
-vi.mock('../lib/storage.js', () => ({
-  storage: {
+vi.mock('../lib/blob-store/index.js', () => ({
+  blobStore: {
     downloadToFile: vi.fn().mockResolvedValue(undefined),
     uploadFile: vi.fn().mockResolvedValue(undefined),
   },
@@ -133,7 +133,7 @@ vi.mock('../lib/logger.js', () => ({
 vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
 
 import './timelineExport.worker.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { exportPlan } from '../services/TimelineService.js';
 import { logger } from '../lib/logger.js';
 import { masterKey } from '../lib/timelineExport.js';
@@ -166,8 +166,8 @@ beforeEach(() => {
   removed.length = 0;
   spawnExitCodes.length = 0;
   ffmpegError = null;
-  vi.mocked(storage.uploadFile).mockClear();
-  vi.mocked(storage.downloadToFile).mockClear();
+  vi.mocked(blobStore.uploadFile).mockClear();
+  vi.mocked(blobStore.downloadToFile).mockClear();
   vi.mocked(logger.warn).mockClear();
 });
 
@@ -182,10 +182,10 @@ describe('timelineExport.worker — exporting an edit', () => {
 
     const progress = await runJob();
 
-    expect(vi.mocked(storage.downloadToFile)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(blobStore.downloadToFile)).toHaveBeenCalledTimes(2);
     // Two segment encodes + one concatenation.
     expect(ffmpegCalls).toHaveLength(3);
-    expect(vi.mocked(storage.uploadFile)).toHaveBeenCalledWith(
+    expect(vi.mocked(blobStore.uploadFile)).toHaveBeenCalledWith(
       masterKey(7),
       expect.stringContaining('master.mp4'),
       'video/mp4',
@@ -208,7 +208,7 @@ describe('timelineExport.worker — exporting an edit', () => {
     expect(spawnCalls).toHaveLength(1);
     expect(spawnCalls[0]).toContain('lavfi');
     expect(spawnCalls[0]?.join(' ')).toContain('SH020');
-    expect(vi.mocked(storage.downloadToFile)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(blobStore.downloadToFile)).toHaveBeenCalledTimes(1);
   });
 
   it('redoes the card without text when drawtext fails, rather than losing the export', async () => {
@@ -223,13 +223,13 @@ describe('timelineExport.worker — exporting an edit', () => {
     expect(spawnCalls[0]).toContain('-vf');
     expect(spawnCalls[1]).not.toContain('-vf');
     expect(vi.mocked(logger.warn)).toHaveBeenCalled();
-    expect(vi.mocked(storage.uploadFile)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(blobStore.uploadFile)).toHaveBeenCalledTimes(1);
   });
 
   it('refuses an empty edit instead of dropping a zero-second file', async () => {
     vi.mocked(exportPlan).mockResolvedValue(plan([]));
     await expect(runJob()).rejects.toThrow(/no shot to export/);
-    expect(vi.mocked(storage.uploadFile)).not.toHaveBeenCalled();
+    expect(vi.mocked(blobStore.uploadFile)).not.toHaveBeenCalled();
   });
 
   it('removes its temporary directory even when ffmpeg fails', async () => {

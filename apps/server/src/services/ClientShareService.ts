@@ -11,7 +11,7 @@ import {
   type ShareLink,
 } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
-import { storage } from '../lib/storage.js';
+import { blobStore } from '../lib/blob-store/index.js';
 import { imageTypeFromKey } from '../lib/uploadContentType.js';
 import { shareState, verifyShareSession } from '../lib/shareAccess.js';
 import { buildShareBrowse, type ShareBrowse } from './shareBrowse.js';
@@ -282,7 +282,7 @@ export async function listShareMedia(
       id: m.id,
       kind: m.kind,
       originalName: m.originalName,
-      thumbnailUrl: m.thumbnailKey ? await storage.getPresignedGetUrl(m.thumbnailKey) : null,
+      thumbnailUrl: m.thumbnailKey ? await blobStore.getPresignedGetUrl(m.thumbnailKey) : null,
       createdAt: m.createdAt.toISOString(),
       version: { id: m.version.id, name: m.version.name, taskName: m.version.task?.name ?? null },
       decided: decided.has(m.version.id),
@@ -563,7 +563,7 @@ export async function studioBranding(): Promise<{ name: string; logoUrl: string 
   return {
     name: studio?.name ?? 'ReView',
     logoUrl: logo?.value
-      ? await storage.getPresignedGetUrl(logo.value, 3600, imageTypeFromKey(logo.value))
+      ? await blobStore.getPresignedGetUrl(logo.value, 3600, imageTypeFromKey(logo.value))
       : null,
   };
 }

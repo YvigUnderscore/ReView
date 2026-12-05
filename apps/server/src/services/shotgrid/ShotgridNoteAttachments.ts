@@ -4,7 +4,7 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { logger } from '../../lib/logger.js';
-import { storage } from '../../lib/storage.js';
+import { blobStore } from '../../lib/blob-store/index.js';
 import { safeUploadContentType } from '../../lib/uploadContentType.js';
 import { belongsToProject } from './shotgridProjectGuard.js';
 import { attachmentName, attachmentUrl, asEntityRef, type SgRecord } from './shotgridMapper.js';
@@ -155,7 +155,7 @@ async function fetchOne(
   // The path cannot follow the `comments/attachments/{userId}` convention: an imported note has no local author. It is filed under the original note,
   // which stays classified by `AdminStorageService` and says where the file came from.
   const key = `comments/attachments/shotgrid/${commentId}/${sgId}-${sanitize(name)}`;
-  await storage.putObject(key, Buffer.concat(chunks), contentType);
+  await blobStore.putObject(key, Buffer.concat(chunks), contentType);
   return { key, name, contentType };
 }
 
