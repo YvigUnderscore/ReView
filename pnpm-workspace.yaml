@@ -13,6 +13,10 @@ overrides:
   effect: ^3.22.1
   katex: ^0.18.2
   lodash-es: ^4.18.1
+  # GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (fixed in 11.0.8): ESLint and typescript-eslint
+  # still ask for 10; 11 keeps the `minimatch` and `Minimatch` exports they use. jsx-a11y keeps 3,
+  # which neither advisory covers.
+  minimatch@10: ^11.0.10
   nanoid@<3.3.18: 3.3.18
   nanoid@4: 5.1.16
   postcss-selector-parser: ^7.1.6
