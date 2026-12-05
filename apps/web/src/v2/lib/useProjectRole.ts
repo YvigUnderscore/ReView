@@ -84,18 +84,6 @@ export function useProjectMembers(projectId: number): AssignableMember[] {
 }
 
 /**
- * Project members one can expect in review.
- *
- * The client IS a reviewer — it is the role that carries this name — so it appears here, where
- * `useProjectMembers` excludes it: one does not entrust work to them, one asks their opinion.
- * Service accounts stay off the list in both cases: a machine identity
- * does not open the review.
- */
-export function useProjectReviewers(projectId: number): AssignableMember[] {
-  return useMembers(projectId, () => true);
-}
-
-/**
  * The base of both: a single request, a single cache key. The project sheet is
  * already loaded everywhere — requesting it a second time for the same data would be wasteful.
  */

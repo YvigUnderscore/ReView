@@ -104,5 +104,3 @@ export function SettingsCard({
     </Card>
   );
 }
-
-export default SettingsCard;

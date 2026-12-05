@@ -179,12 +179,6 @@ export async function removeLink(connectionId: number, sgType: string, sgId: num
     .catch(ignoreFailure('[shotgrid] link delete failed', { connectionId, sgType, sgId }));
 }
 
-/** Ancillary data of a link, typed for its use. */
-export function linkData<T extends LinkData>(link: ShotgridLink | null | undefined): Partial<T> {
-  if (!link || typeof link.data !== 'object' || link.data === null) return {};
-  return link.data as Partial<T>;
-}
-
 /** ShotGrid fields kept on a task for lack of an equivalent in the ReView model. */
 export interface TaskLinkData extends LinkData {
   durationMinutes?: number | null;

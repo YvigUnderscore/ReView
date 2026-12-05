@@ -180,21 +180,3 @@ export async function resolvePath(raw: string): Promise<ResolvedPath> {
 
   return out;
 }
-
-/** Entity designated by the leaf of the path — what the caller actually asked for. */
-export function leafOf(resolved: ResolvedPath) {
-  switch (resolved.kind) {
-    case 'version':
-      return resolved.version;
-    case 'task':
-      return resolved.task;
-    case 'asset':
-      return resolved.asset;
-    case 'shot':
-      return resolved.shot;
-    case 'sequence':
-      return resolved.sequence;
-    default:
-      return resolved.project;
-  }
-}

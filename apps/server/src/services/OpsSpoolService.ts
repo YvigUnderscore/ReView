@@ -93,8 +93,6 @@ function dirs(): { queue: string; state: string } | null {
   return { queue: env.OPS_QUEUE_DIR, state: env.OPS_STATE_DIR };
 }
 
-export const isEnabled = (): boolean => dirs() !== null;
-
 /** Seconds elapsed since an ISO timestamp; `Infinity` if it is unreadable or absent. */
 function secondsSince(iso: string | null | undefined): number {
   if (!iso) return Number.POSITIVE_INFINITY;

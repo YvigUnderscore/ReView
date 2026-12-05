@@ -4,7 +4,7 @@
 import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
 import { storage } from './storage.js';
-import { versionOwnAssetIs, versionTaskIs, versionUnderAssetIs } from './versionParent.js';
+import { versionTaskIs, versionUnderAssetIs } from './versionParent.js';
 
 /**
  * Resolution of "effective" thumbnails for cards (projects, assets, shots).
@@ -20,15 +20,6 @@ const firstMediaThumbKey = async (versionFilter: Prisma.VersionWhereInput): Prom
   });
   return media?.thumbnailKey ?? null;
 };
-
-export const firstMediaThumbKeyForProject = (projectId: number) =>
-  firstMediaThumbKey({
-    OR: [
-      versionTaskIs({ shot: { is: { projectId } } }),
-      versionTaskIs({ asset: { is: { projectId } } }),
-      versionOwnAssetIs({ projectId }),
-    ],
-  });
 
 export const firstMediaThumbKeyForAsset = (assetId: number) =>
   firstMediaThumbKey(versionUnderAssetIs({ id: assetId }));

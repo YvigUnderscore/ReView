@@ -43,13 +43,7 @@ import { resolveRows, type WidgetRows, type WidgetSize } from '../../components/
 
 export type HomeWidgetId = 'stats' | 'projects' | 'myTasks' | 'latestReviews' | 'activity';
 
-export type {
-  ResolvedWidgetSettings,
-  WidgetDensity,
-  WidgetHeight,
-  WidgetSpan,
-  WidgetVariant,
-} from '../../lib/widgetLayout';
+export type { ResolvedWidgetSettings, WidgetSpan, WidgetVariant } from '../../lib/widgetLayout';
 
 /** Settings of a home block: the common shape, renamed for its callers. */
 export type HomeWidgetSettings = WidgetSettings;

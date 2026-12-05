@@ -30,39 +30,6 @@ export function useDepartments(projectId: number, enabled = true) {
   });
 }
 
-export interface DepartmentInput {
-  name: string;
-  key?: string;
-  order?: number;
-  color?: string | null;
-}
-
-export function useCreateDepartment(projectId: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (input: DepartmentInput) =>
-      api.post<{ department: Department }>(`/api/projects/${projectId}/departments`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.departments(projectId) }),
-  });
-}
-
-export function useUpdateDepartment(projectId: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, ...input }: DepartmentInput & { id: number }) =>
-      api.patch<{ department: Department }>(`/api/departments/${id}`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.departments(projectId) }),
-  });
-}
-
-export function useRemoveDepartment(projectId: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => api.del(`/api/departments/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.departments(projectId) }),
-  });
-}
-
 /** Departments an entity is declared to go through. The list sent replaces the previous one. */
 /** Caches to refresh when an entity's steps change. */
 function entityKeys(projectId: number, holder: 'assets' | 'shots' | 'sequences', id: number) {

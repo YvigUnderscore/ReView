@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Prisma, VisibilityRule } from '../generated/prisma/client.js';
+import type { VisibilityRule } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
@@ -327,21 +327,4 @@ function safeCompile(rule: VisibilityRule): (candidate: string) => boolean {
     logger.warn({ ruleId: rule.id, pattern: rule.pattern }, 'Unreadable hiding rule, ignored');
     return () => false;
   }
-}
-
-// ───────────────────────────── Read ─────────────────────────────
-
-/**
- * The filter to apply to every list of pipeline entities.
- *
- * An admin sees what they have hidden: otherwise they would have no way to unhide it, and the gesture would have no feedback.
- * Everyone else sees it nowhere.
- */
-export function visibleWhere(includeHidden: boolean): { hiddenAt?: null } {
-  return includeHidden ? {} : { hiddenAt: null };
-}
-
-/** Same filter, for a nested relation (`sequence: { ... }`). */
-export function visibleNested(includeHidden: boolean): Prisma.SequenceWhereInput {
-  return includeHidden ? {} : { hiddenAt: null };
 }

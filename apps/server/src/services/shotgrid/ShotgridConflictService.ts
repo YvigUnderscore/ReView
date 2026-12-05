@@ -148,12 +148,3 @@ async function pushLocalValue(
       return 'nothing';
   }
 }
-
-/** Still-open conflicts of a project: banner and comparison screen. */
-export async function openConflictCount(projectId: number): Promise<number> {
-  const connection = await prisma.shotgridConnection.findUnique({ where: { projectId } });
-  if (!connection) return 0;
-  return prisma.shotgridSyncLog.count({
-    where: { level: 'conflict', resolvedAt: null, run: { connectionId: connection.id } },
-  });
-}

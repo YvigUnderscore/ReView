@@ -178,11 +178,6 @@ const usdToolConfig = (): UsdToolConfig => ({
 let blenderProbe: Promise<boolean> | null = null;
 let usdToolsProbe: Promise<boolean> | null = null;
 
-export function resetToolProbes(): void {
-  blenderProbe = null;
-  usdToolsProbe = null;
-}
-
 function hasBlender(): Promise<boolean> {
   blenderProbe ??= execFileAsync(env.USD_BLENDER_BIN, ['--version'], {
     timeout: 60_000,

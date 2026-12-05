@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Router } from 'express';
-import type { z } from 'zod';
 import type { Schemas } from './requestSchemas.js';
 import type { Scope } from './apiScopes.js';
 
@@ -90,10 +89,3 @@ export function describeMounts(
 ): RouteDescriptor[] {
   return mounts.flatMap(({ prefix, router }) => describeRouter(router, joinPaths(base, prefix)));
 }
-
-/**
- * Readable summary of a Zod schema for the cases zod-to-openapi cannot convert (refinements, exotic unions).
- * An open type is better than a missing endpoint.
- */
-export const isConvertible = (schema: z.ZodTypeAny | undefined): schema is z.ZodTypeAny =>
-  schema !== undefined;

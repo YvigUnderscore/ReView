@@ -42,5 +42,3 @@ export function Hint({ children, size = 'note', tone = 'muted', id, className }:
     </p>
   );
 }
-
-export default Hint;
