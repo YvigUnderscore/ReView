@@ -28,7 +28,7 @@ export function visibleLocalBox(three: typeof THREE, mesh: SplatMesh): THREE.Box
     const hit = cache.get(mesh) ?? null;
     return hit ? hit.clone() : null;
   }
-  let box: THREE.Box3 | null = null;
+  let box: THREE.Box3 | null;
   try {
     const b = new three.Box3();
     mesh.forEachSplat((_index, center, _scales, _quat, opacity) => {

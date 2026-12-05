@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useMemo, useReducer, useState } from 'react';
 
 /** Undoable edit operation (already applied when pushed onto the history). */
 export interface EditOp {
@@ -63,9 +63,7 @@ export type EditHistory = ReturnType<typeof createHistory>;
  * object only changes when canUndo / canRedo change.
  */
 export function useEditHistory() {
-  const historyRef = useRef<EditHistory | null>(null);
-  historyRef.current ??= createHistory();
-  const h = historyRef.current;
+  const [h] = useState(createHistory);
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const push = useCallback(
     (op: EditOp) => {

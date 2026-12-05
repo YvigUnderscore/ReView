@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type * as THREE from 'three';
 import type { TransformControls } from 'three/addons/controls/TransformControls.js';
 import type { SplatViewer } from '../../useSplat';
@@ -50,11 +50,14 @@ export function useSubsetTransform(
   const { enabled, mode, selected, settings, pushHistory, onChange, opsRef } = opts;
   const { ready, getSceneHandle } = splat;
   const modeRef = useRef(mode);
-  modeRef.current = mode;
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
   const cbRef = useRef({ pushHistory, onChange });
-  cbRef.current = { pushHistory, onChange };
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    modeRef.current = mode;
+    settingsRef.current = settings;
+    cbRef.current = { pushHistory, onChange };
+  });
   const controlRef = useRef<TransformControls | null>(null);
 
   // `selected` (Set state of `useSelection`) only changes reference on a real change of the set,

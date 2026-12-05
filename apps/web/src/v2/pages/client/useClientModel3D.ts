@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createModelScene } from '../review/three/createModelScene';
@@ -59,9 +59,12 @@ export function useClientModel3D(
   // Aspect and camera pose are read through a ref: they belong to the scene's mount, not to
   // React's render cycle. Reading them as dependencies would remount the whole viewer.
   const aspectRef = useRef(DEFAULT_REVIEW_ASPECT);
-  aspectRef.current = clientFrameAspect(source);
   const poseRef = useRef<unknown>(null);
-  poseRef.current = source?.splatPresentation?.camera ?? null;
+  // "Latest value" copies, written after render (never during it) and before any effect runs.
+  useLayoutEffect(() => {
+    aspectRef.current = clientFrameAspect(source);
+    poseRef.current = source?.splatPresentation?.camera ?? null;
+  });
 
   const getSceneHandle = useCallback((): ViewerSceneHandle | null => {
     const rt = runtimeRef.current;
