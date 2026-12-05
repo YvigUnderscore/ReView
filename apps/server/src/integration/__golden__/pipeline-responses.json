@@ -830,7 +830,6 @@
           "mediaId": "<stack#1>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
-          "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
@@ -856,7 +855,6 @@
           "mediaId": "<stack#1>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
-          "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
@@ -889,7 +887,6 @@
           "mediaId": "<stack#2>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
-          "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
@@ -922,7 +919,6 @@
           "mediaId": "<stack#3>",
           "deletedBatchId": null,
           "authorId": "<author#1>",
-          "departmentId": null,
           "reviewStatusId": null,
           "author": {
             "id": "<author#1>",
@@ -954,7 +950,6 @@
         "mediaId": "<stack#1>",
         "deletedBatchId": null,
         "authorId": "<author#1>",
-        "departmentId": null,
         "reviewStatusId": null,
         "author": {
           "id": "<author#1>",
@@ -991,7 +986,6 @@
         "mediaId": "<stack#2>",
         "deletedBatchId": null,
         "authorId": "<author#1>",
-        "departmentId": null,
         "reviewStatusId": null,
         "author": {
           "id": "<author#1>",
@@ -1296,7 +1290,6 @@
             "mediaId": "<stack#2>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
-            "departmentId": null,
             "reviewStatusId": null
           }
         ],
@@ -1499,7 +1492,6 @@
             "mediaId": "<stack#1>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
-            "departmentId": null,
             "reviewStatusId": null
           },
           {
@@ -1516,7 +1508,6 @@
             "mediaId": "<stack#1>",
             "deletedBatchId": null,
             "authorId": "<author#1>",
-            "departmentId": null,
             "reviewStatusId": null
           }
         ],

@@ -4,7 +4,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { prisma } from '../lib/prisma.js';
-import { resolveVersionStack } from '../lib/versionStack.js';
+import { resolveVersionStack, stackDepartmentId } from '../lib/versionStack.js';
 import { loginAdmin } from './rbacFixture.js';
 
 /**
@@ -101,6 +101,26 @@ describe('version writes name their stack (phase 2b step 6a)', () => {
     const tableMain = await writeVersion('V02', { assetId: table.id });
     expect(moved.mediaId).toBe(tableMain.mediaId);
     expect(await mainMediaCount(table.id)).toBe(1);
+    expect(await drift()).toEqual([]);
+  });
+
+  it("reads an asset version's department from the folder of its stack, and rewrites it in place", async () => {
+    const comp = (
+      await prisma.department.create({ data: { studioId, projectId, key: unique('comp'), name: 'Comp' } })
+    ).id;
+    const chair = await prisma.asset.create({ data: { projectId, name: 'Chair', type: 'PROP' } });
+    const inComp = await writeVersion('V01', { assetId: chair.id, departmentId: comp });
+    const direct = await writeVersion('V02', { assetId: chair.id });
+
+    const kept = await prisma.$transaction(async (tx) => {
+      expect(await stackDepartmentId(tx, inComp.mediaId)).toBe(comp);
+      expect(await stackDepartmentId(tx, direct.mediaId)).toBeNull();
+      // What the ShotGrid sync does on a re-import: same asset, department read from the stack.
+      const departmentId = await stackDepartmentId(tx, inComp.mediaId);
+      return resolveVersionStack(tx, { assetId: chair.id, departmentId }, inComp.mediaId);
+    });
+    expect(kept).toBe(inComp.mediaId);
+    expect(await mainMediaCount(chair.id)).toBe(2);
     expect(await drift()).toEqual([]);
   });
 });
