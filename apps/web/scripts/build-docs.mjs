@@ -99,6 +99,7 @@ export const PAGE_ORDER = {
     'code-structure.md',
     'operations.md',
     'event-log.md',
+    'folders-and-media.md',
     'conventions.md',
     'validation-and-tests.md',
     'i18n.md',
