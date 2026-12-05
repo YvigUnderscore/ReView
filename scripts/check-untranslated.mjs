@@ -62,8 +62,11 @@ const ROOTS = ['apps/web/src', 'apps/server/src'];
  *
  * 2026-09-20: 332 -> 330. The service and the router of the video cutting were removed along with
  * the feature (Phase 50, lot 4); their error messages went with them.
+ *
+ * 2026-12-05: 330 -> 329. Measured after the storage and job-queue ports landed: the storage logs
+ * moved into the BlobStore adapter, and a wiring error now names its queue in a field.
  */
-const BACKEND_DEBT = 330;
+const BACKEND_DEBT = 329;
 
 /**
  * Tolerated remainder **per tree** — debt to be paid down, never raised.

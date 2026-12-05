@@ -73,7 +73,7 @@ vi.mock('bullmq', () => ({
   },
 }));
 
-import { createBullmqJobQueue, keepJobs, toJobRecord } from './bullmqJobQueue.js';
+import { createBullmqJobQueue, keepJobs, toJobRecord, UndefinedJobQueueError } from './bullmqJobQueue.js';
 
 const MEDIA = {
   name: 'media-processing',
@@ -182,8 +182,11 @@ describe('createBullmqJobQueue', () => {
 
   it('refuses a queue that was never defined', async () => {
     const jq = createBullmqJobQueue({ connection });
-    await expect(jq.enqueue('nowhere', {})).rejects.toThrow('"nowhere" is not defined');
-    expect(() => jq.work('nowhere', () => Promise.resolve(), { concurrency: 1 })).toThrow('not defined');
+    await expect(jq.enqueue('nowhere', {})).rejects.toMatchObject(new UndefinedJobQueueError('nowhere'));
+    await expect(jq.enqueue('nowhere', {})).rejects.toHaveProperty('queue', 'nowhere');
+    expect(() => jq.work('nowhere', () => Promise.resolve(), { concurrency: 1 })).toThrow(
+      UndefinedJobQueueError,
+    );
     await jq.define(MEDIA);
     await expect(jq.enqueue('media-processing', {})).resolves.toBeUndefined();
   });

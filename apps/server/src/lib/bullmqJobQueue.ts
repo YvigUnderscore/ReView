@@ -76,6 +76,14 @@ export function toJobRecord<T>(job: Job<T>): JobRecord<T> {
   };
 }
 
+/** A call on a queue the adapter was never given: a wiring bug, named by its `queue` field. */
+export class UndefinedJobQueueError extends Error {
+  constructor(readonly queue: string) {
+    super('Job queue is not defined');
+    this.name = 'UndefinedJobQueueError';
+  }
+}
+
 export interface BullmqJobQueueOptions {
   readonly connection: ConnectionOptions;
   /** Queues declared up front; more can follow through `define`. */
@@ -92,7 +100,7 @@ export function createBullmqJobQueue(options: BullmqJobQueueOptions): JobQueue {
     const open = queues.get(name);
     if (open) return open;
     const definition = definitions.get(name);
-    if (!definition) throw new Error(`Job queue "${name}" is not defined`);
+    if (!definition) throw new UndefinedJobQueueError(name);
     const queue = new Queue(name, {
       connection: options.connection,
       defaultJobOptions: {
@@ -133,7 +141,7 @@ export function createBullmqJobQueue(options: BullmqJobQueueOptions): JobQueue {
     },
 
     work<T>(queue: string, handler: JobHandler<T>, { concurrency }: { concurrency: number }): JobWorker<T> {
-      if (!definitions.has(queue)) throw new Error(`Job queue "${queue}" is not defined`);
+      if (!definitions.has(queue)) throw new UndefinedJobQueueError(queue);
       const worker = new Worker<T, void>(
         queue,
         async (job, _token, signal) => {
