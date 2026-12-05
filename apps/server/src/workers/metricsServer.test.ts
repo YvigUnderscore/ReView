@@ -50,15 +50,15 @@ describe('jobKind / jobDurationSec', () => {
   });
 
   it('measures the time between pickup and completion', () => {
-    expect(jobDurationSec({ processedOn: 1_000, finishedOn: 4_000 })).toBe(3);
+    expect(jobDurationSec({ startedAt: new Date(1_000), finishedAt: new Date(4_000) })).toBe(3);
   });
 
   it('does not invent a duration for a job never picked up', () => {
-    expect(jobDurationSec({ finishedOn: 4_000 })).toBeNull();
+    expect(jobDurationSec({ finishedAt: new Date(4_000) })).toBeNull();
   });
 
   it('falls back to the current time when the end is missing (stalled job)', () => {
-    expect(jobDurationSec({ processedOn: 1_000 }, 3_000)).toBe(2);
+    expect(jobDurationSec({ startedAt: new Date(1_000) }, 3_000)).toBe(2);
   });
 });
 
@@ -66,8 +66,12 @@ describe('attachWorkerMetrics', () => {
   it('counts successes and failures, with their duration', async () => {
     const worker = fakeWorker();
     attachWorkerMetrics('media-test', worker);
-    worker.emit('completed', { data: { kind: 'hls' }, processedOn: 0, finishedOn: 12_000 });
-    worker.emit('failed', { data: { kind: 'thumbnail' }, processedOn: 0, finishedOn: 1_000 });
+    worker.emit('completed', { data: { kind: 'hls' }, startedAt: new Date(1), finishedAt: new Date(12_001) });
+    worker.emit('failed', {
+      data: { kind: 'thumbnail' },
+      startedAt: new Date(1),
+      finishedAt: new Date(1_001),
+    });
 
     const text = await workerRegistry.metrics();
     expect(text).toContain('review_worker_jobs_total{queue="media-test",kind="hls",outcome="completed"} 1');

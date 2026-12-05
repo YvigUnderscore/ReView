@@ -4,7 +4,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { add } = vi.hoisted(() => ({ add: vi.fn() }));
-vi.mock('../../lib/queues.js', () => ({ ocioBakeQueue: { add } }));
+vi.mock('../../lib/queues.js', () => ({
+  jobQueue: { enqueue: add },
+  QUEUE_NAMES: { OCIO_BAKE: 'ocio-bake' },
+}));
 vi.mock('../../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 import { enqueueOcioBake } from './queue.js';
@@ -20,10 +23,16 @@ describe('enqueueOcioBake', () => {
     await enqueueOcioBake({ configId: 'aces-1.3', display: 'sRGB', view: 'ACES 1.0 SDR-video' });
     await enqueueOcioBake({ configId: 'aces-1.3' });
 
-    expect(add).toHaveBeenNthCalledWith(1, 'bake', expect.objectContaining({ configId: 'aces-1.3' }), {
-      jobId: 'aces-1.3:sRGB:ACES 1.0 SDR-video',
+    expect(add).toHaveBeenNthCalledWith(1, 'ocio-bake', expect.objectContaining({ configId: 'aces-1.3' }), {
+      name: 'bake',
+      key: 'aces-1.3:sRGB:ACES 1.0 SDR-video',
     });
-    expect(add).toHaveBeenNthCalledWith(2, 'bake', { configId: 'aces-1.3' }, { jobId: 'aces-1.3:*:*' });
+    expect(add).toHaveBeenNthCalledWith(
+      2,
+      'ocio-bake',
+      { configId: 'aces-1.3' },
+      { name: 'bake', key: 'aces-1.3:*:*' },
+    );
   });
 
   /** Installing a config must succeed even when Redis is unreachable: the viewer falls back on demand. */

@@ -3,7 +3,7 @@
 
 import { prisma } from '../../lib/prisma.js';
 import { logger } from '../../lib/logger.js';
-import { shotgridQueue } from '../../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type ShotgridJobData } from '../../lib/queues.js';
 import { asEntityRef, asString } from './shotgridMapper.js';
 import { eventBelongsToProject } from './shotgridProjectGuard.js';
 import { parseSettings } from './shotgridSettings.js';
@@ -72,17 +72,23 @@ export async function enqueueShotgridEvent(
     if (!parsed || !entityRef) continue;
     if (!HANDLED_ENTITIES.has(parsed.entity)) continue;
 
-    await shotgridQueue.add(
-      'event',
-      { kind: 'event', connectionId, event: data, deliveryId: meta.deliveryId ?? null },
+    await jobQueue.enqueue(
+      QUEUE_NAMES.SHOTGRID,
       {
+        kind: 'event',
+        connectionId,
+        event: data,
+        deliveryId: meta.deliveryId ?? null,
+      } satisfies ShotgridJobData,
+      {
+        name: 'event',
         // The identifier groups the events of the same entity per COALESCE_MS slice: a batch modification triggers only one re-read, but a
         // change occurring later is not confused with the previous one. Without the slice, the identifier would stay taken by the work already done
         // and every later event would be silently ignored. No colons: BullMQ reserves them for its own keys and rejects the identifier.
-        jobId: `sgevt-${connectionId}-${coalesceKey(parsed.entity, entityRef.id)}-${Math.floor(Date.now() / COALESCE_MS)}`,
-        delay: 2000,
-        removeOnComplete: 200,
-        removeOnFail: 500,
+        key: `sgevt-${connectionId}-${coalesceKey(parsed.entity, entityRef.id)}-${Math.floor(Date.now() / COALESCE_MS)}`,
+        delayMs: 2000,
+        keepCompleted: { count: 200 },
+        keepFailed: { count: 500 },
       },
     );
   }

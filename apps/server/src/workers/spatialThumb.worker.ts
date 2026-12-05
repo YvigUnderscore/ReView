@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { MediaStatus } from '../generated/prisma/client.js';
-import { Worker } from 'bullmq';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 
-import { redisConnectionOptions } from '../lib/redis.js';
-import { QUEUE_NAMES, type SpatialThumbJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type SpatialThumbJobData } from '../lib/queues.js';
 import { prisma } from '../lib/prisma.js';
 import { blobStore } from '../lib/blob-store/index.js';
 import { blobKeys } from '../lib/blob-store/keys.js';
@@ -123,7 +121,7 @@ export async function renderSpatialThumb(mediaId: number): Promise<SpatialThumbO
   }
 }
 
-export const spatialThumbWorker = new Worker<SpatialThumbJobData, void, string>(
+export const spatialThumbWorker = jobQueue.work<SpatialThumbJobData>(
   QUEUE_NAMES.SPATIAL_THUMB,
   async (job) => {
     const mediaId = job.data.mediaObjectId;
@@ -133,7 +131,7 @@ export const spatialThumbWorker = new Worker<SpatialThumbJobData, void, string>(
   },
   // Concurrency 1: a Cycles render saturates the available cores; running two would
   // only slow both down, and steal CPU from transcoding, blocking it.
-  { connection: redisConnectionOptions, autorun: false, concurrency: 1 },
+  { concurrency: 1 },
 );
 
 spatialThumbWorker.on('failed', (job, err) =>
@@ -145,7 +143,7 @@ spatialThumbWorker.on('failed', (job, err) =>
 /** Starts the worker (called from the main worker process). */
 export function startSpatialThumbWorker(): void {
   // The worker loop lives as long as the process: nothing to wait for here.
-  void spatialThumbWorker.run();
+  spatialThumbWorker.start();
   registerWorkerShutdown('spatialThumb.worker', spatialThumbWorker);
   logger.info('[spatialThumb.worker] started.');
 }

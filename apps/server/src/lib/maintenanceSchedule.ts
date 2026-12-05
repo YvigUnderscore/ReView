@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { logger } from './logger.js';
-import { maintenanceQueue } from './queues.js';
+import { jobQueue, QUEUE_NAMES, type MaintenanceJobData } from './queues.js';
 
 /**
  * Maintenance rhythm: daily digest, weekly report, purges.
@@ -54,56 +54,50 @@ export function weeklyReportPattern(hour: number): string {
  * schedules active.
  */
 export async function scheduleMaintenanceJobs(digestHour: number): Promise<void> {
-  const repeatables = await maintenanceQueue.getRepeatableJobs();
-  for (const job of repeatables) {
-    if (SCHEDULED_NAMES.has(job.name)) await maintenanceQueue.removeRepeatableByKey(job.key);
+  const queue = QUEUE_NAMES.MAINTENANCE;
+  for (const schedule of await jobQueue.schedules(queue)) {
+    if (SCHEDULED_NAMES.has(schedule.name)) await jobQueue.unschedule(queue, schedule.key);
   }
 
-  await maintenanceQueue.add(
-    'daily-digest',
-    { kind: 'daily-digest' },
+  await jobQueue.schedule(
+    queue,
+    MAINTENANCE_JOB_IDS.dailyDigest,
+    { kind: 'daily-digest' } satisfies MaintenanceJobData,
     {
-      repeat: { pattern: dailyDigestPattern(digestHour) },
-      jobId: MAINTENANCE_JOB_IDS.dailyDigest,
-      removeOnComplete: 20,
+      name: 'daily-digest',
+      cron: dailyDigestPattern(digestHour),
+      keepCompleted: { count: 20 },
     },
   );
 
-  await maintenanceQueue.add(
-    'weekly-report',
-    { kind: 'weekly-report' },
+  await jobQueue.schedule(
+    queue,
+    MAINTENANCE_JOB_IDS.weeklyReport,
+    { kind: 'weekly-report' } satisfies MaintenanceJobData,
     {
-      repeat: { pattern: weeklyReportPattern(digestHour) },
-      jobId: MAINTENANCE_JOB_IDS.weeklyReport,
-      removeOnComplete: 20,
+      name: 'weekly-report',
+      cron: weeklyReportPattern(digestHour),
+      keepCompleted: { count: 20 },
     },
   );
 
-  await maintenanceQueue.add(
-    'purge',
-    { kind: 'purge' },
-    {
-      repeat: { every: PURGE_EVERY_MS },
-      jobId: MAINTENANCE_JOB_IDS.purge,
-      removeOnComplete: 20,
-    },
-  );
+  await jobQueue.schedule(queue, MAINTENANCE_JOB_IDS.purge, { kind: 'purge' } satisfies MaintenanceJobData, {
+    name: 'purge',
+    everyMs: PURGE_EVERY_MS,
+    keepCompleted: { count: 20 },
+  });
 
   // A purge run shortly after start-up, as the 60 s `setTimeout` did: an instance restarted after a long outage must
   // not wait until tomorrow to empty an expired trash. Purges are idempotent.
   // The identifier is stable but the job is erased as soon as it completes: two close restarts run only one purge, and
   // the next one can arm it again.
-  // rapprochés ne lancent qu'une purge, et le suivant peut de nouveau l'armer.
-  await maintenanceQueue.add(
-    'purge',
-    { kind: 'purge' },
-    {
-      delay: PURGE_BOOT_DELAY_MS,
-      jobId: MAINTENANCE_JOB_IDS.purgeBoot,
-      removeOnComplete: true,
-      removeOnFail: true,
-    },
-  );
+  await jobQueue.enqueue(queue, { kind: 'purge' } satisfies MaintenanceJobData, {
+    name: 'purge',
+    delayMs: PURGE_BOOT_DELAY_MS,
+    key: MAINTENANCE_JOB_IDS.purgeBoot,
+    keepCompleted: { count: 0 },
+    keepFailed: { count: 0 },
+  });
 
   logger.info(
     { digestHour: normalizeHour(digestHour) },

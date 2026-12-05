@@ -4,7 +4,7 @@
 import os from 'node:os';
 import { statfs } from 'node:fs/promises';
 import { prisma } from '../lib/prisma.js';
-import { mediaQueue } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES } from '../lib/queues.js';
 import { blobStore } from '../lib/blob-store/index.js';
 import { getOnlineUserIds } from './PresenceService.js';
 import { logAudit } from './AuditService.js';
@@ -80,7 +80,7 @@ export async function stats() {
       take: 5,
       select: { id: true, name: true, username: true, email: true, storageUsed: true, storageLimit: true },
     }),
-    mediaQueue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed').catch(() => null),
+    jobQueue.counts(QUEUE_NAMES.MEDIA).catch(() => null),
   ]);
   return {
     users: {
@@ -128,10 +128,7 @@ export async function system() {
 
   const [db, redisOk, minio] = await Promise.all([
     prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false),
-    mediaQueue.client
-      .then((c) => (c as unknown as { ping: () => Promise<string> }).ping())
-      .then(() => true)
-      .catch(() => false),
+    jobQueue.healthy(),
     blobStore.ping(),
   ]);
 
@@ -206,9 +203,13 @@ export async function trashProjects() {
 
 /** Requeues all failed media jobs. */
 export async function retryFailedJobs(actorId: number) {
-  const failed = await mediaQueue.getFailed();
+  const failed = await jobQueue.list(QUEUE_NAMES.MEDIA, ['failed']);
   await Promise.all(
-    failed.map((job) => job.retry().catch(ignoreFailure('media job retry failed', { jobId: job.id }))),
+    failed.map((job) =>
+      jobQueue
+        .retry(QUEUE_NAMES.MEDIA, job.id)
+        .catch(ignoreFailure('media job retry failed', { jobId: job.id })),
+    ),
   );
   logAudit({
     userId: actorId,

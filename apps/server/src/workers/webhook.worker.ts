@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Worker } from 'bullmq';
-import { redisConnectionOptions } from '../lib/redis.js';
-import { QUEUE_NAMES, type WebhookJobData } from '../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type WebhookJobData } from '../lib/queues.js';
 import { deliver } from '../services/WebhookService.js';
 import { logger } from '../lib/logger.js';
 import { registerWorkerShutdown } from './shutdown.js';
@@ -13,10 +11,10 @@ import { registerWorkerShutdown } from './shutdown.js';
  * storage cleanup), so outgoing requests do not leave from the web server.
  * Failure → BullMQ retries (5 attempts, exponential backoff).
  */
-export const webhookWorker = new Worker<WebhookJobData, void, string>(
+export const webhookWorker = jobQueue.work<WebhookJobData>(
   QUEUE_NAMES.WEBHOOKS,
   async (job) => deliver(job.data.webhookId, job.data.event, job.data.payload),
-  { connection: redisConnectionOptions, autorun: false, concurrency: 3 },
+  { concurrency: 3 },
 );
 
 webhookWorker.on('completed', (job) =>
@@ -27,7 +25,7 @@ webhookWorker.on('failed', (job, err) =>
 );
 
 export function startWebhookWorker(): void {
-  void webhookWorker.run();
+  webhookWorker.start();
   registerWorkerShutdown('webhook.worker', webhookWorker);
   logger.info('[webhook.worker] started.');
 }

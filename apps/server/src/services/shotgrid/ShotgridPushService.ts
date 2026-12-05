@@ -6,7 +6,7 @@ import { prisma } from '../../lib/prisma.js';
 import { versionParent, versionParentSelect } from '../../lib/versionParent.js';
 import { logger } from '../../lib/logger.js';
 import { env } from '../../config/env.js';
-import { shotgridQueue } from '../../lib/queues.js';
+import { jobQueue, QUEUE_NAMES, type ShotgridJobData } from '../../lib/queues.js';
 import { blobStore } from '../../lib/blob-store/index.js';
 import { mediaSourceKey } from '../MediaService.js';
 import { clientForSiteRecord } from './ShotgridConfigService.js';
@@ -58,10 +58,10 @@ export async function enqueuePush(projectId: number, job: PushJob): Promise<void
   try {
     const conn = await prisma.shotgridConnection.findUnique({ where: { projectId } });
     if (!conn?.active) return;
-    await shotgridQueue.add(
-      'push',
-      { kind: 'push', connectionId: conn.id, push: job },
-      { removeOnComplete: 200 },
+    await jobQueue.enqueue(
+      QUEUE_NAMES.SHOTGRID,
+      { kind: 'push', connectionId: conn.id, push: job } satisfies ShotgridJobData,
+      { name: 'push', keepCompleted: { count: 200 } },
     );
   } catch (err) {
     logger.warn({ err, projectId, job }, 'ShotGrid write not queued — the local action stays valid');

@@ -38,7 +38,7 @@ const mediaKeyOf = (id: number, filename: string) => `${mediaFolder(id)}${filena
 beforeEach(() => {
   vi.clearAllMocks();
   remove.mockResolvedValue([]);
-  enqueue.mockResolvedValue(undefined as never);
+  enqueue.mockResolvedValue(undefined);
   vi.mocked(prisma.mediaFile.delete).mockResolvedValue({} as never);
   deleteMany.mockResolvedValue({ count: 0 });
 });
