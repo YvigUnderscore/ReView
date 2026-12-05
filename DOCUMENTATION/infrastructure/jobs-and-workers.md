@@ -2,7 +2,7 @@
 
 *What the worker container actually runs, how a job fails, and what happens to a media left in PROCESSING.*
 
-> Updated: 2026-12-02
+> Updated: 2026-12-05
 
 Everything that takes longer than a request is queued in **BullMQ** (Redis) and executed by
 the dedicated `worker` container. The API never blocks on media processing: it writes a row,
@@ -59,6 +59,23 @@ nothing.
 `ocio-bake` is enqueued through `enqueueOcioBake()` (`apps/server/src/workers/ocio/queue.ts`). Its enqueue
 function deliberately never throws: installing a config must succeed even when Redis is
 unreachable.
+
+### The `JobQueue` port
+
+No module outside one adapter talks to BullMQ. Producers, consumers, schedules and the jobs admin
+go through the `JobQueue` port of `@review/core-server` (`packages/core-server/src/jobs/job-queue.ts`):
+`enqueue` (with an optional deduplication `key` and delay), `work` (a handler that receives the
+job's data, attempt number, an abort signal and `reportProgress`), `schedule` / `unschedule` (cron
+with a time zone, or a fixed period, replaced by key), and the admin reads and actions (`counts`,
+`list`, `getJob`, `retry`, `remove`, `cleanFailed`). The process-wide instance is `jobQueue` in
+`lib/queues.ts`, built from the queue definitions in the table above.
+
+The BullMQ adapter (`apps/server/src/lib/bullmqJobQueue.ts`) is the only file that imports
+`bullmq`; `queueWiring.test.ts` fails if another one does. Phase 3 replaces it with a pg-boss
+adapter on PostgreSQL: both run the same contract suite (`@review/core-server/testing`,
+`integration/job-queue-bullmq.itest.ts`), so behaviour that passes there is what the switch keeps.
+One difference is declared rather than hidden: the BullMQ adapter cannot enqueue inside a
+database transaction, and refuses a `transaction` option instead of ignoring it.
 
 ## What runs on `media-processing`
 

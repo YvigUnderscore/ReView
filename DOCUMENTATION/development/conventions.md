@@ -2,7 +2,7 @@
 
 *The house rules a change must satisfy: languages, licensing, data fetching, layout, right-click, and the backend's safety rules.*
 
-> Updated: 2026-12-03
+> Updated: 2026-12-05
 
 These are the rules that are not obvious from reading the code, and that cost a bug each time
 they were rediscovered. [Code structure](code-structure.md) says *where* a thing goes; this
@@ -343,8 +343,9 @@ Two consequences worth internalising:
 - A pure rule worth testing gets its own module — `arbitrate(policy)`,
   `statusPatch(code, statuses)`, `mergeSyncOptions(a, b)` are all one-line decisions extracted
   so the decision itself has a test.
-- A module a route may call must never instantiate a BullMQ `Worker`, or the API process
-  starts competing with the worker for jobs.
+- A module a route may call must never start a queue consumer (`jobQueue.work`), or the API
+  process starts competing with the worker for jobs. Jobs go through the `JobQueue` port
+  (`jobQueue` in `lib/queues.ts`); only its adapter imports the queue library.
 
 ## Testing
 
