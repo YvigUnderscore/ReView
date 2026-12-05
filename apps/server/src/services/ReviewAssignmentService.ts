@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WatchTargetType } from '../generated/prisma/client.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
@@ -313,7 +312,7 @@ async function announce(
   });
   await Promise.all(
     userIds.map(async (userId) => {
-      if (kind === 'assigned') await setWatch(userId, WatchTargetType.VERSION, version.id, true);
+      if (kind === 'assigned') await setWatch(userId, 'VERSION', version.id, true);
       await notify({
         userId,
         kind: 'reviewAssigned',

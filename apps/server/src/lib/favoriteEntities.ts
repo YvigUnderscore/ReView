@@ -1,8 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { EntityType, Role } from '../generated/prisma/client.js';
+import { Role } from '../generated/prisma/client.js';
 import { prisma } from './prisma.js';
+
+/** What the web API names a favorite's entity. */
+export type FavoriteEntityType = 'PROJECT' | 'SEQUENCE' | 'SHOT' | 'ASSET';
+export const FAVORITE_ENTITY_TYPES = [
+  'PROJECT',
+  'SEQUENCE',
+  'SHOT',
+  'ASSET',
+] as const satisfies readonly FavoriteEntityType[];
 
 /**
  * Resolution of the sidebar favorites.
@@ -23,7 +32,7 @@ import { prisma } from './prisma.js';
 /** A favorite row as stored. */
 export interface FavoriteRow {
   id: number;
-  type: EntityType;
+  type: FavoriteEntityType;
   entityId: number;
 }
 
@@ -43,28 +52,31 @@ interface ResolvedEntity {
  * Deep link of a favorite. A sequence has no page of its own: we open the project's Sequences tab and
  * expand the right one.
  */
-export function favoritePath(type: EntityType, entityId: number, projectId: number): string {
+export function favoritePath(type: FavoriteEntityType, entityId: number, projectId: number): string {
   switch (type) {
-    case EntityType.PROJECT:
+    case 'PROJECT':
       return `/projects/${projectId}`;
-    case EntityType.SEQUENCE:
+    case 'SEQUENCE':
       return `/projects/${projectId}?tab=sequences&seq=${entityId}`;
-    case EntityType.SHOT:
+    case 'SHOT':
       return `/shots/${entityId}`;
-    case EntityType.ASSET:
+    case 'ASSET':
       return `/assets/${entityId}`;
   }
 }
 
 /** Label of a favorite: the code precedes the name wherever the pipeline gives one. */
-export function favoriteLabel(type: EntityType, entity: { code?: string | null; name: string }): string {
-  const coded = type === EntityType.SEQUENCE || type === EntityType.SHOT;
+export function favoriteLabel(
+  type: FavoriteEntityType,
+  entity: { code?: string | null; name: string },
+): string {
+  const coded = type === 'SEQUENCE' || type === 'SHOT';
   return coded && entity.code ? `${entity.code} · ${entity.name}` : entity.name;
 }
 
-const key = (type: EntityType, entityId: number): string => `${type}:${entityId}`;
+const key = (type: FavoriteEntityType, entityId: number): string => `${type}:${entityId}`;
 
-const idsOf = (rows: readonly FavoriteRow[], type: EntityType): number[] =>
+const idsOf = (rows: readonly FavoriteRow[], type: FavoriteEntityType): number[] =>
   rows.filter((r) => r.type === type).map((r) => r.entityId);
 
 /**
@@ -78,12 +90,12 @@ const idsOf = (rows: readonly FavoriteRow[], type: EntityType): number[] =>
 async function loadEntities(rows: readonly FavoriteRow[]): Promise<Map<string, ResolvedEntity>> {
   const [projects, sequences, shots, assets] = await Promise.all([
     prisma.project.findMany({
-      where: { id: { in: idsOf(rows, EntityType.PROJECT) }, deletedAt: null },
+      where: { id: { in: idsOf(rows, 'PROJECT') }, deletedAt: null },
       select: { id: true, name: true },
     }),
     prisma.sequence.findMany({
       where: {
-        id: { in: idsOf(rows, EntityType.SEQUENCE) },
+        id: { in: idsOf(rows, 'SEQUENCE') },
         deletedAt: null,
         hiddenAt: null,
         project: { deletedAt: null },
@@ -92,7 +104,7 @@ async function loadEntities(rows: readonly FavoriteRow[]): Promise<Map<string, R
     }),
     prisma.shot.findMany({
       where: {
-        id: { in: idsOf(rows, EntityType.SHOT) },
+        id: { in: idsOf(rows, 'SHOT') },
         deletedAt: null,
         hiddenAt: null,
         project: { deletedAt: null },
@@ -101,7 +113,7 @@ async function loadEntities(rows: readonly FavoriteRow[]): Promise<Map<string, R
     }),
     prisma.asset.findMany({
       where: {
-        id: { in: idsOf(rows, EntityType.ASSET) },
+        id: { in: idsOf(rows, 'ASSET') },
         deletedAt: null,
         hiddenAt: null,
         project: { deletedAt: null },
@@ -112,23 +124,23 @@ async function loadEntities(rows: readonly FavoriteRow[]): Promise<Map<string, R
 
   const out = new Map<string, ResolvedEntity>();
   for (const p of projects)
-    out.set(key(EntityType.PROJECT, p.id), {
-      label: favoriteLabel(EntityType.PROJECT, p),
+    out.set(key('PROJECT', p.id), {
+      label: favoriteLabel('PROJECT', p),
       projectId: p.id,
     });
   for (const s of sequences)
-    out.set(key(EntityType.SEQUENCE, s.id), {
-      label: favoriteLabel(EntityType.SEQUENCE, s),
+    out.set(key('SEQUENCE', s.id), {
+      label: favoriteLabel('SEQUENCE', s),
       projectId: s.projectId,
     });
   for (const s of shots)
-    out.set(key(EntityType.SHOT, s.id), {
-      label: favoriteLabel(EntityType.SHOT, s),
+    out.set(key('SHOT', s.id), {
+      label: favoriteLabel('SHOT', s),
       projectId: s.projectId,
     });
   for (const a of assets)
-    out.set(key(EntityType.ASSET, a.id), {
-      label: favoriteLabel(EntityType.ASSET, a),
+    out.set(key('ASSET', a.id), {
+      label: favoriteLabel('ASSET', a),
       projectId: a.projectId,
     });
   return out;
