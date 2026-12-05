@@ -166,8 +166,6 @@ export async function create(user: SessionUser, projectId: number, body: CreateV
     const mediaId = await resolveVersionStack(tx, parent);
     return tx.version.create({
       data: {
-        taskId: body.taskId ?? null,
-        assetId: body.assetId ?? null,
         mediaId,
         name,
         authorId: user.id,

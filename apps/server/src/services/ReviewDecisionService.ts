@@ -13,6 +13,7 @@ import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { resolveProjectIdForVersion } from '../lib/pipeline.js';
 import { assertProjectManage } from '../lib/projectRoles.js';
 import { enqueuePush } from './shotgrid/ShotgridPushService.js';
+import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 
 /**
  * Approval circuit (Phase 31): customizable review statuses (per studio) and
@@ -132,11 +133,20 @@ async function decisionTargets(
   versionId: number,
   statusId: number,
 ): Promise<{ version: DecisionVersion; status: ReviewStatus }> {
-  const version = await db.version.findFirst({
+  const row = await db.version.findFirst({
     where: { id: versionId, deletedAt: null },
-    select: { id: true, name: true, taskId: true, assetId: true, authorId: true },
+    select: { id: true, name: true, authorId: true, ...versionParentSelect({ id: true }, { id: true }) },
   });
-  if (!version) throw notFound('Version not found');
+  if (!row) throw notFound('Version not found');
+  // The task and the asset are read through the version's media (phase 2b step 6c).
+  const { task, asset } = versionParent(row);
+  const version = {
+    id: row.id,
+    name: row.name,
+    taskId: task?.id ?? null,
+    assetId: asset?.id ?? null,
+    authorId: row.authorId,
+  };
   const status = await db.reviewStatus.findUnique({ where: { id: statusId } });
   if (!status) throw badRequest('Unknown review status');
   return { version, status };

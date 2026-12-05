@@ -4,11 +4,10 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../app.js';
-import { prisma } from '../lib/prisma.js';
-import { loadItestDatabaseUrl } from './itestEnv.js';
-import { loginAdmin } from './rbacFixture.js';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PrismaClient } from '../generated/prisma/client.js';
+import { loadItestDatabaseUrl, preContractDatabaseUrl } from './itestEnv.js';
 
 /**
  * The tree backfill (migration 20261204060000_core_folder_tree_backfill) on a stress project: the
@@ -17,7 +16,16 @@ import { loginAdmin } from './rbacFixture.js';
  * on an asset, trash at every level). The migration already ran on the empty test database; the
  * test builds the project, runs the file again (it only places what has no folder yet), and checks
  * the tree and the §8 invariants. No real V2 database was available (owner, 4 December 2026).
+ *
+ * The backfill reads `Version.taskId` / `Version.assetId`, which step 6c drops: the test runs on the
+ * pre-contract database (`globalSetup`), migrated up to that step, as a V2 instance is when its
+ * upgrade runs the backfill. Versions are written there in SQL: the client no longer knows those
+ * columns.
  */
+
+const DATABASE_URL = preContractDatabaseUrl(loadItestDatabaseUrl());
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
+afterAll(() => prisma.$disconnect());
 
 const SERVER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MIGRATION = path.join(
@@ -32,7 +40,7 @@ const runBackfill = () =>
     [path.join(SERVER_DIR, 'node_modules/prisma/build/index.js'), 'db', 'execute', '--file', MIGRATION],
     {
       cwd: SERVER_DIR,
-      env: { ...process.env, DATABASE_URL: loadItestDatabaseUrl(), PRISMA_HIDE_UPDATE_MESSAGE: '1' },
+      env: { ...process.env, DATABASE_URL, PRISMA_HIDE_UPDATE_MESSAGE: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
   );
@@ -134,15 +142,27 @@ const task = async (
   (await prisma.task.create({ data: { name, order, ...owner, ...(departmentId ? { departmentId } : {}) } }))
     .id;
 
+/** A V2 version row, written as V2 wrote it: under its task or its asset (the mirror files it). */
 const version = async (
   name: string,
   owner: { taskId?: number; assetId?: number },
-  extra: Record<string, unknown> = {},
-) => (await prisma.version.create({ data: { name, ...owner, ...extra } })).id;
+  extra: { deletedAt?: Date; departmentId?: number } = {},
+) => {
+  const [row] = await prisma.$queryRaw<{ id: number }[]>`
+    insert into "Version" (name, "taskId", "assetId", "departmentId", "deletedAt", "updatedAt")
+    values (${name}, ${owner.taskId ?? null}::int, ${owner.assetId ?? null}::int,
+            ${extra.departmentId ?? null}::int, ${extra.deletedAt ?? null}::timestamp(3), now())
+    returning id`;
+  if (!row) throw new Error(`version ${name} not written`);
+  return row.id;
+};
 
 beforeAll(async () => {
-  await loginAdmin(await createApp({ rateLimit: false }));
-  studioId = (await prisma.studio.findFirstOrThrow()).id;
+  studioId = (
+    await prisma.studio.create({
+      data: { name: `itest-backfill-${suffix}`, slug: `itest-backfill-${suffix}` },
+    })
+  ).id;
   const project = await prisma.project.create({
     data: {
       studioId,
@@ -312,13 +332,14 @@ describe('tree backfill — trash', () => {
 
 describe('tree backfill — §8 invariants', () => {
   it('gives every version of the project a media, and the media its latest live version as head', async () => {
-    const orphans = await prisma.version.count({
-      where: {
-        mediaId: null,
-        OR: [{ task: { shot: { projectId } } }, { asset: { projectId } }, { task: { asset: { projectId } } }],
-      },
-    });
-    expect(orphans).toBe(0);
+    const [orphans] = await prisma.$queryRaw<{ n: bigint }[]>`
+      select count(*) as n from "Version" v
+        left join "Task" t on t.id = v."taskId"
+        left join "Shot" s on s.id = t."shotId"
+        left join "Asset" ta on ta.id = t."assetId"
+        left join "Asset" a on a.id = v."assetId"
+       where v.media_id is null and ${projectId} in (s."projectId", ta."projectId", a."projectId")`;
+    expect(orphans?.n).toBe(0n);
     const compMedia = await prisma.task.findUniqueOrThrow({
       where: { id: ids.compTask },
       select: { media: true },

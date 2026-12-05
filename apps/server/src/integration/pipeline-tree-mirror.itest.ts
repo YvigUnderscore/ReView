@@ -4,6 +4,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { prisma } from '../lib/prisma.js';
+import { resolveVersionStack, type VersionParentInput } from '../lib/versionStack.js';
 import {
   purgeAsset,
   purgeEpisode,
@@ -81,6 +82,21 @@ const taskMediaPath = async (projectId: number, taskId: number) => {
 const versionMedia = async (versionId: number) =>
   (await prisma.version.findUniqueOrThrow({ where: { id: versionId } })).mediaId;
 
+/** Writes a version as V2's services do since step 6a: in its stack, in one transaction. */
+const writeVersion = (name: string, parent: VersionParentInput) =>
+  prisma.$transaction(async (tx) =>
+    tx.version.create({ data: { name, mediaId: await resolveVersionStack(tx, parent) } }),
+  );
+
+/** Moves a version to the stack of `parent`, keeping it where it is when that stack still fits. */
+const moveVersion = (versionId: number, currentMediaId: number | null, parent: VersionParentInput) =>
+  prisma.$transaction(async (tx) =>
+    tx.version.update({
+      where: { id: versionId },
+      data: { mediaId: await resolveVersionStack(tx, parent, currentMediaId) },
+    }),
+  );
+
 let studioId = 0;
 let adminId = 0;
 let projectId = 0;
@@ -121,8 +137,8 @@ describe('pipeline tree mirror — creation', () => {
     });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id, departmentId: comp } });
     const loose = await prisma.task.create({ data: { name: 'layout', shotId: shot.id } });
-    const v1 = await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
-    const v2 = await prisma.version.create({ data: { name: 'V02', taskId: task.id } });
+    const v1 = await writeVersion('V01', { taskId: task.id });
+    const v2 = await writeVersion('V02', { taskId: task.id });
 
     expect(await folderPath(projectId, await shotFolder(shot.id))).toBe('Shots/SQ010/SH010');
     expect(await taskMediaPath(projectId, task.id)).toBe('Shots/SQ010/SH010/Comp/comp');
@@ -138,13 +154,9 @@ describe('pipeline tree mirror — creation', () => {
     const chair = await prisma.asset.create({
       data: { projectId, name: 'Chair', type: 'PROP', typeLabel: 'Furniture' },
     });
-    const direct = await prisma.version.create({ data: { name: 'V01', assetId: chair.id } });
-    const inComp = await prisma.version.create({
-      data: { name: 'V02', assetId: chair.id, departmentId: comp },
-    });
-    const second = await prisma.version.create({
-      data: { name: 'V03', assetId: chair.id, departmentId: comp },
-    });
+    const direct = await writeVersion('V01', { assetId: chair.id });
+    const inComp = await writeVersion('V02', { assetId: chair.id, departmentId: comp });
+    const second = await writeVersion('V03', { assetId: chair.id, departmentId: comp });
 
     const folders = await foldersOf(projectId);
     const chairFolder = (await prisma.asset.findUniqueOrThrow({ where: { id: chair.id } })).folderId;
@@ -178,7 +190,7 @@ describe('pipeline tree mirror — renames and moves', () => {
       data: { projectId, sequenceId: sq010.id, code: 'SH010', name: 'x' },
     });
     const task = await prisma.task.create({ data: { name: 'anim', shotId: shot.id } });
-    const version = await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
+    const version = await writeVersion('V01', { taskId: task.id });
     const mediaBefore = await versionMedia(version.id);
 
     await prisma.shot.update({ where: { id: shot.id }, data: { code: 'SH011' } });
@@ -218,7 +230,7 @@ describe('pipeline tree mirror — renames and moves', () => {
   it('moves an asset to its new type folder and its own versions to the matching `main`', async () => {
     const comp = await department('Comp');
     const hero = await prisma.asset.create({ data: { projectId, name: 'Hero', type: 'CHARACTER' } });
-    const version = await prisma.version.create({ data: { name: 'V01', assetId: hero.id } });
+    const version = await writeVersion('V01', { assetId: hero.id });
     const firstMain = await versionMedia(version.id);
 
     await prisma.asset.update({ where: { id: hero.id }, data: { type: 'PROP' } });
@@ -227,7 +239,7 @@ describe('pipeline tree mirror — renames and moves', () => {
     expect(pathOf(folders, heroFolder)).toBe('Assets/Prop/Hero');
     expect(folders.some((f) => f.name === 'Character')).toBe(false);
 
-    await prisma.version.update({ where: { id: version.id }, data: { departmentId: comp } });
+    await moveVersion(version.id, firstMain, { assetId: hero.id, departmentId: comp });
     const media = await prisma.media.findUniqueOrThrow({
       where: { id: (await versionMedia(version.id)) ?? 0 },
     });
@@ -265,7 +277,7 @@ describe('pipeline tree mirror — trash', () => {
       data: { projectId, sequenceId: sequence.id, code: 'SH010', name: 'x' },
     });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id } });
-    const version = await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
+    const version = await writeVersion('V01', { taskId: task.id });
 
     await softDeleteSequence(sequence.id);
     let folders = await foldersOf(projectId);
@@ -321,7 +333,7 @@ describe('pipeline tree mirror — trash', () => {
     await prisma.project.update({ where: { id: projectId }, data: { episodesEnabled: true } });
     const episode = await prisma.episode.create({ data: { projectId, code: 'EP01', name: 'one' } });
     const asset = await prisma.asset.create({ data: { projectId, name: 'Hero', type: 'CHARACTER' } });
-    const version = await prisma.version.create({ data: { name: 'V01', assetId: asset.id } });
+    const version = await writeVersion('V01', { assetId: asset.id });
 
     await softDeleteEpisode(episode.id);
     await softDeleteAsset(asset.id);
@@ -348,8 +360,8 @@ describe('pipeline tree mirror — trash', () => {
   it('moves the head of a media off a trashed version and back', async () => {
     const shot = await prisma.shot.create({ data: { projectId, code: 'SH010', name: 'x' } });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id } });
-    const v1 = await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
-    const v2 = await prisma.version.create({ data: { name: 'V02', taskId: task.id } });
+    const v1 = await writeVersion('V01', { taskId: task.id });
+    const v2 = await writeVersion('V02', { taskId: task.id });
     const head = async () =>
       (await prisma.media.findUniqueOrThrow({ where: { id: (await versionMedia(v1.id)) ?? 0 } }))
         .headVersionId;
@@ -376,7 +388,7 @@ describe('pipeline tree mirror — purge', () => {
       data: { projectId, sequenceId: sq010.id, code: 'SH010', name: 'x' },
     });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id } });
-    const version = await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
+    const version = await writeVersion('V01', { taskId: task.id });
 
     await purgeSequence(sq010.id);
     expect(await taskMediaPath(projectId, task.id)).toBe('Shots/SH010/comp');
@@ -392,15 +404,17 @@ describe('pipeline tree mirror — purge', () => {
     const comp = await department('Comp');
     const shot = await prisma.shot.create({ data: { projectId, code: 'SH010', name: 'x' } });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id, departmentId: comp } });
-    await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
+    const shotVersion = await writeVersion('V01', { taskId: task.id });
     const asset = await prisma.asset.create({ data: { projectId, name: 'Hero', type: 'CHARACTER' } });
-    await prisma.version.create({ data: { name: 'V01', assetId: asset.id, departmentId: comp } });
+    const assetVersion = await writeVersion('V01', { assetId: asset.id, departmentId: comp });
 
     await purgeShot(shot.id);
     await purgeAsset(asset.id);
     const names = (await foldersOf(projectId)).map((f) => f.name);
     expect(names).toEqual(['Shots', 'Assets']);
     expect(await prisma.media.count({ where: { projectId } })).toBe(0);
+    // No parent column cascades any more (step 6c): the versions go with their folder's media.
+    expect(await prisma.version.count({ where: { id: { in: [shotVersion.id, assetVersion.id] } } })).toBe(0);
     expect(await drift()).toEqual([]);
   });
 
@@ -413,7 +427,7 @@ describe('pipeline tree mirror — purge', () => {
       data: { projectId, sequenceId: sequence.id, code: 'SH010', name: 'x' },
     });
     const task = await prisma.task.create({ data: { name: 'comp', shotId: shot.id } });
-    await prisma.version.create({ data: { name: 'V01', taskId: task.id } });
+    await writeVersion('V01', { taskId: task.id });
     await prisma.project.update({ where: { id: projectId }, data: { episodesEnabled: true } });
 
     await purgeProject(projectId);

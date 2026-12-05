@@ -263,7 +263,7 @@ model User {
   // Départements de la personne (B1) : alimente les assignations suggérées et le filtre
   // « mon département ». `jobTitle` reste du texte libre, il ne sert à aucun regroupement.
   departments          Department[]         @relation("UserDepartments")
-  uploadedMedia        MediaFile[]        @relation("MediaUploader")
+  uploadedMedia        MediaFile[]          @relation("MediaUploader")
   authoredVersions     Version[]            @relation("VersionAuthor")
   assignedTasks        Task[]               @relation("TaskAssignee")
   comments             Comment[]            @relation("CommentAuthor")
@@ -398,14 +398,14 @@ model IdempotencyRecord {
 
 // Journal d'accès aux médias (36.E) : qui a visionné quoi/quand (compte OU lien de partage).
 model MediaAccessLog {
-  id            Int         @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
-  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId        Int?
   shareLinkId   Int? // accès anonyme via partage client (pas de FK : le lien peut être purgé)
   ip            String?
-  createdAt     DateTime    @default(now())
+  createdAt     DateTime  @default(now())
 
   @@index([mediaObjectId, createdAt])
   @@index([userId, createdAt])
@@ -798,7 +798,6 @@ model Asset {
   pipelineStatusId Int?
 
   tasks       Task[]
-  versions    Version[]    @relation("AssetVersions")
   board       Board?
   shots       Shot[]       @relation("AssetShots")
   sequences   Sequence[]   @relation("AssetSequences")
@@ -871,11 +870,9 @@ model Task {
   // Tâche créée depuis un commentaire de review (32.D) — lien retour frame/annotation.
   sourceComment   Comment? @relation("TaskSourceComment", fields: [sourceCommentId], references: [id], onDelete: SetNull)
   sourceCommentId Int?
-
-  versions Version[] @relation("TaskVersions")
   // Its core media (phase 2b), written with `name` in one transaction until `tracking` owns it (4a).
-  media    Media?    @relation("TaskMedia", fields: [mediaId], references: [id], onDelete: SetNull)
-  mediaId  Int?      @unique @map("media_id")
+  media           Media?   @relation("TaskMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+  mediaId         Int?     @unique @map("media_id")
 
   // Une tâche est identifiée, dans son parent, par son étape et son nom : `modeling:main`
   // et `lookdev:main` cohabitent, deux `modeling:main` non. Sans cette contrainte, deux
@@ -919,17 +916,11 @@ model Version {
   updatedAt DateTime      @updatedAt
   deletedAt DateTime?
 
-  // XOR porté en base par la contrainte CHECK `Version_parent_xor` (cf. Task).
-  task    Task?  @relation("TaskVersions", fields: [taskId], references: [id], onDelete: Cascade)
-  taskId  Int?
-  asset   Asset? @relation("AssetVersions", fields: [assetId], references: [id], onDelete: Cascade)
-  assetId Int?
-
-  // Phase 2b: the version stack it belongs to. Nullable until every version is backfilled and the
-  // task/asset parent is dropped; then not null. Named `stack` because `media` already lists the
-  // version's files.
-  stack          Media?  @relation("MediaVersions", fields: [mediaId], references: [id], onDelete: Cascade)
-  mediaId        Int?    @map("media_id")
+  // Phase 2b: the version stack it belongs to, its only parent since step 6c. Its task or asset is
+  // read through the tree (`lib/versionParent.ts`, view `version_parent`). Named `stack` because
+  // `media` already lists the version's files.
+  stack          Media   @relation("MediaVersions", fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId        Int     @map("media_id")
   headOf         Media?  @relation("MediaHead")
   // Trash batch: a version trashed on its own gets its own batch, so restoring a folder batch
   // never revives it.
@@ -976,13 +967,10 @@ model Version {
   // La corbeille est volontairement DANS la portée : un numéro qui a servi ne resservira
   // pas, même après suppression — `VersionService.autoName` compte déjà les versions
   // supprimées pour cette raison, et `ensureVersion` sait répondre `VERSION_IN_TRASH`.
-  @@unique([taskId, name])
-  @@unique([assetId, name])
+  @@unique([mediaId, name])
   @@index([departmentId])
   // Historique d'une tâche/d'un asset : versions vivantes, de la plus récente à la plus
   // ancienne (VersionService.list).
-  @@index([taskId, deletedAt, createdAt])
-  @@index([assetId, deletedAt, createdAt])
   @@index([mediaId, deletedAt, createdAt])
   @@index([authorId])
   @@index([reviewStatusId])
@@ -1246,7 +1234,6 @@ model MediaFile {
   // (MediaService), et supprimer un compte repasse en SetNull sur toute la table. Sans
   // index de tête sur `uploaderId`, les deux balayaient la table entière.
   @@index([uploaderId, deletedAt])
-
   @@map("MediaObject")
 }
 
@@ -1260,9 +1247,9 @@ model MediaFile {
 //
 // `onDelete: Cascade` : la séquence n'existe que par son média.
 model ImageSequence {
-  id            Int         @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
-  mediaObjectId Int         @unique
+  mediaObjectId Int       @unique
   // Motif de nommage au format FFmpeg (`SH0100_comp_v003.%04d.exr`).
   pattern       String
   // Extension des frames, en minuscules, point compris.
@@ -1275,13 +1262,13 @@ model ImageSequence {
   // numérotation à trous étant un fait de production et non une erreur de lecture.
   frameCount    Int
   // Somme des tailles des frames reçues (une séquence 4K EXR dépasse volontiers 100 Go).
-  totalSize     BigInt      @default(0)
+  totalSize     BigInt    @default(0)
   // Cadence d'assemblage, héritée du pipeline studio→projet→séquence→shot au dépôt, puis
   // figée : le master doit pouvoir être reconstruit à l'identique des années plus tard.
   framerate     Float
   // Préfixe MinIO des frames, relatif au bucket (se termine par « / »).
   storagePrefix String
-  createdAt     DateTime    @default(now())
+  createdAt     DateTime  @default(now())
 
   // Pas de `@@index([mediaObjectId])` : la relation est un-à-un, l'unicité pose déjà
   // l'index de tête que réclame `scripts/prisma-schema.test.mjs`.
@@ -1290,15 +1277,15 @@ model ImageSequence {
 // Marqueurs de timeline nommés/colorés, partagés entre spectateurs (Phase 34.C) :
 // posés par clic droit sur la timeline vidéo, visibles par tous les membres du projet.
 model TimelineMarker {
-  id            Int         @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
   frame         Int // frame du média (0-based, indépendante du startFrame d'affichage)
   name          String
-  color         String      @default("#22d3ee")
-  author        User?       @relation("TimelineMarkerAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  color         String    @default("#22d3ee")
+  author        User?     @relation("TimelineMarkerAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorId      Int?
-  createdAt     DateTime    @default(now())
+  createdAt     DateTime  @default(now())
 
   @@index([mediaObjectId])
   @@index([authorId])
@@ -1308,21 +1295,21 @@ model TimelineMarker {
 // épinglées au canvas de la review image (coordonnées en fractions de l'image de base —
 // peuvent déborder autour). Non soumises au verrou de publication (aide de review).
 model ReviewReference {
-  id            Int         @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int
   storageKey    String // clé objet MinIO (derived/{id}/reference-*.*)
-  x             Float       @default(1.05) // coin haut-gauche (fraction de l'image de base)
-  y             Float       @default(0)
-  width         Float       @default(0.3) // largeur (fraction de la largeur de base)
+  x             Float     @default(1.05) // coin haut-gauche (fraction de l'image de base)
+  y             Float     @default(0)
+  width         Float     @default(0.3) // largeur (fraction de la largeur de base)
   // Commentaire porteur : la référence n'est affichée que lorsque ce commentaire est
   // sélectionné (null = référence historique, toujours visible). Cascade à la suppression.
-  comment       Comment?    @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  comment       Comment?  @relation(fields: [commentId], references: [id], onDelete: Cascade)
   commentId     Int?
-  createdBy     User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy     User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdById   Int?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([mediaObjectId])
   @@index([commentId])
@@ -1360,7 +1347,7 @@ enum CommentState {
 
 model Comment {
   id                Int          @id @default(autoincrement())
-  media             MediaFile  @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
+  media             MediaFile    @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId     Int
   author            User?        @relation("CommentAuthor", fields: [userId], references: [id], onDelete: SetNull)
   userId            Int?
@@ -1485,8 +1472,8 @@ model ShareLink {
 // « envoie-lui ces trois plans, rien d'autre ». Table de jonction plutôt qu'un tableau
 // d'entiers, pour que la purge définitive d'un média retire aussi le droit de le lire.
 model ShareLinkMedia {
-  id            Int         @id @default(autoincrement())
-  shareLink     ShareLink   @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  id            Int       @id @default(autoincrement())
+  shareLink     ShareLink @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
   shareLinkId   Int
   media         MediaFile @relation(fields: [mediaObjectId], references: [id], onDelete: Cascade)
   mediaObjectId Int

@@ -3,11 +3,17 @@
 
 import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { adminDatabaseUrl, databaseNameOf, loadItestDatabaseUrl } from './itestEnv.js';
+import {
+  adminDatabaseUrl,
+  CONTRACT_MIGRATION,
+  databaseNameOf,
+  loadItestDatabaseUrl,
+  preContractDatabaseUrl,
+} from './itestEnv.js';
 
 const run = promisify(execFile);
 
@@ -86,17 +92,6 @@ BEGIN
   IF found IS NOT NULL THEN
     RAISE EXCEPTION 'folder tree drift after the integration suite: %', found;
   END IF;
-  -- Step 5 reads a version's parent through \`version_parent\` (media and folder): it must name the
-  -- same task and asset as the V2 columns it replaces, for every version.
-  SELECT string_agg('Version ' || v."id" || ': task ' || coalesce(p."task_id"::text, '-')
-                    || ' asset ' || coalesce(p."asset_id"::text, '-'), '; ') INTO found
-    FROM (SELECT v.* FROM "Version" v LEFT JOIN version_parent p ON p."version_id" = v."id"
-           WHERE p."task_id" IS DISTINCT FROM v."taskId" OR p."asset_id" IS DISTINCT FROM v."assetId"
-           LIMIT 20) v
-    LEFT JOIN version_parent p ON p."version_id" = v."id";
-  IF found IS NOT NULL THEN
-    RAISE EXCEPTION 'version_parent disagrees with Version.taskId/assetId: %', found;
-  END IF;
 END
 $$;`;
 
@@ -106,11 +101,35 @@ async function checkTreeDrift(url: string): Promise<void> {
   try {
     await writeFile(file, DRIFT_CHECK, 'utf8');
     await prisma(['db', 'execute', '--file', file], { DATABASE_URL: url });
-    say('  folder tree: no drift; version_parent agrees with the V2 columns');
+    say('  folder tree: no drift');
   } catch (error) {
     // Vitest reports a teardown error but still exits 0: the exit code is set here.
     say(`\x1b[1;31m  ${error instanceof Error ? error.message : String(error)}\x1b[0m`);
     process.exitCode = 1;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Builds the pre-contract database: every migration before {@link CONTRACT_MIGRATION}, applied by
+ * `migrate deploy` from a copy of the migrations folder, named by a throwaway Prisma config. The
+ * config reads its URL from `DATABASE_URL`, so no URL is written to disk.
+ */
+async function migratePreContract(url: string): Promise<void> {
+  const source = join(process.cwd(), 'prisma/migrations');
+  const dir = await mkdtemp(join(tmpdir(), 'review-itest-'));
+  try {
+    const target = join(dir, 'migrations');
+    for (const entry of await readdir(source)) {
+      if (entry !== 'migration_lock.toml' && entry.localeCompare(CONTRACT_MIGRATION) >= 0) continue;
+      await cp(join(source, entry), join(target, entry), { recursive: true });
+    }
+    const config = join(dir, 'prisma.config.mjs');
+    const paths = { schema: join(process.cwd(), 'prisma/schema.prisma'), migrations: { path: target } };
+    const body = `export default { ...${JSON.stringify(paths)}, datasource: { url: process.env.DATABASE_URL } };\n`;
+    await writeFile(config, body, 'utf8');
+    await prisma(['migrate', 'deploy', '--config', config], { DATABASE_URL: url });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -126,6 +145,10 @@ export default async function setup(): Promise<() => Promise<void>> {
   await prisma(['migrate', 'reset', '--force'], {
     DATABASE_URL: url,
   });
-  say('  migrations appliquées, base vide\n');
+  say('  migrations appliquées, base vide');
+  const preContract = preContractDatabaseUrl(url);
+  await recreateDatabase(preContract, databaseNameOf(preContract));
+  await migratePreContract(preContract);
+  say(`  base « ${databaseNameOf(preContract)} » migrée jusqu'avant ${CONTRACT_MIGRATION}\n`);
   return () => checkTreeDrift(url);
 }

@@ -203,10 +203,7 @@ async function trashRemovedVersions(
  * ShotGrid allows a Version without a task, attached directly to the shot. ReView files versions under a task or an asset: rather than discarding these publishes,
  * we open a dedicated task per shot for them, visible and identifiable.
  */
-async function resolveParent(
-  ctx: PullContext,
-  record: SgRecord,
-): Promise<{ taskId: number | null; assetId: number | null } | null> {
+async function resolveParent(ctx: PullContext, record: SgRecord): Promise<VersionParentInput | null> {
   const taskRef = asEntityRef(record.sg_task);
   if (taskRef) {
     const link = await prisma.shotgridLink.findUnique({
@@ -301,8 +298,6 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
 
   const data = {
     name,
-    taskId: parent.taskId,
-    assetId: parent.assetId,
     authorId: authorLink?.localId ?? null,
     status: VersionStatus.PUBLISHED,
     published: true,
@@ -310,16 +305,11 @@ export async function importVersion(ctx: PullContext, record: SgRecord, withMedi
     deletedAt: null,
   };
 
-  const stackParent: VersionParentInput | null =
-    parent.taskId !== null
-      ? { taskId: parent.taskId }
-      : parent.assetId !== null
-        ? { assetId: parent.assetId, departmentId: existing?.departmentId ?? null }
-        : null;
+  // An asset version keeps the department it was given (its `main` lives in that department's folder).
+  const stackParent: VersionParentInput =
+    parent.taskId != null ? parent : { ...parent, departmentId: existing?.departmentId ?? null };
   const version = await prisma.$transaction(async (tx) => {
-    const mediaId = stackParent
-      ? await resolveVersionStack(tx, stackParent, existing?.mediaId ?? null)
-      : (existing?.mediaId ?? null);
+    const mediaId = await resolveVersionStack(tx, stackParent, existing?.mediaId ?? null);
     return existing
       ? tx.version.update({ where: { id: existing.id }, data: { ...data, mediaId } })
       : tx.version.create({ data: { ...data, mediaId } });

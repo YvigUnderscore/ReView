@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { isProjectManager } from '../lib/projectRoles.js';
+import { versionParent, versionParentSelect } from '../lib/versionParent.js';
 import {
   checkReviewNote,
   resolveProjectSettingsById,
@@ -84,12 +85,20 @@ export const reviewersSchema = z
 
 /** The version, its project, its author, and what is needed to write the notification. */
 async function loadVersion(versionId: number) {
-  const version = await prisma.version.findFirst({
+  const row = await prisma.version.findFirst({
     where: { id: versionId, deletedAt: null },
-    select: { id: true, name: true, taskId: true, assetId: true, authorId: true },
+    select: { id: true, name: true, authorId: true, ...versionParentSelect({ id: true }, { id: true }) },
   });
-  if (!version) throw notFound('Version not found');
-  return version;
+  if (!row) throw notFound('Version not found');
+  // The task and the asset are read through the version's media (phase 2b step 6c).
+  const { task, asset } = versionParent(row);
+  return {
+    id: row.id,
+    name: row.name,
+    taskId: task?.id ?? null,
+    assetId: asset?.id ?? null,
+    authorId: row.authorId,
+  };
 }
 
 const SELECT = { note: true, reviewer: { select: ASSIGNEE_SELECT } } as const;

@@ -334,7 +334,13 @@ export async function ensureVersion(
   const parentWhere = parent.taskId !== undefined ? { taskId: parent.taskId } : { assetId: parent.assetId };
   const find = (name: string) =>
     prisma.version.findFirst({
-      where: { ...parentWhere, deletedAt: null, name: insensitive(name) },
+      where: {
+        ...(parent.taskId !== undefined
+          ? versionsOfTask(parent.taskId)
+          : versionsOfAsset(parent.assetId ?? 0)),
+        deletedAt: null,
+        name: insensitive(name),
+      },
       select: versionSelect,
     });
 
@@ -355,7 +361,6 @@ export async function ensureVersion(
     prisma.$transaction(async (tx) =>
       tx.version.create({
         data: {
-          ...parentWhere,
           mediaId: await resolveVersionStack(tx, stackParent),
           name,
           authorId: actor.id,
