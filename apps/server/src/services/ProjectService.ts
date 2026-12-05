@@ -26,7 +26,12 @@ import { getProjectStorageUsage } from '../lib/projectQuota.js';
 import { assertProjectWritable } from '../lib/projectGuard.js';
 import { parseShotsCsv, toShotsCsv } from '../lib/projectCsv.js';
 import { notFound, badRequest } from '../lib/errors.js';
-import { versionParent, versionParentSelect, versionUnderShotOrAsset } from '../lib/versionParent.js';
+import {
+  versionParent,
+  versionParentSelect,
+  versionUnderShotOrAsset,
+  withParentIds,
+} from '../lib/versionParent.js';
 import { type PaginationParams, type Paginated, pageArgs, paginate, orderByFrom } from '../lib/pagination.js';
 
 /**
@@ -695,7 +700,7 @@ export async function getTrash(projectId: number) {
     sequences,
     shots,
     assets,
-    versions,
+    versions: await withParentIds(versions),
     media: media.map((m) => ({ ...m, size: Number(m.size) })),
   };
 }

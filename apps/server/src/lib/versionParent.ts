@@ -149,3 +149,76 @@ export async function versionParentIds(
   const { task, asset } = versionParent(row);
   return { taskId: task?.id ?? null, assetId: asset?.id ?? null };
 }
+
+/** V2's parent ids of a version, as the web API answers them. */
+export interface VersionParentIds {
+  taskId: number | null;
+  assetId: number | null;
+}
+
+/**
+ * A full version row with V2's `taskId` / `assetId`, derived from the tree (phase 2b step 6b).
+ *
+ * Rows read with `include` (or without `select`) carry every column of `Version`; step 6c drops
+ * the two parent columns, and the web API must keep answering them. The ids are placed right after
+ * `deletedAt`, where the columns sat, so a client (and the response guard) sees the same object.
+ */
+export function placeParentIds<T extends object>(row: T, ids: VersionParentIds): T & VersionParentIds {
+  const out: Record<string, unknown> = {};
+  let placed = false;
+  for (const [key, value] of Object.entries(row)) {
+    if (key === 'taskId' || key === 'assetId') continue;
+    out[key] = value;
+    if (key === 'deletedAt') {
+      Object.assign(out, ids);
+      placed = true;
+    }
+  }
+  if (!placed) Object.assign(out, ids);
+  return out as T & VersionParentIds;
+}
+
+/** {@link placeParentIds} for a list of rows, with one query for all their parents. */
+export async function withParentIds<T extends { id: number }>(rows: T[]): Promise<(T & VersionParentIds)[]> {
+  if (rows.length === 0) return [];
+  const parents = await prisma.version.findMany({
+    where: { id: { in: rows.map((r) => r.id) } },
+    select: { id: true, ...versionParentSelect({ id: true }, { id: true }) },
+  });
+  const byId = new Map(
+    parents.map((p) => {
+      const { task, asset } = versionParent(p);
+      return [p.id, { taskId: task?.id ?? null, assetId: asset?.id ?? null }] as const;
+    }),
+  );
+  return rows.map((r) => placeParentIds(r, byId.get(r.id) ?? { taskId: null, assetId: null }));
+}
+
+/** {@link withParentIds} for one row. */
+export async function withParentId<T extends { id: number }>(row: T): Promise<T & VersionParentIds> {
+  return placeParentIds(row, await versionParentIds(row.id));
+}
+
+/**
+ * Number of versions made on each asset itself (V2's `Asset._count.versions`), trash included,
+ * read through the tree (`version_parent`) instead of `Version.assetId`.
+ */
+export async function ownVersionCounts(assetIds: number[]): Promise<Map<number, number>> {
+  if (assetIds.length === 0) return new Map();
+  const rows = await prisma.$queryRaw<{ assetId: number; count: bigint }[]>`
+    SELECT "asset_id" AS "assetId", count(*) AS "count" FROM "version_parent"
+     WHERE "asset_id" = ANY(${assetIds}::integer[]) GROUP BY "asset_id"`;
+  return new Map(rows.map((r) => [r.assetId, Number(r.count)]));
+}
+
+/** A task's media version count, as V2's `Task._count.versions` (trash included). */
+export const taskVersionCountSelect = {
+  media: { select: { _count: { select: { versions: true } } } },
+} as const;
+
+/** Reads {@link taskVersionCountSelect} back as V2's `_count`. */
+export const taskVersionCount = (row: {
+  media: { _count: { versions: number } } | null;
+}): { versions: number } => ({
+  versions: row.media?._count.versions ?? 0,
+});

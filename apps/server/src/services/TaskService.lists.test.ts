@@ -99,7 +99,8 @@ describe('TaskService.listForProject (upload destinations)', () => {
   });
 
   it('keeps the row shape expected by the upload screen', async () => {
-    db.task.findMany.mockResolvedValue([{ ...row(1), _count: { versions: 4 } }]);
+    // A task's versions are those of its media (phase 2b).
+    db.task.findMany.mockResolvedValue([{ ...row(1), media: { _count: { versions: 4 } } }]);
     db.task.count.mockResolvedValue(1);
     const { items } = await listForProject(7);
     expect(items[0]).toEqual({
