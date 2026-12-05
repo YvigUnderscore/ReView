@@ -4,6 +4,7 @@
 import { Readable } from 'node:stream';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { stackOf } from '../../lib/versionParentFixture.js';
+import { resolveVersionStack } from '../../lib/versionStack.js';
 
 const h = vi.hoisted(() => ({
   db: {
@@ -212,9 +213,12 @@ describe('importVersion', () => {
       where.connectionId_sgType_sgId.sgType === 'Asset' ? { localId: 40 } : null,
     );
     await importVersion(ctx, version(1, { sg_task: null, entity: { type: 'Asset', id: 4 } }), false);
-    expect(h.db.version.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ taskId: null, assetId: 40 }),
-    });
+    expect(h.db.version.create).toHaveBeenCalledWith({ data: expect.objectContaining({ mediaId: 1 }) });
+    expect(resolveVersionStack).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ taskId: null, assetId: 40 }),
+      null,
+    );
   });
 
   it("opens the shot's catch-all task once, then reuses it", async () => {
@@ -234,7 +238,7 @@ describe('importVersion', () => {
       { shot: 'SH010' },
       expect.anything(),
     );
-    expect(h.db.version.create.mock.calls.map((c) => c[0].data.taskId)).toEqual([80, 81]);
+    expect(vi.mocked(resolveVersionStack).mock.calls.map((c) => c[1].taskId)).toEqual([80, 81]);
   });
 
   it('a shot without a link is not a parent', async () => {

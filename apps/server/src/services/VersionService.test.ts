@@ -39,6 +39,7 @@ import { create, update, publishAll, purge, remove, list } from './VersionServic
 import { prisma } from '../lib/prisma.js';
 import { emitToProject } from './SocketService.js';
 import { versionParentIds } from '../lib/versionParent.js';
+import { resolveVersionStack } from '../lib/versionStack.js';
 import { purgeVersion } from '../lib/trash.js';
 import { Role, VersionStatus } from '../generated/prisma/client.js';
 
@@ -65,7 +66,12 @@ describe('VersionService.create: automatic version naming', () => {
   it('names V01 when no version exists yet', async () => {
     await create(user, 7, { taskId: 42 });
     expect(createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ name: 'V01', taskId: 42, authorId: 3 }) }),
+      expect.objectContaining({ data: expect.objectContaining({ name: 'V01', mediaId: 1, authorId: 3 }) }),
+    );
+    // The version is written into its task's stack: the parent names the media, not a column.
+    expect(resolveVersionStack).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ taskId: 42 }),
     );
     expect(emitToProject).toHaveBeenCalledWith(
       7,
@@ -81,7 +87,11 @@ describe('VersionService.create: automatic version naming', () => {
     siblings.mockResolvedValue([{ name: 'V01' }, { name: 'V09' }] as never);
     await create(user, 7, { assetId: 5 });
     expect(createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ name: 'V10', assetId: 5 }) }),
+      expect.objectContaining({ data: expect.objectContaining({ name: 'V10', mediaId: 1 }) }),
+    );
+    expect(resolveVersionStack).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ assetId: 5 }),
     );
   });
 

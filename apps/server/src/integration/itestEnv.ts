@@ -75,3 +75,17 @@ export function loadItestDatabaseUrl(): string {
   loadDotenv();
   return resolveItestDatabaseUrl(process.env);
 }
+
+/**
+ * The first migration the pre-contract database leaves out (phase 2b step 6c): it drops
+ * `Version.taskId` / `Version.assetId`, which the tree backfill migration reads. An instance
+ * upgraded from V2 runs the backfill before this migration, so the backfill is tested on a database
+ * migrated that far, and no further.
+ */
+export const CONTRACT_MIGRATION = '20261205120000_core_drop_version_parent_columns';
+
+/** URL of the integration database kept at the schema before {@link CONTRACT_MIGRATION}. */
+export function preContractDatabaseUrl(itestUrl: string): string {
+  const base = databaseNameOf(itestUrl).slice(0, -ITEST_DATABASE_SUFFIX.length);
+  return withDatabaseName(itestUrl, `${base}_pre_contract${ITEST_DATABASE_SUFFIX}`);
+}

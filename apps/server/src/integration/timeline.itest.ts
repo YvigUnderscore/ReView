@@ -7,6 +7,7 @@ import request from 'supertest';
 import { MediaKind, MediaStatus, TaskType, VersionStatus } from '../generated/prisma/client.js';
 import { createApp } from '../app.js';
 import { prisma } from '../lib/prisma.js';
+import { resolveVersionStack } from '../lib/versionStack.js';
 import { loginAdmin } from './rbacFixture.js';
 
 /**
@@ -29,9 +30,16 @@ async function publish(parent: { shotId?: number; assetId?: number }, department
   const task = await prisma.task.create({
     data: { ...parent, name: department.toLowerCase(), type, department },
   });
-  const version = await prisma.version.create({
-    data: { taskId: task.id, name, status: VersionStatus.PUBLISHED, published: true },
-  });
+  const version = await prisma.$transaction(async (tx) =>
+    tx.version.create({
+      data: {
+        mediaId: await resolveVersionStack(tx, { taskId: task.id }),
+        name,
+        status: VersionStatus.PUBLISHED,
+        published: true,
+      },
+    }),
+  );
   await prisma.mediaFile.create({
     data: {
       versionId: version.id,

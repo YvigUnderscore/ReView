@@ -29,7 +29,7 @@ const writeVersion = (
 ) =>
   prisma.$transaction(async (tx) =>
     tx.version.create({
-      data: { name, ...parent, mediaId: await resolveVersionStack(tx, parent) },
+      data: { name, mediaId: await resolveVersionStack(tx, parent) },
     }),
   );
 
@@ -94,7 +94,6 @@ describe('version writes name their stack (phase 2b step 6a)', () => {
       tx.version.update({
         where: { id: version.id },
         data: {
-          assetId: table.id,
           mediaId: await resolveVersionStack(tx, { assetId: table.id }, version.mediaId),
         },
       }),

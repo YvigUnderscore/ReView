@@ -378,7 +378,7 @@ export async function purgeShot(id: number): Promise<void> {
     where: { version: versionTaskIs({ shotId: id }) },
     select: MEDIA_STORAGE_SELECT,
   });
-  await prisma.shot.delete({ where: { id } }); // DB cascade: tasks → versions → media
+  await prisma.shot.delete({ where: { id } }); // cascade: tasks; its folder takes media and versions
   await deleteStorageAfterCommit(mediaStorageKeys(medias), mediaOwnedPrefixes(medias));
 }
 
@@ -460,7 +460,7 @@ export async function purgeShots(ids: number[]): Promise<void> {
     select: MEDIA_STORAGE_SELECT,
     ...byIdAsc,
   });
-  await prisma.shot.deleteMany({ where: { id: { in: ids } } }); // cascade: tasks → versions → media
+  await prisma.shot.deleteMany({ where: { id: { in: ids } } }); // cascade: tasks; their folders take media and versions
   await deleteStorageAfterCommit(mediaStorageKeys(medias), mediaOwnedPrefixes(medias));
 }
 

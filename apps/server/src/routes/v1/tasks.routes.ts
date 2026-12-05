@@ -11,6 +11,7 @@ import { notFound } from '../../lib/errors.js';
 import { assertProjectWritable } from '../../lib/projectGuard.js';
 import { assertCanContribute } from '../../lib/projectRoles.js';
 import { taskSelect, versionSelect, toTask, toVersion } from '../../lib/v1Resources.js';
+import { versionsOfTask } from '../../lib/versionParent.js';
 import * as Ensure from '../../services/PipelineEnsureService.js';
 import * as ApiEventService from '../../services/ApiEventService.js';
 import * as TaskService from '../../services/TaskService.js';
@@ -136,7 +137,7 @@ router.get(
     const id = Number(req.params.id);
     await requireTaskProject(req, id);
     const rows = await prisma.version.findMany({
-      where: { taskId: id, deletedAt: null },
+      where: { ...versionsOfTask(id), deletedAt: null },
       orderBy: { createdAt: 'desc' },
       select: versionSelect,
     });

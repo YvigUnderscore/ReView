@@ -3,7 +3,7 @@
 
 import type { Prisma } from '../generated/prisma/client.js';
 
-/** The V2 parent a version is written under, before step 6 drops `taskId` / `assetId`. */
+/** The pipeline parent a version is written under: a task, or an asset (and its department). */
 export type VersionParentInput =
   | { taskId: number; assetId?: null; departmentId?: number | null }
   | { assetId: number; taskId?: null; departmentId?: number | null };
