@@ -2,7 +2,7 @@
 
 *Every way to prove who you are — sessions, 2FA, SSO, API tokens, share links, webhooks — and exactly what each one opens.*
 
-> Updated: 2026-12-04
+> Updated: 2026-12-05
 
 Three credentials exist, and they are not interchangeable. A human gets a **JWT session**, a
 machine gets an **API token**, a client outside the studio gets a **share session**. They
@@ -568,7 +568,7 @@ def valid(secret: str, timestamp: str, raw_body: bytes, header: str) -> bool:
 
 ![A state machine for one delivery: queued, delivering, then either delivered on a 2xx or a failed attempt that retries up to five times before it is exhausted; five exhausted deliveries in a row disable the webhook, and two recovery edges — replay and re-enabling — put it back on the normal path.](../assets/api/webhook-delivery-states.svg)
 
-Delivery is a BullMQ job in the worker container, on the `webhooks` queue at concurrency 3:
+Delivery is a queued job in the worker container, on the `webhooks` queue at concurrency 3:
 
 - **5 attempts** per delivery, exponential backoff from 10 s;
 - a **10 s** request timeout, and redirects are refused rather than followed — replaying a

@@ -2,7 +2,7 @@
 
 *Why 3D and splat tiles carry an image at all, what is rendered, and when nothing legitimately is.*
 
-> Updated: 2026-08-23
+> Updated: 2026-12-05
 
 Video and image media get their thumbnail from the FFmpeg worker. 3D and splat media used to get
 nothing: every tile stayed empty in lists, kanban cards, playlists and dailies until somebody
@@ -47,12 +47,12 @@ The job is queued when the upload is **finalised**, and again on **reprocess** (
 refused on a published media). Its id is derived from the media — `spatial-thumb-<mediaId>` — so
 two uploads or a double reprocess never start two renders for the same media.
 
-That anti-duplicate property has an expiry, and it is the expiry that makes it usable: the
-completed job is **released ten minutes after it finishes** (failed jobs are kept a day). A
-reprocess an hour later is therefore a new job, not a duplicate swallowed by the queue.
+That anti-duplicate property only holds while the first job is waiting, delayed or running,
+and that is what makes it usable: once a job has completed or failed it no longer blocks its
+key. A reprocess an hour later is therefore a new job, not a duplicate swallowed by the queue.
 
 When the media still needs its GLB conversion, the first attempts find nothing to render and
-raise a *pending* signal, which BullMQ turns into a reschedule: **8 attempts, 30-second
+raise a *pending* signal, which the queue turns into a reschedule: **8 attempts, 30-second
 exponential backoff, a little over an hour in total** — long enough for a heavy USD scene to
 finish converting.
 
@@ -81,7 +81,7 @@ Every run ends in one of seven outcomes, all logged with the media id:
   constant, not an environment variable: `MODEL_CONVERT_TIMEOUT_MS` (default 15 minutes) can
   only *lower* it, never raise it. Splat files are streamed rather than loaded, so their side has
   no equivalent risk.
-- **Isolated from transcoding.** The work runs on its own BullMQ queue, `spatial-thumb`, at
+- **Isolated from transcoding.** The work runs on its own queue, `spatial-thumb`, at
   concurrency 1 — a Cycles render must not starve the `media-processing` queue, which is the one
   users are actually waiting on, and running two renders at once would only make both slower.
 

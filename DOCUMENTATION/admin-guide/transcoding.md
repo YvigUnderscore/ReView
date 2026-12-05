@@ -2,7 +2,7 @@
 
 *The studio-wide HLS ladder, everything the worker derives from one upload, and how the bytes actually reach a player.*
 
-> Updated: 2026-09-22
+> Updated: 2026-12-05
 
 Configured in *Admin → Review contexts → Video* (`/admin/video`). The settings are
 studio-wide and **only an `ADMIN` can read or change them**
@@ -180,12 +180,11 @@ marker), colour `#64748b`, capped at **120 markers** per video.
 
 - Transcoding runs in the `worker` container with **concurrency 2**. A heavy queue slows
   processing; it never slows the API.
-- The worker publishes its **step and percentage** on the BullMQ job — `download`, `probe`,
+- The worker publishes its **step and percentage** on the job — `download`, `probe`,
   `proxy`, `thumbnail`, `renditions` (with `n / N`), `client`, `scenes`, `sprite`, `done` —
   which is the only thing that tells a six-hour encode apart from a six-hour stall. The
   *Admin → Maintenance → Jobs* screen does **not** display it yet: it shows counts,
-  `failedReason` and `attemptsMade`. Any BullMQ dashboard pointed at the same Redis reads the
-  progress.
+  `failedReason` and `attemptsMade`. The progress is stored with the job in PostgreSQL.
 - A failure sets the media to **`FAILED`** and stores the FFmpeg error in
   `metadata.processingError` (trimmed to 500 characters), which the UI shows.
 - **ClamAV**: an infected upload is moved to `quarantine/{mediaId}/{originalName}`, the source
@@ -221,7 +220,7 @@ marker), colour `#64748b`, capped at **120 markers** per video.
      (`POST /api/admin/jobs/:queue/:id/retry`, audit `JOB_RETRY`), or clear the failed set
      with *clean failed* once you have read them.
    - **No job at all** for that media: the enqueue never happened. Check the worker container
-     is up and Redis is reachable (*Admin → Studio → System* shows the health of database,
+     is up and PostgreSQL is reachable (*Admin → Studio → System* shows the health of database,
      Redis and MinIO).
 4. If it is `READY` but only offers a low quality, that is progressive publishing working as
    designed — higher rungs are still encoding. `metadata.hls.building` tells you whether more

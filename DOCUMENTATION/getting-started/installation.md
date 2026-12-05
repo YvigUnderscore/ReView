@@ -2,7 +2,7 @@
 
 *From `git clone` to a running studio: the installer, host ports, every environment variable, and the guards a production instance must pass.*
 
-> Updated: 2026-12-03
+> Updated: 2026-12-05
 
 ReView ships as a Docker Compose stack, and one instance is one studio. Database, object
 storage, job queue, API, media worker and web front all come up from a single
@@ -279,7 +279,7 @@ them through to the backend as `S3_ACCESS_KEY` / `S3_SECRET_KEY`.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `REDIS_URL` | `redis://localhost:6379` | BullMQ connection (compose sets `redis://redis:6379`) |
+| `REDIS_URL` | `redis://localhost:6379` | Redis connection for pub/sub between processes, rate limiting, presence, live rooms and 2FA anti-replay; jobs no longer use it (compose sets `redis://redis:6379`) |
 | `SMTP_HOST` | *(unset)* | Without it, no mail is ever sent |
 | `SMTP_PORT` | `587` | |
 | `SMTP_SECURE` | `false` | Implicit TLS |

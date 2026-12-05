@@ -100,7 +100,7 @@
 
   <rect class="panel" x="434" y="124" width="322" height="46" rx="9"/>
   <text class="l" x="595" y="145" text-anchor="middle">Phase 10 — stop intake</text>
-  <text class="d" x="595" y="161" text-anchor="middle">HTTP, Socket.io, BullMQ consumers</text>
+  <text class="d" x="595" y="161" text-anchor="middle">HTTP, Socket.io, queue consumers</text>
   <path class="conn" d="M595 170 L595 184" marker-end="url(#arrow)"/>
 
   <rect class="panel" x="434" y="188" width="322" height="46" rx="9"/>
@@ -118,6 +118,6 @@
   <text class="d" x="595" y="353" text-anchor="middle">docker's own deadline</text>
 
   <text class="d" x="595" y="392" text-anchor="middle">The worker installs the same handlers:</text>
-  <text class="d" x="595" y="408" text-anchor="middle">a forced transcode is replayed by BullMQ, and the</text>
+  <text class="d" x="595" y="408" text-anchor="middle">a forced transcode is aborted and retried, and the</text>
   <text class="d" x="595" y="424" text-anchor="middle">boot pass on the left catches what stayed stuck.</text>
 </svg>

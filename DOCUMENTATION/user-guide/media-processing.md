@@ -2,9 +2,9 @@
 
 *What the worker makes of a file once it lands: proxies, HLS ladders, thumbnails, waveforms and GLBs — and what becomes of the original.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
-When an upload is finalised, the backend enqueues a job (BullMQ on Redis) and the media
+When an upload is finalised, the backend enqueues a job (stored in PostgreSQL) and the media
 worker picks it up. The media stays usable in the interface while processing runs, and its
 status is pushed live over Socket.io — a video even becomes playable before its higher
 qualities exist.
@@ -221,7 +221,7 @@ next to the stored error, and the API exposes the same route. Reprocessing is bl
 published versions (publish lock); publish a new version instead.
 
 One job kind deliberately never marks a media as failed: `scan`, because an unreachable
-ClamAV daemon is an infrastructure problem, not a bad file. BullMQ retries; only an actual
+ClamAV daemon is an infrastructure problem, not a bad file. The queue retries; only an actual
 detection quarantines the media.
 
 ### What to check first

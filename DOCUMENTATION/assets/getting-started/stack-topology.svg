@@ -89,7 +89,7 @@
   <path class="conn" d="M260 270 L260 340"/>
   <path class="conn" d="M540 270 L540 340"/>
   <path class="conn" d="M160 340 L640 340"/>
-  <text class="d" x="400" y="332" text-anchor="middle">SQL (Prisma) · BullMQ · S3 presign, read and write</text>
+  <text class="d" x="400" y="332" text-anchor="middle">SQL (Prisma) · jobs · S3 presign, read and write</text>
   <path class="conn" d="M160 340 L160 390" marker-end="url(#arrow)"/>
   <path class="conn" d="M400 340 L400 390" marker-end="url(#arrow)"/>
   <path class="conn" d="M640 340 L640 390" marker-end="url(#arrow)"/>

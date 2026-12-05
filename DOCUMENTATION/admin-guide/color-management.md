@@ -2,7 +2,7 @@
 
 *Install an ACES config, bake its display LUTs, and know exactly which pixels the transform reaches.*
 
-> Updated: 2026-12-02
+> Updated: 2026-12-05
 
 ReView manages colour with OpenColorIO (OCIO) configs. The official **ACES** configs from the
 Academy Software Foundation are fetched directly from their GitHub releases; projects then
@@ -124,10 +124,9 @@ studio/ocio/luts/{configId}/{display}__{view}__{hash}.cube
 - Deleting a config also deletes its baked LUTs (`studio/ocio/luts/{configId}/`).
 
 > [!NOTE]
-> `ocio-bake` is a **BullMQ queue of its own**, deliberately separate from `media-processing`
+> `ocio-bake` is a **job queue of its own**, deliberately separate from `media-processing`
 > so a bake never delays a transcode. It is exported with the other queues to Prometheus
-> (`queue="ocio-bake"`), but it is **not** shown on *Admin → Maintenance → Jobs*, which lists
-> only `media`, `storage-cleanup` and `webhooks`: watch the gauges or the worker logs. See
+> (`queue="ocio-bake"`) and shown on *Admin → Maintenance → Jobs* like the other seven. See
 > [Jobs & workers](../infrastructure/jobs-and-workers.md).
 
 ### Exact OCIO baking

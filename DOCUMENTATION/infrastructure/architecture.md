@@ -6,7 +6,7 @@
 
 One instance is one studio. It is six containers in the default stack, seven in production,
 and it holds exactly three kinds of state: rows in PostgreSQL, objects in MinIO, and
-everything volatile in Redis. This page is the map an operator needs before reading a log
+everything volatile in Redis (job queues live in PostgreSQL). This page is the map an operator needs before reading a log
 line: what runs where, what each process owns, and what a reader actually loses when one of
 the three backing services stops answering.
 
@@ -21,9 +21,9 @@ the wrong thing.
 |---------|-------|------|-----------------|
 | `frontend` | built from `apps/web/Dockerfile`, `nginx:1.27-alpine` | Serves the SPA and proxies `/api/` and `/socket.io/` to the backend | `PORT`, default `3429` |
 | `backend` | built from `apps/server/Dockerfile` | Express 5 API + Socket.io, `node dist/server.js` | `BPORT`, default `3430` |
-| `worker` | same build, `INSTALL_USD_TOOLS=1` adds Blender + usd-core | BullMQ consumers, `node dist/workers/ffmpeg.worker.js` | none |
+| `worker` | same build, `INSTALL_USD_TOOLS=1` adds Blender + usd-core | Queue consumers, `node dist/workers/ffmpeg.worker.js` | none |
 | `postgres` | `postgres:18.7-alpine` (pinned by digest) | All metadata, through Prisma | `5432` (dev overlay only) |
-| `redis` | `redis:7-alpine` | Queues, rate-limit counters, Socket.io adapter, presence, live rooms | `6379` (dev overlay only) |
+| `redis` | `redis:7-alpine` | Pub/sub between processes, rate-limit counters, Socket.io adapter, presence, live rooms | `6379` (dev overlay only) |
 | `minio` | `pgsty/minio` (pinned) | One bucket, every binary | `9000` / `9001`, bound to `127.0.0.1` |
 | `nginx` (production only) | `nginx:1.27-alpine` | TLS termination; the only exposed service | `80` / `443` |
 
@@ -87,12 +87,12 @@ registered tasks **by phase**, in parallel within a phase, under an eight-second
 
 | Phase | Tasks | Why it comes first |
 |-------|-------|--------------------|
-| `10` — stop intake | `server.closeIdleConnections()`, `io.close()`, BullMQ consumers `close()`, queue producers, the OCIO bake queue | Stop accepting new work while in-flight work finishes |
+| `10` — stop intake | `server.closeIdleConnections()`, `io.close()`, queue consumers `close()`, queue producers, the OCIO bake queue | Stop accepting new work while in-flight work finishes |
 | `20` — disconnect | `worker-events` pub/sub, Redis clients, `prisma.$disconnect()` | Nothing needs them once nothing is running |
 
 A consumer's soft `close()` waits for its active jobs, which is right for a webhook and wrong
-for a twenty-minute transcode: when the grace period expires the task's `force()` runs, the
-job loses its BullMQ lock and is replayed. A second signal exits immediately — an operator who
+for a twenty-minute transcode: when the grace period expires the task's `force()` runs, its
+abort signal fires, its ffmpeg is killed, and the job is retried. A second signal exits immediately — an operator who
 presses Ctrl-C twice wants it to stop, not to negotiate.
 
 ## The worker process
@@ -144,11 +144,11 @@ Almost everything that used to sit in process memory has moved into Redis. That 
 | Rate-limit counters | Redis, one key space per limiter (`rl:<name>:`) | A restart no longer resets the brute-force counters, and two replicas share one budget |
 | Presence | Redis keys `review:presence:*`, mirrored locally and refreshed by a heartbeat | A replica without a local socket still answers *who is online* |
 | Live review rooms | Redis, under a per-session lock, participants carrying a lease | A killed replica does not strand its participants in the room forever |
-| Scheduled maintenance | BullMQ repeatable jobs on `maintenance` | A deployment at 06:59 no longer swallows the 07:00 digest |
+| Scheduled maintenance | pg-boss schedules on `maintenance`, stored in PostgreSQL | A deployment at 06:59 no longer swallows the 07:00 digest |
 | Session validity | **In process memory**, 30 s TTL, 10 000 entries | One DB round trip per session per 30 s — the cost is that a revocation takes up to 30 s to bite |
 | Presigned read URLs | **In process memory**, stable per 10-minute window, 5 000 entries | A list of a hundred shots reuses the browser cache instead of re-signing a hundred URLs |
 
-Only one non-queue Redis channel is used for application messaging: `review:worker-events`,
+The worker talks to the API over one Redis channel, `review:worker-events`,
 which lets the worker tell the API that an HLS rendition or a set of scene markers is ready.
 It is explicitly best-effort — a client that misses the push re-reads state from the API.
 
@@ -245,13 +245,12 @@ someone.
 | Dependency down | Backend boots? | `GET /api/…` reads | Enqueue a job | Realtime | Video playback | `/health/ready` |
 |---|---|---|---|---|---|---|
 | **PostgreSQL** | Yes | `500` | `500` | Degraded | Keeps working — segments are presigned | `503` |
-| **Redis** | Yes | **`429` — the limiter fails closed** | Hangs: BullMQ retries and ioredis queues offline | Degraded, warning logged | Keeps working | `503` |
+| **Redis** | Yes | **`429` — the limiter fails closed** | Works — jobs live in PostgreSQL | Degraded, warning logged | Keeps working | `503` |
 | **MinIO** | **No** — `ensureBucket()` exits 1, crash loop under `restart: always` | — | — | — | Broken | `503` |
 
 Three consequences worth internalising:
 
-- **A Redis outage is not a partial outage.** It used to be: reads survived, only enqueueing
-  hung. Since the limiter moved into Redis and kept its fail-closed stance — a counter that
+- **A Redis outage is not a partial outage.** It used to be: reads survived. Since the limiter moved into Redis and kept its fail-closed stance — a counter that
   cannot count must not become the way to bypass the limit — every `/api` route answers `429`.
 - **A PostgreSQL outage is quiet in the wrong places.** Audit entries, event-journal writes and
   session touches are deliberately swallowed rather than failing the request, so they are simply
@@ -260,7 +259,7 @@ Three consequences worth internalising:
   the stack works. Alert on `/health/ready` or on the Prometheus metrics, never on
   `docker compose ps`.
 
-Job-level behaviour — what a half-finished transcode does, how a stalled job is recovered —
+Job-level behaviour — what a half-finished transcode does, how a job whose worker died is recovered —
 lives in [Jobs & workers](jobs-and-workers.md#failure-modes).
 
 ## Production notes
