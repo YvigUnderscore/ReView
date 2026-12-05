@@ -11,7 +11,7 @@ import path from 'node:path';
  *
  * The byte budget (`scripts/check-bundle-budget.mjs`) says that we went over; it never
  * says *what*. Yet a single line is enough to bring a whole library into the
- * entry file: an `import { motion } from 'framer-motion'` added to a component of
+ * entry file: an `import { motion } from 'motion/react'` added to a component of
  * the shell, or a tab re-imported statically "to go faster". The harm is done
  * in the next commit, on an unrelated change, and nobody makes the link.
  *
@@ -103,7 +103,7 @@ describe('first-load graph', () => {
   });
 
   it.each([
-    ['framer-motion', '38,5 ko gzip pour trois apparitions et un soulignement d’onglet (F3)'],
+    ['motion', '38,5 ko gzip pour trois apparitions et un soulignement d’onglet (F3)'],
     ['marked', '13,5 ko gzip pour le panneau « Nouveautés » (F6)'],
     ['@dnd-kit/core', '16,8 ko gzip pour le réagencement des tuiles d’accueil (F5)'],
     ['@dnd-kit/sortable', 'idem F5'],

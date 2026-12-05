@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Variants, Transition } from 'framer-motion';
+import type { Variants, Transition } from 'motion/react';
 
 /**
  * Shared motion constants (10.B6). Durations ≤ 300 ms, standard easing.
  * Respect for `prefers-reduced-motion` is ensured in components via
- * `useReducedMotion()` (framer) or the Tailwind `motion-reduce:` variant.
+ * `useReducedMotion()` (motion) or the Tailwind `motion-reduce:` variant.
  */
 export const DURATION = { fast: 0.15, base: 0.2, slow: 0.3 } as const;
 
