@@ -7,7 +7,7 @@ import type { DisplayAttachment } from '../lib/commentAttachments';
 // ── Client sharing (35.C/35.D) — module separate from api.ts for the line budget ─
 export type SharePermission = 'VIEW' | 'COMMENT' | 'DECIDE';
 /** What a link opens. Defined here, reused by the sharing administration screen. */
-export type ShareScope = 'PROJECT' | 'PLAYLIST' | 'VERSION' | 'MEDIA';
+export type ShareScope = 'PROJECT' | 'PLAYLIST' | 'VERSION' | 'FILES';
 /** GET /api/share?projectId= — share link (the password hash is never exposed). */
 export interface ShareLink {
   id: number;

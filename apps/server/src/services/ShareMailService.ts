@@ -56,7 +56,7 @@ export function scopeLine(locale: Locale, ctx: Pick<ShareMailContext, 'scope' | 
       return t(locale, 'share.mail.scope.playlist', { name: target });
     case ShareScope.VERSION:
       return t(locale, 'share.mail.scope.version', { name: target });
-    case ShareScope.MEDIA:
+    case ShareScope.FILES:
       return t(locale, 'share.mail.scope.selection');
     case ShareScope.PROJECT:
     default:

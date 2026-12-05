@@ -87,7 +87,7 @@ export interface ShareScopeRef {
   scope: ShareScope;
   playlistId: number | null;
   versionId: number | null;
-  /** Explicit selection (MEDIA scope); empty for the other scopes. */
+  /** Explicit selection (FILES scope); empty for the other scopes. */
   mediaIds: number[];
 }
 
@@ -117,7 +117,7 @@ export function shareMediaWhere(share: ShareScopeRef): Prisma.MediaFileWhereInpu
           };
     case ShareScope.VERSION:
       return share.versionId == null ? MATCHES_NOTHING : { ...base, versionId: share.versionId };
-    case ShareScope.MEDIA:
+    case ShareScope.FILES:
       return share.mediaIds.length === 0 ? MATCHES_NOTHING : { ...base, id: { in: share.mediaIds } };
     case ShareScope.PROJECT:
     default:
@@ -256,7 +256,7 @@ function placementOf(row: ShareMediaRow): ShareMediaTile['placement'] {
  *
  * **A single `findMany`**: same `where`, same `orderBy`, same `take` as before; only the `select` has been
  * enriched. The tree is DERIVED from these rows, never queried from `projectId`: it is the only mechanism
- * guaranteeing that a MEDIA-scope link does not name the neighbouring shot. And a single presigned URL per
+ * guaranteeing that a FILES-scope link does not name the neighbouring shot. And a single presigned URL per
  * media, as before: the nodes only carry a `coverMediaId`, not one more thumbnail to sign.
  */
 export async function listShareMedia(
@@ -299,7 +299,7 @@ export async function listShareMedia(
  * `shareMediaWhere` itself,
  *   so a playlist cannot serve as a pass to a draft or to the trash.
  * - `PLAYLIST`: the link's own, pinned by `id` AND `projectId`.
- * - `VERSION` / `MEDIA`: **none**. `null`, not a computed list: naming "the playlists containing this
+ * - `VERSION` / `FILES`: **none**. `null`, not a computed list: naming "the playlists containing this
  * version" would reveal the
  *   existence of dailies the recipient never received. A scope that shows only one shot names nothing else.
  * - `PLAYLIST` without a target: `null` too; a scope whose target has disappeared does not fall back to
@@ -391,7 +391,7 @@ export async function listSharePlaylists(
 }
 
 /**
- * A specific media, if it is within the link's scope. The `AND` is not cosmetic: the MEDIA scope itself sets
+ * A specific media, if it is within the link's scope. The `AND` is not cosmetic: the FILES scope itself sets
  * an `id` filter, which a literal object would overwrite.
  */
 export async function findShareMedia(share: ShareScopeRef, id: number): Promise<MediaFile> {

@@ -103,7 +103,7 @@ describe('renderShareMailHtml', () => {
 
 describe('scopeLine', () => {
   it('says something different for each scope', () => {
-    const lines = [ShareScope.PROJECT, ShareScope.PLAYLIST, ShareScope.VERSION, ShareScope.MEDIA].map((s) =>
+    const lines = [ShareScope.PROJECT, ShareScope.PLAYLIST, ShareScope.VERSION, ShareScope.FILES].map((s) =>
       scopeLine('en', { scope: s, scopeTarget: 'Reel 1' }),
     );
     expect(new Set(lines).size).toBe(4);
