@@ -44,8 +44,8 @@ function definition(overrides: Partial<QueueDefinition> = {}): QueueDefinition {
     name: `contract-${String(process.pid)}-${String(Date.now())}-${String(queueSerial)}`,
     attempts: 1,
     backoff: { type: 'fixed', delayMs: 50 },
-    keepCompleted: { count: 100 },
-    keepFailed: { count: 100 },
+    keepCompleted: { count: 100, ageSeconds: 3600 },
+    keepFailed: { count: 100, ageSeconds: 3600 },
     ...overrides,
   };
 }

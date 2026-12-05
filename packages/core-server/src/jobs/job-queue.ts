@@ -26,6 +26,11 @@ export interface QueueDefinition {
   readonly backoff: { readonly type: 'exponential' | 'fixed'; readonly delayMs: number };
   readonly keepCompleted: RetentionRule;
   readonly keepFailed: RetentionRule;
+  /**
+   * How long one run may last before it is aborted and counted as failed. Omitted: the adapter's
+   * default (15 minutes on pg-boss). Handlers that run an external process honour the signal.
+   */
+  readonly timeoutSeconds?: number;
 }
 
 /**
