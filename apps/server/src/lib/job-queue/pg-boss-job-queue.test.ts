@@ -138,12 +138,7 @@ beforeEach(() => {
 describe('finishedJobAgeSeconds', () => {
   it('keeps the longer age, and reads "drop at once" as one second', () => {
     expect(finishedJobAgeSeconds([{ ageSeconds: 60 }, { ageSeconds: 600 }])).toBe(600);
-    expect(finishedJobAgeSeconds([{ count: 0 }])).toBe(1);
     expect(finishedJobAgeSeconds([{ ageSeconds: 0 }])).toBe(1);
-  });
-
-  it('refuses a retention by count, which pg-boss cannot apply', () => {
-    expect(() => finishedJobAgeSeconds([{ count: 20 }])).toThrow(UnsupportedJobFeatureError);
   });
 });
 
@@ -254,7 +249,7 @@ describe('createPgBossJobQueue', () => {
           name: 'deliver',
           key: 'k',
           delayMs: 5000,
-          keepCompleted: { count: 0 },
+          keepCompleted: { ageSeconds: 0 },
           transaction: { executeSql },
         },
       );

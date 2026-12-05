@@ -111,12 +111,7 @@ function unwrap(queue: string, data: unknown): { label: string; payload: unknown
 
 /** Seconds a finished job stays: pg-boss keeps one age for completed and failed jobs alike. */
 export function finishedJobAgeSeconds(rules: readonly RetentionRule[]): number {
-  const ages = rules.map((rule) => {
-    if (rule.ageSeconds !== undefined) return Math.max(DROP_AT_ONCE_S, rule.ageSeconds);
-    if (rule.count === 0) return DROP_AT_ONCE_S;
-    throw new UnsupportedJobFeatureError('retention by count');
-  });
-  return Math.max(DROP_AT_ONCE_S, ...ages);
+  return Math.max(DROP_AT_ONCE_S, ...rules.map((rule) => rule.ageSeconds));
 }
 
 /**
@@ -327,7 +322,7 @@ export function createPgBossJobQueue(options: PgBossJobQueueOptions): JobQueue {
   }
 
   const jobQueue: JobQueue = {
-    capabilities: { transactionalEnqueue: true, retention: 'age' },
+    capabilities: { transactionalEnqueue: true },
 
     async define(definition) {
       definitions.set(definition.name, definition);

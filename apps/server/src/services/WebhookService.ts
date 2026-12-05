@@ -11,7 +11,7 @@ import { enqueueWebhookDelivery } from '../lib/queues.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
 
 /**
- * Outgoing webhooks (36.D): `emitWebhookEvent` (fire-and-forget, called by the business services) enqueues a BullMQ job
+ * Outgoing webhooks (36.D): `emitWebhookEvent` (fire-and-forget, called by the business services) enqueues a job
  * per active subscribed webhook; `deliver` (worker) makes the HMAC-signed POST and logs the last status on the webhook.
  *
  * Two properties were added, changing what the studio can promise:
@@ -36,7 +36,7 @@ export const FAILURE_STREAK_LIMIT = 5;
 
 /**
  * Mirror of the `webhooks` queue `attempts` (lib/queues). The value is repeated here because the worker does not
- * pass the BullMQ counter: it is attempt number `MAX_ATTEMPTS` that moves a delivery from "being retried" to "lost", and
+ * pass the queue counter: it is attempt number `MAX_ATTEMPTS` that moves a delivery from "being retried" to "lost", and
  * therefore feeds the webhook's failure streak.
  */
 const MAX_ATTEMPTS = 5;
@@ -137,7 +137,7 @@ export function unpackDelivery(payload: Record<string, unknown>): {
   return { deliveryId: typeof raw === 'number' ? raw : null, data };
 }
 
-/** Effective delivery (worker): throws on failure to trigger the BullMQ retry. */
+/** Effective delivery (worker): throws on failure to trigger the queue retry. */
 export async function deliver(
   webhookId: number,
   event: string,

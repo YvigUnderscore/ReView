@@ -11,7 +11,7 @@ class Rollback extends Error {}
 
 /**
  * The `JobQueue` contract on the pg-boss adapter, against the integration database (dropped and
- * created again before each run, pg-boss's schema with it). Same suite as the BullMQ adapter.
+ * created again before each run, pg-boss's schema with it).
  */
 describeJobQueueContract('pg-boss', {
   create: () => Promise.resolve(createPgBossJobQueue({ connectionString: env.DATABASE_URL })),

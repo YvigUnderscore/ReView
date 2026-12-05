@@ -7,7 +7,7 @@ import { logger } from './logger.js';
  * Clean shutdown of both processes (API and worker).
  *
  * `docker compose stop|restart|up --build` sends SIGTERM, then SIGKILL ten seconds later. With nobody
- * listening, an in-flight transcode loses its BullMQ lock, the job is replayed from the start, and on the
+ * listening, an in-flight transcode stops beating its heartbeat, the job is replayed from the start, and on the
  * second stall the media stays `PROCESSING` with no message: indistinguishable from a job still running.
  *
  * Shutdown tasks are therefore registered in ordered **phases**: first stop accepting work (HTTP server,
@@ -18,7 +18,7 @@ import { logger } from './logger.js';
 
 /** Phase: tasks run in increasing phase order, in parallel within a phase. */
 export const SHUTDOWN_PHASE = {
-  /** Stop accepting new work (HTTP, sockets, BullMQ workers). */
+  /** Stop accepting new work (HTTP, sockets, queue workers). */
   STOP_INTAKE: 10,
   /** Close outgoing connections (database, Redis). */
   DISCONNECT: 20,
@@ -35,7 +35,7 @@ export interface ShutdownTask {
   phase: number;
   run: () => Promise<void>;
   /**
-   * Called if `run` has not returned within the allotted delay. Forces whatever can be forced (a BullMQ
+   * Called if `run` has not returned within the allotted delay. Forces whatever can be forced (a queue
    * worker waiting for a twenty-minute encode to finish). Best effort, never awaited.
    */
   force?: () => void;

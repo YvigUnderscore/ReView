@@ -9,13 +9,13 @@ import path from 'node:path';
  * Static check: queue declarations and worker files agree.
  *
  * The OCIO bake queue was declared in its own module, outside `QUEUE_NAMES`: it had no metrics label, was
- * not closed with the other queues and no test linked it to a worker. This test reads the sources (importing
- * them would open Redis connections) and checks:
+ * not closed with the other queues and no test linked it to a worker. This test reads the sources and checks:
  * - every queue argument of a `jobQueue.<method>(` call in `src/` comes from `QUEUE_NAMES` (or a local or
  *   map holding one), never a string literal;
  * - every queue in `QUEUE_NAMES` has its definition in `QUEUE_LABELS`, is consumed by exactly one worker
  *   file, and no worker reads an unknown queue;
- * - only the BullMQ adapter imports `bullmq`: the pg-boss switch replaces one file.
+ * - only the pg-boss adapter imports `pg-boss`, and nothing imports `bullmq` any more: the library stays
+ *   behind the `JobQueue` port.
  */
 
 const SRC_DIR = path.join(import.meta.dirname, '..');
@@ -92,9 +92,11 @@ describe('queue and worker wiring', () => {
     expect(definedKeys.sort()).toEqual([...declaredKeys].sort());
   });
 
-  it('only the BullMQ adapter imports bullmq', () => {
-    const importers = all.filter(({ src }) => /from 'bullmq'/.test(src)).map(({ file }) => file);
-    expect(importers).toEqual(['lib/bullmqJobQueue.ts']);
+  it('only the pg-boss adapter imports pg-boss, and nothing imports bullmq', () => {
+    const importers = (library: string) =>
+      all.filter(({ src }) => src.includes(`from '${library}'`)).map(({ file }) => file);
+    expect(importers('pg-boss')).toEqual(['lib/job-queue/pg-boss-job-queue.ts']);
+    expect(importers('bullmq')).toEqual([]);
   });
 
   const workerReads = all

@@ -9,7 +9,7 @@ import { registerWorkerShutdown } from './shutdown.js';
 /**
  * Webhook delivery worker (36.D): runs in the worker process (like
  * storage cleanup), so outgoing requests do not leave from the web server.
- * Failure → BullMQ retries (5 attempts, exponential backoff).
+ * Failure → the queue retries (5 attempts, exponential backoff).
  */
 export const webhookWorker = jobQueue.work<WebhookJobData>(
   QUEUE_NAMES.WEBHOOKS,

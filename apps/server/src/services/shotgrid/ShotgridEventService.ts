@@ -84,11 +84,9 @@ export async function enqueueShotgridEvent(
         name: 'event',
         // The identifier groups the events of the same entity per COALESCE_MS slice: a batch modification triggers only one re-read, but a
         // change occurring later is not confused with the previous one. Without the slice, the identifier would stay taken by the work already done
-        // and every later event would be silently ignored. No colons: BullMQ reserves them for its own keys and rejects the identifier.
+        // and every later event would wait behind it.
         key: `sgevt-${connectionId}-${coalesceKey(parsed.entity, entityRef.id)}-${Math.floor(Date.now() / COALESCE_MS)}`,
         delayMs: 2000,
-        keepCompleted: { count: 200 },
-        keepFailed: { count: 500 },
       },
     );
   }

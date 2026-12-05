@@ -5,29 +5,11 @@ import { MediaKind, MediaStatus } from '../generated/prisma/client.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 
-// No Redis connection nor BullMQ loop in a unit test: only the worker's decisions
-// are of interest.
-vi.mock('bullmq', () => ({
-  Worker: class {
-    constructor(
-      readonly name: string,
-      readonly processor: unknown,
-      readonly opts: unknown,
-    ) {}
-    on() {
-      return this;
-    }
-    run() {
-      return Promise.resolve();
-    }
-  },
-  Queue: class {
-    constructor(readonly name: string) {}
-    add() {
-      return Promise.resolve({});
-    }
-  },
-}));
+// No queue library in a unit test: only the worker's decisions are of interest.
+vi.mock('../lib/queues.js', async (importOriginal) => {
+  const { createRecordingJobQueue } = await import('../lib/job-queue/recording-job-queue.js');
+  return { ...(await importOriginal<object>()), jobQueue: createRecordingJobQueue() };
+});
 
 vi.mock('../lib/prisma.js', () => ({
   prisma: {
@@ -210,7 +192,7 @@ describe('renderSpatialThumb — rendu splat', () => {
 });
 
 describe('SpatialThumbPendingError', () => {
-  it('carries the relevant media so that BullMQ reschedules unambiguously', () => {
+  it('carries the relevant media so that the queue reschedules unambiguously', () => {
     const err = new SpatialThumbPendingError(7);
     expect(err.mediaObjectId).toBe(7);
     expect(err.name).toBe('SpatialThumbPendingError');
