@@ -18,6 +18,7 @@ import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from '.
 import { closeWorkerEvents } from '../lib/workerEvents.js';
 import { startWorkerMetricsServer, attachWorkerMetrics } from './metricsServer.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
+import { withJobSignal } from '../lib/jobSignal.js';
 import { handle, progressReporter, recordScanOutcome } from './ffmpeg/mediaJob.js';
 
 /**
@@ -56,7 +57,9 @@ export const ffmpegWorker = jobQueue.work<MediaJobData>(
   QUEUE_NAMES.MEDIA,
   async (job) => {
     try {
-      await handle(job.data.mediaObjectId, job.data.kind, progressReporter(job));
+      await withJobSignal(job.signal, () =>
+        handle(job.data.mediaObjectId, job.data.kind, progressReporter(job)),
+      );
       await job
         .reportProgress(mediaJobProgress(job.data.kind, 'done'))
         .catch(ignoreFailure('[ffmpeg] progress update failed', { jobId: job.id }));

@@ -108,6 +108,7 @@ vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
 import './timelineExport.worker.js';
 import { jobQueue } from '../lib/queues.js';
 import type { RecordingJobQueue } from '../lib/job-queue/recording-job-queue.js';
+import { JobAbortedError } from '../lib/jobSignal.js';
 import { blobStore } from '../lib/blob-store/index.js';
 import { exportPlan } from '../services/TimelineService.js';
 import { logger } from '../lib/logger.js';
@@ -218,5 +219,29 @@ describe('timelineExport.worker — exporting an edit', () => {
     await expect(runJob()).rejects.toThrow(/ffmpeg exploded/);
     // The worker's `finally`: without it, every failure would leave a whole edit on disk.
     expect(removed.some((p) => p.includes('review-timeline-'))).toBe(true);
+  });
+
+  it('stops when its job is aborted, for a shot and for a card, and cleans up', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const run = () =>
+      (jobQueue as RecordingJobQueue).run(
+        'timeline-export',
+        { timelineId: 7 },
+        { signal: controller.signal },
+      );
+
+    vi.mocked(exportPlan).mockResolvedValue(
+      plan([{ shotCode: 'SH010', duration: 2, storageKey: 'media/1.mov' }]),
+    );
+    await expect(run()).rejects.toBeInstanceOf(JobAbortedError);
+
+    vi.mocked(exportPlan).mockResolvedValue(plan([{ shotCode: 'SH020', duration: 2, storageKey: null }]));
+    await expect(run()).rejects.toBeInstanceOf(JobAbortedError);
+
+    // The card is not tried again without text: one spawn, killed.
+    expect(spawnCalls).toHaveLength(1);
+    expect(vi.mocked(blobStore.uploadFile)).not.toHaveBeenCalled();
+    expect(removed.filter((p) => p.includes('review-timeline-'))).toHaveLength(2);
   });
 });
