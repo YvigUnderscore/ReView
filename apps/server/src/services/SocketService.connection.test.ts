@@ -3,23 +3,31 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { fakeIo, getAuthUser, isSessionActive, checkProjectAccess, subscribeBus, markSessionsRevoked } =
-  vi.hoisted(() => ({
-    fakeIo: {
-      connection: null as null | ((socket: unknown) => void),
-      adapter: vi.fn(),
-      use: vi.fn(),
-      on: vi.fn(),
-      to: vi.fn(() => ({ emit: vi.fn() })),
-      local: { emit: vi.fn() },
-      sockets: { sockets: new Map<string, unknown>() },
-    },
-    getAuthUser: vi.fn(),
-    isSessionActive: vi.fn(),
-    checkProjectAccess: vi.fn(),
-    subscribeBus: vi.fn(),
-    markSessionsRevoked: vi.fn(),
-  }));
+const {
+  fakeIo,
+  localEmit,
+  getAuthUser,
+  isSessionActive,
+  checkProjectAccess,
+  subscribeBus,
+  markSessionsRevoked,
+} = vi.hoisted(() => ({
+  localEmit: vi.fn(),
+  fakeIo: {
+    connection: null as null | ((socket: unknown) => void),
+    adapter: vi.fn(),
+    use: vi.fn(),
+    on: vi.fn(),
+    to: vi.fn(() => ({ emit: vi.fn() })),
+    local: { emit: vi.fn(), to: vi.fn(() => ({ emit: localEmit })) },
+    sockets: { sockets: new Map<string, unknown>() },
+  },
+  getAuthUser: vi.fn(),
+  isSessionActive: vi.fn(),
+  checkProjectAccess: vi.fn(),
+  subscribeBus: vi.fn(),
+  markSessionsRevoked: vi.fn(),
+}));
 
 vi.mock('socket.io', () => ({
   Server: vi.fn(function FakeServer() {
@@ -85,7 +93,12 @@ vi.mock('./LiveSessionService.js', () => ({
 
 import { Role } from '../generated/prisma/client.js';
 import { encodeSessionRevocation, SESSION_REVOCATION_CHANNEL } from '../lib/sessions.js';
-import { initSocket, disconnectRevokedSockets, type AuthedSocket } from './SocketService.js';
+import {
+  initSocket,
+  disconnectRevokedSockets,
+  relayWorkerEvent,
+  type AuthedSocket,
+} from './SocketService.js';
 
 type Listener = (...args: unknown[]) => unknown;
 type Middleware = (packet: unknown[], next: (err?: Error) => void) => void;
@@ -285,6 +298,41 @@ describe('disconnectRevokedSockets', () => {
     const invite = { ...fakeSocket('sock-c'), authSid: undefined } as unknown as AuthedSocket;
     expect(disconnectRevokedSockets(serverOf(invite), ['sid-morte'])).toBe(0);
     expect(invite.disconnect).not.toHaveBeenCalled();
+  });
+});
+
+describe('worker events: each replica relays to its own sockets only', () => {
+  // Every replica receives the worker's message on the bus: emitting through the cluster adapter
+  // would hand each browser one copy per replica.
+  it('emits HLS progress to the review and project rooms locally, never cluster-wide', () => {
+    initSocket({} as never);
+    relayWorkerEvent({ type: 'hls', mediaId: 5, versionId: 9, projectId: 2, renditions: 1, building: true });
+    expect(fakeIo.local.to).toHaveBeenCalledWith('review_5');
+    expect(fakeIo.local.to).toHaveBeenCalledWith('project_2');
+    expect(localEmit).toHaveBeenCalledWith('media:update', { projectId: 2, id: 5, versionId: 9 });
+    expect(fakeIo.to).not.toHaveBeenCalled();
+  });
+
+  it('relays markers and project events to their rooms', () => {
+    initSocket({} as never);
+    relayWorkerEvent({ type: 'markers', mediaId: 3 });
+    relayWorkerEvent({ type: 'project', projectId: 4, event: 'tracker:synced', payload: { n: 1 } });
+    expect(localEmit).toHaveBeenCalledWith('markers:changed', { mediaId: 3 });
+    expect(localEmit).toHaveBeenCalledWith('tracker:synced', { n: 1 });
+    expect(fakeIo.local.to).toHaveBeenCalledWith('project_4');
+  });
+
+  it('skips the project room of a media without a project', () => {
+    initSocket({} as never);
+    relayWorkerEvent({
+      type: 'hls',
+      mediaId: 5,
+      versionId: 9,
+      projectId: null,
+      renditions: 1,
+      building: false,
+    });
+    expect(fakeIo.local.to).toHaveBeenCalledTimes(1);
   });
 });
 

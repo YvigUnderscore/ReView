@@ -52,7 +52,7 @@ import {
   type LiveState,
 } from './LiveSessionService.js';
 import { notifyPlaylistLiveStarted } from './NotificationService.js';
-import { subscribeWorkerEvents } from '../lib/workerEvents.js';
+import { subscribeWorkerEvents, type WorkerEvent } from '../lib/workerEvents.js';
 
 let io: SocketServer | undefined;
 
@@ -198,28 +198,34 @@ function attachClusterAdapter(socketServer: SocketServer): void {
 /**
  * Events from the FFmpeg worker (34.F, event bus): progressive HLS scaling. The review reloads its
  * master (new qualities), the project refreshes its cards.
+ *
+ * Every replica receives the worker's message, so each one emits to its **own** sockets only
+ * (`local`): through the cluster adapter, N replicas would deliver each event N times.
  */
+export function relayWorkerEvent(e: WorkerEvent): void {
+  const toRoom = (room: string, event: string, data: unknown) => io?.local.to(room).emit(event, data);
+  if (e.type === 'project') {
+    // Relays the worker's emissions to a project's room: it has no socket server, so its direct
+    // `emitToProject` calls went nowhere.
+    toRoom(`project_${String(e.projectId)}`, e.event, e.payload);
+    return;
+  }
+  if (e.type === 'markers') {
+    // Scene detection (34.H): "Shot n" markers set, so the review reloads its list.
+    toRoom(`review_${String(e.mediaId)}`, 'markers:changed', { mediaId: e.mediaId });
+    return;
+  }
+  toRoom(`review_${String(e.mediaId)}`, 'hls:changed', e);
+  if (e.projectId != null)
+    toRoom(`project_${String(e.projectId)}`, 'media:update', {
+      projectId: e.projectId,
+      id: e.mediaId,
+      versionId: e.versionId,
+    });
+}
+
 function relayWorkerEvents(): void {
-  subscribeWorkerEvents((e) => {
-    if (e.type === 'project') {
-      // Relays the worker's emissions to a project's room: it has no socket server, so its direct
-      // `emitToProject` calls went nowhere.
-      emitToProject(e.projectId, e.event, e.payload);
-      return;
-    }
-    if (e.type === 'markers') {
-      // Scene detection (34.H): "Shot n" markers set, so the review reloads its list.
-      emitToReview(e.mediaId, 'markers:changed', { mediaId: e.mediaId });
-      return;
-    }
-    emitToReview(e.mediaId, 'hls:changed', e);
-    if (e.projectId != null)
-      emitToProject(e.projectId, 'media:update', {
-        projectId: e.projectId,
-        id: e.mediaId,
-        versionId: e.versionId,
-      });
-  });
+  subscribeWorkerEvents(relayWorkerEvent);
 }
 
 /**
