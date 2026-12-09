@@ -24,8 +24,6 @@ interface Entry {
 export interface FakeRedis extends RedisClientLike {
   /** Injectable clock: expiry tests must not wait. */
   now: () => number;
-  /** Published channels, in order — to verify the inter-replica notifications. */
-  published: { channel: string; payload: string }[];
   /** Number of commands received, by verb (measure of the cost of a scenario). */
   commandCounts: Map<string, number>;
   /** Forces the failure of every command (simulated Redis outage). */
@@ -48,7 +46,6 @@ export function createFakeRedis(): FakeRedis {
 
   const fake: FakeRedis = {
     now: () => Date.now(),
-    published: [],
     commandCounts: new Map(),
     failing: false,
     peek(key) {
@@ -56,7 +53,6 @@ export function createFakeRedis(): FakeRedis {
     },
     flush() {
       store.clear();
-      fake.published.length = 0;
       fake.commandCounts.clear();
     },
     call(command, ...args) {
@@ -123,10 +119,6 @@ export function createFakeRedis(): FakeRedis {
   function run(verb: string, args: string[]): unknown {
     const key = args[0] ?? '';
     switch (verb) {
-      case 'PUBLISH':
-        fake.published.push({ channel: key, payload: args[1] ?? '' });
-        return 0;
-
       case 'SET':
         return setString(key, args);
       case 'GET': {

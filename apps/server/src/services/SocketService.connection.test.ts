@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { fakeIo, getAuthUser, isSessionActive, checkProjectAccess, subscribeRedis, markSessionsRevoked } =
+const { fakeIo, getAuthUser, isSessionActive, checkProjectAccess, subscribeBus, markSessionsRevoked } =
   vi.hoisted(() => ({
     fakeIo: {
       connection: null as null | ((socket: unknown) => void),
@@ -17,7 +17,7 @@ const { fakeIo, getAuthUser, isSessionActive, checkProjectAccess, subscribeRedis
     getAuthUser: vi.fn(),
     isSessionActive: vi.fn(),
     checkProjectAccess: vi.fn(),
-    subscribeRedis: vi.fn(),
+    subscribeBus: vi.fn(),
     markSessionsRevoked: vi.fn(),
   }));
 
@@ -26,11 +26,11 @@ vi.mock('socket.io', () => ({
     return fakeIo;
   }),
 }));
-vi.mock('@socket.io/redis-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
-vi.mock('../lib/redis.js', () => ({
-  createRedisClient: vi.fn(() => ({ quit: vi.fn(async () => undefined), disconnect: vi.fn() })),
-  enableRedisTransport: vi.fn(),
-  subscribeRedis,
+vi.mock('@socket.io/postgres-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
+vi.mock('../lib/event-bus/process-bus.js', () => ({
+  startEventBus: vi.fn(),
+  eventBusPool: vi.fn(() => ({})),
+  subscribeBus,
 }));
 vi.mock('../lib/workerEvents.js', () => ({ subscribeWorkerEvents: vi.fn() }));
 vi.mock('../lib/gracefulShutdown.js', () => ({
@@ -216,7 +216,7 @@ describe('io.on(connection): the rate guard is really wired up', () => {
  */
 describe('immediate revocation: the channel is subscribed and cuts the right connections', () => {
   const deliver = (sids: string[]) => {
-    const handler = subscribeRedis.mock.calls.find(
+    const handler = subscribeBus.mock.calls.find(
       (c: unknown[]) => c[0] === SESSION_REVOCATION_CHANNEL,
     )?.[1] as ((raw: string) => void) | undefined;
     expect(handler, 'aucun abonnement au canal de révocation').toBeDefined();
@@ -225,7 +225,7 @@ describe('immediate revocation: the channel is subscribed and cuts the right con
 
   it('subscribes the service to the revocation channel', () => {
     initSocket({} as never);
-    expect(subscribeRedis).toHaveBeenCalledWith(SESSION_REVOCATION_CHANNEL, expect.any(Function));
+    expect(subscribeBus).toHaveBeenCalledWith(SESSION_REVOCATION_CHANNEL, expect.any(Function));
   });
 
   it('closes the connection of the revoked sid and spares the others', () => {
@@ -255,7 +255,7 @@ describe('immediate revocation: the channel is subscribed and cuts the right con
     connect();
     const victime = fakeSocket('sock-a', 'sid-1');
     fakeIo.sockets.sockets.set('a', victime);
-    const handler = subscribeRedis.mock.calls.find(
+    const handler = subscribeBus.mock.calls.find(
       (c: unknown[]) => c[0] === SESSION_REVOCATION_CHANNEL,
     )![1] as (raw: string) => void;
 

@@ -151,7 +151,7 @@ describe('flushTouched', () => {
 
 /**
  * The ShotGrid synchronization runs in the worker process, where `io` does not exist: `emitToProject` was a silent no-op there and no screen refreshed after a pass.
- * The worker must go through the Redis channel, which the server relays.
+ * The worker must go through the event bus channel, which the server relays.
  */
 describe('flushTouched: depending on the process', () => {
   it('emits directly from the web process', () => {
@@ -163,7 +163,7 @@ describe('flushTouched: depending on the process', () => {
     expect(publishWorkerEvent).not.toHaveBeenCalled();
   });
 
-  it('publishes on the Redis channel from the worker', () => {
+  it('publishes on the event bus channel from the worker', () => {
     isWorkerProcess.mockReturnValue(true);
     const touched = new TouchedEntities();
     touched.add('shot', 12);

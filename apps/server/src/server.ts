@@ -8,7 +8,6 @@ import { initSocket } from './services/SocketService.js';
 import { blobStore } from './lib/blob-store/index.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues } from './lib/queues.js';
-import { closeWorkerEvents } from './lib/workerEvents.js';
 import { scheduleMaintenanceJobs } from './lib/maintenanceSchedule.js';
 import { reconcileStuckMedia, RECONCILE_BOOT_DELAY_MS } from './lib/mediaReconcile.js';
 import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from './lib/gracefulShutdown.js';
@@ -84,11 +83,6 @@ async function main(): Promise<void> {
     name: 'queues',
     phase: SHUTDOWN_PHASE.STOP_INTAKE,
     run: () => closeQueues(),
-  });
-  registerShutdownTask({
-    name: 'worker-events',
-    phase: SHUTDOWN_PHASE.DISCONNECT,
-    run: () => closeWorkerEvents(),
   });
   registerShutdownTask({
     name: 'prisma',

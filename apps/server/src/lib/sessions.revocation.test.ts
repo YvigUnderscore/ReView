@@ -9,7 +9,7 @@ vi.mock('./prisma.js', () => ({
     apiToken: { updateMany: vi.fn() },
   },
 }));
-vi.mock('./redis.js', () => ({ publishRedis: vi.fn() }));
+vi.mock('./event-bus/process-bus.js', () => ({ publishBus: vi.fn() }));
 
 import {
   revokeSession,
@@ -22,12 +22,12 @@ import {
   SESSION_REVOCATION_CHANNEL,
 } from './sessions.js';
 import { prisma } from './prisma.js';
-import { publishRedis } from './redis.js';
+import { publishBus } from './event-bus/process-bus.js';
 
 /** The `sid`s published during the last call, decoded with the production decoder. */
 const published = (): string[][] =>
   vi
-    .mocked(publishRedis)
+    .mocked(publishBus)
     .mock.calls.filter((c) => c[0] === SESSION_REVOCATION_CHANNEL)
     .map((c) => decodeSessionRevocation(c[1]));
 

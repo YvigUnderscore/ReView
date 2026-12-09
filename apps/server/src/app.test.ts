@@ -3,11 +3,11 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-// The assembled app, without Redis: the transport is armed by `createApp`, so it is the one piece
-// replaced. Every request below is answered before any database or queue is reached.
-vi.mock('./lib/redis.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./lib/redis.js')>()),
-  enableRedisTransport: vi.fn(),
+// The assembled app, without the event bus: the transport is armed by `createApp`, so it is the one
+// piece replaced. Every request below is answered before any database or queue is reached.
+vi.mock('./lib/event-bus/process-bus.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/event-bus/process-bus.js')>()),
+  startEventBus: vi.fn(),
 }));
 
 import request from 'supertest';

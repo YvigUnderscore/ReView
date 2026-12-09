@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Server as SocketServer } from 'socket.io';
-import { createAdapter } from '@socket.io/redis-adapter';
+import { createAdapter } from '@socket.io/postgres-adapter';
 import type { Server as HttpServer } from 'node:http';
 import type { Role } from '../generated/prisma/client.js';
-import { createRedisClient, enableRedisTransport, subscribeRedis } from '../lib/redis.js';
+import { DEFAULT_EVENT_BUS_SCHEMA } from '../lib/event-bus/pg-event-bus.js';
+import { eventBusPool, startEventBus, subscribeBus } from '../lib/event-bus/process-bus.js';
 import { registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
 import { logger } from '../lib/logger.js';
 import { prisma } from '../lib/prisma.js';
@@ -97,7 +98,7 @@ export async function revalidateSocket(socket: AuthedSocket): Promise<boolean> {
 }
 
 /**
- * Sweeps the sockets of THIS replica: each one holds its own; the Redis adapter is only used for emissions.
+ * Sweeps the sockets of THIS replica: each one holds its own; the cluster adapter is only used for emissions.
  *
  * A database or Redis outage must not disconnect the whole studio: a failed check keeps the connection (the
  * API, for its part, fails closed). That is the operational choice, not an oversight.
@@ -120,7 +121,7 @@ export async function sweepSockets(server: SocketServer): Promise<void> {
  * Matching is done on the exact `sid`, not on the user: this is why "revoke all my sessions except this one"
  * does not disconnect the author of the action, since the spared session is simply not in the published list.
  *
- * Bounded to THIS replica, like `sweepSockets`: each process holds its own sockets, and the Redis adapter is
+ * Bounded to THIS replica, like `sweepSockets`: each process holds its own sockets, and the cluster adapter is
  * only used for emissions. Publication on the channel carries the order to the others.
  */
 export function disconnectRevokedSockets(server: SocketServer, sids: readonly string[]): number {
@@ -149,7 +150,7 @@ export const initSocket = (server: HttpServer): SocketServer => {
   });
   io = socketServer;
 
-  attachRedisAdapter(socketServer);
+  attachClusterAdapter(socketServer);
 
   // Mirrors of the volatile state: to be seeded at startup, otherwise a replica without a local socket
   // would announce "nobody online" and "no live room" to those it serves.
@@ -175,32 +176,27 @@ export const initSocket = (server: HttpServer): SocketServer => {
 };
 
 /**
- * Redis adapter: without it, an emission never leaves the process that produced it. With two replicas,
- * half of a dailies room receives nothing: horizontal scaling would be impossible, not merely degraded.
+ * Cluster adapter on PostgreSQL: without it, an emission never leaves the process that produced it.
+ * With two replicas, half of a dailies room would receive nothing: horizontal scaling would be
+ * impossible, not merely degraded. It shares the event bus pool, and relays its large packets
+ * through a table of the bus schema.
  */
-function attachRedisAdapter(socketServer: SocketServer): void {
-  const pub = createRedisClient('socket-pub');
-  const sub = createRedisClient('socket-sub');
-  socketServer.adapter(createAdapter(pub, sub));
-  enableRedisTransport();
-  registerShutdownTask({
-    name: 'socket.io-adapter',
-    phase: SHUTDOWN_PHASE.DISCONNECT,
-    run: async () => {
-      await Promise.all(
-        [pub, sub].map((client) =>
-          client.quit().catch((err: unknown) => {
-            logger.warn({ err }, '[socket] unclean shutdown of an adapter connection');
-            client.disconnect();
-          }),
-        ),
-      );
-    },
-  });
+function attachClusterAdapter(socketServer: SocketServer): void {
+  startEventBus();
+  const pool = eventBusPool();
+  if (!pool) throw new Error('The event bus pool is not available');
+  socketServer.adapter(
+    createAdapter(pool, {
+      tableName: `${DEFAULT_EVENT_BUS_SCHEMA}.socket_io_attachments`,
+      errorHandler: (err) => {
+        logger.warn({ err }, '[socket] cluster adapter error');
+      },
+    }),
+  );
 }
 
 /**
- * Events from the FFmpeg worker (34.F, Redis pub/sub): progressive HLS scaling. The review reloads its
+ * Events from the FFmpeg worker (34.F, event bus): progressive HLS scaling. The review reloads its
  * master (new qualities), the project refreshes its cards.
  */
 function relayWorkerEvents(): void {
@@ -248,11 +244,11 @@ function startRevalidation(socketServer: SocketServer): void {
 /**
  * Immediate part of revocation: the subscription lives here because the replica that served the
  * `DELETE /sessions` is not necessarily the one hosting the revoked user's websocket. The one-minute sweep
- * stays in place: it is the safety net when this message is lost (best-effort publication, Redis down,
+ * stays in place: it is the safety net when this message is lost (best-effort publication, database unreachable,
  * replica starting up).
  */
 function subscribeSessionRevocations(): void {
-  subscribeRedis(SESSION_REVOCATION_CHANNEL, (raw) => {
+  subscribeBus(SESSION_REVOCATION_CHANNEL, (raw) => {
     const sids = decodeSessionRevocation(raw);
     if (sids.length === 0) return;
     // This replica's validity cache still believes the session alive (30 s TTL): without this write,
@@ -511,7 +507,7 @@ export const emitToUser = (userId: number, event: string, data: unknown): void =
  *
  * `io` is only set by `initSocket`, called at HTTP server startup. In the worker process it stays `undefined`,
  * and any emission there is a silent no-op: this is what made real time mute after a ShotGrid synchronization.
- * Callers that may run on either side use it to go through the Redis channel instead.
+ * Callers that may run on either side use it to go through the event bus channel instead.
  */
 export const isWorkerProcess = (): boolean => io === undefined;
 

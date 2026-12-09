@@ -59,7 +59,6 @@
         'bullmq',
         'ioredis',
         'rate-limit-redis',
-        '@socket.io/redis-adapter',
         'express',
         '@types/express',
         '@fastify/express',

@@ -3,14 +3,8 @@
 
 import { prisma } from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
-import {
-  getRedis,
-  onHeartbeat,
-  parseJson,
-  publishRedis,
-  redisStrings,
-  subscribeRedis,
-} from '../lib/redis.js';
+import { getRedis, onHeartbeat, parseJson, redisStrings } from '../lib/redis.js';
+import { publishBus, subscribeBus } from '../lib/event-bus/process-bus.js';
 
 /**
  * Presence online — **shared** state (Redis) + persistence of the last activity.
@@ -75,7 +69,7 @@ export function getOnlineUserIds(): number[] {
 function ensureWiring(): void {
   if (wired) return;
   wired = true;
-  subscribeRedis(ONLINE_CHANNEL, () => void safeRefreshOnline());
+  subscribeBus(ONLINE_CHANNEL, () => void safeRefreshOnline());
   onHeartbeat(presenceHeartbeat);
 }
 
@@ -170,7 +164,7 @@ export async function markOnline(userId: number, connectionId: string): Promise<
   }
   if (!wasOnline) await persistLastSeen(userId, true);
   await safeRefreshOnline();
-  publishRedis(ONLINE_CHANNEL, 'online');
+  void publishBus(ONLINE_CHANNEL, 'online');
 }
 
 /** Disconnection of a socket: the user only goes offline with the last tab. */
@@ -183,7 +177,7 @@ export async function markOffline(userId: number, connectionId: string): Promise
   }
   await safeRefreshOnline();
   if (!onlineMirror.includes(userId)) await persistLastSeen(userId, true);
-  publishRedis(ONLINE_CHANNEL, 'online');
+  void publishBus(ONLINE_CHANNEL, 'online');
 }
 
 /** User activity (socket event): refreshes lastSeenAt without spamming the database. */

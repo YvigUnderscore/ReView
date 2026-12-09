@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Request } from 'express';
 import { prisma } from './prisma.js';
-import { publishRedis } from './redis.js';
+import { publishBus } from './event-bus/process-bus.js';
 import { env } from '../config/env.js';
 import { ignoreFailure } from './ignoreFailure.js';
 
@@ -22,7 +22,7 @@ import { ignoreFailure } from './ignoreFailure.js';
  *  2. a websocket lives for days. `SocketService` does replay the checks, but only every minute: a minute during which the departing user's tab still received the project's internal comments and the presigned URLs of their attachments.
  *
  * Revocation therefore publishes the affected `sid`s; each replica drops its cache and closes the matching sockets without waiting for its sweep. Publication is best-effort
- * (`publishRedis` swallows outages): this is deliberate, the periodic sweep remains the safety net.
+ * (`publishBus` swallows outages): this is deliberate, the periodic sweep remains the safety net.
  */
 export const SESSION_REVOCATION_CHANNEL = 'review:session-revoked';
 
@@ -54,7 +54,7 @@ export function markSessionsRevoked(sids: readonly string[]): void {
 /** Publishes a revocation. An empty list wakes no one. */
 function publishRevocation(sids: readonly string[]): void {
   if (sids.length === 0) return;
-  publishRedis(SESSION_REVOCATION_CHANNEL, encodeSessionRevocation(sids));
+  void publishBus(SESSION_REVOCATION_CHANNEL, encodeSessionRevocation(sids));
 }
 
 const CACHE_TTL_MS = 30_000;

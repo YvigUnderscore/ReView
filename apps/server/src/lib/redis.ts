@@ -10,19 +10,13 @@ import { registerShutdownTask, SHUTDOWN_PHASE } from './gracefulShutdown.js';
 /**
  * Shared Redis access of the API process.
  *
- * Two uses coexist here:
- *
- *  1. `redisConnectionOptions` — **options** (not an instance) for the worker-event channel, which opens its own clients.
- *
- *  2. **Support for volatile state** (rate limiter, presence, live rooms, identity cache): one command client, one multiplexed subscriber client,
- *     one shared heartbeat. All this state used to live in process memory — two replicas doubled the quotas, and a restart erased the live rooms.
- *
- * The pub/sub transport is **explicitly armed** (`enableRedisTransport`) by the server entry points (`createApp`, `initSocket`). Before that,
- * publishing is a no-op and no network subscription is opened: a unit test that imports a service must not end up connected to Redis, nor hold the event loop.
+ * **Support for volatile state** (rate limiter, presence, live rooms, 2FA anti-replay): one command client and one shared heartbeat.
+ * All this state used to live in process memory — two replicas doubled the quotas, and a restart erased the live rooms. The messages
+ * between processes no longer go through Redis: they use the event bus (`lib/event-bus`).
  */
 const url = new URL(env.REDIS_URL);
 
-export const redisConnectionOptions = {
+const redisConnectionOptions = {
   host: url.hostname,
   port: url.port ? Number(url.port) : 6379,
   username: url.username || undefined,
@@ -38,7 +32,7 @@ export const redisConnectionOptions = {
 export const INSTANCE_ID = randomUUID().slice(0, 8);
 
 /**
- * Subset of ioredis actually used by the volatile state. A single method: `call` covers all commands (PUBLISH included), which keeps the
+ * Subset of ioredis actually used by the volatile state. A single method: `call` covers all commands, which keeps the
  * test double (`lib/redisFake`) small and verifiable.
  */
 export interface RedisClientLike {
@@ -80,10 +74,7 @@ function attachErrorLogging(client: Redis, role: string): void {
 }
 
 let commandClient: Redis | null = null;
-let subscriberClient: Redis | null = null;
-const extraClients = new Set<Redis>();
 let testDouble: RedisClientLike | null = null;
-let transportEnabled = false;
 let shutdownRegistered = false;
 
 function ensureShutdownTask(): void {
@@ -101,85 +92,6 @@ export function getRedis(): RedisClientLike {
     ensureShutdownTask();
   }
   return commandClient;
-}
-
-/**
- * Dedicated connection (Socket.io adapter). A client in `subscribe` mode is exclusive: the adapter claims two, which cannot be the command client.
- */
-export function createRedisClient(role: string): Redis {
-  const client = new Redis(clientOptions(role, { maxRetriesPerRequest: null }));
-  attachErrorLogging(client, role);
-  extraClients.add(client);
-  ensureShutdownTask();
-  return client;
-}
-
-// ── Multiplexed pub/sub ──
-
-type ChannelHandler = (payload: string) => void;
-const handlers = new Map<string, Set<ChannelHandler>>();
-
-function ensureSubscriber(): Redis {
-  if (!subscriberClient) {
-    subscriberClient = new Redis(clientOptions('sub', { maxRetriesPerRequest: null }));
-    attachErrorLogging(subscriberClient, 'sub');
-    subscriberClient.on('message', (channel: string, payload: string) => {
-      dispatchRedisMessage(channel, payload);
-    });
-    ensureShutdownTask();
-  }
-  return subscriberClient;
-}
-
-function dispatchRedisMessage(channel: string, payload: string): void {
-  for (const handler of handlers.get(channel) ?? []) {
-    try {
-      handler(payload);
-    } catch (err) {
-      logger.warn({ err, channel }, '[redis] message handler failed');
-    }
-  }
-}
-
-function openChannel(channel: string): void {
-  if (!transportEnabled || testDouble) return;
-  void ensureSubscriber()
-    .subscribe(channel)
-    .catch((err: unknown) => {
-      logger.warn({ err, channel }, '[redis] subscription failed');
-    });
-}
-
-/**
- * Arms the pub/sub transport: opens the subscriptions already requested and allows publications. Called by the server entry points, never by a logic module.
- */
-export function enableRedisTransport(): void {
-  if (transportEnabled) return;
-  transportEnabled = true;
-  for (const channel of handlers.keys()) openChannel(channel);
-}
-
-/** Registers a channel handler. The network subscription waits for the arming. */
-export function subscribeRedis(channel: string, handler: ChannelHandler): void {
-  let set = handlers.get(channel);
-  if (!set) {
-    set = new Set();
-    handlers.set(channel, set);
-    openChannel(channel);
-  }
-  set.add(handler);
-}
-
-/**
- * Best-effort publication: a lost notification channel is caught up at the next heartbeat (the mirrors reconcile); it must never make the caller fail.
- */
-export function publishRedis(channel: string, payload: string): void {
-  if (!transportEnabled) return;
-  void getRedis()
-    .call('PUBLISH', channel, payload)
-    .catch((err: unknown) => {
-      logger.warn({ err, channel }, '[redis] publish failed');
-    });
 }
 
 // ── Shared heartbeat ──
@@ -227,11 +139,9 @@ export async function closeRedis(): Promise<void> {
     clearInterval(heartbeatTimer);
     heartbeatTimer = null;
   }
-  const clients = [commandClient, subscriberClient, ...extraClients].filter((c): c is Redis => c !== null);
+  const client = commandClient;
   commandClient = null;
-  subscriberClient = null;
-  extraClients.clear();
-  await Promise.all(clients.map(quit));
+  if (client) await quit(client);
 }
 
 // ── Read helpers ──
@@ -254,19 +164,14 @@ export function parseJson<T>(raw: string | null | undefined): T | null {
   }
 }
 
-/** Test hooks: substitution of the client and injection of pub/sub messages. */
+/** Test hooks: substitution of the client. */
 export const __redisTesting = {
   setClient(client: RedisClientLike | null): void {
     testDouble = client;
   },
-  deliver(channel: string, payload: string): void {
-    dispatchRedisMessage(channel, payload);
-  },
   runHeartbeat,
   reset(): void {
     testDouble = null;
-    transportEnabled = false;
-    handlers.clear();
     heartbeatTasks.clear();
     if (heartbeatTimer) {
       clearInterval(heartbeatTimer);

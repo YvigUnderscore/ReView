@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { __redisTesting, enableRedisTransport } from '../lib/redis.js';
+import { __redisTesting } from '../lib/redis.js';
+import { __eventBusTesting } from '../lib/event-bus/process-bus.js';
 import { createFakeRedis, type FakeRedis } from '../lib/redisFake.js';
 import {
   parseLiveKey,
@@ -34,14 +35,17 @@ const p = (id: number): LiveParticipant => ({
 
 let redis: FakeRedis;
 
-beforeEach(() => {
+let published: { channel: string; payload: string }[];
+
+beforeEach(async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-08-22T10:00:00Z'));
   __redisTesting.reset();
   resetLiveSessions();
   redis = createFakeRedis();
   __redisTesting.setClient(redis);
-  enableRedisTransport();
+  await __eventBusTesting.reset();
+  published = __eventBusTesting.record();
 });
 
 afterEach(() => {
@@ -318,7 +322,7 @@ describe('shared state: restart, second replica, leases', () => {
 
   it('publishes the touched key so that the other replicas resynchronise', async () => {
     await joinLive('media:9', p(10));
-    expect(redis.published).toContainEqual({ channel: 'review:live', payload: 'media:9' });
+    expect(published).toContainEqual({ channel: 'review:live', payload: 'media:9' });
   });
 
   it('Redis silent: the room degrades without throwing or blocking', async () => {

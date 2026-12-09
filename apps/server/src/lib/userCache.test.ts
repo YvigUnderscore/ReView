@@ -7,21 +7,24 @@ const { db } = vi.hoisted(() => ({ db: { user: { findUnique: vi.fn() } } }));
 vi.mock('./prisma.js', () => ({ prisma: db }));
 
 import { getAuthUser, invalidateAuthUser, __testing } from './userCache.js';
-import { __redisTesting, enableRedisTransport } from './redis.js';
+import { __redisTesting } from './redis.js';
+import { __eventBusTesting } from './event-bus/process-bus.js';
 import { createFakeRedis, type FakeRedis } from './redisFake.js';
 import { Role } from '../generated/prisma/client.js';
 
 const user = { id: 1, email: 'a@b.c', role: Role.ARTIST, disabledAt: null };
 let redis: FakeRedis;
+let published: { channel: string; payload: string }[];
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   __testing.cache.clear();
   __testing.reset();
   __redisTesting.reset();
   redis = createFakeRedis();
   __redisTesting.setClient(redis);
-  enableRedisTransport();
+  await __eventBusTesting.reset();
+  published = __eventBusTesting.record();
   db.user.findUnique.mockResolvedValue(user);
 });
 
@@ -90,19 +93,19 @@ describe('invalidateAuthUser', () => {
   it('notifies the other replicas', async () => {
     await getAuthUser(1);
     invalidateAuthUser(1);
-    expect(redis.published).toEqual([{ channel: __testing.INVALIDATE_CHANNEL, payload: '1' }]);
+    expect(published).toEqual([{ channel: __testing.INVALIDATE_CHANNEL, payload: '1' }]);
   });
 
   it('forgets the entry on notification from another replica', async () => {
     await getAuthUser(1);
-    __redisTesting.deliver(__testing.INVALIDATE_CHANNEL, '1');
+    __eventBusTesting.deliver(__testing.INVALIDATE_CHANNEL, '1');
     db.user.findUnique.mockResolvedValue({ ...user, role: Role.CLIENT });
     expect((await getAuthUser(1))?.role).toBe(Role.CLIENT);
   });
 
   it('ignores an unreadable notification rather than emptying the whole cache', async () => {
     await getAuthUser(1);
-    __redisTesting.deliver(__testing.INVALIDATE_CHANNEL, 'pas-un-id');
+    __eventBusTesting.deliver(__testing.INVALIDATE_CHANNEL, 'pas-un-id');
     await getAuthUser(1);
     expect(db.user.findUnique).toHaveBeenCalledTimes(1);
   });
