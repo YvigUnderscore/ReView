@@ -101,3 +101,20 @@ export {
   type ScheduleTiming,
   type WorkOptions,
 } from './jobs/job-queue.js';
+export {
+  BusPayloadTooLargeError,
+  EVENT_BUS_MAX_PAYLOAD_BYTES,
+  EventBusClosedError,
+  InvalidBusChannelError,
+  assertBusChannel,
+  assertBusPayload,
+  busPayloadBytes,
+  type BusMessageHandler,
+  type BusSubscription,
+  type EventBus,
+} from './bus/event-bus.js';
+export {
+  createMemoryEventHub,
+  type MemoryEventBusOptions,
+  type MemoryEventHub,
+} from './bus/memory-event-bus.js';

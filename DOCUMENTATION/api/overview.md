@@ -2,7 +2,7 @@
 
 *The shape of every ReView call: two surfaces, one header, three error shapes, and the limits that bound them.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-09
 
 The backend is an Express 5 REST API served under **`/api`**, with Socket.io realtime on
 `/socket.io`. Everything is JSON: media bytes never travel through it, they travel through
@@ -294,7 +294,7 @@ by IP, which is why `/api/v1` has a separate allowance.
 
 ## Realtime
 
-Socket.io is served on the same origin at `/socket.io`, on the Redis adapter, so several
+Socket.io is served on the same origin at `/socket.io`, on a PostgreSQL adapter, so several
 API replicas share the same rooms. Put the credential in `socket.handshake.auth.token` — a
 session JWT, or a share link token for a client page, which additionally needs its
 `shareAuth` once the link is password-protected. A `?token=` query is still accepted by the

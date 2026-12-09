@@ -15,7 +15,7 @@ import { startOcioBakeWorker } from './ocio/bake.worker.js';
 import { registerWorkerShutdown } from './shutdown.js';
 import { mediaJobProgress } from '../lib/mediaProgress.js';
 import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from '../lib/gracefulShutdown.js';
-import { closeWorkerEvents } from '../lib/workerEvents.js';
+import { startEventBus } from '../lib/event-bus/process-bus.js';
 import { startWorkerMetricsServer, attachWorkerMetrics } from './metricsServer.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
 import { withJobSignal } from '../lib/jobSignal.js';
@@ -95,6 +95,8 @@ if (import.meta.main) {
   // The media queue carries most of the cost (transcoding, HLS, thumbnails, 3D conversions); the six other consumers start through functions that do not return their worker,
   // wiring them in would require changing their signature (left to a dedicated batch).
   attachWorkerMetrics('media', ffmpegWorker);
+  // Progress, markers and project events reach the server over the event bus, armed before any job runs.
+  startEventBus();
   // The worker loop lives as long as the process: nothing to await here.
   ffmpegWorker.start();
   registerWorkerShutdown('ffmpeg.worker', ffmpegWorker);
@@ -113,16 +115,11 @@ if (import.meta.main) {
   // OCIO LUT baking: the admin route answered `202 { queued: true }` on a queue without a consumer, and the viewer fell back indefinitely on the internal LUT.
   startOcioBakeWorker();
 
-  // Clean shutdown: the queue consumers first ("stop accepting" phase), then the queue's pool, the Redis connections of the event channel and the database.
+  // Clean shutdown: the queue consumers first ("stop accepting" phase), then the queue's pool and the database (the event bus closes itself).
   registerShutdownTask({
     name: 'job-queue',
     phase: SHUTDOWN_PHASE.DISCONNECT,
     run: () => closeQueues(),
-  });
-  registerShutdownTask({
-    name: 'worker-events',
-    phase: SHUTDOWN_PHASE.DISCONNECT,
-    run: () => closeWorkerEvents(),
   });
   registerShutdownTask({
     name: 'prisma',

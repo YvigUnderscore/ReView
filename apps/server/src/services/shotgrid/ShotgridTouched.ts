@@ -131,7 +131,7 @@ export function flushTouched(
  * Emission to a project's room, whichever process it is spoken from.
  *
  * The ShotGrid synchronization runs in the **worker** process, where `emitToProject` does `io?.to(...)` on an `io` that is `undefined`: the emission was a silent no-op, and
- * no screen refreshed after a pass. The worker therefore goes through the Redis channel, which the server relays; the web process, for its part, emits directly.
+ * no screen refreshed after a pass. The worker therefore goes through the event bus channel, which the server relays; the web process, for its part, emits directly.
  */
 function emitProject(projectId: number, event: string, payload: unknown): void {
   if (isWorkerProcess()) {

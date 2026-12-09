@@ -6,3 +6,4 @@
  * Test code only: it imports vitest, so the runtime entry (`.`) never re-exports it.
  */
 export { describeJobQueueContract, type JobQueueHarness } from './jobs/job-queue-contract.js';
+export { describeEventBusContract, type EventBusHarness } from './bus/event-bus-contract.js';

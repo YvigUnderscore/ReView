@@ -4,15 +4,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   __redisTesting,
-  enableRedisTransport,
   getRedis,
   onHeartbeat,
   parseJson,
-  publishRedis,
   redisNullableStrings,
   redisStrings,
   runHeartbeat,
-  subscribeRedis,
   INSTANCE_ID,
 } from './redis.js';
 import { createFakeRedis } from './redisFake.js';
@@ -21,40 +18,7 @@ beforeEach(() => {
   __redisTesting.reset();
 });
 
-describe('transport pub/sub', () => {
-  it('publishes nothing as long as the transport is not armed', () => {
-    const fake = createFakeRedis();
-    __redisTesting.setClient(fake);
-    publishRedis('canal', 'a');
-    expect(fake.published).toEqual([]);
-    enableRedisTransport();
-    publishRedis('canal', 'b');
-    expect(fake.published).toEqual([{ channel: 'canal', payload: 'b' }]);
-  });
-
-  it('delivers a received message to all the handlers of the channel, and to them only', () => {
-    const a = vi.fn();
-    const b = vi.fn();
-    const autre = vi.fn();
-    subscribeRedis('c1', a);
-    subscribeRedis('c1', b);
-    subscribeRedis('c2', autre);
-    __redisTesting.deliver('c1', 'charge');
-    expect(a).toHaveBeenCalledWith('charge');
-    expect(b).toHaveBeenCalledWith('charge');
-    expect(autre).not.toHaveBeenCalled();
-  });
-
-  it('a handler that throws does not prevent the following ones from being served', () => {
-    const suivant = vi.fn();
-    subscribeRedis('c', () => {
-      throw new Error('boum');
-    });
-    subscribeRedis('c', suivant);
-    __redisTesting.deliver('c', 'x');
-    expect(suivant).toHaveBeenCalledOnce();
-  });
-
+describe('command client', () => {
   it('the test double fully replaces the command client', async () => {
     const fake = createFakeRedis();
     __redisTesting.setClient(fake);

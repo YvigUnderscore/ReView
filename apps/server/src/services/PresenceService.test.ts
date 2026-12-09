@@ -6,7 +6,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const { update } = vi.hoisted(() => ({ update: vi.fn().mockResolvedValue({}) }));
 vi.mock('../lib/prisma.js', () => ({ prisma: { user: { update } } }));
 
-import { __redisTesting, enableRedisTransport } from '../lib/redis.js';
+import { __redisTesting } from '../lib/redis.js';
+import { __eventBusTesting } from '../lib/event-bus/process-bus.js';
 import { createFakeRedis, type FakeRedis } from '../lib/redisFake.js';
 import {
   __resetPresence,
@@ -32,7 +33,9 @@ const viewer = (id: number, name = `User ${id}`): ReviewViewer => ({
 let redis: FakeRedis;
 let broadcasts: number[][];
 
-beforeEach(() => {
+let published: { channel: string; payload: string }[];
+
+beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-08-22T10:00:00Z'));
   update.mockClear();
@@ -40,7 +43,8 @@ beforeEach(() => {
   __resetPresence();
   redis = createFakeRedis();
   __redisTesting.setClient(redis);
-  enableRedisTransport();
+  await __eventBusTesting.reset();
+  published = __eventBusTesting.record();
   broadcasts = [];
   setPresenceBroadcaster((ids) => broadcasts.push(ids));
 });
@@ -110,7 +114,7 @@ describe('online presence', () => {
   it('the notification from another replica refreshes the local mirror', async () => {
     await markOnline(1, 'local');
     await redis.call('ZADD', 'review:presence:online', Date.now() + PRESENCE_TTL_MS, '7|ailleurs');
-    __redisTesting.deliver('review:presence:online', 'online');
+    __eventBusTesting.deliver('review:presence:online', 'online');
     await vi.waitFor(() => expect(getOnlineUserIds()).toEqual([1, 7]));
   });
 
@@ -125,7 +129,7 @@ describe('online presence', () => {
 
   it('publishes on the channel so that the other replicas broadcast too', async () => {
     await markOnline(1, 'a');
-    expect(redis.published).toContainEqual({ channel: 'review:presence:online', payload: 'online' });
+    expect(published).toContainEqual({ channel: 'review:presence:online', payload: 'online' });
   });
 });
 

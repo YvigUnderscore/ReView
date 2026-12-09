@@ -25,13 +25,13 @@ vi.mock('socket.io', () => ({
     return fakeIo;
   }),
 }));
-vi.mock('@socket.io/redis-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
-vi.mock('../lib/redis.js', () => ({
-  createRedisClient: vi.fn(() => ({ quit: vi.fn(async () => undefined), disconnect: vi.fn() })),
-  enableRedisTransport: vi.fn(),
+vi.mock('@socket.io/postgres-adapter', () => ({ createAdapter: vi.fn(() => vi.fn()) }));
+vi.mock('../lib/event-bus/process-bus.js', () => ({
+  startEventBus: vi.fn(),
+  eventBusPool: vi.fn(() => ({})),
   // Immediate revocation channel (A3-02): this file does not exercise it, but `initSocket`
   // subscribes to it; without the double the connection would not even open.
-  subscribeRedis: vi.fn(),
+  subscribeBus: vi.fn(),
 }));
 vi.mock('../lib/workerEvents.js', () => ({ subscribeWorkerEvents: vi.fn() }));
 vi.mock('../lib/gracefulShutdown.js', () => ({

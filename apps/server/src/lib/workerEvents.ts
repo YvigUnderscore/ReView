@@ -1,12 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Redis } from 'ioredis';
-import { redisConnectionOptions } from './redis.js';
-import { logger } from './logger.js';
+import { publishBus, subscribeBus } from './event-bus/process-bus.js';
 
 /**
- * Redis pub/sub channel from worker to server (34.F). The FFmpeg worker runs in a separate process
+ * Event bus channel from worker to server (34.F). The FFmpeg worker runs in a separate process
  * and cannot emit a socket: it publishes here, and the server (SocketService) subscribes and relays
  * to the relevant rooms. Ephemeral by design (no persistence): a client absent at the time of the
  * event will re-read the state via the API.
@@ -75,45 +73,15 @@ export function decodeWorkerEvent(raw: string): WorkerEvent | null {
   }
 }
 
-let pub: Redis | null = null;
-let sub: Redis | null = null;
-
-/** Publishing on the worker side, best effort: a redis failure does not doom the transcoding. */
+/** Publishing on the worker side, best effort: a lost message does not doom the transcoding. */
 export async function publishWorkerEvent(e: WorkerEvent): Promise<void> {
-  try {
-    pub ??= new Redis(redisConnectionOptions);
-    await pub.publish(WORKER_EVENTS_CHANNEL, encodeWorkerEvent(e));
-  } catch (err) {
-    logger.warn({ err }, '[workerEvents] publish failed');
-  }
+  await publishBus(WORKER_EVENTS_CHANNEL, encodeWorkerEvent(e));
 }
 
-/** Subscription on the server side (dedicated connection: a redis client in subscribe mode is exclusive). */
+/** Subscription on the server side. */
 export function subscribeWorkerEvents(onEvent: (e: WorkerEvent) => void): void {
-  sub = new Redis(redisConnectionOptions);
-  void sub.subscribe(WORKER_EVENTS_CHANNEL).catch((err: unknown) => {
-    logger.warn({ err }, '[workerEvents] subscription failed');
-  });
-  sub.on('message', (_channel: string, raw: string) => {
+  subscribeBus(WORKER_EVENTS_CHANNEL, (raw) => {
     const e = decodeWorkerEvent(raw);
     if (e) onEvent(e);
   });
-}
-
-/**
- * Closes the channel's redis connections (clean shutdown). Without this, the worker's publisher and
- * the server's subscriber keep the process alive after the HTTP server closes, until docker's SIGKILL.
- */
-export async function closeWorkerEvents(): Promise<void> {
-  const clients = [pub, sub].filter((c): c is Redis => c !== null);
-  pub = null;
-  sub = null;
-  await Promise.all(
-    clients.map((c) =>
-      c.quit().catch((err: unknown) => {
-        logger.warn({ err }, '[workerEvents] unclean redis shutdown');
-        c.disconnect();
-      }),
-    ),
-  );
 }

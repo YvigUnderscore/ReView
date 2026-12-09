@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from './prisma.js';
-import { publishRedis, subscribeRedis } from './redis.js';
+import { publishBus, subscribeBus } from './event-bus/process-bus.js';
 import type { Role } from '../generated/prisma/client.js';
 
 /**
@@ -13,7 +13,7 @@ import type { Role } from '../generated/prisma/client.js';
  * used table of the instance, for three columns that almost never change.
  *
  * The cache stays **in process memory**, which is what gives it its value, but its **invalidation
- * crosses replicas** (Redis channel). Without this, demoting an account would only have cleared
+ * crosses replicas** (event bus channel). Without this, demoting an account would only have cleared
  * the entry on the replica that handled the write: the others would have kept serving the old
  * role until expiry, that is, up to thirty seconds of rights we thought were withdrawn.
  */
@@ -43,7 +43,7 @@ let wired = false;
 function ensureWiring(): void {
   if (wired) return;
   wired = true;
-  subscribeRedis(INVALIDATE_CHANNEL, (raw) => {
+  subscribeBus(INVALIDATE_CHANNEL, (raw) => {
     const id = Number(raw);
     if (Number.isInteger(id)) cache.delete(id);
   });
@@ -74,7 +74,7 @@ export async function getAuthUser(id: number): Promise<CachedUser | null> {
  */
 export function invalidateAuthUser(id: number): void {
   cache.delete(id);
-  publishRedis(INVALIDATE_CHANNEL, String(id));
+  void publishBus(INVALIDATE_CHANNEL, String(id));
 }
 
 export const __testing = {

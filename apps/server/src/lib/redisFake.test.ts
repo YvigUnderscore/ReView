@@ -92,11 +92,6 @@ describe('redisFake — sets, hashes, sorted sets', () => {
 });
 
 describe('redisFake — instrumentation', () => {
-  it('PUBLISH is recorded rather than sent', async () => {
-    await redis.call('PUBLISH', 'canal', 'message');
-    expect(redis.published).toEqual([{ channel: 'canal', payload: 'message' }]);
-  });
-
   it('counts the commands and can simulate an outage', async () => {
     await redis.call('GET', 'a');
     await redis.call('get', 'b');

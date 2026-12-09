@@ -7,11 +7,10 @@ import {
   INSTANCE_ID,
   onHeartbeat,
   parseJson,
-  publishRedis,
   redisNullableStrings,
   redisStrings,
-  subscribeRedis,
 } from '../lib/redis.js';
+import { publishBus, subscribeBus } from '../lib/event-bus/process-bus.js';
 
 /**
  * Live review room (33.B) — **shared** state (Redis) of the synchronised sessions.
@@ -225,7 +224,7 @@ async function withSession<T>(key: string, mutate: Mutation<T>, fallback: T): Pr
     await saveSession(key, session);
     if (session) mirror.set(key, session);
     else mirror.delete(key);
-    publishRedis(LIVE_CHANNEL, key);
+    void publishBus(LIVE_CHANNEL, key);
     return result;
   } catch (err) {
     warnRedis(err);
@@ -240,7 +239,7 @@ async function withSession<T>(key: string, mutate: Mutation<T>, fallback: T): Pr
 function ensureWiring(): void {
   if (wired) return;
   wired = true;
-  subscribeRedis(LIVE_CHANNEL, (key) => void reloadOne(key));
+  subscribeBus(LIVE_CHANNEL, (key) => void reloadOne(key));
   onHeartbeat(liveHeartbeat);
 }
 

@@ -17,7 +17,7 @@ import { prismaOperationHost } from './operations/host.js';
 import { restAuthenticator } from './operations/rest-authenticator.js';
 import { corsOrigin, helmetOptions } from './http/security-config.js';
 import { secretEquals } from './lib/crypto.js';
-import { enableRedisTransport } from './lib/redis.js';
+import { startEventBus } from './lib/event-bus/process-bus.js';
 import { rateLimit, __rateLimitTesting } from './middleware/rateLimit.js';
 import {
   GLOBAL_LIMIT,
@@ -182,9 +182,9 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
 
   const app = express();
 
-  // The limiter, presence and live rooms talk to Redis: the transport is armed here rather than
-  // at import time, so that a unit test never opens a connection.
-  enableRedisTransport();
+  // Presence, live rooms, revocations and the user cache talk across replicas over the event bus:
+  // it is armed here rather than at import time, so that a unit test never opens a connection.
+  startEventBus();
 
   // Trust granted to `X-Forwarded-For`: explicit, and none by default. This header is supplied by
   // the caller as soon as the backend port is reachable without a proxy in front, and it serves as
