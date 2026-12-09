@@ -10,6 +10,7 @@ import {
   BOOLEAN_SETTING_KEYS,
   booleanSettingSchema,
   getBooleanSetting,
+  getDeletionGraceHours,
   isDraftModeEnabled,
   SETTING_KEYS,
   UPSTREAM_SOURCE_URL,
@@ -88,6 +89,27 @@ describe('getBooleanSetting / isDraftModeEnabled', () => {
     expect(booleanSettingSchema.safeParse('false').success).toBe(true);
     for (const value of ['True', '1', 'oui', '', 'yes']) {
       expect(booleanSettingSchema.safeParse(value).success).toBe(false);
+    }
+  });
+});
+
+describe('getDeletionGraceHours', () => {
+  beforeEach(() => db.setting.findUnique.mockReset());
+
+  it('defaults to 48 hours', async () => {
+    db.setting.findUnique.mockResolvedValue(null);
+    expect(await getDeletionGraceHours()).toBe(48);
+  });
+
+  it('keeps a stored value within its bounds, whatever was written to the table', async () => {
+    for (const [stored, hours] of [
+      ['72', 72],
+      ['0', 24],
+      ['5000', 720],
+      ['30.9', 30],
+    ] as const) {
+      db.setting.findUnique.mockResolvedValue({ value: stored });
+      expect(await getDeletionGraceHours(), stored).toBe(hours);
     }
   });
 });

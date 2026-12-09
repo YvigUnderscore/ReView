@@ -5,6 +5,7 @@ import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client
 import { prisma } from '../lib/prisma.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
 import { blobStore } from '../lib/blob-store/index.js';
+import { urlUnlessNotInBackup } from '../lib/blob-store/not-in-backup.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
 import { forbidden } from '../lib/errors.js';
 import { type PaginationParams, type Paginated, pageArgs, paginate } from '../lib/pagination.js';
@@ -71,7 +72,8 @@ export async function listPublished(
     originalName: m.originalName,
     thumbnailUrl: m.thumbnailKey ? await blobStore.getPresignedGetUrl(m.thumbnailKey) : null,
     // Displayable key: an EXR library would otherwise return URLs that nothing can render.
-    url: await blobStore.getPresignedGetUrl(mediaViewKey(m)),
+    url: await urlUnlessNotInBackup(blobStore.getPresignedGetUrl(mediaViewKey(m))),
+    notInBackup: m.notInBackup,
   }));
   return paginate(items, total, p);
 }
@@ -177,7 +179,7 @@ export async function listReviews(
       thumbnailUrl: m.thumbnailKey ? await blobStore.getPresignedGetUrl(m.thumbnailKey) : null,
       hoverSprite: ts
         ? {
-            url: await blobStore.getPresignedGetUrl(ts.key),
+            url: await urlUnlessNotInBackup(blobStore.getPresignedGetUrl(ts.key)),
             count: ts.count,
             cols: ts.cols,
             rows: ts.rows,

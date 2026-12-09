@@ -450,10 +450,10 @@ export class S3BlobStore implements BlobStore {
     await this.putObject(key, createReadStream(srcPath), contentType);
   }
 
-  /** Object metadata (size, contentType). */
+  /** Object metadata (size, contentType, last write). */
   async statObject(key: string): Promise<BlobStat> {
     const res = await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
-    return { size: res.ContentLength ?? 0, contentType: res.ContentType };
+    return { size: res.ContentLength ?? 0, contentType: res.ContentType, lastModified: res.LastModified };
   }
 
   async remove(target: BlobRemoval): Promise<string[]> {
@@ -508,7 +508,7 @@ export class S3BlobStore implements BlobStore {
     }
   }
 
-  /** Iterates all objects of the bucket (key + size): storage mapping (admin). */
+  /** Iterates all objects of the bucket (key, size, last write): storage map (admin), delayed purge. */
   async *iterateObjects(prefix?: string): AsyncGenerator<BlobListing> {
     let continuationToken: string | undefined;
     do {
@@ -519,7 +519,8 @@ export class S3BlobStore implements BlobStore {
           ContinuationToken: continuationToken,
         }),
       );
-      for (const o of list.Contents ?? []) yield { key: o.Key!, size: o.Size ?? 0 };
+      for (const o of list.Contents ?? [])
+        yield { key: o.Key!, size: o.Size ?? 0, lastModified: o.LastModified };
       continuationToken = list.IsTruncated ? list.NextContinuationToken : undefined;
     } while (continuationToken);
   }

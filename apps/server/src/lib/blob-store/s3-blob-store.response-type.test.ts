@@ -53,7 +53,7 @@ vi.mock('../../config/env.js', () => ({
   },
 }));
 
-import { blobStore } from './index.js';
+import { s3BlobStoreFromEnv } from './s3-from-env.js';
 import {
   responseTypeFromKey,
   defaultGetTtl,
@@ -61,6 +61,9 @@ import {
   STREAMED_GET_TTL_SECONDS,
 } from './read-policy.js';
 import { PRESIGN_WINDOW_SECONDS } from './s3-blob-store.js';
+
+/** The adapter alone: these tests drive the S3 calls, not the storage rules of `index.ts`. */
+const blobStore = s3BlobStoreFromEnv();
 
 /** Type forced on the response by the last signature actually computed. */
 const lastImposedType = () =>

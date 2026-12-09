@@ -827,7 +827,9 @@ describe('API — full pipeline + RBAC + media + comment', () => {
 
     const removed = await request(app).delete(`/api/comments/${proposalId}`).set(auth);
     expect(removed.status).toBe(204);
-    await expect(blobStore.statObject(blobKey)).rejects.toBeDefined();
+    // The attachment goes with the comment: its deletion is recorded and applied after the grace delay
+    // (`lib/blob-store/delayed-deletion`), so a backup running right now still finds it.
+    expect(await prisma.pendingObjectDeletion.count({ where: { key: blobKey } })).toBe(1);
   });
 
   /**

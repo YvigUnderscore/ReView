@@ -50,8 +50,11 @@ vi.mock('../../config/env.js', () => ({
   },
 }));
 
-import { blobStore } from './index.js';
+import { s3BlobStoreFromEnv } from './s3-from-env.js';
 import { DELETE_OBJECTS_BATCH } from './s3-blob-store.js';
+
+/** The adapter alone: these tests drive the S3 calls, not the storage rules of `index.ts`. */
+const blobStore = s3BlobStoreFromEnv();
 
 type DeleteInput = { Bucket: string; Delete: { Objects: { Key: string }[] } };
 const inputs = (): DeleteInput[] => send.mock.calls.map((call) => (call[0] as { input: DeleteInput }).input);

@@ -5,7 +5,7 @@ import { MediaStatus, Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { versionUnderShotOrAsset } from '../lib/versionParent.js';
 import { blobStore } from '../lib/blob-store/index.js';
-import { createUpload, type CreateUploadInput, mediaSourceKey } from './MediaService.js';
+import { createUpload, type CreateUploadInput, mediaOriginalKey } from './MediaService.js';
 import { logAudit } from './AuditService.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { discardUploadObjects } from '../lib/staleUploads.js';
@@ -111,7 +111,8 @@ export async function initMultipart(user: SessionUser, input: CreateUploadInput 
       orderBy: { id: 'desc' },
     });
     if (twin && (twin.metadata as Meta).sourceDeleted !== true) {
-      const sourceKey = mediaSourceKey(twin);
+      // The uploaded original, not the served proxy: a transcoded video keeps it since phase 3.
+      const sourceKey = mediaOriginalKey(twin);
       const exists = await blobStore
         .statObject(sourceKey)
         .then((s) => s.size === input.size)

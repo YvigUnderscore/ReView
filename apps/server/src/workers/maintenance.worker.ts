@@ -3,7 +3,8 @@
 
 import { jobQueue, QUEUE_NAMES, type MaintenanceJobData } from '../lib/queues.js';
 import { logger } from '../lib/logger.js';
-import { getNumericSetting, SETTING_KEYS } from '../lib/settings.js';
+import { getDeletionGraceHours, getNumericSetting, SETTING_KEYS } from '../lib/settings.js';
+import { purgePendingDeletions } from '../lib/blob-store/index.js';
 import { purgeExpiredTrash } from '../lib/trash.js';
 import { purgeStaleUploads } from '../lib/staleUploads.js';
 import { purgeObsoleteDerived } from '../lib/derivedPurge.js';
@@ -41,6 +42,14 @@ async function runPurge(): Promise<void> {
   const uploads = await purgeStaleUploads();
   if (uploads.purged > 0)
     logger.info(`[Uploads] automatic purge: ${uploads.purged} abandoned upload(s) cleaned up.`);
+  // Objects whose deletion was requested more than the grace delay ago (the purges above only recorded theirs).
+  const objects = await purgePendingDeletions({
+    now: new Date(),
+    graceHours: await getDeletionGraceHours(),
+    onError: (err, row) =>
+      logger.warn({ err, key: row.key }, '[storage] pending deletion failed, retried on the next purge'),
+  });
+  if (objects.deleted > 0 || objects.failed > 0) logger.info(objects, '[storage] pending deletions purged');
   const keys = await purgeIdempotencyRecords();
   if (keys > 0) logger.info(`[API v1] purge: ${keys} idempotency key(s).`);
   // Logs its own result (and records it in the audit when it has deleted).

@@ -54,8 +54,11 @@ vi.mock('../../config/env.js', () => ({
   },
 }));
 
-import { blobStore } from './index.js';
+import { s3BlobStoreFromEnv } from './s3-from-env.js';
 import { PRESIGN_WINDOW_SECONDS, PRESIGN_CACHE_MAX } from './s3-blob-store.js';
+
+/** The adapter alone: these tests drive the S3 calls, not the storage rules of `index.ts`. */
+const blobStore = s3BlobStoreFromEnv();
 
 /** Options passed to the presigner on the last call that actually signed. */
 const lastSigningOptions = () => signed.mock.calls.at(-1)![2] as { expiresIn: number; signingDate: Date };

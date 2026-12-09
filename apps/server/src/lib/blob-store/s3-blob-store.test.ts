@@ -53,7 +53,10 @@ vi.mock('../../config/env.js', () => ({
   },
 }));
 
-import { blobStore } from './index.js';
+import { s3BlobStoreFromEnv } from './s3-from-env.js';
+
+/** The adapter alone: these tests drive the S3 calls, not the storage rules of `index.ts`. */
+const blobStore = s3BlobStoreFromEnv();
 
 const lastInput = () => (send.mock.calls.at(-1)![0] as { input: Record<string, unknown> }).input;
 

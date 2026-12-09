@@ -24,6 +24,25 @@ export const blobKeys = {
   thumbnailKey(mediaId: number, ext = 'webp'): string {
     return `derived/${mediaId}/thumbnail.${ext}`;
   },
+  /** Web proxy of a video, first transcode. */
+  proxyKey(mediaId: number): string {
+    return `derived/${mediaId}/proxy.mp4`;
+  },
+  /**
+   * Web proxy rebuilt for a media whose proxy is its only master (a video transcoded before the
+   * originals were kept): the rebuild writes here, a new key, and the master is never written over.
+   */
+  rebuiltProxyKey(mediaId: number, token: string): string {
+    return `derived/${mediaId}/proxy-${token}.mp4`;
+  },
+  /**
+   * Whether `key` is a preview the worker rebuilds from the original (proxies, HLS ladder, sprites,
+   * converted model), as opposed to what only a person can make (thumbnail chosen by hand, splat
+   * masks, reference images). A media whose original is not in the backup has lost these too.
+   */
+  isRebuildableDerived(key: string): boolean {
+    return REBUILDABLE_DERIVED.test(key);
+  },
   /** Non-destructive deletion mask of a splat (binary bitset): 10.G. */
   splatMaskKey(mediaId: number): string {
     return `derived/${mediaId}/splat-mask.bin`;
@@ -50,3 +69,7 @@ export const blobKeys = {
     return `entity-thumbs/department/${id}${ext}`;
   },
 };
+
+/** Previews the worker rebuilds from the original (see `blobKeys.isRebuildableDerived`). */
+const REBUILDABLE_DERIVED =
+  /^derived\/\d+\/(hls\/.+|proxy(-[\w-]+)?\.mp4|client\.mp4|proxy\.jpg|sprite\.jpg|timeline-sprite\.jpg|model\.glb)$/;

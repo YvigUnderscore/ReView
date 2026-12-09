@@ -4,6 +4,7 @@
 import type { MediaFile } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { blobStore } from '../lib/blob-store/index.js';
+import { urlUnlessNotInBackup } from '../lib/blob-store/not-in-backup.js';
 import { mediaViewKey } from './MediaService.js';
 import { findWithUrl } from './HdriService.js';
 import { resolveProjectSettingsById } from '../lib/projectSettings.js';
@@ -67,10 +68,12 @@ export async function buildClientMediaSource(media: MediaFile, projectId: number
   const clientKey = str(meta.clientProxyKey);
   const [url, glbUrl, splatMaskUrl, splatSubsetUrl, project, projectSettings, deliveryAspect, hdri] =
     await Promise.all([
-      blobStore.getPresignedGetUrl(clientKey ?? mediaViewKey(media)),
+      urlUnlessNotInBackup(blobStore.getPresignedGetUrl(clientKey ?? mediaViewKey(media))),
       // The GLB derivative belongs to the same media, hence to the same scope: a .fbx, .obj or .usd is
       // readable by no browser.
-      str(meta.glbKey) ? blobStore.getPresignedGetUrl(meta.glbKey as string) : Promise.resolve(null),
+      str(meta.glbKey)
+        ? urlUnlessNotInBackup(blobStore.getPresignedGetUrl(meta.glbKey as string))
+        : Promise.resolve(null),
       str(meta.splatMaskKey)
         ? blobStore.getPresignedGetUrl(meta.splatMaskKey as string)
         : Promise.resolve(null),
@@ -88,6 +91,8 @@ export async function buildClientMediaSource(media: MediaFile, projectId: number
   const usd = meta.model?.usd ?? null;
   return {
     url,
+    // The backup left the file out (`url` is then null): the guest sees the same message as the team.
+    notInBackup: media.notInBackup,
     // The slate only exists in the client derivative: the front end shifts its timestamps accordingly, so
     // that the guest and the artist talk about the same image.
     slateSec: clientKey && typeof meta.slateSec === 'number' ? meta.slateSec : 0,

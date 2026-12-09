@@ -34,6 +34,7 @@ vi.mock('../lib/queues.js', () => ({
 vi.mock('../lib/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../lib/settings.js', () => ({
   getNumericSetting: vi.fn(() => Promise.resolve(30)),
+  getDeletionGraceHours: vi.fn(() => Promise.resolve(48)),
   SETTING_KEYS: { TRASH_RETENTION_DAYS: 'trashRetentionDays' },
 }));
 vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
@@ -47,6 +48,7 @@ const purges = vi.hoisted(() => ({
   reconcile: vi.fn(),
   digests: vi.fn(),
   weekly: vi.fn(),
+  objects: vi.fn(),
 }));
 
 vi.mock('../lib/trash.js', () => ({ purgeExpiredTrash: purges.trash }));
@@ -57,6 +59,7 @@ vi.mock('../services/RetentionService.js', () => ({ sweepRetention: purges.reten
 vi.mock('../lib/mediaReconcile.js', () => ({ reconcileStuckMedia: purges.reconcile }));
 vi.mock('../services/DigestService.js', () => ({ sendDailyDigests: purges.digests }));
 vi.mock('../services/WeeklyReportService.js', () => ({ sendWeeklyReports: purges.weekly }));
+vi.mock('../lib/blob-store/index.js', () => ({ purgePendingDeletions: purges.objects }));
 
 import './maintenance.worker.js';
 
@@ -71,13 +74,22 @@ beforeEach(() => {
   purges.reconcile.mockImplementation(step('reconcile', 0));
   purges.digests.mockImplementation(step('digests', 0));
   purges.weekly.mockImplementation(step('weekly', 0));
+  purges.objects.mockImplementation(step('objects', { deleted: 0, failed: 0 }));
 });
 
 describe('maintenance.worker: purge pass', () => {
   it('reconciles frozen media on every pass, after the purges', async () => {
     await captured.processor?.({ data: { kind: 'purge' } });
     expect(purges.reconcile).toHaveBeenCalledTimes(1);
-    expect(steps.order).toEqual(['trash', 'derived', 'uploads', 'idempotency', 'retention', 'reconcile']);
+    expect(steps.order).toEqual([
+      'trash',
+      'derived',
+      'uploads',
+      'objects',
+      'idempotency',
+      'retention',
+      'reconcile',
+    ]);
   });
 
   it('does not reconcile from the send appointments', async () => {
@@ -85,5 +97,13 @@ describe('maintenance.worker: purge pass', () => {
     await captured.processor?.({ data: { kind: 'weekly-report' } });
     expect(purges.reconcile).not.toHaveBeenCalled();
     expect(steps.order).toEqual(['digests', 'weekly']);
+  });
+});
+
+describe('maintenance.worker: delayed object deletions', () => {
+  it('purges the deletions due under the studio grace delay, after the purges that record them', async () => {
+    await captured.processor?.({ data: { kind: 'purge' } });
+    expect(purges.objects).toHaveBeenCalledTimes(1);
+    expect(purges.objects).toHaveBeenCalledWith(expect.objectContaining({ graceHours: 48 }));
   });
 });

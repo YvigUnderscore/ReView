@@ -53,6 +53,7 @@ import {
 } from '../../lib/imageSequence.js';
 import { mediaJobProgress, type MediaJobProgress, type MediaJobStep } from '../../lib/mediaProgress.js';
 import { ignoreFailure } from '../../lib/ignoreFailure.js';
+import { legacyMasterKey } from '../../lib/mediaOriginal.js';
 import {
   probe,
   runFfmpeg,
@@ -370,7 +371,12 @@ interface JobContext {
   /** Original extension (assimp/ffmpeg detect the format by extension). */
   ext: string;
   sequence: MediaRecord['imageSequence'];
-  /** Source video deleted after a previous transcoding: the proxy stands in for it. */
+  /**
+   * Video transcoded before originals were kept: its original was deleted and this proxy is its only master. The
+   * job reads it and never writes over it.
+   */
+  masterKey: string | null;
+  /** `masterKey` is set: there is no original to scan or checksum. */
   sourceGone: boolean;
   /** Metadata being built, written back at the end of the step that completes the media. */
   metadata: Record<string, unknown>;
@@ -421,13 +427,15 @@ async function fetchSource(
   // works then on an ordinary video, without knowing where it came from. A `reprocess` always starts again from the frames, never from the proxy: unlike a video, the
   // original deliverable is always there.
   const sequence = media.imageSequence;
-  // Source video deleted after transcoding (space saving): a `reprocess` starts again from the MP4 proxy — the only "source" file remaining.
-  const sourceGone = !sequence && metadata.sourceDeleted === true && typeof metadata.proxyKey === 'string';
+  // A video transcoded before originals were kept lost its original: a `reprocess` starts again from its master proxy, the only
+  // "source" file remaining, and never writes over it (`produceProxyAndThumbnail`).
+  const masterKey = sequence ? null : legacyMasterKey(metadata);
+  const sourceGone = masterKey !== null;
   // Keep the original extension (assimp/ffmpeg detect the format by extension)
   const ext = sourceGone ? '.mp4' : extname(media.originalName) || '.bin';
   const src = sequence ? join(dir, SEQUENCE_MASTER_FILENAME) : join(dir, `src${ext}`);
   if (sequence) await buildSequenceMaster(mediaId, sequence, dir, src, report);
-  else await blobStore.downloadToFile(sourceGone ? (metadata.proxyKey as string) : media.storageKey, src);
+  else await blobStore.downloadToFile(masterKey ?? media.storageKey, src);
 
   // End-to-end checksum (37.B): the sha256 announced by the client must match the downloaded file (network/storage corruption → FAILED, never false derivatives).
   if (!sequence && !sourceGone && typeof metadata.contentHash === 'string') {
@@ -438,7 +446,7 @@ async function fetchSource(
       );
     }
   }
-  return { mediaId, media, dir, src, ext, sequence, sourceGone, metadata, report };
+  return { mediaId, media, dir, src, ext, sequence, masterKey, sourceGone, metadata, report };
 }
 
 /**
@@ -615,8 +623,20 @@ async function produceProxyAndThumbnail(job: VideoJob): Promise<{ proxyPath: str
       },
     ),
   );
-  const proxyKey = `derived/${mediaId}/proxy.mp4`;
+  // The master proxy of a video whose original was deleted is never written over: the rebuild gets a new key, the
+  // master stays byte-identical (a backup copies an object once and never again), and the previous REBUILT proxy goes.
+  const previousProxy = typeof metadata.proxyKey === 'string' ? metadata.proxyKey : null;
+  const proxyKey = job.masterKey
+    ? blobKeys.rebuiltProxyKey(mediaId, Date.now().toString(36))
+    : blobKeys.proxyKey(mediaId);
   await blobStore.uploadFile(proxyKey, proxyPath, 'video/mp4');
+  if (job.masterKey) {
+    metadata.masterKey = job.masterKey;
+    if (previousProxy && previousProxy !== job.masterKey)
+      await blobStore
+        .remove({ key: previousProxy })
+        .catch(ignoreFailure('[ffmpeg] previous rebuilt proxy cleanup failed', { mediaId }));
+  }
   metadata.proxyKey = proxyKey;
 
   const thumbPath = join(dir, 'thumb.jpg');
@@ -803,16 +823,16 @@ async function produceWaveform(job: VideoJob): Promise<void> {
 }
 
 /**
- * All the derivatives are produced: the original source is no longer used — deleted to free up space (the flag is set
- * BEFORE the delete: if the delete fails, only the space is not recovered, the URLs already point to the proxy).
+ * All the derivatives are produced: the review now plays the proxy (`proxyServed`, read by `mediaSourceKey`), and the
+ * camera original stays where it was uploaded. It is the reference file: the one the backup keeps, and the one a
+ * rebuild starts again from. Nothing is deleted here.
  *
- * Image sequence: the flag says "the source key is no longer what we serve" — `mediaSourceKey` therefore returns the
- * proxy, and the review, the client share and A/B receive a video. But NOTHING is deleted: the manifest and the original
- * frames stay under their prefix, the only reference deliverables, served by `GET /api/media/sequence/:id/frames`.
+ * Image sequence: same flag, same effect — the review, the client share and A/B receive a video, while the manifest and
+ * the original frames stay under their prefix, served by `GET /api/media/sequence/:id/frames`.
  */
 async function completeTranscode(job: VideoJob, thumbKey: string): Promise<void> {
-  const { mediaId, media, metadata } = job;
-  metadata.sourceDeleted = true;
+  const { mediaId, metadata } = job;
+  metadata.proxyServed = true;
   await prisma.mediaFile.update({
     where: { id: mediaId },
     data: {
@@ -821,10 +841,6 @@ async function completeTranscode(job: VideoJob, thumbKey: string): Promise<void>
       metadata: metadata as Prisma.InputJsonObject,
     },
   });
-  if (!job.sourceGone && !job.sequence)
-    await blobStore
-      .remove({ key: media.storageKey })
-      .catch((err) => logger.warn({ err }, `[ffmpeg.worker] source deletion failed media=${mediaId}`));
 }
 
 /** Image: probes dimensions + thumbnail (+ web proxy if the browser cannot read it). */

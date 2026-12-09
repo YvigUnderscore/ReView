@@ -10,6 +10,7 @@ import { responseTypeFromKey } from './read-policy.js';
 interface StoredBlob {
   body: Buffer;
   contentType: string;
+  modifiedAt: Date;
 }
 
 /**
@@ -23,6 +24,9 @@ export class MemoryBlobStore implements BlobStore {
   readonly refuseKeys = new Set<string>();
   private uploads = new Map<string, { key: string; contentType: string; parts: Map<number, Buffer> }>();
   private nextUploadId = 1;
+
+  /** @param now Clock stamped on every write; a test moves it to exercise the delayed purge. */
+  constructor(private readonly now: () => Date = () => new Date()) {}
 
   ping(): Promise<boolean> {
     return Promise.resolve(true);
@@ -73,7 +77,7 @@ export class MemoryBlobStore implements BlobStore {
       const upload = this.upload(uploadId);
       const ordered = parts.slice().sort((a, b) => a.partNumber - b.partNumber);
       const body = Buffer.concat(ordered.map((p) => upload.parts.get(p.partNumber) ?? Buffer.alloc(0)));
-      this.objects.set(key, { body, contentType: upload.contentType });
+      this.objects.set(key, { body, contentType: upload.contentType, modifiedAt: this.now() });
       this.uploads.delete(uploadId);
     });
   }
@@ -86,13 +90,19 @@ export class MemoryBlobStore implements BlobStore {
   copyObject(srcKey: string, destKey: string): Promise<void> {
     return this.later(() => {
       const src = this.get(srcKey);
-      this.objects.set(destKey, { body: Buffer.from(src.body), contentType: src.contentType });
+      this.objects.set(destKey, {
+        body: Buffer.from(src.body),
+        contentType: src.contentType,
+        modifiedAt: this.now(),
+      });
     });
   }
 
   setObjectContentType(key: string, contentType: string): Promise<void> {
     return this.later(() => {
-      this.get(key).contentType = safeUploadContentType(contentType);
+      const blob = this.get(key);
+      blob.contentType = safeUploadContentType(contentType);
+      blob.modifiedAt = this.now();
     });
   }
 
@@ -107,7 +117,11 @@ export class MemoryBlobStore implements BlobStore {
 
   async putObject(key: string, body: Buffer | Readable, contentType: string): Promise<void> {
     const bytes = Buffer.isBuffer(body) ? body : await collect(body);
-    this.objects.set(key, { body: bytes, contentType: safeUploadContentType(contentType) });
+    this.objects.set(key, {
+      body: bytes,
+      contentType: safeUploadContentType(contentType),
+      modifiedAt: this.now(),
+    });
   }
 
   async uploadFile(key: string, srcPath: string, contentType: string): Promise<void> {
@@ -133,7 +147,7 @@ export class MemoryBlobStore implements BlobStore {
   statObject(key: string): Promise<BlobStat> {
     return this.later(() => {
       const blob = this.get(key);
-      return { size: blob.body.length, contentType: blob.contentType };
+      return { size: blob.body.length, contentType: blob.contentType, lastModified: blob.modifiedAt };
     });
   }
 
@@ -141,7 +155,7 @@ export class MemoryBlobStore implements BlobStore {
     const keys = [...this.objects.keys()].filter((k) => k.startsWith(prefix)).sort();
     for (const key of keys) {
       const blob = this.objects.get(key);
-      if (blob) yield { key, size: blob.body.length };
+      if (blob) yield { key, size: blob.body.length, lastModified: blob.modifiedAt };
       await Promise.resolve();
     }
   }
