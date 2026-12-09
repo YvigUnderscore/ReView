@@ -205,6 +205,10 @@ jobs:
           docker exec -e MC_HOST_ci \
             minio mc mb --ignore-existing ci/review
 
+      # The storage-rules integration test runs the worker's transcode on a one-second clip
+      # (`src/integration/storage-rules.itest.ts`): it needs the same ffmpeg the worker image ships.
+      - name: Installer ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
 
       # Both packages: the backend test run also covers the root scripts (scripts/**/*.test.mjs),
       # some of which read the frontend's installed packages.
