@@ -19,9 +19,9 @@ the browser cannot reach MinIO.
 |---------|---------------|------|
 | `postgres` | `postgres:18.7-alpine` (pinned by digest) | Primary database (Prisma schema). No host port in the base file |
 | `minio` | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` (community fork of MinIO, pinned, override with `MINIO_VERSION`) | S3-compatible object storage for every binary — originals, HLS renditions, thumbnails, attachments, HDRIs |
-| `redis` | `redis:7-alpine` | BullMQ queue backend. No host port in the base file, and **no password** |
+| `redis` | `redis:7-alpine` | Pub/sub between processes, rate limiting, presence and live rooms (jobs live in PostgreSQL). No host port in the base file, and **no password** |
 | `backend` | built from `apps/server/` | Express 5 API + Socket.io realtime server. Host port `BPORT` → container `3000` |
-| `worker` | built from `apps/server/`, `command: node dist/workers/ffmpeg.worker.js` | One process, six BullMQ consumers (below). No HTTP port; metrics on `9101`, internal only |
+| `worker` | built from `apps/server/`, `command: node dist/workers/ffmpeg.worker.js` | One process, six queue consumers (below). No HTTP port; metrics on `9101`, internal only |
 | `frontend` | built from `apps/web/Dockerfile` (context = repo root) | React app built by Vite, served by nginx; proxies `/api/` and `/socket.io/` to the backend. Host port `PORT` → container `80` |
 
 `backend` and `worker` are built from the **same** image definition. Only the worker passes
@@ -121,7 +121,7 @@ ShotGrid development simulator running on the host machine is reachable.
    `nginx`, which additionally caches HLS segments (`proxy_cache review_hls`, 2 h) so a room
    full of reviewers scrubbing the same shot does not hit object storage once per person. See
    [HLS delivery](../infrastructure/hls-delivery.md).
-4. **On finalize**, the backend enqueues a processing job in **Redis**; the **worker** picks it
+4. **On finalize**, the backend enqueues a processing job in **PostgreSQL**; the **worker** picks it
    up (FFmpeg, Blender, assimp…), writes derived files back to MinIO and moves the media
    through `UPLOADING → PROCESSING → READY | FAILED`.
 5. **Realtime events** — presence, notifications, media status, live review — are pushed over
@@ -133,7 +133,7 @@ ShotGrid development simulator running on the host machine is reachable.
 |--------|---------|-----------------------------------|
 | `pgdata` | PostgreSQL data | yes (`pg_dump -Fc`) |
 | `miniodata` | All media objects | yes (incremental mirror + hard-linked snapshot; `BACKUP_MODE=archive` for a whole-volume tar) |
-| `redisdata` | Queue state | no — rebuildable |
+| `redisdata` | Volatile state (pub/sub, counters, presence) | no — rebuildable |
 | `clamav_db` | ClamAV virus database (profile) | no |
 | `prometheus_data` | Metrics TSDB (profile) | no |
 | `grafana_data` | Grafana state (profile) | no |
@@ -176,7 +176,7 @@ docker compose down                              # stop (volumes are kept)
 docker compose down -v                           # stop AND destroy all data
 ```
 
-Scaling the worker — it is stateless and pulls from the same Redis:
+Scaling the worker — it is stateless and pulls from the same job queue in PostgreSQL:
 
 ```bash
 docker compose up -d --scale worker=3

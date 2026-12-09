@@ -9,8 +9,8 @@ import { jobQueue, QUEUE_NAMES, type MediaJobData } from './queues.js';
 /**
  * Reconciliation of media stuck in `PROCESSING`.
  *
- * A worker killed in the middle of a transcode loses its BullMQ lock. The first stall replays the job, but on the second
- * (`maxStalledCount: 1`) BullMQ fails it **outside the application path**: the media stays `PROCESSING`, without
+ * A worker killed in the middle of a transcode stops beating its heartbeat. The queue replays the job, but once its
+ * attempts are spent it fails it **outside the application path**: the media stays `PROCESSING`, without
  * `processingError`, indistinguishable from a job still running. No query swept this state — a media lost that way was
  * lost for good.
  *
@@ -77,7 +77,7 @@ export interface LiveMediaJobs {
   /** Media still having a live job. */
   ids: Set<number>;
   /**
-   * False as soon as the read reaches the ceiling. BullMQ applies the range state by state: one cannot distinguish, in
+   * False as soon as the read reaches the ceiling. The list is bounded across states: one cannot distinguish, in
    * the flattened result, a saturated state from a sum of loaded states — so we do not distinguish, we abstain.
    * Believing "no job" on a possibly partial read would condemn a media whose processing is simply waiting its turn,
    * and that is irrecoverable: the media goes to FAILED under the artist's eyes.

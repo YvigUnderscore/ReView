@@ -1,18 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-// No Redis connection in a unit test: only the declaration of the queues interests us (their name, their
-// metric label and their completeness).
-vi.mock('bullmq', () => ({
-  Queue: class {
-    constructor(public readonly name: string) {}
-  },
-}));
-
-// Deferred import (and not a top-level `await`, forbidden by the project's TS target): the bullmq mock must
-// be in place before the module declares its queues.
+// Importing the module opens no connection: the queue starts on first use.
 let mod: typeof import('./queues.js');
 beforeAll(async () => {
   mod = await import('./queues.js');

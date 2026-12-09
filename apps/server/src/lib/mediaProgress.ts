@@ -25,7 +25,7 @@ export type MediaJobStep =
   | 'scan'
   | 'done';
 
-/** State published on the BullMQ job (serialised as-is in Redis). */
+/** State reported on the media job (stored as-is beside the job). */
 export interface MediaJobProgress {
   step: MediaJobStep;
   /** Global percentage, integer, 0-100. */

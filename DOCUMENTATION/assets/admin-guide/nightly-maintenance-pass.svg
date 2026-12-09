@@ -67,7 +67,7 @@
   <text class="l" x="120" y="126" text-anchor="middle">then every 24 h</text>
 
   <rect class="panel-o" x="30" y="148" width="180" height="100" rx="9"/>
-  <text class="d" x="120" y="172" text-anchor="middle">repeatable BullMQ job</text>
+  <text class="d" x="120" y="172" text-anchor="middle">recurring queue job</text>
   <text class="d" x="120" y="188" text-anchor="middle">on the maintenance queue:</text>
   <text class="d" x="120" y="204" text-anchor="middle">survives restarts, fires</text>
   <text class="d" x="120" y="220" text-anchor="middle">once across replicas,</text>

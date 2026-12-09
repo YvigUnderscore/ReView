@@ -8,7 +8,7 @@ import { Role } from '../generated/prisma/client.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { requireRole } from '../middleware/rbac.js';
 import { validate } from '../middleware/validate.js';
-import { jobQueue, QUEUE_NAMES } from '../lib/queues.js';
+import { jobQueue, QUEUE_LABELS, type QueueLabel } from '../lib/queues.js';
 import { logAudit } from '../services/AuditService.js';
 import { badRequest, notFound } from '../lib/errors.js';
 
@@ -16,17 +16,17 @@ import { badRequest, notFound } from '../lib/errors.js';
 const router = Router();
 router.use(authenticate, requireRole(Role.ADMIN));
 
-/** Dashboard key → queue name (`media` is the historical label of `media-processing`). */
-const QUEUES: Record<string, string> = {
-  media: QUEUE_NAMES.MEDIA,
-  'storage-cleanup': QUEUE_NAMES.STORAGE_CLEANUP,
-  webhooks: QUEUE_NAMES.WEBHOOKS,
-};
+/** Dashboard key → queue name: every queue, under its metrics label (`media` is `media-processing`). */
+const QUEUES = Object.fromEntries(
+  Object.entries(QUEUE_LABELS).map(([label, definition]) => [label, definition.name]),
+) as Record<QueueLabel, string>;
+
+const QUEUE_KEYS = Object.keys(QUEUES) as [QueueLabel, ...QueueLabel[]];
 
 /** Failed jobs deleted per clean-up request. */
 const CLEAN_FAILED_MAX = 1000;
 
-const queueParam = z.object({ queue: z.enum(['media', 'storage-cleanup', 'webhooks']) });
+const queueParam = z.object({ queue: z.enum(QUEUE_KEYS) });
 
 const jobView = (j: JobRecord) => ({
   id: j.id || null,
@@ -64,7 +64,7 @@ router.post(
   '/:queue/:id/retry',
   validate({ params: queueParam.extend({ id: z.string().max(100) }) }),
   async (req, res) => {
-    const queue = QUEUES[String(req.params.queue)]!;
+    const queue = QUEUES[String(req.params.queue) as QueueLabel];
     const job = await jobQueue.getJob(queue, String(req.params.id));
     if (!job) throw notFound('Job not found');
     const outcome = await jobQueue.retry(queue, job.id);
@@ -82,7 +82,10 @@ router.post(
 
 // POST /api/admin/jobs/:queue/clean-failed — purges the failed jobs of the queue
 router.post('/:queue/clean-failed', validate({ params: queueParam }), async (req, res) => {
-  const removed = await jobQueue.cleanFailed(QUEUES[String(req.params.queue)]!, CLEAN_FAILED_MAX);
+  const removed = await jobQueue.cleanFailed(
+    QUEUES[String(req.params.queue) as QueueLabel],
+    CLEAN_FAILED_MAX,
+  );
   logAudit({
     userId: requireUser(req).id,
     action: 'JOBS_CLEAN_FAILED',

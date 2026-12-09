@@ -220,7 +220,7 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   app.use(express.json({ limit: BODY_LIMIT_BYTES }));
   app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT_BYTES }));
 
-  // Prometheus metrics (37.G): HTTP histogram + BullMQ gauges.
+  // Prometheus metrics (37.G): HTTP histogram + job queue gauges.
   app.use(httpMetrics);
   startQueueMetrics();
   app.get('/metrics', async (req, res) => {
@@ -345,7 +345,7 @@ export const buildExpressApp = (options: CreateAppOptions = {}): Express => {
   app.use('/api/unsubscribe', unsubscribeRoutes);
   app.use('/api/admin/webhooks', webhooksRoutes); // outgoing webhooks (36.D)
   app.use('/api/admin/service-tokens', serviceTokensRoutes); // machine identities (API v1)
-  app.use('/api/admin/jobs', jobsRoutes); // dashboard BullMQ (37.C)
+  app.use('/api/admin/jobs', jobsRoutes); // jobs dashboard (37.C)
   app.use('/api/admin/ops', adminOpsRunsRoutes); // command and tracking of an operation (49)
   app.use('/api/admin/ops', adminOpsRoutes); // running version, releases, backups (49)
   app.use('/api/admin', adminExplorerRoutes); // detailed entity records (admin rework)

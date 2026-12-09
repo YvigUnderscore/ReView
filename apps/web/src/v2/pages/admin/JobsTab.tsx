@@ -26,9 +26,14 @@ const QUEUE_LABEL_KEY: Record<string, MessageKey> = {
   media: 'jobs.ffmpeg',
   'storage-cleanup': 'jobs.storageCleanup',
   webhooks: 'jobs.webhooks',
+  'timeline-export': 'jobs.timelineExport',
+  shotgrid: 'jobs.shotgrid',
+  maintenance: 'jobs.maintenance',
+  'spatial-thumb': 'jobs.spatialThumb',
+  'ocio-bake': 'jobs.ocioBake',
 };
 
-/** BullMQ dashboard (37.C): queue state, failed jobs (retry), purge. */
+/** Jobs dashboard (37.C): state of every queue, failed jobs (retry), purge. */
 export default function JobsTab() {
   const t = useT();
   const qc = useQueryClient();

@@ -9,45 +9,18 @@ import { EventEmitter } from 'node:events';
  *
  * The 297 lines of this worker had no test: neither Redis, ffmpeg nor MinIO are
  * available in a unit suite, and nothing pure is exported from it. We therefore capture the
- * processor that the worker hands to BullMQ and call it directly, with ffmpeg and storage
+ * handler that the worker hands to the job queue and call it directly, with ffmpeg and storage
  * doubled. What is checked is what the file promises: a master lasting exactly
  * as long as the timeline (missing shots become title cards, they do not vanish),
  * a card without text rather than a lost export when `drawtext` is missing, and the
  * temporary directory removed even on failure.
  */
 
-type Processor = (job: {
-  data: { timelineId: number };
-  updateProgress: (p: number) => Promise<void>;
-}) => Promise<void>;
-
-// `vi.hoisted`: the factories of `vi.mock` are hoisted above the declarations.
-const captured = vi.hoisted((): { processor?: Processor } => ({}));
-
-vi.mock('bullmq', () => ({
-  Worker: class {
-    constructor(
-      readonly name: string,
-      processor: Processor,
-      readonly opts: unknown,
-    ) {
-      captured.processor = processor;
-    }
-    on() {
-      return this;
-    }
-    run() {
-      return Promise.resolve();
-    }
-  },
-  // `JobService` builds its queues at import time: without this double, it would open Redis.
-  Queue: class {
-    constructor(readonly name: string) {}
-    add() {
-      return Promise.resolve({});
-    }
-  },
-}));
+// The process's job queue, recording the handler the worker registers.
+vi.mock('../lib/queues.js', async (importOriginal) => {
+  const { createRecordingJobQueue } = await import('../lib/job-queue/recording-job-queue.js');
+  return { ...(await importOriginal<object>()), jobQueue: createRecordingJobQueue() };
+});
 
 /** Each ffmpeg call succeeds unless `ffmpegFails` carries an error for that step. */
 const ffmpegCalls: { inputs: string[]; output: string }[] = [];
@@ -133,6 +106,9 @@ vi.mock('../lib/logger.js', () => ({
 vi.mock('./shutdown.js', () => ({ registerWorkerShutdown: vi.fn() }));
 
 import './timelineExport.worker.js';
+import { jobQueue } from '../lib/queues.js';
+import type { RecordingJobQueue } from '../lib/job-queue/recording-job-queue.js';
+import { JobAbortedError } from '../lib/jobSignal.js';
 import { blobStore } from '../lib/blob-store/index.js';
 import { exportPlan } from '../services/TimelineService.js';
 import { logger } from '../lib/logger.js';
@@ -150,13 +126,15 @@ const plan = (segments: { shotCode: string; duration: number; storageKey: string
 /** Runs the worker's processor and returns the sequence of reported progress values. */
 async function runJob(timelineId = 7): Promise<number[]> {
   const progress: number[] = [];
-  await captured.processor!({
-    data: { timelineId },
-    updateProgress: (p: number) => {
-      progress.push(p);
-      return Promise.resolve();
+  await (jobQueue as RecordingJobQueue).run(
+    'timeline-export',
+    { timelineId },
+    {
+      onProgress: (p) => {
+        if (typeof p === 'number') progress.push(p);
+      },
     },
-  });
+  );
   return progress;
 }
 
@@ -241,5 +219,29 @@ describe('timelineExport.worker — exporting an edit', () => {
     await expect(runJob()).rejects.toThrow(/ffmpeg exploded/);
     // The worker's `finally`: without it, every failure would leave a whole edit on disk.
     expect(removed.some((p) => p.includes('review-timeline-'))).toBe(true);
+  });
+
+  it('stops when its job is aborted, for a shot and for a card, and cleans up', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const run = () =>
+      (jobQueue as RecordingJobQueue).run(
+        'timeline-export',
+        { timelineId: 7 },
+        { signal: controller.signal },
+      );
+
+    vi.mocked(exportPlan).mockResolvedValue(
+      plan([{ shotCode: 'SH010', duration: 2, storageKey: 'media/1.mov' }]),
+    );
+    await expect(run()).rejects.toBeInstanceOf(JobAbortedError);
+
+    vi.mocked(exportPlan).mockResolvedValue(plan([{ shotCode: 'SH020', duration: 2, storageKey: null }]));
+    await expect(run()).rejects.toBeInstanceOf(JobAbortedError);
+
+    // The card is not tried again without text: one spawn, killed.
+    expect(spawnCalls).toHaveLength(1);
+    expect(vi.mocked(blobStore.uploadFile)).not.toHaveBeenCalled();
+    expect(removed.filter((p) => p.includes('review-timeline-'))).toHaveLength(2);
   });
 });

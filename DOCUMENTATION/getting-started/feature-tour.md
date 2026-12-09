@@ -2,7 +2,7 @@
 
 *Everything ReView can do, in one page — with a link to the guide for each of them.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 ReView is a collaborative media review platform for VFX studios, post-production teams and
 creative departments. One instance serves one studio: projects, media, review, tasks,
@@ -166,7 +166,7 @@ this documentation, served inside the application at `/docs`.
 ## Operations
 
 A single Docker Compose stack — PostgreSQL, MinIO, Redis, backend, worker, frontend, plus
-optional Prometheus, Grafana and ClamAV. FFmpeg workers on BullMQ produce multi-rendition HLS
+optional Prometheus, Grafana and ClamAV. FFmpeg workers on a PostgreSQL-backed job queue produce multi-rendition HLS
 (with optional NVENC), thumbnails and sprites, 3D conversions and splat operations. Uploads are
 resumable and deduplicated by SHA-256. Backups, restore, health probes, metrics and a scripted
 installer and updater with rollback complete the set.

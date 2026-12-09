@@ -14,6 +14,22 @@ import { parseSettings } from './shotgridSettings.js';
  * connection to "polling" polled nothing until the next deployment.
  */
 
+const SECONDS_PER_MINUTE = 60;
+/** Polling periods under a minute the queue can keep: those that divide a minute. */
+const SUB_MINUTE_PERIODS_S = [30, 20, 15] as const;
+
+/**
+ * The polling period sent to the queue. A period under a minute must divide a minute (the queue fires it on
+ * the clock), so 45 s polls every 30 s: more often than asked, never less. From a minute up, as set.
+ */
+export function pollPeriodMs(pollingIntervalSec: number): number {
+  const seconds =
+    pollingIntervalSec >= SECONDS_PER_MINUTE
+      ? pollingIntervalSec
+      : (SUB_MINUTE_PERIODS_S.find((period) => period <= pollingIntervalSec) ?? SUB_MINUTE_PERIODS_S[2]);
+  return seconds * 1000;
+}
+
 /**
  * (Re)sets the periodic jobs from each connection's settings.
  * Called at startup and after any settings change: a connection switched from webhook to polling must see its rhythm change without a restart.
@@ -35,7 +51,7 @@ export async function scheduleShotgridJobs(): Promise<void> {
         QUEUE_NAMES.SHOTGRID,
         `sgpoll-${conn.id}`,
         { kind: 'poll', connectionId: conn.id } satisfies ShotgridJobData,
-        { name: 'poll', everyMs: settings.pollingIntervalSec * 1000, keepCompleted: { count: 20 } },
+        { name: 'poll', everyMs: pollPeriodMs(settings.pollingIntervalSec) },
       );
     }
 
@@ -44,7 +60,7 @@ export async function scheduleShotgridJobs(): Promise<void> {
         QUEUE_NAMES.SHOTGRID,
         `sgreconcile-${conn.id}`,
         { kind: 'reconcile', projectId: conn.projectId } satisfies ShotgridJobData,
-        { name: 'reconcile', cron: `0 ${settings.reconcile.hour} * * *`, keepCompleted: { count: 20 } },
+        { name: 'reconcile', cron: `0 ${settings.reconcile.hour} * * *` },
       );
     }
   }
@@ -69,7 +85,6 @@ export async function catchUpOnBoot(): Promise<void> {
         name: 'reconcile',
         delayMs: delay,
         key: `sgboot-${conn.id}-${Date.now()}`,
-        keepCompleted: { count: 20 },
       },
     );
     delay += 15_000;

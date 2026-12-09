@@ -66,7 +66,6 @@ export async function scheduleMaintenanceJobs(digestHour: number): Promise<void>
     {
       name: 'daily-digest',
       cron: dailyDigestPattern(digestHour),
-      keepCompleted: { count: 20 },
     },
   );
 
@@ -77,26 +76,22 @@ export async function scheduleMaintenanceJobs(digestHour: number): Promise<void>
     {
       name: 'weekly-report',
       cron: weeklyReportPattern(digestHour),
-      keepCompleted: { count: 20 },
     },
   );
 
   await jobQueue.schedule(queue, MAINTENANCE_JOB_IDS.purge, { kind: 'purge' } satisfies MaintenanceJobData, {
     name: 'purge',
     everyMs: PURGE_EVERY_MS,
-    keepCompleted: { count: 20 },
   });
 
   // A purge run shortly after start-up, as the 60 s `setTimeout` did: an instance restarted after a long outage must
   // not wait until tomorrow to empty an expired trash. Purges are idempotent.
-  // The identifier is stable but the job is erased as soon as it completes: two close restarts run only one purge, and
-  // the next one can arm it again.
+  // The key holds only while the job waits or runs: two close restarts run only one purge, and the next one can arm
+  // it again.
   await jobQueue.enqueue(queue, { kind: 'purge' } satisfies MaintenanceJobData, {
     name: 'purge',
     delayMs: PURGE_BOOT_DELAY_MS,
     key: MAINTENANCE_JOB_IDS.purgeBoot,
-    keepCompleted: { count: 0 },
-    keepFailed: { count: 0 },
   });
 
   logger.info(

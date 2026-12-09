@@ -20,6 +20,7 @@ import {
 } from '../lib/timelineExport.js';
 import { exportPlan, type ExportSegment } from '../services/TimelineService.js';
 import { FfmpegTimeoutError, ffmpegTimeoutMs } from '../lib/ffmpegTimeout.js';
+import { JobAbortedError, onJobAbort, withJobSignal } from '../lib/jobSignal.js';
 import { registerWorkerShutdown } from './shutdown.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
 
@@ -56,6 +57,7 @@ function encodeSource(
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
+      stopListening();
       try {
         cmd.kill('SIGKILL');
       } catch {
@@ -64,20 +66,35 @@ function encodeSource(
       reject(new FfmpegTimeoutError(label, timeoutMs));
     }, timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
+    let stopListening = (): void => undefined;
     cmd
       .on('end', () => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         resolve();
       })
       .on('error', (err: Error) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         reject(err);
       })
       .run();
+    // Once the process runs, an aborted job takes it with it (`lib/jobSignal.ts`).
+    stopListening = onJobAbort(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        cmd.kill('SIGKILL');
+      } catch {
+        // Process already dead: nothing to do.
+      }
+      reject(new JobAbortedError(label));
+    });
   });
 }
 
@@ -94,10 +111,12 @@ function runFfmpeg(args: string[], label: string, timeoutMs: number): Promise<vo
     const child = spawn(process.env.FFMPEG_PATH || 'ffmpeg', args, { windowsHide: true });
     let stderr = '';
     let settled = false;
+    let stopListening = (): void => undefined;
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      stopListening();
       fn();
     };
     const timer = setTimeout(() => {
@@ -105,6 +124,11 @@ function runFfmpeg(args: string[], label: string, timeoutMs: number): Promise<vo
       finish(() => reject(new FfmpegTimeoutError(label, timeoutMs)));
     }, timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
+    // The child already runs: an aborted job takes it with it (`lib/jobSignal.ts`).
+    stopListening = onJobAbort(() => {
+      child.kill('SIGKILL');
+      finish(() => reject(new JobAbortedError(label)));
+    });
     // ffmpeg's error output is verbose: only its tail is useful for diagnosis.
     child.stderr.on('data', (chunk: Buffer) => {
       stderr = (stderr + chunk.toString()).slice(-4000);
@@ -135,6 +159,8 @@ async function encodePlaceholder(
   try {
     await encodePlaceholderWith(output, profile, shotCode, duration, true);
   } catch (err) {
+    // An aborted job is over: no second card.
+    if (err instanceof JobAbortedError) throw err;
     logger.warn({ err }, `[timelineExport.worker] card without text for ${shotCode}`);
     await encodePlaceholderWith(output, profile, shotCode, duration, false);
   }
@@ -194,6 +220,7 @@ function concatSegments(listFile: string, output: string, timeoutMs: number): Pr
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
+      stopListening();
       try {
         cmd.kill('SIGKILL');
       } catch {
@@ -202,20 +229,35 @@ function concatSegments(listFile: string, output: string, timeoutMs: number): Pr
       reject(new FfmpegTimeoutError('concat', timeoutMs));
     }, timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
+    let stopListening = (): void => undefined;
     cmd
       .on('end', () => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         resolve();
       })
       .on('error', (err: Error) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         reject(err);
       })
       .run();
+    // Once the process runs, an aborted job takes it with it (`lib/jobSignal.ts`).
+    stopListening = onJobAbort(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        cmd.kill('SIGKILL');
+      } catch {
+        // Process already dead: nothing to do.
+      }
+      reject(new JobAbortedError('concat'));
+    });
   });
 }
 
@@ -274,12 +316,14 @@ async function handle(timelineId: number, onProgress: (percent: number) => void)
 export const timelineExportWorker = jobQueue.work<TimelineExportJobData>(
   QUEUE_NAMES.TIMELINE_EXPORT,
   (job) =>
-    handle(job.data.timelineId, (percent) => {
-      // Best effort: a lost progress update does not doom the export.
-      void job
-        .reportProgress(percent)
-        .catch(ignoreFailure('[timeline-export] progress update failed', { jobId: job.id }));
-    }),
+    withJobSignal(job.signal, () =>
+      handle(job.data.timelineId, (percent) => {
+        // Best effort: a lost progress update does not doom the export.
+        void job
+          .reportProgress(percent)
+          .catch(ignoreFailure('[timeline-export] progress update failed', { jobId: job.id }));
+      }),
+    ),
   // Only one export at a time: each job encodes a whole film; parallelizing them
   // would saturate the machine that also serves the ongoing transcodes.
   { concurrency: 1 },

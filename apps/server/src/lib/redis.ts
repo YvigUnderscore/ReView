@@ -12,9 +12,7 @@ import { registerShutdownTask, SHUTDOWN_PHASE } from './gracefulShutdown.js';
  *
  * Two uses coexist here:
  *
- *  1. `redisConnectionOptions` — **options** (not an instance) for BullMQ, which creates its own client with its bundled version of ioredis;
- *     supplying an instance would bring two copies of ioredis into conflict (dual-package hazard).
- *     `maxRetriesPerRequest: null` is required by the BullMQ workers.
+ *  1. `redisConnectionOptions` — **options** (not an instance) for the worker-event channel, which opens its own clients.
  *
  *  2. **Support for volatile state** (rate limiter, presence, live rooms, identity cache): one command client, one multiplexed subscriber client,
  *     one shared heartbeat. All this state used to live in process memory — two replicas doubled the quotas, and a restart erased the live rooms.
@@ -202,7 +200,7 @@ export async function runHeartbeat(): Promise<void> {
 
 /**
  * Registers a periodic job local to the process: refreshing the expiry leases of this process's entries, and reconciling the read mirrors. It is not a
- * scheduled job (those are in the BullMQ queue): it only makes sense in the process holding the connections, and must not run twice.
+ * scheduled job (those are in the job queue): it only makes sense in the process holding the connections, and must not run twice.
  */
 export function onHeartbeat(task: () => Promise<void>): void {
   heartbeatTasks.add(task);

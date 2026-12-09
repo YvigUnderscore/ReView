@@ -30,7 +30,7 @@ export interface PurgeConfig {
 export const jobsKey = qk.admin('jobs');
 export const derivedPurgeKey = qk.admin('derived-purge');
 
-/** BullMQ queues, polled every five seconds while the tab is open. */
+/** Job queues, polled every five seconds while the tab is open. */
 export function useJobsQuery() {
   return useQuery({
     queryKey: jobsKey,

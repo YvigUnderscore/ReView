@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { QueueDefinition } from '@review/core-server';
-import { redisConnectionOptions } from './redis.js';
-import { createBullmqJobQueue } from './bullmqJobQueue.js';
+import { env } from '../config/env.js';
+import { createPgBossJobQueue } from './job-queue/pg-boss-job-queue.js';
 
 /**
- * Job queues, behind the `JobQueue` port of `@review/core-server` (BullMQ adapter until the
- * pg-boss switch). The FFmpeg workers (transcoding, thumbnails) and the 3D conversion (assimp) are
+ * Job queues, behind the `JobQueue` port of `@review/core-server`, on pg-boss (PostgreSQL). The FFmpeg workers (transcoding, thumbnails) and the 3D conversion (assimp) are
  * implemented in src/workers/.
  */
 export const QUEUE_NAMES = {
@@ -32,6 +31,16 @@ export type ShotgridJobData =
   | { kind: 'reconcile'; projectId: number }
   | { kind: 'push'; connectionId: number; push: unknown };
 
+const HOUR_S = 3600;
+const DAY_S = 24 * HOUR_S;
+
+/**
+ * Finished jobs stay readable a day once completed and a week once failed (the admin's window to
+ * read a failure and retry it). pg-boss keeps one age per job, so a queue keeps both for the longer.
+ */
+const KEEP_COMPLETED = { ageSeconds: DAY_S } as const;
+const KEEP_FAILED = { ageSeconds: 7 * DAY_S } as const;
+
 export interface MediaJobData {
   mediaObjectId: number;
   // 'scan' (37.E): antivirus alone, for media served as they are (native GLB, splats).
@@ -42,8 +51,10 @@ const mediaQueue: QueueDefinition = {
   name: QUEUE_NAMES.MEDIA,
   attempts: 3,
   backoff: { type: 'exponential', delayMs: 5000 },
-  keepCompleted: { count: 100 },
-  keepFailed: { count: 500 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // Each ffmpeg step is bounded on its own (up to 6 h for a long master): this only catches a hung run.
+  timeoutSeconds: DAY_S,
 };
 
 export const enqueueMediaJob = (data: MediaJobData) =>
@@ -69,10 +80,10 @@ const spatialThumbQueue: QueueDefinition = {
   // occupying the queue in the meantime.
   attempts: 8,
   backoff: { type: 'exponential', delayMs: 30_000 },
-  // Deterministic identifier (anti-duplicate): expiry frees the key, otherwise a later `reprocess` of the
-  // same media would be silently ignored.
-  keepCompleted: { ageSeconds: 600, count: 100 },
-  keepFailed: { ageSeconds: 86_400, count: 200 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // A Blender render is bounded to 10 minutes; the download and upload around it are not.
+  timeoutSeconds: HOUR_S,
 };
 
 /** A single render in flight per media: two closely spaced uploads/reprocesses do not launch two. */
@@ -87,7 +98,7 @@ export const enqueueSpatialThumb = (data: SpatialThumbJobData) =>
 /**
  * Log of storage orphans: when a MinIO deletion FAILS AFTER the database has already been purged (see
  * lib/trash), the keys/prefixes are enqueued here for retry (the database stays consistent; only the storage
- * object remains temporarily). Automatic BullMQ retries (attempts + backoff) handled by
+ * object remains temporarily). Automatic retries (attempts + backoff) handled by
  * workers/storageCleanup.worker.
  */
 export interface StorageCleanupJobData {
@@ -99,8 +110,8 @@ const storageCleanupQueue: QueueDefinition = {
   name: QUEUE_NAMES.STORAGE_CLEANUP,
   attempts: 8,
   backoff: { type: 'exponential', delayMs: 15000 },
-  keepCompleted: { count: 100 },
-  keepFailed: { count: 1000 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
 };
 
 export const enqueueStorageCleanup = (data: StorageCleanupJobData) =>
@@ -118,8 +129,8 @@ const webhookQueue: QueueDefinition = {
   name: QUEUE_NAMES.WEBHOOKS,
   attempts: 5,
   backoff: { type: 'exponential', delayMs: 10_000 },
-  keepCompleted: { count: 200 },
-  keepFailed: { count: 500 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
 };
 
 export const enqueueWebhookDelivery = (data: WebhookJobData) =>
@@ -131,13 +142,15 @@ const shotgridQueue: QueueDefinition = {
   // retries on an unavailable site.
   attempts: 2,
   backoff: { type: 'exponential', delayMs: 15_000 },
-  keepCompleted: { count: 200 },
-  keepFailed: { count: 500 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // A reconciliation walks a whole project.
+  timeoutSeconds: HOUR_S,
 };
 
 /**
  * Export of an edit as a single file (Phase 45). One job at a time per edit: the job identifier is
- * deterministic, and BullMQ silently ignores a duplicate — two clicks on
+ * deterministic, and the queue adds nothing while a job with that key waits or runs — two clicks on
  * "export" do not launch two encodings of the same film.
  */
 export interface TimelineExportJobData {
@@ -149,8 +162,10 @@ const timelineExportQueue: QueueDefinition = {
   name: QUEUE_NAMES.TIMELINE_EXPORT,
   attempts: 2,
   backoff: { type: 'exponential', delayMs: 10_000 },
-  keepCompleted: { count: 50 },
-  keepFailed: { count: 100 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // Renders and joins a whole edit, one ffmpeg run per shot.
+  timeoutSeconds: DAY_S,
 };
 
 export const timelineExportJobId = (timelineId: number) => `timeline-${timelineId}`;
@@ -177,8 +192,10 @@ const maintenanceQueue: QueueDefinition = {
   // SMTP server that is durably unreachable.
   attempts: 2,
   backoff: { type: 'exponential', delayMs: 60_000 },
-  keepCompleted: { count: 50 },
-  keepFailed: { count: 100 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // A digest mails every member; a purge walks the trash.
+  timeoutSeconds: HOUR_S,
 };
 
 /** An OCIO display LUT bake: one config, optionally one display/view pair. */
@@ -200,8 +217,10 @@ const ocioBakeQueue: QueueDefinition = {
   name: QUEUE_NAMES.OCIO_BAKE,
   attempts: 3,
   backoff: { type: 'exponential', delayMs: 15_000 },
-  keepCompleted: { count: 20 },
-  keepFailed: { count: 50 },
+  keepCompleted: KEEP_COMPLETED,
+  keepFailed: KEEP_FAILED,
+  // Up to 2 minutes per display/view pair, every pair of a config.
+  timeoutSeconds: HOUR_S,
 };
 
 /**
@@ -232,14 +251,14 @@ export const ALL_QUEUES = Object.entries(QUEUE_LABELS) as ReadonlyArray<
  * The job queue of the process. Connections open on first use, so importing this module (a test, a
  * script) opens nothing.
  */
-export const jobQueue = createBullmqJobQueue({
-  connection: redisConnectionOptions,
+export const jobQueue = createPgBossJobQueue({
+  connectionString: env.DATABASE_URL,
   queues: Object.values(QUEUE_LABELS),
 });
 
 /**
- * Closes the producer connections (clean shutdown of the API process): without this, the Redis connections
- * of the queues keep the process alive after `server.close()`.
+ * Closes the queue's connections (clean shutdown of a process): without this, the database pool
+ * of the queue keeps the process alive after `server.close()`.
  */
 export async function closeQueues(): Promise<void> {
   await jobQueue.close();

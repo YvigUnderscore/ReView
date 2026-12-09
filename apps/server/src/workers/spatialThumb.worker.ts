@@ -47,7 +47,7 @@ export type SpatialThumbOutcome =
 
 /**
  * The derived GLB does not exist yet: the conversion is in flight. An *expected* error whose
- * sole purpose is to make BullMQ reschedule the job (exponential backoff).
+ * sole purpose is to make the queue reschedule the job (exponential backoff).
  */
 export class SpatialThumbPendingError extends Error {
   readonly mediaObjectId: number;

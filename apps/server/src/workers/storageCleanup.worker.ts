@@ -11,7 +11,7 @@ import { registerWorkerShutdown } from './shutdown.js';
  *
  * Fed by `enqueueStorageCleanup` (lib/trash) when an object deletion
  * fails AFTER the DB commit: the database is already consistent, all that remains is to remove
- * the orphaned object. Any error is propagated, so BullMQ retries (attempts + backoff).
+ * the orphaned object. Any error is propagated, so the queue retries (attempts + backoff).
  * Deletion is idempotent (removing a key that is already absent does not fail).
  */
 export const storageCleanupWorker = jobQueue.work<StorageCleanupJobData>(

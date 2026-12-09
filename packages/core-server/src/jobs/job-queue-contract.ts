@@ -6,8 +6,8 @@ import type { JobContext, JobQueue, JobRecord, JobTransaction, QueueDefinition }
 import { UnsupportedJobFeatureError } from './job-queue.js';
 
 /**
- * The `JobQueue` contract: the behaviour every adapter shares, run against each of them (BullMQ
- * in phase 3 step 1, pg-boss from step 2). A test that only one library can pass does not belong
+ * The `JobQueue` contract: the behaviour every adapter shares, run against each of them (pg-boss
+ * on the server, `integration/job-queue-pg-boss.itest.ts`). A test that only one library can pass does not belong
  * here; an adapter-specific behaviour is a `capabilities` flag, tested on both of its values.
  */
 
@@ -44,8 +44,8 @@ function definition(overrides: Partial<QueueDefinition> = {}): QueueDefinition {
     name: `contract-${String(process.pid)}-${String(Date.now())}-${String(queueSerial)}`,
     attempts: 1,
     backoff: { type: 'fixed', delayMs: 50 },
-    keepCompleted: { count: 100 },
-    keepFailed: { count: 100 },
+    keepCompleted: { ageSeconds: 3600 },
+    keepFailed: { ageSeconds: 3600 },
     ...overrides,
   };
 }
