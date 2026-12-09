@@ -14,8 +14,10 @@ import type { UsdVariantSet } from '../../types/usd';
  * on their own the day it does. The exact extension expected is recorded in the batch report.
  */
 export interface ClientMediaSource {
-  /** Served file: client derivative (video, slate first) or the media source. */
-  url: string;
+  /** Served file: client derivative (video, slate first) or the media source; null when not in the backup. */
+  url: string | null;
+  /** The backup left this file out: the guest sees the same message as the team. */
+  notInBackup?: boolean;
   /** Duration of the slate at the head of the client derivative (35.A), used to offset timestamps. */
   slateSec?: number;
   /** Converted GLB (`metadata.glbKey`): required whenever the original is not glTF. */

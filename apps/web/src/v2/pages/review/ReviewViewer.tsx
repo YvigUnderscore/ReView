@@ -27,6 +27,7 @@ import VideoWipeOverlay from './VideoWipeOverlay';
 import VideoPane from './VideoPane';
 import VideoReviewSection from './VideoReviewSection';
 import VideoProcessingState from './VideoProcessingState';
+import NotInBackupState from './NotInBackupState';
 import { videoPlayback } from './videoPlayback';
 import MediaChrome from './MediaChrome';
 import ImageReviewSection from './ImageReviewSection';
@@ -123,6 +124,8 @@ export default function ReviewViewer({
   onLoopChange?: ComponentProps<typeof VideoPane>['onLoopChange'];
 }) {
   const kind = data?.media.kind;
+  // A file the backup left out has no player: the message takes its place, the comments stay.
+  const shown = data?.media.notInBackup ? null : kind;
   const src = data?.proxyUrl ?? data?.url;
   // Zoom/pan mirrored between image A/B panes (34.D) — two-way relay.
   const imageSync = useImageCompareSync(imageViewApiRef);
@@ -216,7 +219,9 @@ export default function ReviewViewer({
       {/* Viewer skeleton while loading (10.B5) */}
       {!data && !error && <Skeleton className="min-h-0 flex-1 rounded-lg" />}
 
-      {kind === 'VIDEO' && data && playback !== 'play' && (
+      {data?.media.notInBackup && <NotInBackupState />}
+
+      {shown === 'VIDEO' && data && playback !== 'play' && (
         <VideoProcessingState
           state={playback}
           processingError={data.processingError}
@@ -226,7 +231,7 @@ export default function ReviewViewer({
         />
       )}
 
-      {kind === 'VIDEO' && src && data && playback === 'play' && (
+      {shown === 'VIDEO' && src && data && playback === 'play' && (
         <MediaChrome
           kind="VIDEO"
           data={data}
@@ -274,7 +279,7 @@ export default function ReviewViewer({
         </MediaChrome>
       )}
 
-      {kind === 'IMAGE' && data?.url && (
+      {shown === 'IMAGE' && data?.url && (
         <ImageReviewSection
           data={data}
           fps={fps}
@@ -299,7 +304,7 @@ export default function ReviewViewer({
         />
       )}
 
-      {kind === 'MODEL_3D' && data && (
+      {shown === 'MODEL_3D' && data && (
         <Model3DReview
           data={data}
           model3d={model3d}
@@ -316,7 +321,7 @@ export default function ReviewViewer({
         />
       )}
 
-      {kind === 'SPLAT' && data && (
+      {shown === 'SPLAT' && data && (
         <SplatReview
           data={data}
           splat={splat}

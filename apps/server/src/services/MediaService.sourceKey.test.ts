@@ -14,7 +14,7 @@ vi.mock('../lib/settings.js', () => ({ getNumericSetting: vi.fn(), SETTING_KEYS:
 vi.mock('../lib/trash.js', () => ({ softDeleteMedia: vi.fn(), restoreMedia: vi.fn(), purgeMedia: vi.fn() }));
 vi.mock('../middleware/rbac.js', () => ({ checkProjectAccess: vi.fn() }));
 
-import { mediaSourceKey, mediaViewKey } from './MediaService.js';
+import { mediaOriginalKey, mediaSourceKey, mediaViewKey } from './MediaService.js';
 
 describe('mediaSourceKey: source served after the original is deleted', () => {
   it('serves the original key as long as the source exists', () => {
@@ -29,6 +29,28 @@ describe('mediaSourceKey: source served after the original is deleted', () => {
       mediaSourceKey({
         storageKey: 'k/orig.mp4',
         metadata: { sourceDeleted: true, proxyKey: 'derived/1/proxy.mp4' },
+      }),
+    ).toBe('derived/1/proxy.mp4');
+  });
+
+  it('serves the proxy of a transcoded video whose camera original is kept', () => {
+    expect(
+      mediaSourceKey({
+        storageKey: 'k/orig.mov',
+        metadata: { proxyServed: true, proxyKey: 'derived/1/proxy.mp4' },
+      }),
+    ).toBe('derived/1/proxy.mp4');
+  });
+
+  it('serves the master proxy, not the rebuilt one, of a video whose original was deleted', () => {
+    expect(
+      mediaSourceKey({
+        storageKey: 'k/orig.mp4',
+        metadata: {
+          sourceDeleted: true,
+          masterKey: 'derived/1/proxy.mp4',
+          proxyKey: 'derived/1/proxy-abc.mp4',
+        },
       }),
     ).toBe('derived/1/proxy.mp4');
   });
@@ -67,5 +89,35 @@ describe('mediaViewKey: key actually displayable', () => {
 
   it('ignores an empty key rather than serving a hollow URL', () => {
     expect(mediaViewKey({ storageKey: 'k/plate.exr', metadata: { webProxyKey: '' } })).toBe('k/plate.exr');
+  });
+});
+
+describe('mediaOriginalKey: the stored original', () => {
+  it('is the uploaded file, even once the review plays the proxy', () => {
+    expect(
+      mediaOriginalKey({
+        storageKey: 'k/orig.mov',
+        metadata: { proxyServed: true, proxyKey: 'derived/1/proxy.mp4' },
+      }),
+    ).toBe('k/orig.mov');
+  });
+
+  it('is the master proxy of a video whose original was deleted, before and after a rebuild', () => {
+    expect(
+      mediaOriginalKey({
+        storageKey: 'k/orig.mp4',
+        metadata: { sourceDeleted: true, proxyKey: 'derived/1/proxy.mp4' },
+      }),
+    ).toBe('derived/1/proxy.mp4');
+    expect(
+      mediaOriginalKey({
+        storageKey: 'k/orig.mp4',
+        metadata: {
+          sourceDeleted: true,
+          masterKey: 'derived/1/proxy.mp4',
+          proxyKey: 'derived/1/proxy-abc.mp4',
+        },
+      }),
+    ).toBe('derived/1/proxy.mp4');
   });
 });

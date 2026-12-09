@@ -14,6 +14,8 @@ export const SETTING_KEYS = {
   STORAGE_LIMIT_USER: 'storage_limit_user', // bytes (default if user.storageLimit is null)
   MAX_CONCURRENT_UPLOADS: 'max_concurrent_uploads',
   TRASH_RETENTION_DAYS: 'trash_retention_days', // automatic purge after N days (0 = disabled)
+  // Hours an object deletion waits before it reaches the store (lib/blob-store/delayed-deletion): longer than a backup run.
+  STORAGE_DELETION_GRACE_HOURS: 'storage_deletion_grace_hours',
   DEFAULT_START_FRAME: 'default_start_frame', // default start frame of new projects
   // Live review room (33.B): broadcast frequency of the pilot (Hz) per media type.
   LIVE_SYNC_HZ_VIDEO: 'live_sync_hz_video',
@@ -84,11 +86,21 @@ export async function resolveUserLocale(preferences: unknown): Promise<Locale> {
   return localeFromPreferences(preferences) ?? (await getDefaultLocale());
 }
 
+/**
+ * Grace delay of object deletions, in hours. A nightly backup lists the bucket, then copies for hours: a deletion
+ * applied in between would lose a file the database dump still references. The floor keeps the delay longer than any
+ * backup run even when an administrator lowers it; the ceiling keeps deleted bytes from piling up for months.
+ */
+export const DELETION_GRACE_DEFAULT_HOURS = 48;
+export const DELETION_GRACE_MIN_HOURS = 24;
+export const DELETION_GRACE_MAX_HOURS = 720;
+
 const DEFAULTS: Record<string, number> = {
   [SETTING_KEYS.MAX_FILE_SIZE]: 5 * 1024 * 1024 * 1024, // 5 GB
   [SETTING_KEYS.STORAGE_LIMIT_USER]: 10 * 1024 * 1024 * 1024, // 10 GB
   [SETTING_KEYS.MAX_CONCURRENT_UPLOADS]: 5,
   [SETTING_KEYS.TRASH_RETENTION_DAYS]: 30,
+  [SETTING_KEYS.STORAGE_DELETION_GRACE_HOURS]: DELETION_GRACE_DEFAULT_HOURS,
   [SETTING_KEYS.DEFAULT_START_FRAME]: 1001,
   [SETTING_KEYS.LIVE_SYNC_HZ_VIDEO]: 2,
   [SETTING_KEYS.LIVE_SYNC_HZ_IMAGE]: 4,
@@ -136,4 +148,18 @@ export async function getNumericSetting(key: string): Promise<number> {
     if (Number.isFinite(n)) return n;
   }
   return DEFAULTS[key] ?? 0;
+}
+
+/** Numeric settings whose value the settings route bounds (inclusive integers). */
+export const BOUNDED_SETTINGS: Readonly<Record<string, { min: number; max: number }>> = {
+  [SETTING_KEYS.STORAGE_DELETION_GRACE_HOURS]: {
+    min: DELETION_GRACE_MIN_HOURS,
+    max: DELETION_GRACE_MAX_HOURS,
+  },
+};
+
+/** Grace delay of object deletions (hours), clamped to its bounds whatever the stored value. */
+export async function getDeletionGraceHours(): Promise<number> {
+  const hours = await getNumericSetting(SETTING_KEYS.STORAGE_DELETION_GRACE_HOURS);
+  return Math.min(DELETION_GRACE_MAX_HOURS, Math.max(DELETION_GRACE_MIN_HOURS, Math.trunc(hours)));
 }

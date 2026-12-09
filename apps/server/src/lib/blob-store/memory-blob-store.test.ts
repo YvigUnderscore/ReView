@@ -13,7 +13,7 @@ let store: MemoryBlobStore;
 let dir: string;
 
 beforeEach(async () => {
-  store = new MemoryBlobStore();
+  store = new MemoryBlobStore(() => WRITTEN_AT);
   dir = await mkdtemp(join(tmpdir(), 'blob-store-'));
 });
 
@@ -21,12 +21,18 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+const WRITTEN_AT = new Date('2026-12-09T03:00:00Z');
+
 describe('MemoryBlobStore', () => {
   it('stores bytes and reads them back in every form', async () => {
     await store.putObject('a/b.png', Buffer.from('hello world'), 'image/png');
     expect((await store.getObjectBuffer('a/b.png')).toString()).toBe('hello world');
     expect((await store.getObjectHeader('a/b.png', 5)).toString()).toBe('hello');
-    expect(await store.statObject('a/b.png')).toEqual({ size: 11, contentType: 'image/png' });
+    expect(await store.statObject('a/b.png')).toEqual({
+      size: 11,
+      contentType: 'image/png',
+      lastModified: WRITTEN_AT,
+    });
     const chunks: Buffer[] = [];
     for await (const chunk of await store.getObjectStream('a/b.png')) chunks.push(chunk as Buffer);
     expect(Buffer.concat(chunks).toString()).toBe('hello world');
@@ -75,8 +81,8 @@ describe('MemoryBlobStore', () => {
     const listed = [];
     for await (const o of store.iterateObjects('p/')) listed.push(o);
     expect(listed).toEqual([
-      { key: 'p/1.mp4', size: 1 },
-      { key: 'p/2.mp4', size: 1 },
+      { key: 'p/1.mp4', size: 1, lastModified: WRITTEN_AT },
+      { key: 'p/2.mp4', size: 1, lastModified: WRITTEN_AT },
     ]);
     expect(await store.getPresignedGetUrl('p/1.mp4')).toBe('memory://get/p/1.mp4?type=video%2Fmp4');
     expect(await store.getPresignedPutUrl('p/9.png')).toBe('memory://put/p/9.png');

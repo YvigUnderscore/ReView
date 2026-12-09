@@ -66,7 +66,9 @@ export interface ReviewHeaderSlots {
  * parallel constructions to keep in agreement.
  */
 export function useReviewHeaderSlots(p: Params): ReviewHeaderSlots {
-  const hosted = !p.theater && chromeHostsHeader({ hasData: !!p.data, kind: p.kind });
+  const hosted =
+    !p.theater &&
+    chromeHostsHeader({ hasData: !!p.data, kind: p.kind, notInBackup: p.data?.media.notInBackup });
 
   const visible = p.data && !p.theater;
 

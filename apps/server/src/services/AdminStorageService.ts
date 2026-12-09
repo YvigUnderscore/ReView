@@ -51,10 +51,9 @@ export function derivedSubtype(rest: string): string {
   if (rest.startsWith('hls/')) return 'hls';
   if (rest.startsWith('thumbnail.')) return 'thumbnails';
   if (rest === 'model.glb') return 'glb';
-  // `proxy-trim.mp4`: trimming was removed (Phase 50, batch 4), but this mapping classifies existing
-  // objects, it does not produce them. Removing it would move historical derivatives from `proxies` to
-  // `other` on the storage dashboard.
-  if (rest === 'proxy.mp4' || rest === 'proxy-trim.mp4') return 'proxies';
+  // `proxy-<token>.mp4`: a proxy rebuilt beside a master proxy (`blobKeys.rebuiltProxyKey`). The pattern also classifies
+  // the historical `proxy-trim.mp4` (trimming was removed in Phase 50, batch 4) as a proxy.
+  if (/^proxy(-[\w-]+)?\.mp4$/.test(rest)) return 'proxies';
   if (rest === 'client.mp4') return 'client';
   if (rest === 'timeline-sprite.jpg') return 'sprites';
   // `reference-{uuid}.{ext}` (Phase 24, multi) + legacy `reference.png` (single reference).

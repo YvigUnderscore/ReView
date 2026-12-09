@@ -221,6 +221,8 @@ export interface Media {
   published: boolean;
   versionId: number;
   uploaderId: number | null;
+  /** The backup left this file out (set by a restore): the review shows a message, comments stay. */
+  notInBackup?: boolean;
 }
 export type MediaRef = Pick<Media, 'id' | 'kind' | 'originalName'>;
 export type MediaSummary = Pick<Media, 'id' | 'kind' | 'originalName' | 'status' | 'published'> & {

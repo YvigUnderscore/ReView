@@ -1218,6 +1218,9 @@ model MediaFile {
   // Trash batch (phase 2b): a file trashed on its own gets its own batch, so restoring a folder
   // batch never revives it.
   deletedBatchId  String?           @map("deleted_batch_id") @db.Uuid
+  // Set by a restore when the backup left this file out (selective backup): the comments and
+  // drawings came back, the file did not. Every URL signer refuses its files (`lib/blob-store`).
+  notInBackup     Boolean           @default(false) @map("not_in_backup")
 
   // La table n'avait aucun index (B3). Elle est pourtant au bout de tous les filtres
   // relationnels du pipe (`version → task → shot → project`), que Postgres traduit en
@@ -2070,4 +2073,20 @@ model PipelineFolderLabel {
 
   @@index([departmentId])
   @@map("pipeline_folder_label")
+}
+
+/// An object deletion held back by the grace delay (`storage_deletion_grace_hours`, studio
+/// setting, default 48 h): every `BlobStore.remove` lands here, and the maintenance purge deletes
+/// the objects once the request is older than the delay. A backup run that started before the
+/// request therefore still finds every object it lists. An object written again after the request
+/// is live data and survives the purge.
+model PendingObjectDeletion {
+  id          Int      @id @default(autoincrement())
+  // One key, or a prefix (`isPrefix`) for a whole media or version folder.
+  key         String
+  isPrefix    Boolean  @map("is_prefix")
+  requestedAt DateTime @default(now()) @map("requested_at")
+
+  @@index([requestedAt])
+  @@map("pending_object_deletion")
 }

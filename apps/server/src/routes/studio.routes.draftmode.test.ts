@@ -96,3 +96,22 @@ describe('PUT /api/studio/settings — the value of a boolean setting is constra
     expect(res.status).toBe(200);
   });
 });
+
+/**
+ * The deletion grace delay must stay longer than a backup run: the route refuses a value outside its
+ * bounds rather than store one the server would silently clamp.
+ */
+describe('PUT /api/studio/settings — the deletion grace delay is bounded', () => {
+  const put = (value: string) =>
+    request(app).put('/api/studio/settings').send({ key: SETTING_KEYS.STORAGE_DELETION_GRACE_HOURS, value });
+
+  it('accepts whole hours between the floor and the ceiling', async () => {
+    for (const value of ['24', '48', '720']) expect((await put(value)).status).toBe(200);
+    expect(db.setting.upsert).toHaveBeenCalledTimes(3);
+  });
+
+  it('refuses a delay shorter than a backup run, longer than a month, or not a whole number', async () => {
+    for (const value of ['0', '23', '721', '12.5', 'abc', '']) expect((await put(value)).status).toBe(400);
+    expect(db.setting.upsert).not.toHaveBeenCalled();
+  });
+});

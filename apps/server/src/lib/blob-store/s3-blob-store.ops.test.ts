@@ -75,9 +75,12 @@ vi.mock('node:fs', async () => {
 vi.mock('../logger.js', () => ({ logger }));
 vi.mock('../../config/env.js', () => ({ env: envMock }));
 
-import { blobStore } from './index.js';
+import { s3BlobStoreFromEnv } from './s3-from-env.js';
 import { blobKeys } from './keys.js';
 import { S3BlobStore } from './s3-blob-store.js';
+
+/** The adapter alone: these tests drive the S3 calls, not the storage rules of `index.ts`. */
+const blobStore = s3BlobStoreFromEnv();
 
 type Sent = { name: string; input: Record<string, unknown> };
 const sent = (): Sent[] => send.mock.calls.map((c) => c[0] as Sent);

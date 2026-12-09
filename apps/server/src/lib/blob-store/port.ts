@@ -9,16 +9,27 @@ export interface UploadedPart {
   etag: string;
 }
 
-/** A listed object: key and size in bytes. */
+/** A listed object: key, size in bytes and time of its last write. */
 export interface BlobListing {
   key: string;
   size: number;
+  /** Last write, as the store reports it (the delayed purge keeps objects written after the request). */
+  lastModified?: Date | undefined;
 }
 
 /** Stored object metadata. */
 export interface BlobStat {
   size: number;
   contentType?: string | undefined;
+  /** Last write, as the store reports it. */
+  lastModified?: Date | undefined;
+}
+
+/** Whether a store error means "no such object" (a read or stat of a missing key). */
+export function isBlobNotFound(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+  const e = err as { name?: unknown; $metadata?: { httpStatusCode?: unknown } };
+  return e.name === 'NotFound' || e.name === 'NoSuchKey' || e.$metadata?.httpStatusCode === 404;
 }
 
 /**
@@ -89,6 +100,10 @@ export interface BlobStore {
 
   /**
    * The single deletion entry point.
+   *
+   * The process-wide store (`index.ts`) records the deletion and applies it only after the grace
+   * delay (`delayed-deletion.ts`): an object a backup run has started to copy stays readable until
+   * the run ends. Only the purge of due deletions reaches the adapter's own `remove`.
    *
    * - `{ key }`: one object; a store failure is thrown.
    * - `{ keys }`: a batch; returns the keys the store refused instead of throwing, so the caller

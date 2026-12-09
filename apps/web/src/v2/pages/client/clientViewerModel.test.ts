@@ -42,6 +42,11 @@ describe('resolveClientGlb', () => {
     expect(resolveClientGlb(source({ url: 'https://s3/mesh.fbx' }))).toBeNull();
     expect(resolveClientGlb(undefined)).toBeNull();
   });
+
+  it('loads nothing for a file the backup left out (no URL)', () => {
+    expect(resolveClientGlb(source({ url: null, notInBackup: true }))).toBeNull();
+    expect(resolveClientSplat(source({ url: null, notInBackup: true }), 'scan.ply')).toBeNull();
+  });
 });
 
 describe('resolveClientSplat', () => {

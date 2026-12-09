@@ -17,6 +17,7 @@ import { imageTypeFromKey } from '../lib/uploadContentType.js';
 import { getLoginAppearance, loginBgUrl } from '../lib/loginAppearance.js';
 import {
   BOOLEAN_SETTING_KEYS,
+  BOUNDED_SETTINGS,
   booleanSettingSchema,
   getSourceUrl,
   isDraftModeEnabled,
@@ -145,6 +146,10 @@ router.put(
     // Boolean settings (`draftMode`…): "true" or "false", nothing else. This upsert is generic and would
     // accept "oui" (French for yes), which would then read back as *false* without a word.
     if (BOOLEAN_SETTING_KEYS.includes(key)) booleanSettingSchema.parse(value);
+    // Bounded numbers (the deletion grace delay): a value outside the bounds would be clamped silently on read, and
+    // the screen would show a delay the server does not apply.
+    const bounds = BOUNDED_SETTINGS[key];
+    if (bounds) z.coerce.number().int().min(bounds.min).max(bounds.max).parse(value);
     const setting = await prisma.setting.upsert({
       where: { key },
       update: { value },

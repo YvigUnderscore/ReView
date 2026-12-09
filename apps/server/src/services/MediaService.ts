@@ -5,6 +5,7 @@ import { MediaKind, MediaStatus, Prisma, Role } from '../generated/prisma/client
 import { prisma } from '../lib/prisma.js';
 import { checkProjectAccess } from '../middleware/rbac.js';
 import { blobStore } from '../lib/blob-store/index.js';
+import { urlUnlessNotInBackup } from '../lib/blob-store/not-in-backup.js';
 import { blobKeys } from '../lib/blob-store/keys.js';
 import { validateMediaHeader, getExtension } from '../lib/fileSignatures.js';
 import { resolveProjectIdForVersion, resolveStorageContextForVersion } from '../lib/pipeline.js';
@@ -39,7 +40,7 @@ export * from './MediaListService.js';
 export * from './MediaPublicationService.js';
 export * from './MediaHlsService.js';
 export * from './MediaManageService.js';
-export { mediaSourceKey, mediaViewKey } from './mediaShared.js';
+export { mediaOriginalKey, mediaSourceKey, mediaViewKey } from './mediaShared.js';
 
 /**
  * Media business logic: presigned upload, finalize with magic-byte validation,
@@ -409,13 +410,16 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
     version,
     manager,
   ] = await Promise.all([
-    blobStore.getPresignedGetUrl(viewKey),
+    // A file the backup left out is not signed (`notInBackup`): the review shows a message, keeps the comments.
+    urlUnlessNotInBackup(blobStore.getPresignedGetUrl(viewKey)),
     media.thumbnailKey ? blobStore.getPresignedGetUrl(media.thumbnailKey) : Promise.resolve(null),
-    proxyKey ? blobStore.getPresignedGetUrl(proxyKey) : Promise.resolve(null),
-    meta.glbKey ? blobStore.getPresignedGetUrl(meta.glbKey) : Promise.resolve(null),
+    proxyKey ? urlUnlessNotInBackup(blobStore.getPresignedGetUrl(proxyKey)) : Promise.resolve(null),
+    meta.glbKey ? urlUnlessNotInBackup(blobStore.getPresignedGetUrl(meta.glbKey)) : Promise.resolve(null),
     meta.splatMaskKey ? blobStore.getPresignedGetUrl(meta.splatMaskKey) : Promise.resolve(null),
     meta.splatSubsetKey ? blobStore.getPresignedGetUrl(meta.splatSubsetKey) : Promise.resolve(null),
-    meta.timelineSprite?.key ? blobStore.getPresignedGetUrl(meta.timelineSprite.key) : Promise.resolve(null),
+    meta.timelineSprite?.key
+      ? urlUnlessNotInBackup(blobStore.getPresignedGetUrl(meta.timelineSprite.key))
+      : Promise.resolve(null),
     prisma.project.findUnique({ where: { id: projectId }, select: { startFrame: true } }),
     // Project default HDRI lighting (39.F): replayed if the media has none of its own.
     resolveProjectSettingsById(projectId),
@@ -457,7 +461,8 @@ export async function getDetail(user: SessionUser, id: number, ip?: string | nul
     url,
     // File as it was deposited: identical to `url` except for a production image, where `url`
     // is the JPEG proxy. This is the address "download" must follow.
-    downloadUrl: viewKey === sourceKey ? url : await blobStore.getPresignedGetUrl(sourceKey),
+    downloadUrl:
+      viewKey === sourceKey ? url : await urlUnlessNotInBackup(blobStore.getPresignedGetUrl(sourceKey)),
     // Is the media served by a derivative rather than its original file? (For display of an
     // EXR/DPX/TIFF/TGA, what is on screen is not the reference file.)
     webProxy: viewKey !== sourceKey,

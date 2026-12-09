@@ -26,7 +26,8 @@ const GLTF_EXT = /\.(glb|gltf)(\?|$)/i;
 export function resolveClientGlb(source: ClientMediaSource | undefined): string | null {
   if (!source) return null;
   if (source.glbUrl) return source.glbUrl;
-  return GLTF_EXT.test(source.url) ? source.url : null;
+  const url = source.url;
+  return url !== null && GLTF_EXT.test(url) ? url : null;
 }
 
 /**
@@ -37,10 +38,11 @@ export function resolveClientSplat(
   source: ClientMediaSource | undefined,
   originalName: string,
 ): { url: string; fileName: string } | null {
-  if (!source) return null;
+  const url = source?.url;
+  if (!url) return null;
   const named = SPLAT_EXT.test(originalName);
-  if (!named && !SPLAT_EXT.test(source.url)) return null;
-  return { url: source.url, fileName: named ? originalName : source.url.replace(/\?.*$/, '') };
+  if (!named && !SPLAT_EXT.test(url)) return null;
+  return { url, fileName: named ? originalName : url.replace(/\?.*$/, '') };
 }
 
 /**
