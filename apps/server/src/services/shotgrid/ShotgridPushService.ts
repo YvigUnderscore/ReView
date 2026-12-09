@@ -61,7 +61,7 @@ export async function enqueuePush(projectId: number, job: PushJob): Promise<void
     await jobQueue.enqueue(
       QUEUE_NAMES.SHOTGRID,
       { kind: 'push', connectionId: conn.id, push: job } satisfies ShotgridJobData,
-      { name: 'push', keepCompleted: { count: 200 } },
+      { name: 'push' },
     );
   } catch (err) {
     logger.warn({ err, projectId, job }, 'ShotGrid write not queued — the local action stays valid');

@@ -2,7 +2,7 @@
 
 *A route map of the web API: which router owns which prefix, and why the mount order explains the surprises.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 `/api` is the surface the web interface consumes. It is assembled in
 `apps/server/src/app.ts` from one router per domain (`apps/server/src/routes/*.routes.ts`), and
@@ -213,7 +213,7 @@ the only write in the application open to an anonymous caller.
 | `/api/admin` (content explorer) | `users/:id`, `projects`, `projects/:id`, `versions`, `comments`, `storage`, `DELETE /sessions/:sid` |
 | `/api/admin/webhooks` | Outgoing webhooks: list, create, update, delete, `POST /:id/test`, plus the delivery journal `GET /:id/deliveries?limit=&before=` and `POST /:id/deliveries/:deliveryId/replay` |
 | `/api/admin/service-tokens` | Machine identities for the v1 API (admin only) |
-| `/api/admin/jobs` | BullMQ dashboard: `GET /`, `POST /:queue/:id/retry`, `POST /:queue/clean-failed` — `queue` is one of `media`, `storage-cleanup`, `webhooks` |
+| `/api/admin/jobs` | Jobs dashboard: `GET /`, `POST /:queue/:id/retry`, `POST /:queue/clean-failed` — `queue` is one of `media`, `storage-cleanup`, `webhooks`, `timeline-export`, `shotgrid`, `maintenance`, `spatial-thumb`, `ocio-bake` |
 | `/api/admin/ops` | Updates and backups (admin only): `GET /` the version in service, `GET /releases` and `POST /releases/refresh`, `GET /backups`, then `POST /runs` to order an operation and `GET /runs`, `GET /runs/:runId`, `POST /runs/:runId/cancel` to follow it — see [Updates & backups](../admin-guide/updates-and-backups.md) |
 
 > [!WARNING]

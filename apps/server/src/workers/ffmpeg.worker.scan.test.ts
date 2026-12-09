@@ -10,41 +10,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * leave a trace in both directions — otherwise a file never scanned (clamd restarted during the upload window) is strictly indistinguishable from a scanned and clean file.
  */
 
-/**
- * Processors handed to BullMQ when the module loads, per queue. The module registers several (storage cleanup, webhooks, ShotGrid...): we keep only the one of the
- * media queue, it is the one we exercise.
- */
-const { processors } = vi.hoisted(() => ({
-  processors: new Map<string, (job: unknown) => Promise<unknown>>(),
-}));
-
-vi.mock('bullmq', () => ({
-  Worker: class {
-    constructor(
-      readonly name: string,
-      proc: (job: unknown) => Promise<unknown>,
-      readonly opts: unknown,
-    ) {
-      processors.set(name, proc);
-    }
-    on() {
-      return this;
-    }
-    run() {
-      return Promise.resolve();
-    }
-  },
-  Queue: class {
-    add() {
-      return Promise.resolve({});
-    }
-  },
-  QueueEvents: class {
-    on() {
-      return this;
-    }
-  },
-}));
+/** The process's job queue, recording the handler each queue is given when the module loads. */
+vi.mock('../lib/queues.js', async (importOriginal) => {
+  const { createRecordingJobQueue } = await import('../lib/job-queue/recording-job-queue.js');
+  return { ...(await importOriginal<object>()), jobQueue: createRecordingJobQueue() };
+});
 
 vi.mock('../lib/redis.js', () => ({
   redisConnectionOptions: {},
@@ -87,6 +57,8 @@ vi.mock('../lib/logger.js', () => ({
 }));
 
 import './ffmpeg.worker.js';
+import { jobQueue } from '../lib/queues.js';
+import type { RecordingJobQueue } from '../lib/job-queue/recording-job-queue.js';
 import { prisma } from '../lib/prisma.js';
 import { scanFile } from '../lib/clamav.js';
 
@@ -111,13 +83,9 @@ function lastWrittenMetadata(): Record<string, unknown> {
   return (calls.at(-1)![0] as { data: { metadata: Record<string, unknown> } }).data.metadata;
 }
 
-/** The processor of the media queue, registered when the module is imported. */
-const runJob = (): Promise<unknown> =>
-  processors.get('media-processing')!({
-    data: { mediaObjectId: MEDIA_ID, kind: 'scan' },
-    // The progress reporter chains a `.catch` on this return value.
-    updateProgress: () => Promise.resolve(),
-  });
+/** The handler of the media queue, registered when the module is imported. */
+const runJob = (): Promise<void> =>
+  (jobQueue as RecordingJobQueue).run('media-processing', { mediaObjectId: MEDIA_ID, kind: 'scan' });
 
 beforeEach(() => {
   vi.clearAllMocks();

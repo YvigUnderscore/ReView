@@ -22,7 +22,7 @@ import {
 } from './metricsServer.js';
 import { registerShutdownTask } from '../lib/gracefulShutdown.js';
 
-/** Minimal emitter: the BullMQ `Worker` double, reduced to its two events. */
+/** Minimal emitter: the `JobWorker` double, reduced to its two events. */
 function fakeWorker() {
   const listeners = new Map<string, (job: unknown, err?: unknown) => void>();
   return {

@@ -4,7 +4,7 @@
 
 > Updated: 2026-12-05
 
-Everything that takes longer than a request is queued in **BullMQ** (Redis) and executed by
+Everything that takes longer than a request is queued with **pg-boss** in PostgreSQL and executed by
 the dedicated `worker` container. The API never blocks on media processing: it writes a row,
 drops a job on a queue, and answers.
 
@@ -57,12 +57,12 @@ a second run: `timeline-export` (`timeline-<id>`) and `spatial-thumb`
 nothing.
 
 `ocio-bake` is enqueued through `enqueueOcioBake()` (`apps/server/src/workers/ocio/queue.ts`). Its enqueue
-function deliberately never throws: installing a config must succeed even when Redis is
-unreachable.
+function deliberately never throws: installing a config must succeed even when the queue
+cannot take the job.
 
 ### The `JobQueue` port
 
-No module outside one adapter talks to BullMQ. Producers, consumers, schedules and the jobs admin
+No module outside one adapter talks to pg-boss. Producers, consumers, schedules and the jobs admin
 go through the `JobQueue` port of `@review/core-server` (`packages/core-server/src/jobs/job-queue.ts`):
 `enqueue` (with an optional deduplication `key` and delay), `work` (a handler that receives the
 job's data, attempt number, an abort signal and `reportProgress`), `schedule` / `unschedule` (cron
@@ -70,12 +70,23 @@ with a time zone, or a fixed period, replaced by key), and the admin reads and a
 `list`, `getJob`, `retry`, `remove`, `cleanFailed`). The process-wide instance is `jobQueue` in
 `lib/queues.ts`, built from the queue definitions in the table above.
 
-The BullMQ adapter (`apps/server/src/lib/bullmqJobQueue.ts`) is the only file that imports
-`bullmq`; `queueWiring.test.ts` fails if another one does. Phase 3 replaces it with a pg-boss
-adapter on PostgreSQL: both run the same contract suite (`@review/core-server/testing`,
-`integration/job-queue-bullmq.itest.ts`), so behaviour that passes there is what the switch keeps.
-One difference is declared rather than hidden: the BullMQ adapter cannot enqueue inside a
-database transaction, and refuses a `transaction` option instead of ignoring it.
+The pg-boss adapter (`apps/server/src/lib/job-queue/pg-boss-job-queue.ts`) is the only file that
+imports `pg-boss`; `queueWiring.test.ts` fails if another one does. Jobs live in the main
+database, in the `pgboss` schema that pg-boss creates at first start, and workers wake on
+`LISTEN/NOTIFY` with a half-second poll behind it. The adapter passes the contract suite of
+`@review/core-server/testing` on a real database (`integration/job-queue-pg-boss.itest.ts`),
+including an enqueue inside a database transaction: a rollback drops the job with the rows.
+
+What the queue guarantees, per job:
+
+- **Deduplication by key.** A job's `key` blocks a second job with the same key while the first
+  waits, is delayed or runs. Once it has completed or failed, the key is free again.
+- **Retries.** Each queue declares its attempts and backoff; the delay is counted in whole
+  seconds, and an exponential backoff gets some jitter.
+- **A run timeout per queue.** `media-processing` and `timeline-export` get 24 hours;
+  `spatial-thumb`, `shotgrid`, `maintenance` and `ocio-bake` one hour; the others 15
+  minutes. A run past its timeout is aborted — its abort signal fires and the ffmpeg it started is
+  killed — and counted as a failed attempt, so it runs again if attempts remain.
 
 ## What runs on `media-processing`
 
@@ -91,8 +102,8 @@ the API, not by a job.
 
 ### Progress, step by step
 
-Every media job publishes its current step onto the BullMQ job record with
-`job.updateProgress`, so an encode that has been running for six hours can be told apart from
+Every media job publishes its current step with `reportProgress`, stored in the
+adapter's `pgboss.review_job_progress` table, so an encode that has been running for six hours can be told apart from
 an FFmpeg that has been stuck for six hours. The percentage bands are fixed per job kind:
 
 | `kind` | Steps, with their share of the total |
@@ -107,8 +118,8 @@ hundred of them.
 
 > [!NOTE]
 > This progress is **not surfaced anywhere yet**: `GET /api/admin/jobs` returns the job id,
-> name, data, `failedReason` and `attemptsMade`, but not `progress`. Read it from Redis, or
-> from any BullMQ dashboard pointed at the same instance.
+> name, data, `failedReason` and `attemptsMade`, but not `progress`. Read it from the
+> `pgboss.review_job_progress` table.
 
 ### Image sequences are a step of `transcode`
 
@@ -172,7 +183,7 @@ visible as a stuck media rather than as nothing at all.
   characters, and sets `FAILED`.
 - A `scan` failure deliberately **does not** mark the media `FAILED`: an unreachable `clamd`
   must never condemn a file that was never found to be infected. It is still retried by
-  BullMQ, and the media records that it went unscanned.
+  the queue, and the media records that it went unscanned.
 - HLS renditions are recorded **incrementally**: each one is uploaded, the master is
   regenerated, and `metadata.hls` is updated with `building: true` until the last. A crash
   after the first rendition therefore leaves a playable but truncated ladder with `building`
@@ -187,25 +198,17 @@ Two behaviours worth knowing when reading a status:
 
 ### Media stranded in PROCESSING
 
-When the worker is killed mid-job, BullMQ's stalled-job machinery takes over — no stalled
-settings are configured, so the defaults apply.
-
-| Setting | Value |
-|---------|-------|
-| `lockDuration` | 30 s, renewed every 15 s |
-| `stalledInterval` | 30 s |
-| `maxStalledCount` | 1 |
-
-The lock expires about 30 s after the last renewal, the next stalled scan moves the job back to
-`wait`, and a worker **re-runs the handler from the top** — re-download, re-transcode, no
-per-step checkpoint. If it stalls a second time BullMQ fails the job *outside* the
+Every worker sends a **heartbeat** for each job it runs, every 30 s. When the worker is killed
+mid-job the heartbeats stop; once the last one is stale, pg-boss fails that attempt and, if
+attempts remain, a worker **re-runs the handler from the top** — re-download, re-transcode, no
+per-step checkpoint. When the dead worker held the last attempt, the job fails *outside* the
 application's error handler, so nothing writes `processingError` and the media stays at
 `PROCESSING`, indistinguishable from "still working".
 
 That is what `reconcileStuckMedia()` exists for. It runs **20 s after every API boot** — long
 enough for the worker to connect to the queue — and condemns a media only when both guards
 hold: it has been in `PROCESSING` for more than **15 minutes**, and there is **no live job**
-for it anywhere in the queue (waiting, active, delayed, paused, prioritized, waiting-children).
+for it anywhere in the queue (waiting, delayed or active).
 It then sets `FAILED` with an explicit message: *"Processing was interrupted (worker restarted
 or job lost)… Relaunch processing from the media menu."* The write is conditional on the status
 still being `PROCESSING`, so a job that finishes in the meantime is never downgraded.
@@ -246,15 +249,14 @@ curl -s -X POST -H "Authorization: Bearer $ADMIN_JWT" \
   "$REVIEW/api/admin/jobs/webhooks/clean-failed"
 ```
 
-`queue` is validated against a three-value enum: `media`, `storage-cleanup`, `webhooks`. Only a
-failed job can be retried (`400` otherwise), and `clean-failed` removes up to 1000 failed jobs
-at once. **`timeline-export`, `shotgrid`, `maintenance`, `spatial-thumb` and `ocio-bake` are not
-exposed in the dashboard** — their failures are visible only in the worker logs and in the queue gauges.
+`queue` is validated against the eight queue keys: `media`, `storage-cleanup`, `webhooks`,
+`timeline-export`, `shotgrid`, `maintenance`, `spatial-thumb`, `ocio-bake`. Only a failed job
+can be retried (`400` otherwise), and `clean-failed` removes up to 1000 failed jobs at once.
 
 ## Scheduled work
 
 Nothing periodic runs from a plain timer any more, with one exception. The three maintenance
-appointments are **BullMQ repeatable jobs**: the API poses them at boot, because it is the
+appointments are **pg-boss schedules**, keyed by name: the API poses them at boot, because it is the
 process that carries `DIGEST_HOUR`; the worker executes them. They survive a restart, they
 cannot double-fire on two replicas, and they appear in the queue gauges like any other work.
 
@@ -268,8 +270,10 @@ cannot double-fire on two replicas, and they appear in the queue gauges like any
 | Queue gauges | every 15 s, **in the API process** | Refreshes `review_queue_jobs` over all eight declared queues |
 | `reconcileStuckMedia()` | once, 20 s after API boot | Condemns media stranded in `PROCESSING` |
 
-Posing the schedule is idempotent: the previous repeatables with the same names are removed
-first, so changing `DIGEST_HOUR` does not leave two schedules running. ShotGrid's schedule is
+Posing the schedule is idempotent: a schedule replaces the one with the same key, so changing
+`DIGEST_HOUR` does not leave two schedules running. A fixed period of a minute or more is a
+recurrence rule evaluated to the minute; a ShotGrid polling period under a minute is rounded down
+to 30, 20 or 15 s. The first run after a schedule is posed can come up to about 30 s late. ShotGrid's schedule is
 posed by the worker at boot **and** re-posed by the API whenever the connection settings change,
 so switching a connection from webhook to polling takes effect without a restart.
 
@@ -278,7 +282,10 @@ until tomorrow to empty an expired trash. All purges are idempotent.
 
 ## Retention
 
-Twelve kinds of record have a lifetime: two are pipeline data, nine are log families with a
+Finished jobs stay readable for **1 day** once completed and **7 days** once failed — pg-boss
+keeps one age per job, so in practice a queue keeps both for 7 days — then pg-boss deletes them.
+
+Beyond jobs, twelve kinds of record have a lifetime: two are pipeline data, nine are log families with a
 configurable duration and their own admin screen, and one is an internal buffer.
 
 | Data | Retention | Where it is set |
@@ -313,9 +320,9 @@ the admin screen is capped at 10 batches and reports `truncated` when it hit the
 
 ### Redis unreachable
 
-The connection is built from `REDIS_URL` with `maxRetriesPerRequest: null`; BullMQ adds a retry
-strategy that never gives up (1 s → 20 s, forever), and ioredis queues commands offline by
-default. In practice:
+Redis no longer holds any job, but it still carries the rate limiter, presence, live rooms and
+the worker-events channel. The connection is built from `REDIS_URL` with
+`maxRetriesPerRequest: null`, and ioredis queues commands offline by default. In practice:
 
 - The **API still boots and serves static concerns** — nothing in the boot path awaits Redis.
 - **Every `/api` route answers `429`.** The rate limiter is Redis-backed and **fails closed**:
@@ -323,24 +330,14 @@ default. In practice:
   bypass the limiter. `/health` is mounted outside `/api` and keeps answering, which is why the
   container healthcheck stays green while the application is unusable — check `/api/health`
   too when a stack looks healthy and behaves otherwise.
-- Any request that enqueues a job (`POST /api/media/:id/finalize`, `/reprocess`, USD
-  recompose, timeline export, webhook test) **hangs** rather than erroring, if it gets past the
-  limiter at all. No route sets a request timeout, so the client sees a stalled connection.
-- `finalize` writes `PROCESSING` before enqueuing, so a lost enqueue strands the media — until
-  the next API boot, when the reconciliation marks it `FAILED` with a reason. Relaunch it with
-  `POST /api/media/:id/reprocess` once Redis is back.
+- Jobs already queued keep running: the workers read them from PostgreSQL. A worker's progress
+  events to the interface are lost while the channel is down.
 - **Presence and live review rooms are Redis-backed too**: the online list empties and dailies
-  rooms stop synchronising. Only idempotency records are unaffected — they live in PostgreSQL.
+  rooms stop synchronising. Idempotency records and jobs are unaffected — they live in PostgreSQL.
 - `GET /api/admin/system` pings Redis with no timeout of its own, so it can hang too.
-- BullMQ connection errors are printed by the library on **stderr via `console.error`**, not
-  through pino: no request id, no JSON. Look for raw `ECONNREFUSED` lines in
-  `docker compose logs backend`.
-- The `review_queue_jobs` gauges stop updating.
 
-Two things deliberately survive the outage: the trash purge enqueues its storage cleanup with a
-`.catch` that logs *"orphelins non retentés"*, and the ShotGrid webhook receiver — mounted
-**before** the rate limiter — answers `202 { "accepted": true }` before enqueuing, so ShotGrid
-never records a failed delivery.
+The ShotGrid webhook receiver is mounted **before** the rate limiter, so it keeps accepting
+deliveries and queuing them.
 
 ### The worker is restarted
 
@@ -350,13 +347,13 @@ an **8 second** grace budget (`SHUTDOWN_GRACE_MS`, deliberately under Docker's t
 
 | Phase | Tasks |
 |-------|-------|
-| `STOP_INTAKE` (10) | Every BullMQ consumer's `close()` — which waits for its active job; on the API, `server.closeIdleConnections()` + `io.close()` and the queue handles |
-| `DISCONNECT` (20) | The worker-events Redis channel, then Prisma |
+| `STOP_INTAKE` (10) | Every queue consumer's `close()` — which stops taking jobs and waits for its active one; on the API, `server.closeIdleConnections()` + `io.close()` |
+| `DISCONNECT` (20) | The job queue, the worker-events Redis channel, then Prisma |
 
-A task that has not returned when the budget expires is **forced**: for a BullMQ consumer that
-means `worker.close(true)`, and the active transcode loses its lock. That is the normal outcome
-for a long encode — eight seconds will not finish a 4K ladder. The job then follows the stalled
-path described above, and whatever stays frozen is caught by the boot reconciliation. A second
+A task that has not returned when the budget expires is **forced**: for a queue consumer that
+means `close(true)`: the running jobs' abort signals fire and their ffmpeg processes are killed.
+That is the normal outcome for a long encode — eight seconds will not finish a 4K ladder. The job
+then follows the dead-worker path described above, and whatever stays frozen is caught by the boot reconciliation. A second
 signal during shutdown exits immediately: an operator who insists wants it to stop.
 
 One thing is not cleaned up on a forced kill: the temp directory (`review-*` in the container's
@@ -367,7 +364,7 @@ cleanup.
 ### MinIO unreachable or full
 
 - The worker's downloads and uploads are unprotected: any S3 error propagates, the media is
-  marked `FAILED` with the raw SDK message in `processingError`, and BullMQ retries up to three
+  marked `FAILED` with the raw SDK message in `processingError`, and the queue retries up to three
   times with 5 s exponential backoff.
 - A **disk full** condition (`XMinioStorageFull`, HTTP 507) has no dedicated handling — it
   arrives as a generic SDK error and looks like any other processing failure. Run
@@ -403,11 +400,10 @@ would break the provisioned Grafana dashboard and every existing alert.
 Log prefixes: `[ffmpeg.worker]`, `[storageCleanup.worker]`, `[webhook.worker]`,
 `[timelineExport.worker]`, `[shotgrid.worker]`, `[maintenance.worker]`, `[spatialThumb.worker]`,
 `[ocio.bake.worker]`. A worker that logs
-`[ffmpeg.worker] démarré.` has started its event loop — that line is printed before any Redis
-round-trip, so it is **not** proof that Redis is reachable.
+`[ffmpeg.worker] démarré.` has started its event loop — that line is printed before any database
+round-trip, so it is **not** proof that the queue is reachable.
 
-*Admin → Maintenance → Jobs* shows three of the queues (`media`, `storage-cleanup`,
-`webhooks`) with counters, running and waiting jobs, failed jobs with their error, one-click
+*Admin → Maintenance → Jobs* shows all eight queues with counters, running and waiting jobs, failed jobs with their error, one-click
 retry and purge-failed.
 
 > [!NOTE]
@@ -420,7 +416,7 @@ retry and purge-failed.
 
 ## Scaling
 
-The worker is stateless: run several replicas against the same Redis to increase throughput.
+The worker is stateless: run several replicas against the same database to increase throughput.
 FFmpeg is CPU-bound at concurrency 2 per process — size the containers accordingly, or set
 `VIDEO_ENCODER=h264_nvenc` to move encoding onto an NVIDIA GPU (see
 [Monitoring & operations](monitoring.md)).
@@ -431,13 +427,12 @@ docker compose up -d --scale worker=3
 
 Each replica is capped at `WORKER_MEM_LIMIT` (default `8g`) — **the limit is per container**,
 so three replicas may claim 24 GB. Lower it before scaling on a small host, and remember that a
-container killed by the OOM killer exits with code 137 and leaves its job to the stalled-job
+container killed by the OOM killer exits with code 137 and leaves its job to the heartbeat
 mechanism above. Rationale for the default:
 [Containers & configuration](containers-and-configuration.md).
 
-Scaling also multiplies the schedulers: each worker replica re-poses the ShotGrid repeatables at
-boot. That is harmless — the job ids are deterministic and the previous repeatables are removed
-first — but it does mean the boot catch-up runs once per replica.
+Scaling also multiplies the schedulers: each worker replica re-poses the ShotGrid schedules at
+boot. That is harmless — each schedule replaces the one with the same key — but it does mean the boot catch-up runs once per replica.
 
 Do **not** scale the `backend` service — see [Architecture](architecture.md).
 

@@ -8,7 +8,7 @@ import { ALL_QUEUES, jobQueue } from './queues.js';
 import { logger } from './logger.js';
 
 /**
- * Prometheus metrics (37.G): default Node metrics + HTTP latency per aggregated route + BullMQ queue depth
+ * Prometheus metrics (37.G): default Node metrics + HTTP latency per aggregated route + job queue depth
  * (refreshed every 15 s).
  * Exposed on GET /metrics (optional METRICS_TOKEN — see app.ts).
  */
@@ -26,7 +26,7 @@ const httpDuration = new Histogram({
 
 const queueGauge = new Gauge({
   name: 'review_queue_jobs',
-  help: 'Jobs BullMQ par file et par état',
+  help: 'Jobs per queue and state',
   labelNames: ['queue', 'state'],
   registers: [registry],
 });

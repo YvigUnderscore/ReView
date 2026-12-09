@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { jobQueue, QUEUE_NAMES, type MediaJobData } from '../lib/queues.js';
+import { closeQueues, jobQueue, QUEUE_NAMES, type MediaJobData } from '../lib/queues.js';
 import { prisma } from '../lib/prisma.js';
 import { MediaStatus, Prisma } from '../generated/prisma/client.js';
 import { logger } from '../lib/logger.js';
@@ -18,10 +18,11 @@ import { installShutdownHandlers, registerShutdownTask, SHUTDOWN_PHASE } from '.
 import { closeWorkerEvents } from '../lib/workerEvents.js';
 import { startWorkerMetricsServer, attachWorkerMetrics } from './metricsServer.js';
 import { ignoreFailure } from '../lib/ignoreFailure.js';
+import { withJobSignal } from '../lib/jobSignal.js';
 import { handle, progressReporter, recordScanOutcome } from './ffmpeg/mediaJob.js';
 
 /**
- * Media processing worker (FFmpeg) — BullMQ.
+ * Media processing worker (FFmpeg).
  *
  * Flow: downloads the object from MinIO to a temporary directory, processes it with FFmpeg, pushes the derivatives back to MinIO, updates MediaObject (status, thumbnailKey,
  * metadata), then cleans up the temporary directory. No file persists on the app server.
@@ -56,12 +57,14 @@ export const ffmpegWorker = jobQueue.work<MediaJobData>(
   QUEUE_NAMES.MEDIA,
   async (job) => {
     try {
-      await handle(job.data.mediaObjectId, job.data.kind, progressReporter(job));
+      await withJobSignal(job.signal, () =>
+        handle(job.data.mediaObjectId, job.data.kind, progressReporter(job)),
+      );
       await job
         .reportProgress(mediaJobProgress(job.data.kind, 'done'))
         .catch(ignoreFailure('[ffmpeg] progress update failed', { jobId: job.id }));
     } catch (err) {
-      // A scan in error (clamd unreachable) does not condemn the media — BullMQ retries; only a detection sets FAILED. But it leaves a media served WITHOUT having been
+      // A scan in error (clamd unreachable) does not condemn the media — the queue retries; only a detection sets FAILED. But it leaves a media served WITHOUT having been
       // scanned: it now says so on the media, failing which the absence of a scan was indistinguishable from a clean scan (see `recordScanOutcome`).
       if (job.data.kind === 'scan') {
         await recordScanOutcome(job.data.mediaObjectId, {
@@ -110,7 +113,12 @@ if (import.meta.main) {
   // OCIO LUT baking: the admin route answered `202 { queued: true }` on a queue without a consumer, and the viewer fell back indefinitely on the internal LUT.
   startOcioBakeWorker();
 
-  // Clean shutdown: the queue consumers first ("stop accepting" phase), then the Redis connections of the event channel and the database.
+  // Clean shutdown: the queue consumers first ("stop accepting" phase), then the queue's pool, the Redis connections of the event channel and the database.
+  registerShutdownTask({
+    name: 'job-queue',
+    phase: SHUTDOWN_PHASE.DISCONNECT,
+    run: () => closeQueues(),
+  });
   registerShutdownTask({
     name: 'worker-events',
     phase: SHUTDOWN_PHASE.DISCONNECT,

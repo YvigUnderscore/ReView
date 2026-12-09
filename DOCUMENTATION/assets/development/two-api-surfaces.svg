@@ -103,7 +103,7 @@
   <text class="d" x="250" y="390" text-anchor="middle">transactions, committed migrations</text>
 
   <rect class="panel" x="420" y="352" width="260" height="46" rx="9"/>
-  <text class="l" x="550" y="374" text-anchor="middle">BullMQ, through JobService</text>
+  <text class="l" x="550" y="374" text-anchor="middle">pg-boss, through JobQueue</text>
   <text class="d" x="550" y="390" text-anchor="middle">ffmpeg, shotgrid, webhook workers</text>
 
   <rect class="panel-d" x="40" y="418" width="720" height="46" rx="9"/>

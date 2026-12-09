@@ -19,6 +19,7 @@ import {
 import { env } from '../../config/env.js';
 import { qualityEncoderArgs, bitrateEncoderArgs, type VideoEncoder } from '../../lib/videoEncoder.js';
 import { FFPROBE_TIMEOUT_MS, FfmpegTimeoutError, isFfmpegTimeout } from '../../lib/ffmpegTimeout.js';
+import { JobAbortedError, onJobAbort } from '../../lib/jobSignal.js';
 import { probeFile } from '../../lib/ffprobe.js';
 import { audioOptionsFor, NO_TRAITS, preFiltersFor, type SourceTraits } from '../../lib/masterTraits.js';
 import { imageDecodeInputOptions, webProxyOutputOptions, webProxyScaleFilter } from '../../lib/imageProxy.js';
@@ -49,6 +50,7 @@ export function runFfmpeg(cmd: ffmpeg.FfmpegCommand, run: FfmpegRun): Promise<vo
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
+      stopListening();
       // `kill` passes the signal to the child process: that is what frees the slot.
       try {
         cmd.kill('SIGKILL');
@@ -58,6 +60,7 @@ export function runFfmpeg(cmd: ffmpeg.FfmpegCommand, run: FfmpegRun): Promise<vo
       reject(new FfmpegTimeoutError(run.label, run.timeoutMs));
     }, run.timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
+    let stopListening = (): void => undefined;
 
     if (run.onFraction)
       cmd.on('progress', (p: { percent?: number; timemark?: string }) => {
@@ -70,15 +73,29 @@ export function runFfmpeg(cmd: ffmpeg.FfmpegCommand, run: FfmpegRun): Promise<vo
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         resolve();
       })
       .on('error', (err: Error) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        stopListening();
         reject(err);
       })
       .run();
+    // Once the process runs, an aborted job takes it with it (`lib/jobSignal.ts`).
+    stopListening = onJobAbort(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        cmd.kill('SIGKILL');
+      } catch {
+        // Process already dead: nothing to do.
+      }
+      reject(new JobAbortedError(run.label));
+    });
   });
 }
 
@@ -195,7 +212,8 @@ export async function withEncoderFallback(run: (encoder: VideoEncoder) => Promis
     await run(env.VIDEO_ENCODER);
   } catch (err) {
     // A timeout is not an absent encoder: replaying in libx264 would consume the delay a second time to fail in the same way.
-    if (env.VIDEO_ENCODER === 'libx264' || isFfmpegTimeout(err)) throw err;
+    // An aborted job is not one either: its run is over.
+    if (env.VIDEO_ENCODER === 'libx264' || isFfmpegTimeout(err) || err instanceof JobAbortedError) throw err;
     logger.warn({ err }, `[ffmpeg.worker] ${env.VIDEO_ENCODER} unavailable — falling back to libx264`);
     await run('libx264');
   }

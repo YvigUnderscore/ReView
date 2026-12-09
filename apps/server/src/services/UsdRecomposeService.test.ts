@@ -54,7 +54,7 @@ describe('recomposeUsd (45.E)', () => {
       variants: { '/World/Asset': { modelingVariant: 'lo' } },
       purpose: 'proxy',
     });
-    // The request lives in the metadata: it survives BullMQ retries and reprocess runs.
+    // The request lives in the metadata: it survives job retries and reprocess runs.
     const update = vi.mocked(prisma.mediaFile.update).mock.calls[0]![0];
     expect((update.data.metadata as Record<string, unknown>).usdRequest).toEqual(res.selection);
     expect(update.data.status).toBe('PROCESSING');

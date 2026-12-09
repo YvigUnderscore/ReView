@@ -45,7 +45,7 @@ const baseEnvSchema = z.object({
   // Public URL for presigned links seen by the browser (often different from the internal endpoint)
   S3_PUBLIC_ENDPOINT: z.string().optional(),
 
-  // Redis (BullMQ)
+  // Redis (pub/sub, rate limiting, presence)
   REDIS_URL: z.string().default('redis://localhost:6379'),
 
   // CORS

@@ -2,7 +2,7 @@
 
 *Every section of the admin area, who may open it, and which studio powers deliberately live on the project page instead.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 ![The studio administration screen.](../assets/admin-guide/admin-overview.png)
 
@@ -56,7 +56,7 @@ and two of them add an id segment for their per-entity page, `/admin/users/<id>`
 | Communications | ShotGrid | `/admin/shotgrid` | Studio-wide ShotGrid sites and credentials — see [ShotGrid integration](shotgrid-integration.md) |
 | Communications | Team chat | `/admin/chat` | The Slack **and** Discord webhooks, in one screen — see [Branding & notifications](branding-and-notifications.md#team-chat-notifications) |
 | Maintenance | Updates | `/admin/updates` | Which release runs, what a newer one changes, and — with the operations agent — backing up and switching from here — see [Updates & backups](updates-and-backups.md) |
-| Maintenance | Jobs | `/admin/jobs` | BullMQ queues (retry, clean) and the derived-files purge — see [System & maintenance](system-and-maintenance.md#jobs--admin--maintenance--jobs) |
+| Maintenance | Jobs | `/admin/jobs` | Job queues (retry, clean) and the derived-files purge — see [System & maintenance](system-and-maintenance.md#jobs--admin--maintenance--jobs) |
 | Maintenance | Trash | `/admin/trash` | Soft-deleted projects, restore and purge — see [System & maintenance](system-and-maintenance.md#trash-and-automatic-retention) |
 | Maintenance | Retention | `/admin/retention` | How long the nine journals are kept, plus **trash retention**, and the on-demand sweep — see [Data retention](data-retention.md) |
 | Maintenance | Media access | `/admin/media-access` | Who opened which media, when, and from where — see [Identity, API & audit](identity-and-api.md#media-access-log--admin--maintenance--media-access) |

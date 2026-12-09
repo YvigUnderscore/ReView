@@ -74,7 +74,7 @@ const pendingProjects = new Map<number, SyncOptions>();
  * Requests that arrived while a synchronization was running (D-ShotGrid).
  *
  * They used to be **dropped**: `runSync` returned `{ status: 'ok', skipped: 'already_running' }` before even opening a journal. Each webhook becoming a distinct job and the
- * worker running two at a time, ten simultaneous status changes on the site lost roughly half of them — without error, without trace, and without BullMQ replaying anything.
+ * worker running two at a time, ten simultaneous status changes on the site lost roughly half of them — without error, without trace, and without the queue replaying anything.
  * That is exactly "some of the statuses do not come back up".
  *
  * They are therefore merged and replayed at the end of the current pass. The merge is conservative: two targeted requests add up, and as soon as one request concerns the whole

@@ -91,7 +91,7 @@ describe('WebhookService.deliver: delivery', () => {
     );
   });
 
-  it('surfaces the recipient failure to trigger the BullMQ retry', async () => {
+  it('surfaces the recipient failure to trigger the queue retry', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
     hookAt('https://hooks.exemple.com/x');
     await expect(deliver(1, 'media.created', {})).rejects.toThrow(/HTTP 500/);

@@ -16,7 +16,7 @@ import type { UsdModelInfo, UsdRequest } from './ModelConvertService.js';
  * Recomposition of a USD scene (Phase 45, 45.E): replays the conversion with another **variant selection** or another **purpose** (render/proxy/guide).
  *
  * The source file is never modified: the selection is applied by a USD overlay layer at conversion time (see `workers/usd/analyze_usd.py`). It is recorded in
- * `metadata.usdRequest` rather than in the BullMQ job data, to survive retries as well as later `reprocess` runs.
+ * `metadata.usdRequest` rather than in the job data, to survive retries as well as later `reprocess` runs.
  *
  * Publication lock (Phase 11): recomposing changes the rendered content, so it is refused on a published media — one corrects it by publishing a new version.
  */

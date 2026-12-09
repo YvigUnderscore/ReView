@@ -4,18 +4,19 @@
 /**
  * The `JobQueue` port: every background job of the core and of its plugins goes through it.
  *
- * Phase 3 swaps the library behind it (BullMQ on Redis first, then pg-boss 12 on PostgreSQL),
- * so the port only names what both can carry, and says plainly where an adapter differs
+ * The server runs it on pg-boss 12 (PostgreSQL). The port names only what a queue library can
+ * carry without the caller knowing which one, and says plainly where an adapter differs
  * (`capabilities`) instead of faking a feature. The shared behaviour is pinned by the contract
  * suite exported from `@review/core-server/testing`, which every adapter runs.
  */
 
-/** How long finished jobs stay readable. `count: 0` drops them as soon as they finish. */
+/**
+ * How long finished jobs stay readable, in seconds; `0` drops them as soon as the library allows.
+ * By age, not by count: a PostgreSQL queue trims by age, and a count reads differently on a busy
+ * queue and a quiet one.
+ */
 export interface RetentionRule {
-  /** Keep at most this many jobs. */
-  readonly count?: number;
-  /** Keep jobs for at most this many seconds. */
-  readonly ageSeconds?: number;
+  readonly ageSeconds: number;
 }
 
 export interface QueueDefinition {
@@ -26,6 +27,11 @@ export interface QueueDefinition {
   readonly backoff: { readonly type: 'exponential' | 'fixed'; readonly delayMs: number };
   readonly keepCompleted: RetentionRule;
   readonly keepFailed: RetentionRule;
+  /**
+   * How long one run may last before it is aborted and counted as failed. Omitted: the adapter's
+   * default (15 minutes on pg-boss). Handlers that run an external process honour the signal.
+   */
+  readonly timeoutSeconds?: number;
 }
 
 /**
@@ -144,8 +150,6 @@ export type RetryOutcome = 'retried' | 'not-found' | 'not-failed';
 export interface JobQueueCapabilities {
   /** `enqueue` honours `transaction`. */
   readonly transactionalEnqueue: boolean;
-  /** Which retention rules the adapter applies: both, or the age only. */
-  readonly retention: 'count-and-age' | 'age';
 }
 
 export interface JobQueue {

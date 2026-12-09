@@ -2,7 +2,7 @@
   <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
   <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
   <title id="mjl-title">A media through the processing pipeline, and its ways out</title>
-  <desc id="mjl-desc">A media goes from UPLOADING to PROCESSING at finalize, then to READY or FAILED. BullMQ retries three times. When the worker is killed mid-job the media can stay in PROCESSING with no error, and the boot reconciliation turns it into an explicit failure.</desc>
+  <desc id="mjl-desc">A media goes from UPLOADING to PROCESSING at finalize, then to READY or FAILED. The job queue retries three times. When the worker is killed mid-job the media can stay in PROCESSING with no error, and the boot reconciliation turns it into an explicit failure.</desc>
   <style>
     .bg { fill: #f7f9fc; }
     .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
@@ -56,7 +56,7 @@
 
   <rect class="bg" x="0" y="0" width="800" height="470" rx="10"/>
 
-  <!-- Boucle de reprise BullMQ -->
+  <!-- Boucle de reprise pg-boss -->
   <text class="a" x="380" y="24" text-anchor="middle">3 attempts, exponential backoff from 5 s</text>
   <path class="conn" d="M340 52 L340 30 L420 30 L420 52" marker-end="url(#arrow)"/>
 

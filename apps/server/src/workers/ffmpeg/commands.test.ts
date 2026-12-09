@@ -85,6 +85,7 @@ vi.mock('../../lib/burnin.js', async (importOriginal) => ({
 vi.mock('../../lib/logger.js', () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
 
 import { FfmpegTimeoutError } from '../../lib/ffmpegTimeout.js';
+import { JobAbortedError, withJobSignal } from '../../lib/jobSignal.js';
 import {
   applyVideoChain,
   buildClientDerivative,
@@ -131,6 +132,28 @@ describe('runFfmpeg', () => {
     await vi.advanceTimersByTimeAsync(60);
     expect(await caught).toBeInstanceOf(FfmpegTimeoutError);
     expect(last().killed).toBe('SIGKILL');
+  });
+
+  it('kills a pass whose job is aborted, and one started after the abort', async () => {
+    const controller = new AbortController();
+    h.outcomes.push({ kind: 'hang' });
+    const pending = withJobSignal(controller.signal, () => makeThumbnail('in.mov', 'out.jpg', run));
+    const caught = pending.catch((err: unknown) => err);
+    controller.abort();
+    expect(await caught).toBeInstanceOf(JobAbortedError);
+    expect(last().killed).toBe('SIGKILL');
+
+    h.outcomes.push({ kind: 'hang' });
+    await expect(
+      withJobSignal(controller.signal, () => makeThumbnail('in.mov', 'out.jpg', run)),
+    ).rejects.toBeInstanceOf(JobAbortedError);
+  });
+
+  it('stops listening to the job once the pass ends', async () => {
+    const controller = new AbortController();
+    await withJobSignal(controller.signal, () => makeThumbnail('in.mov', 'out.jpg', run));
+    controller.abort();
+    expect(last().killed).toBeUndefined();
   });
 
   it('a late end after the timeout changes nothing', async () => {
@@ -258,6 +281,10 @@ describe('video chain and encodes', () => {
     const timeout = vi.fn().mockRejectedValue(new FfmpegTimeoutError('proxy', 10));
     await expect(withEncoderFallback(timeout)).rejects.toBeInstanceOf(FfmpegTimeoutError);
     expect(timeout).toHaveBeenCalledTimes(1);
+
+    const aborted = vi.fn().mockRejectedValue(new JobAbortedError('proxy'));
+    await expect(withEncoderFallback(aborted)).rejects.toBeInstanceOf(JobAbortedError);
+    expect(aborted).toHaveBeenCalledTimes(1);
 
     h.env.VIDEO_ENCODER = 'libx264';
     await expect(withEncoderFallback(vi.fn().mockRejectedValue(new Error('x')))).rejects.toThrow('x');

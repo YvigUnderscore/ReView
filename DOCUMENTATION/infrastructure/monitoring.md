@@ -2,7 +2,7 @@
 
 *Probes, metrics, alerts and logs — what to scrape, what to alert on, and what each signal actually means.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 An instance of ReView is two Node processes (`backend` and `worker`) sitting on three stateful
 services (PostgreSQL, MinIO, Redis). Everything below exists to answer three questions in that
@@ -122,7 +122,7 @@ The backend exposes **`GET /metrics`** in Prometheus text format:
 - default Node.js process metrics (`process_*`, `nodejs_*`);
 - `review_http_request_duration_seconds` — HTTP latency histogram labelled by `method` /
   normalised `route` / `status`, with buckets 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10 s;
-- `review_queue_jobs{queue,state}` — BullMQ depth (`waiting`, `active`, `failed`, `delayed`),
+- `review_queue_jobs{queue,state}` — jobs per queue and state (`waiting`, `active`, `failed`, `delayed`),
   refreshed every 15 s.
 
 ```bash
@@ -200,7 +200,7 @@ review_queue_jobs{state="failed"} > 0
 ```
 
 A `waiting` count that grows while `active` stays at 0 means the queue is not being consumed:
-the container is down, Redis is unreachable from it, or — for `spatial-thumb` — no consumer
+the container is down, PostgreSQL is unreachable from it, or — for `spatial-thumb` — no consumer
 exists at all.
 
 ## The bundled Prometheus and Grafana
@@ -220,7 +220,7 @@ If you set `METRICS_TOKEN`, uncomment the `params: { token: ["<your token>"] }` 
 **both** scrape jobs.
 
 The dashboard has eight panels, alerts first: firing alerts, running version, requests/s by
-status, p95 latency, BullMQ depth, process RSS per job, worker jobs per minute by outcome,
+status, p95 latency, queue depth, process RSS per job, worker jobs per minute by outcome,
 worker job p95 duration per queue. The last two, and the version panel, depend on the worker
 exporter described above.
 
@@ -295,13 +295,11 @@ docker compose logs --since 1h backend | grep '"level":50'      # errors
 level is derived from `NODE_ENV`. Secrets are redacted from log objects (`password`, `secret`,
 `apiKey`, `accessToken`, including one and two levels of nesting) and replaced with `[Redacted]`.
 
-Two things escape pino and are worth knowing when reading logs:
+One thing escapes pino and is worth knowing when reading logs:
 
 - environment validation failures at boot are written straight to stderr, before the logger
   exists — as are the `[start]` lines of the container entrypoint, including the fatal message
-  a failed `prisma migrate deploy` leaves behind;
-- **BullMQ connection errors** are printed by the library through `console.error` — raw,
-  unstructured, no request id. Redis trouble looks like bare `ECONNREFUSED` lines.
+  a failed `prisma migrate deploy` leaves behind.
 
 Worker log prefixes, one per consumer: `[ffmpeg.worker]`, `[storageCleanup.worker]`,
 `[webhook.worker]`, `[timelineExport.worker]`, `[shotgrid.worker]`, `[maintenance.worker]`.
@@ -335,8 +333,9 @@ Retry refuses anything that is not a failed job (`400`), and both actions are au
 
 ### Media stuck in `PROCESSING` heal themselves
 
-A worker killed mid-transcode loses its BullMQ lock. The first stall replays the job; the second
-fails it *outside the application path*, leaving the media in `PROCESSING` with no
+A worker killed mid-transcode stops sending heartbeats (every 30 s); its active job is failed once
+the heartbeat goes stale and another worker retries it. Once the attempts run out, the job ends
+*outside the application path*, leaving the media in `PROCESSING` with no
 `processingError` — indistinguishable from work in progress. **Twenty seconds after every API
 boot**, a reconciliation pass sweeps that state: any media in `PROCESSING`, older than 15 minutes,
 with no live job left in the queue, is moved to `FAILED` with an explicit message
@@ -358,17 +357,17 @@ those objects are never retried.
 ## Scheduled maintenance
 
 The three periodic chores used to be `setInterval` calls in the API process. They are now
-**BullMQ repeatable jobs**, posed by the API at boot (it is the process that carries
+**pg-boss schedules** (keyed by name, stored in PostgreSQL), posed by the API at boot (it is the process that carries
 `DIGEST_HOUR`) and executed by the worker at concurrency 1. That is what makes them survive a
 restart, fire exactly once whatever the replica count, and show up in the job history like any
 other work.
 
 | Task | When | How it is posed |
 |------|------|-----------------|
-| Daily digest | every day at `DIGEST_HOUR` (default 07:00 local) | repeatable, cron `0 H * * *` |
-| Weekly report | every Monday at `DIGEST_HOUR` | repeatable, cron `0 H * * 1` |
-| Trash purge + derived purge + idempotency keys + retention sweep | every 24 h, plus one pass 60 s after each API boot | repeatable `every: 24 h`, plus a one-shot delayed job with a stable id that erases itself on completion |
-| ShotGrid polling and nightly reconciliation | polling interval and hour from the project's settings | repeatables re-declared at every worker boot |
+| Daily digest | every day at `DIGEST_HOUR` (default 07:00 local) | schedule, cron `0 H * * *` |
+| Weekly report | every Monday at `DIGEST_HOUR` | schedule, cron `0 H * * 1` |
+| Trash purge + derived purge + idempotency keys + retention sweep | every 24 h, plus one pass 60 s after each API boot | schedule every 24 h, plus a one-shot delayed job with a stable key |
+| ShotGrid polling and nightly reconciliation | polling interval and hour from the project's settings | schedules re-posed at boot; a polling period under a minute is rounded down to 30, 20 or 15 s |
 
 Container `TZ` is `Europe/Paris` in the compose file, so "07:00" means 07:00 there.
 
@@ -380,9 +379,9 @@ database. Defaults, per-family periods and the admin screen:
 [Data retention](../admin-guide/data-retention.md).
 
 > [!NOTE]
-> Re-posing the schedule is idempotent: the API removes the repeatables it owns before adding
-> them again, so changing `DIGEST_HOUR` does not leave two schedules running. It does **not**
-> touch repeatables owned by ShotGrid.
+> Re-posing the schedule is idempotent: schedules are keyed by name, so re-posing replaces them
+> and changing `DIGEST_HOUR` does not leave two schedules running. The first run after a schedule
+> is set can come up to about 30 s late. It does **not** touch schedules owned by ShotGrid.
 
 ## Options that change what the worker does
 
@@ -426,14 +425,14 @@ behind them.
 
 | Signal | Where | Meaning |
 |--------|-------|---------|
-| `review_queue_jobs{state="waiting"}` climbing | Prometheus | The queue is not being consumed: worker down, Redis unreachable from it — or no consumer exists (`spatial-thumb`) |
+| `review_queue_jobs{state="waiting"}` climbing | Prometheus | The queue is not being consumed: worker down, PostgreSQL unreachable from it — or no consumer exists (`spatial-thumb`) |
 | `review_queue_jobs{state="failed"} > 0` | Prometheus | Check the job dashboard for the error text |
 | 5xx ratio | Prometheus | Often the database; check `docker compose logs backend` |
 | **429 on every route at once** | Client side, backend logs | Redis is unreachable: the rate limiter fails closed and refuses everything. Look for `[rateLimit] compteur Redis indisponible` — one line per limiter every 30 s. The 5xx alert will **not** catch this |
 | Backend restarting in a loop | `docker compose ps` | MinIO unreachable at boot, an invalid environment, or a failed `prisma migrate deploy` — the entrypoint now exits loudly instead of pushing the schema |
-| Media stuck in `PROCESSING` | Admin content explorer | Handled automatically 20 s after the next API boot; before that, it is either genuinely running or waiting on a stall |
+| Media stuck in `PROCESSING` | Admin content explorer | Handled automatically 20 s after the next API boot; before that, it is either genuinely running or waiting for its stale heartbeat to be noticed |
 | Media in `FAILED` with "Processing was interrupted" | Admin content explorer | The reconciliation pass condemned it. Relaunch processing from the media menu once you know why the worker died |
-| Requests hanging with no response | Client side | Redis unreachable: enqueue paths block instead of failing |
+| Requests hanging with no response | Client side | Database unreachable: enqueue paths fail or block |
 | Worker killed mid-transcode, exit code 137 | `docker compose ps -a` | The OOM killer hit `WORKER_MEM_LIMIT` — raise it in `.env` (Blender on a heavy USD stage is the usual suspect) |
 | A data-retention question from a client or a DPO | *Admin → Maintenance → Retention* | The nine periods, and the audit trail of every sweep, live there |
 

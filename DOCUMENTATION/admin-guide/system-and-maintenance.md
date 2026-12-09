@@ -2,7 +2,7 @@
 
 *Runtime health, studio limits, queues, trash and audit — the screens to open when something breaks, or deletes itself.*
 
-> Updated: 2026-09-20
+> Updated: 2026-12-05
 
 This page covers the parts of the admin area that are about the **instance** rather than about
 the work: is it healthy, what are its limits, what is queued, what was deleted, and who did
@@ -118,8 +118,8 @@ trash (`GET /api/projects/:projectId/trash`, `ADMIN` or `SUPERVISOR`).
 Purging is permanent: database rows **and** MinIO objects. Purging a project requires `ADMIN`;
 purging an entity inside a project is open to `SUPERVISOR` as well, and every purge is audited.
 
-Once a night, a job walks four purges in a fixed order. It is a **repeatable BullMQ job on the
-`maintenance` queue**, not a process timer: it survives a restart, fires once no matter how many
+Once a night, a job walks four purges in a fixed order. It is a **recurring job on the
+`maintenance` queue** (a schedule keyed by name, posed by the API at boot), not a process timer: it survives a restart, fires once no matter how many
 API replicas you run, and appears in the queue like any other job. It is armed sixty seconds
 after the API starts — so an instance switched back on after a long outage catches up
 immediately — and then every twenty-four hours.
@@ -147,7 +147,7 @@ and API v1 events are kept — are set in *Admin → Maintenance → Retention*.
 
 ## Jobs — *Admin → Maintenance → Jobs*
 
-`GET /api/admin/jobs` shows **three** BullMQ queues — `media`, `storage-cleanup` and `webhooks` —
+`GET /api/admin/jobs` shows **all eight** job queues — `media`, `storage-cleanup`, `webhooks`, `timeline-export`, `shotgrid`, `maintenance`, `spatial-thumb` and `ocio-bake` —
 each with counters (waiting, active, completed, failed, delayed) and the recent failed, active
 and waiting jobs, including `failedReason` and `attemptsMade`. The screen refreshes itself every
 five seconds.

@@ -442,7 +442,7 @@ async function fetchSource(
 }
 
 /**
- * Opt-in antivirus scan (37.E): infected file → object moved to quarantine, media FAILED. clamd unreachable = error (BullMQ retry) — we do not publish without a scan.
+ * Opt-in antivirus scan (37.E): infected file → object moved to quarantine, media FAILED. clamd unreachable = error (queue retry) — we do not publish without a scan.
  * A sequence has already been scanned frame by frame during its assembly: the master we hold here is our own output, the scanner would prove nothing.
  *
  * Returns the date of the verdict when there has been one: it serves to mark the media, and its absence to NOT mark it.
@@ -496,7 +496,7 @@ async function convertModel(ctx: JobContext): Promise<void> {
   const { mediaId, media, dir, src, ext, metadata } = ctx;
   ctx.report('convert');
   const glbPath = join(dir, 'model.glb');
-  // USD recomposition requested by the user (45.E): it lives in the metadata, so it survives BullMQ retries and later `reprocess` runs.
+  // USD recomposition requested by the user (45.E): it lives in the metadata, so it survives job retries and later `reprocess` runs.
   const request = (metadata.usdRequest as UsdRequest | undefined) ?? DEFAULT_USD_REQUEST;
   const result = await convertToGlb(src, glbPath, ext, {
     archiveName: media.originalName,
@@ -883,7 +883,7 @@ async function processImage(ctx: JobContext): Promise<void> {
  * never-scanned file from the scanned and clean one.
  *
  * We therefore write both faces, and write them at EACH attempt rather than at the last: counting attempts presupposes knowing whether `attemptsMade` is already incremented
- * when the handler runs, which depends on the BullMQ version. A failure mark set too early is erased by the attempt that succeeds — the opposite (never writing anything) is the
+ * when the handler runs, which depends on the queue library. A failure mark set too early is erased by the attempt that succeeds — the opposite (never writing anything) is the
  * defect we are correcting.
  *
  * The re-reading of the metadata is deliberate: the job may have started long before, and overwriting the current state here would make fields written in the meantime disappear.
