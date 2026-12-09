@@ -128,10 +128,14 @@ immediately — and then every twenty-four hours.
 
 | Station | What it deletes | Trace |
 |---|---|---|
-| 1 · Trash purge | Everything soft-deleted for longer than `trash_retention_days`, children before parents: media, versions, shots, sequences, episodes, assets, projects — rows **and** MinIO objects, at most 2000 items per pass | **None** |
+| 1 · Trash purge | Everything soft-deleted for longer than `trash_retention_days`, children before parents: media, versions, shots, sequences, episodes, assets, projects — rows at once, MinIO objects after the deletion delay, at most 2000 items per pass | **None** |
 | 2 · Derived purge | Only when enabled: the HLS renditions and timeline sprite of older versions | `DERIVED_PURGE_RUN` |
 | 3 · Idempotency purge | Expired API v1 replay records | None |
 | 4 · Retention sweep | The nine journals, in batches — including the audit log itself | `RETENTION_SWEEP`, when something was deleted |
+
+Between stations 2 and 3, the same pass also cleans abandoned uploads and deletes the objects whose
+deletion was requested more than `storage_deletion_grace_hours` ago (48 h by default), so a purge
+never removes a file a running backup still has to copy. See [Storage](storage.md).
 
 > [!WARNING]
 > **The trash empties itself.** Station 1 permanently purges anything soft-deleted more than
