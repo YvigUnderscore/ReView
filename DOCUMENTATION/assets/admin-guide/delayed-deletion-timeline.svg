@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" width="800" height="380" role="img" aria-labelledby="grace-title grace-desc">
+  <!-- SPDX-FileCopyrightText: 2026 Yvig Bidon -->
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <title id="grace-title">A deleted file stays in storage for the grace delay</title>
+  <desc id="grace-desc">At 02:00 the nightly backup dumps the database and lists the bucket. At 03:00 the trash is emptied: the deletion is only recorded. The backup keeps copying until 06:00 and still finds every file it listed. The maintenance purge removes the file only once the request is older than the grace delay, 48 hours by default. Without the delay, the purge would have removed a file the dump still references.</desc>
+  <style>
+    .bg { fill: #f7f9fc; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .panel-a { fill: #e6f7fa; stroke: #0e7490; stroke-width: 1.5; }
+    .panel-w { fill: #fef6e7; stroke: #b45309; stroke-width: 1.5; }
+    .panel-d { fill: #fdeceb; stroke: #b91c1c; stroke-width: 1.5; }
+    .panel-o { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .band { fill: #eef2f7; stroke: none; }
+    .t { fill: #0f172a; font: 600 13px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .l { fill: #1e293b; font: 500 12px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .d { fill: #5a6779; font: 400 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .m { fill: #5a6779; font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .a { fill: #0e7490; font: 600 11px ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .ok { fill: #15803d; }
+    .no { fill: #b91c1c; }
+    .conn { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    .conn-a { stroke: #0e7490; stroke-width: 1.5; fill: none; }
+    .conn-o { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .head { fill: #94a3b8; }
+    .head-a { fill: #0e7490; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d121b; }
+      .panel { fill: #151b27; stroke: #2a3348; }
+      .panel-a { fill: #06262c; stroke: #22d3ee; }
+      .panel-w { fill: #2a2109; stroke: #f5b301; }
+      .panel-d { fill: #2b1113; stroke: #f87171; }
+      .panel-o { fill: #151b27; stroke: #4a5872; }
+      .band { fill: #111725; }
+      .t { fill: #e6ebef; }
+      .l { fill: #cfd7e2; }
+      .d { fill: #93a0b4; }
+      .m { fill: #93a0b4; }
+      .a { fill: #22d3ee; }
+      .ok { fill: #34d399; }
+      .no { fill: #f87171; }
+      .conn { stroke: #4a5872; }
+      .conn-a { stroke: #22d3ee; }
+      .conn-o { stroke: #4a5872; }
+      .head { fill: #4a5872; }
+      .head-a { fill: #22d3ee; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+    <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="head-a" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="800" height="380" rx="10"/>
+  <text class="d" x="25" y="30">ONE DELETION, ONE BACKUP RUN, ONE PURGE</text>
+
+  <!-- time axis -->
+  <path class="conn" d="M40 200 L770 200" marker-end="url(#arrow)"/>
+  <text class="m" x="40" y="222">02:00</text>
+  <text class="m" x="190" y="222">03:00</text>
+  <text class="m" x="340" y="222">06:00</text>
+  <text class="m" x="640" y="222">+48 h</text>
+  <path class="conn" d="M60 194 L60 206"/>
+  <path class="conn" d="M210 194 L210 206"/>
+  <path class="conn" d="M360 194 L360 206"/>
+  <path class="conn" d="M660 194 L660 206"/>
+
+  <!-- backup run, under the axis -->
+  <rect class="panel-a" x="60" y="236" width="300" height="46" rx="9"/>
+  <text class="t" x="74" y="256">Nightly backup run</text>
+  <text class="d" x="74" y="273">dump and list at 02:00, then copy until 06:00</text>
+
+  <!-- deletion request -->
+  <rect class="panel" x="110" y="110" width="200" height="46" rx="9"/>
+  <text class="l" x="124" y="130">Trash emptied at 03:00</text>
+  <text class="d" x="124" y="147">deletion recorded, file kept</text>
+  <path class="conn" d="M210 156 L210 194" marker-end="url(#arrow)"/>
+
+  <!-- grace delay -->
+  <rect class="band" x="210" y="292" width="450" height="30" rx="6"/>
+  <text class="l" x="226" y="312">Grace delay: the file is still in storage</text>
+  <text class="m" x="560" y="312">24 to 720 h</text>
+
+  <!-- purge -->
+  <rect class="panel-a" x="560" y="110" width="200" height="46" rx="9"/>
+  <text class="t" x="574" y="130">Maintenance purge</text>
+  <text class="d" x="574" y="147">removes the file now</text>
+  <path class="conn-a" d="M660 156 L660 194" marker-end="url(#arrow-a)"/>
+
+  <text class="ok" x="40" y="352" style="font: 600 12px ui-sans-serif, system-ui, sans-serif">With the delay: the backup copies every file it listed.</text>
+  <text class="no" x="420" y="352" style="font: 600 12px ui-sans-serif, system-ui, sans-serif">Without it: the 03:00 purge loses one.</text>
+</svg>

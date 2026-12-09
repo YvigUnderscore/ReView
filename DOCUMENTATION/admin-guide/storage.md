@@ -2,7 +2,7 @@
 
 *Where every object lives in the one bucket, what is filling it, and which bytes reach a browser without ever touching the API.*
 
-> Updated: 2026-12-05
+> Updated: 2026-12-09
 
 The whole instance stores everything in **one S3/MinIO bucket** — `S3_BUCKET`, default
 `review`. There is no bucket per project, no bucket per media type: a single flat namespace,
@@ -21,6 +21,7 @@ catch-all. They belong on the screen that shows what the bucket already holds:
 | Maximum file size | `max_file_size` | **5 GiB** | One global ceiling for the whole instance, not per media kind. An upload above it is refused with `400 FILE_TOO_LARGE`, and an image sequence is measured as the sum of what it uploads |
 | Default account quota | `storage_limit_user` | **10 GiB** | Applies to accounts with no `storageLimit` of their own; **administrators are exempt**. The per-account field on a user sheet is an override of this |
 | Concurrent uploads | `max_concurrent_uploads` | **5** | Per uploader; beyond it, `429 TOO_MANY_UPLOADS` |
+| Deletion delay | `storage_deletion_grace_hours` | **48 h** | How long a deleted file stays in the bucket before the purge removes it; 24 to 720. See [Deletions wait for the grace delay](#deletions-wait-for-the-grace-delay) |
 
 Sizes are typed in MB or GB and stored in bytes, in binary units, so what you type reads back
 unchanged. 5 GiB refuses a lot of plate pulls: set it against what the studio actually delivers,
@@ -35,8 +36,9 @@ Two prefixes carry almost all the weight of a working studio, and they are oppos
 - **`projects/{slug}/…` — the originals.** The uploaded file is the source of truth and is
   **never modified**. Every transformation the application offers — transcodes, splat
   edits, USD overrides, colour work — produces derived objects or non-destructive metadata,
-  never a rewrite of the source. This is also the only prefix a browser writes directly, by
-  presigned `PUT`.
+  never a rewrite of the source. That includes the video transcode: it keeps the camera
+  original and plays a proxy beside it. This is also the only prefix a browser writes
+  directly, by presigned `PUT`.
 - **`derived/{mediaId}/…` — everything a machine produced.** Renditions, thumbnails, proxies,
   sprites, converted GLB, splat masks. All of it is regenerable, which is why the purge
   described further down only ever touches this half.
@@ -61,7 +63,7 @@ Anything that matches none of the eight is counted as **`other`**.
 | Board image | `projects/{projectId}/boards/project/{fileId}` or `…/boards/asset/{assetId}/{fileId}` | browser (presigned `PUT`) |
 | HLS | `derived/{mediaId}/hls/master.m3u8`, `{height}p.m3u8`, `{height}p_NNN.ts` | FFmpeg worker |
 | Thumbnail | `derived/{mediaId}/thumbnail.jpg` (worker) or `.png`/`.webp` (client-supplied) | FFmpeg worker / review |
-| Video proxy | `derived/{mediaId}/proxy.mp4` (+ a legacy `proxy-trim.mp4`, no longer produced) | FFmpeg worker |
+| Video proxy | `derived/{mediaId}/proxy.mp4`; `proxy-{token}.mp4` when rebuilt beside a master proxy (+ a legacy `proxy-trim.mp4`, no longer produced) | FFmpeg worker |
 | Client MP4 (slate + burn-ins) | `derived/{mediaId}/client.mp4` | FFmpeg worker |
 | Timeline sprite | `derived/{mediaId}/timeline-sprite.jpg` | FFmpeg worker |
 | Converted GLB (3D/USD) | `derived/{mediaId}/model.glb` | conversion worker |
@@ -89,8 +91,9 @@ report surprises people:
 - **Board images are filed under the project's numeric id**, not its slug — `projects/12/…`,
   not `projects/my-show/…`. The project purge sweeps both prefixes, so nothing leaks; but see
   the warning in the next chapter about how that row reads in the report.
-- **Deleting a media purges its original folder and its whole `derived/{mediaId}/` prefix.**
-  That is the one deletion that removes bytes on both sides of the map.
+- **Deleting a media purges its original folder and its whole `derived/{mediaId}/` prefix**,
+  once the grace delay has run out. That is the one deletion that removes bytes on both sides
+  of the map.
 
 The code-side source of truth is `apps/server/src/lib/blob-store/keys.ts` for the
 conventions, and the FFmpeg worker for everything under `derived/`.
@@ -200,6 +203,50 @@ exactly why a browser upload that fails **immediately** with a CORS error is alm
 `CORS_ORIGIN` not matching the real front-end URL. The same rule is what lets the 3D viewer
 fetch a GLB cross-origin.
 
+## Deletions wait for the grace delay
+
+Nothing in the application deletes a file from the bucket on the spot. Emptying the trash,
+deleting a comment with an attachment, the derived purge, the clean-up of abandoned uploads:
+every one of them **records** the deletion (a row in `pending_object_deletion`) and leaves the
+file where it is. The daily maintenance purge removes it once the request is older than the
+**grace delay**, `storage_deletion_grace_hours` in *Admin → Content → Storage*.
+
+![A deleted file stays in storage for the grace delay: the nightly backup that listed it at 02:00 still copies it at 05:00, and the maintenance purge removes it only once the delay has run out.](../assets/admin-guide/delayed-deletion-timeline.svg)
+
+The reason is the nightly backup. It dumps the database, lists the files the dump references,
+then copies them for hours. A file deleted in between is referenced by the dump and gone from
+the bucket: that backup point is broken, and nobody finds out until a restore. With a delay
+longer than a backup run, every file a run has listed is still there when it copies it.
+
+- **Default 48 h, from 24 to 720.** The floor keeps the delay longer than any backup run; the
+  server refuses a value outside the range rather than storing one it would not apply.
+- **A file written again is kept.** If the same key is uploaded again after the deletion was
+  requested (a replaced avatar, a re-uploaded file), the purge sees the newer file and leaves
+  it alone. The same goes for new files under a deleted folder.
+- **A failed removal is retried.** A row the store refuses stays for the next purge; the
+  others go on.
+
+## Originals are kept, rebuilds never write over them
+
+The video transcode **keeps the camera original** at its upload key and plays the MP4 proxy
+beside it; *Reprocess* starts again from that original. Videos transcoded by an older build had
+their original deleted, and their proxy is their only master: a rebuild of one of those writes
+the new proxy under a **new key** (`proxy-{token}.mp4`), records the master, and never writes
+over it. A backup copies a file once; a master rewritten in place would have left the copy
+silently stale.
+
+## Files not in the backup
+
+A selective backup can leave out the originals of old, unapproved versions to save space. When
+such a backup is restored, those media come back with their comments and drawings but
+without their file: the restore marks them **not in the backup** (`notInBackup`).
+
+- The review and the client link show a plain message, **"This file is not in the backup"**,
+  in place of the player. The comment thread stays readable.
+- Every read URL refuses their files: the original, the proxy and the other previews built
+  from it. A direct request answers `410 MEDIA_NOT_IN_BACKUP`. The thumbnail, which the backup
+  keeps, still shows in lists.
+
 ## Purging derived files
 
 Configured in *Admin → Maintenance → Jobs* (`GET`/`PUT /api/admin/derived-purge`,
@@ -238,6 +285,11 @@ risk lever on a full disk.
    reviews in 4K. See [Transcoding](transcoding.md).
 6. **Only then** consider the trash. Emptying it is irreversible, and the daily sweep is
    already purging anything older than `trash_retention_days` on its own.
+
+> [!NOTE]
+> Space comes back **after the grace delay**, not when you click: a deletion is recorded, and
+> the daily purge removes the bytes once the request is older than `storage_deletion_grace_hours`
+> (48 h by default). A re-scan right after emptying the trash still counts them.
 
 ## Use case: proving where a specific file went
 
