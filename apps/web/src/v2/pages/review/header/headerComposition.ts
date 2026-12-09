@@ -77,13 +77,16 @@ export interface ChromeHostInput {
   /** The media is loaded: without it, no branch mounts any chrome. */
   hasData: boolean;
   kind?: MediaKind;
+  /** The backup left the file out: no viewer, hence no chrome, mounts. */
+  notInBackup?: boolean;
 }
 
 /**
  * Does the viewer chrome host the header? True as soon as a branch mounts one, hence for the four
- * media types. Only loading mounts none, and the page then renders the header itself rather than
- * letting it disappear.
+ * media types. Loading mounts none, nor does a file left out of the backup (a message stands in
+ * for the viewer): the page then renders the header and the comments itself rather than letting
+ * them disappear.
  */
-export function chromeHostsHeader({ hasData, kind }: ChromeHostInput): boolean {
-  return hasData && !!kind;
+export function chromeHostsHeader({ hasData, kind, notInBackup }: ChromeHostInput): boolean {
+  return hasData && !!kind && notInBackup !== true;
 }

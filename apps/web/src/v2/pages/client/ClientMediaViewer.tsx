@@ -25,6 +25,7 @@ import { splitAnnotationParts, VIEWER_ZONE } from '../review/reviewTypes';
 import type { Shape } from '../../components/AnnotationCanvas';
 import type { ClientComment, ClientMedia, ClientSharePayload } from '../../types/api';
 import { useT } from '../../i18n';
+import NotInBackupState from '../review/NotInBackupState';
 
 /** Fallback frame rate, used when the share does not announce the media's own. */
 const FALLBACK_FPS = 24;
@@ -154,7 +155,9 @@ export default function ClientMediaViewer({
         </button>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {media.kind === 'MODEL_3D' ? (
+          {source?.notInBackup ? (
+            <NotInBackupState />
+          ) : media.kind === 'MODEL_3D' ? (
             <ClientModel3DView
               source={source}
               loading={loading}
@@ -170,7 +173,7 @@ export default function ClientMediaViewer({
               overlay={drawOverlay}
             />
           ) : isVideo ? (
-            source ? (
+            source?.url ? (
               <ClientVideoPlayer
                 src={source.url}
                 videoRef={videoRef}

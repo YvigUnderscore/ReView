@@ -64,6 +64,14 @@ export const SETTINGS_FIELDS: SettingField[] = [
     hintKey: 'settings.hint.maxUploads',
     home: 'storage',
   },
+  // How long a deleted file stays in the bucket before the purge removes it: a storage
+  // question (and a backup one), next to the quota. The server bounds it (24 to 720 hours).
+  {
+    key: 'storage_deletion_grace_hours',
+    labelKey: 'settings.deletionGrace',
+    hintKey: 'settings.hint.deletionGrace',
+    home: 'storage',
+  },
   // Retention: the trash and the logs answer the same question: how long the studio
   // keeps what it has deleted. Separating them forced knowing two screens to answer a GDPR
   // request. The Trash links back here.

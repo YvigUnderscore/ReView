@@ -98,6 +98,10 @@ describe('chromeHostsHeader', () => {
     expect(host({ hasData: true, kind: undefined })).toBe(false);
   });
 
+  it('takes it back for a file left out of the backup: a message stands in for the viewer', () => {
+    for (const kind of KINDS) expect(host({ kind, notInBackup: true })).toBe(false);
+  });
+
   it('keeps the chrome during image comparison, now an overlay of the viewport', () => {
     // Wipe and difference used to unmount the whole chrome: the mode toggle and the A/B settings
     // went with them, at the very moment they were needed. This test locked in the old behaviour;
