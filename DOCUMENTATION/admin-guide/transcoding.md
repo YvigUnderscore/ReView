@@ -2,7 +2,7 @@
 
 *The studio-wide HLS ladder, everything the worker derives from one upload, and how the bytes actually reach a player.*
 
-> Updated: 2026-12-05
+> Updated: 2026-12-09
 
 Configured in *Admin → Review contexts → Video* (`/admin/video`). The settings are
 studio-wide and **only an `ADMIN` can read or change them**
@@ -115,11 +115,12 @@ Renditions are built **lowest first** and published one at a time:
    published master never references a segment that does not exist yet.
 3. On the **first** rendition the media flips to `READY` — playback opens while the higher
    qualities keep encoding. `metadata.hls` carries `building: true` until the last one lands.
-4. The worker publishes an event on the Redis channel `review:worker-events`; the API relays
+4. The worker publishes an event on the event bus channel `review:worker-events` (PostgreSQL
+   `LISTEN/NOTIFY`); the API relays
    it as `hls:changed` to the open review page and `media:update` to the project room, so new
    qualities appear in the player's quality selector without a reload.
 
-This notification is best effort: if Redis is unavailable the transcode still completes, the
+This notification is best effort: if the message is lost the transcode still completes, the
 player simply does not refresh on its own.
 
 > [!TIP]

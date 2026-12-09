@@ -2,7 +2,7 @@
 
 *What the worker container actually runs, how a job fails, and what happens to a media left in PROCESSING.*
 
-> Updated: 2026-12-05
+> Updated: 2026-12-09
 
 Everything that takes longer than a request is queued with **pg-boss** in PostgreSQL and executed by
 the dedicated `worker` container. The API never blocks on media processing: it writes a row,
@@ -348,7 +348,7 @@ an **8 second** grace budget (`SHUTDOWN_GRACE_MS`, deliberately under Docker's t
 | Phase | Tasks |
 |-------|-------|
 | `STOP_INTAKE` (10) | Every queue consumer's `close()` — which stops taking jobs and waits for its active one; on the API, `server.closeIdleConnections()` + `io.close()` |
-| `DISCONNECT` (20) | The job queue, the worker-events Redis channel, then Prisma |
+| `DISCONNECT` (20) | The job queue, the event bus and its pool, then Prisma |
 
 A task that has not returned when the budget expires is **forced**: for a queue consumer that
 means `close(true)`: the running jobs' abort signals fire and their ffmpeg processes are killed.
