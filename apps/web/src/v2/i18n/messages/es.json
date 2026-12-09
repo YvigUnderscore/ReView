@@ -2197,6 +2197,8 @@
   },
   "storage.quotaOf": "cuota {size}",
   "storage.quotaUsage": "cuota {size} ({pct} %)",
+  "storage.showMoreProjects": "Mostrar más proyectos",
+  "storage.showFewerProjects": "Mostrar menos proyectos",
   "system.agplHint": "Quien use esta instancia a distancia debe poder obtener sus fuentes.",
   "system.thirdParty": "Dependencias de terceros",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (raíz del repositorio)",

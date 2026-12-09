@@ -2194,6 +2194,8 @@
   },
   "storage.quotaOf": "Kontingänt {size}",
   "storage.quotaUsage": "Kontingänt {size} ({pct} %)",
+  "storage.showMoreProjects": "Meh Projekt aazeige",
+  "storage.showFewerProjects": "Weniger Projekt aazeige",
   "system.agplHint": "Wer die Instanz vun wytem nutzt, muess ihri Quelle kriege kenne.",
   "system.thirdParty": "Abhängigkeite vu Dritte",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (Wurzle vum Repository)",

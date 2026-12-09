@@ -2197,6 +2197,8 @@
   },
   "storage.quotaOf": "kuota {size}",
   "storage.quotaUsage": "kuota {size} (% {pct})",
+  "storage.showMoreProjects": "Erakutsi proiektu gehiago",
+  "storage.showFewerProjects": "Erakutsi proiektu gutxiago",
   "system.agplHint": "Instantzia hau urrunetik erabiltzen duenak haren iturburuak lortu behar ditu.",
   "system.thirdParty": "Hirugarrenen mendekotasunak",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (biltegiaren erroa)",

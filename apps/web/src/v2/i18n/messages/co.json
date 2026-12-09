@@ -2197,6 +2197,8 @@
   },
   "storage.quotaOf": "quota {size}",
   "storage.quotaUsage": "quota {size} ({pct} %)",
+  "storage.showMoreProjects": "Mustrà più prughjetti",
+  "storage.showFewerProjects": "Mustrà menu prughjetti",
   "system.agplHint": "Chì adopra sta istanza da luntanu deve pudè uttene e so fonti.",
   "system.thirdParty": "Dipendenze terze",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (radica di u repositoriu)",

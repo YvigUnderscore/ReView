@@ -2197,6 +2197,8 @@
   },
   "storage.quotaOf": "Kontingent {size}",
   "storage.quotaUsage": "Kontingent {size} ({pct} %)",
+  "storage.showMoreProjects": "Weitere Projekte anzeigen",
+  "storage.showFewerProjects": "Weniger Projekte anzeigen",
   "system.agplHint": "Wer diese Instanz aus der Ferne nutzt, muss ihre Quellen erhalten können.",
   "system.thirdParty": "Abhängigkeiten Dritter",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (Wurzel des Repositorys)",

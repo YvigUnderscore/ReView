@@ -2199,6 +2199,8 @@
   },
   "storage.quotaOf": "quota {size}",
   "storage.quotaUsage": "quota {size} ({pct} %)",
+  "storage.showMoreProjects": "Afficher plus de projets",
+  "storage.showFewerProjects": "Afficher moins de projets",
   "system.agplHint": "Tout usager distant doit pouvoir obtenir les sources de cette instance.",
   "system.thirdParty": "Dépendances tierces",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (racine du dépôt)",

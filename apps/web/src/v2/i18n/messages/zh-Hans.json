@@ -2131,6 +2131,8 @@
   },
   "storage.quotaOf": "配额 {size}",
   "storage.quotaUsage": "配额 {size}（{pct}%）",
+  "storage.showMoreProjects": "显示更多项目",
+  "storage.showFewerProjects": "显示更少项目",
   "system.agplHint": "远程使用本实例的人必须能够获取其源代码。",
   "system.thirdParty": "第三方依赖",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md（仓库根目录）",

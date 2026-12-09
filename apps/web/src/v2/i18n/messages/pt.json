@@ -2198,6 +2198,8 @@
   },
   "storage.quotaOf": "quota {size}",
   "storage.quotaUsage": "quota {size} ({pct} %)",
+  "storage.showMoreProjects": "Mostrar mais projetos",
+  "storage.showFewerProjects": "Mostrar menos projetos",
   "system.agplHint": "Quem usa esta instância à distância deve poder obter as suas fontes.",
   "system.thirdParty": "Dependências de terceiros",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (raiz do repositório)",

@@ -2131,6 +2131,8 @@
   },
   "storage.quotaOf": "上限 {size}",
   "storage.quotaUsage": "上限 {size}（{pct}%）",
+  "storage.showMoreProjects": "さらにプロジェクトを表示",
+  "storage.showFewerProjects": "表示するプロジェクトを減らす",
   "system.agplHint": "このインスタンスを遠隔で利用する人は、そのソースを入手できる必要があります。",
   "system.thirdParty": "サードパーティの依存",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md（リポジトリのルート）",

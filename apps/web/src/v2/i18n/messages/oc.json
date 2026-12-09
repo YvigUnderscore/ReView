@@ -2198,6 +2198,8 @@
   },
   "storage.quotaOf": "quota {size}",
   "storage.quotaUsage": "quota {size} ({pct} %)",
+  "storage.showMoreProjects": "Afichar mai de projèctes",
+  "storage.showFewerProjects": "Afichar mens de projèctes",
   "system.agplHint": "Tot usatgièr a distància deu poder obténer las fonts d'aquesta instància.",
   "system.thirdParty": "Dependéncias tèrças",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (raiç del depaus)",

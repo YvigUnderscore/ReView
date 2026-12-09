@@ -2194,6 +2194,8 @@
   },
   "storage.quotaOf": "कोटा {size}",
   "storage.quotaUsage": "कोटा {size} ({pct}%)",
+  "storage.showMoreProjects": "और प्रोजेक्ट दिखाएँ",
+  "storage.showFewerProjects": "कम प्रोजेक्ट दिखाएँ",
   "system.agplHint": "इस इंस्टेंस का दूरस्थ उपयोग करने वाले को इसका स्रोत मिल सकना चाहिए।",
   "system.thirdParty": "तृतीय-पक्ष निर्भरताएँ",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (रिपॉज़िटरी की जड़)",

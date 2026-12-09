@@ -2192,6 +2192,8 @@
   },
   "storage.quotaOf": "kuota {size}",
   "storage.quotaUsage": "kuota {size} ({pct} %)",
+  "storage.showMoreProjects": "Diskouez muioc'h a raktresoù",
+  "storage.showFewerProjects": "Diskouez nebeutoc'h a raktresoù",
   "system.agplHint": "Pep implijer a-bell a rank gallout kaout tarzhioù an eiladenn-mañ.",
   "system.thirdParty": "Sujedigezhioù trede",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (gwrizienn an depoz)",

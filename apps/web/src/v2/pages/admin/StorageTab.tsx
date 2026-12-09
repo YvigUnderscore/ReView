@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Yvig Bidon
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { api } from '@/lib/apiClient';
@@ -15,6 +14,7 @@ import { CATEGORY_LABELS, DERIVED_LABELS, STUDIO_LABELS, sortedEntries } from '.
 import SaveBar from './SaveBar';
 import SettingsFields from './SettingsFields';
 import StorageMap from './StorageMap';
+import ProjectOriginalsList from './ProjectOriginalsList';
 import { useSaveAction, useStudioSettings } from './useStudioSettings';
 import type { AdminStorageReport, StorageAgg } from '../../types/api';
 import { useT, type MessageKey } from '../../i18n';
@@ -145,30 +145,7 @@ export default function StorageTab() {
       </div>
 
       <Panel title={t('storage.originalsByProject')}>
-        <div className="space-y-1.5">
-          {r.projects.map((p) => (
-            <div key={p.slug} className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate">
-                {p.projectId ? (
-                  <Link to={`/admin/projects/${p.projectId}`} className="font-medium hover:underline">
-                    {p.name ?? p.slug}
-                  </Link>
-                ) : (
-                  <span className="font-medium">{p.slug}</span>
-                )}
-                <span className="ml-1 text-xs text-muted-foreground">projects/{p.slug}/</span>
-                {p.deleted && <span className="ml-1 text-xs text-destructive">{t('common.inTrash')}</span>}
-                {!p.projectId && (
-                  <span className="ml-1 text-xs text-destructive">{t('storage.orphanProject')}</span>
-                )}
-              </span>
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {t('storage.objShort', { count: p.objects })} · {fmtBytes(p.bytes)}
-              </span>
-            </div>
-          ))}
-          {r.projects.length === 0 && <Hint>{t('storage.noOriginal')}</Hint>}
-        </div>
+        <ProjectOriginalsList projects={r.projects} />
       </Panel>
 
       <StorageMap />

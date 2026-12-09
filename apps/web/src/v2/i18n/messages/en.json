@@ -2194,6 +2194,8 @@
   },
   "storage.quotaOf": "quota {size}",
   "storage.quotaUsage": "quota {size} ({pct}%)",
+  "storage.showMoreProjects": "Show more projects",
+  "storage.showFewerProjects": "Show fewer projects",
   "system.agplHint": "Remote users must be able to get this instance's sources.",
   "system.thirdParty": "Third-party dependencies",
   "system.noticesFile": "THIRD-PARTY-NOTICES.md (repository root)",
